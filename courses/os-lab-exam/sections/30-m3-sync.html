@@ -1,0 +1,152 @@
+<section class="part" id="m3" data-toc="M3 同步与互斥">
+  <p class="part-no">模块 3 · Synchronization &amp; Mutual Exclusion</p>
+  <h2>同步与互斥：Semaphore 底层队列与经典模型</h2>
+  <p class="part-src">来源：2026-11-05 信号量应用课堂、季江民 12-17 提示、寿黎但 12-15 提示、24–25 笔试 Q17 与大题二</p>
+
+  <div class="must">
+    <p class="must-t">本模块（含 Bonus）只抓这 4 件事</p>
+    <ol>
+      <li>掌握 <b>Semaphore（信号量）</b><code>wait(P)</code> 与 <code>signal(V)</code> 的精确语义、计数变化公式，以及非忙等（阻塞队列）的 C 语言实现。</li>
+      <li>会按需求定信号量初值：<b>互斥锁 = 1</b>、<b>先后顺序同步 = 0</b>、<b>可用资源数 = N</b>。</li>
+      <li>能分析前驱图（Precedence Graph）依赖，避免重复 <code>wait</code> 导致的死锁。</li>
+      <li>默写三大经典模型核心骨架：<b>Bounded Buffer（生产者-消费者）</b>、<b>First Readers-Writers（读者优先）</b>、<b>Dining Philosophers（哲学家就餐防死锁）</b>。</li>
+    </ol>
+  </div>
+
+  <p class="terms-title">核心术语（英文原名 + 定义）</p>
+  <dl class="terms">
+    <div><dt>Race Condition &amp; Critical Section</dt><dd>竞态条件是指多个并发进程读写同一共享数据时，最终结果依赖不可控的执行交错顺序；临界区是访问共享数据的代码段，同一时刻至多一个进程进入。</dd></div>
+    <div><dt>Mutex Lock (Mutual Exclusion)</dt><dd>互斥锁。提供 <code>acquire()</code> / <code>release()</code>，保证临界区互斥访问，同一时刻仅持锁者可进入。</dd></div>
+    <div><dt>Semaphore (<code>wait</code>/<code>P</code>, <code>signal</code>/<code>V</code>)</dt><dd>信号量。一个带阻塞队列的整型计数器：<code>wait(S)</code>（又称 P 操作）将 <code>S.value--</code>，若 <code>&lt; 0</code> 则阻塞当前进程并入队；<code>signal(S)</code>（又称 V 操作）将 <code>S.value++</code>，若 <code>&lt;= 0</code> 则唤醒队首进程。</dd></div>
+    <div><dt>Counting vs Binary Semaphore</dt><dd>计数信号量取值范围为任意整数（用于管理 N 个资源或先后同步）；二元信号量仅取 0/1，行为类似 Mutex Lock。</dd></div>
+    <div><dt>Deadlock</dt><dd>死锁。一组进程互相持有对方需要的资源或互相等待对方发出的信号，导致全部永久阻塞。</dd></div>
+  </dl>
+
+  <article class="topic" id="t3-1">
+    <div class="topic-head">
+      <h3>3.1 非忙等信号量（Blocking Semaphore）的语义与 C 实现</h3>
+      <span class="pri p3">核心 · 底层实现</span>
+    </div>
+    <p class="src">2026-11-03 &amp; 11-05 课堂 · 24–25 笔试 Q17</p>
+    <p class="lead"><b>一句话记住</b>带阻塞队列的信号量允许 <code>value</code> 为负：当 <code>value &lt; 0</code> 时，<code>|value|</code> 恰好等于当前阻塞队列中等待的进程数。</p>
+
+    <figure>
+      <div class="mermaid">
+flowchart LR
+    subgraph W["wait(S) / P(S)"]
+      W1["S.value--"] --> W2{"S.value &lt; 0 ?"}
+      W2 -->|是| W3["加入 S.list / BLOCKED / 调度"]
+      W2 -->|否| W4["直接继续执行"]
+    end
+    subgraph V["signal(S) / V(S)"]
+      V1["S.value++"] --> V2{"S.value &lt;= 0 ?"}
+      V2 -->|是| V3["出队唤醒 / 设为 READY"]
+      V2 -->|否| V4["队列为空 / 直接返回"]
+    end
+      </div>
+      <figcaption>非忙等信号量流程图：注意 <code>wait</code> 判定是严格小于 <code>&lt; 0</code>，而 <code>signal</code> 判定是小于等于 <code>&lt;= 0</code>（因为唤醒最后一个等待者后 <code>value</code> 刚好从 -1 增到 0）。</figcaption>
+    </figure>
+
+    <div class="eg">
+      <b>真题校验（24–25 Q17）</b>计数信号量初值为 <code>10</code>，先后完成 <code>28</code> 次 <code>wait</code> 和 <code>18</code> 次 <code>signal</code> 后，当前值为 <code>10 - 28 + 18 = 0</code>；再发生 <code>3</code> 次 <code>wait</code> 后，值为 <code>-3</code>，因此当前有 <b>3 个</b>等待进程。
+    </div>
+
+    <div class="tbl">
+      <table>
+        <tr><th>同步场景</th><th>信号量初值</th><th>核心逻辑</th></tr>
+        <tr><td>临界区互斥（Mutual Exclusion）</td><td><code>1</code></td><td>进入前 <code>wait(mutex)</code>，离开后 <code>signal(mutex)</code></td></tr>
+        <tr><td>先后执行顺序（A 必须在 B 前）</td><td><code>0</code></td><td>A 结束后 <code>signal(done)</code>，B 开始前 <code>wait(done)</code></td></tr>
+        <tr><td>有限同质资源（如 N 个空缓冲区槽位）</td><td><code>N</code></td><td>申请资源前 <code>wait(empty)</code>，归还资源后 <code>signal(empty)</code></td></tr>
+      </table>
+    </div>
+
+    <div class="trap">
+      <b>最易写错的两个符号</b><code>signal(S)</code> 里若把 <code>if (S-&gt;value &lt;= 0)</code> 错写成 <code>&lt; 0</code>，当阻塞队列里只剩最后 1 个进程（<code>value</code> 从 <code>-1</code> 变成 <code>0</code>）时就不会唤醒它，该进程会永久丢失唤醒（Lost Wakeup）！
+    </div>
+  </article>
+
+  <article class="topic" id="t3-2">
+    <div class="topic-head">
+      <h3>3.2 前驱依赖图与“冗余 wait”死锁</h3>
+      <span class="pri p3">核心 · 24–25 笔试大题二</span>
+    </div>
+    <p class="src">24–25 笔试大题二 · 上机练习第三题</p>
+    <p class="lead"><b>一句话记住</b>用初值为 0 的信号量表达先后关系时，只对<strong>直接前驱（消除传递边后）</strong>执行 <code>wait</code>；若两个进程共用同一个只有 1 次 <code>signal</code> 的信号量，必然有一个进程永久死锁。</p>
+
+    <figure>
+      <div class="mermaid">
+flowchart LR
+    P1["P1: print(P1) / signal(P1_done)"] -->|P1_done 初值0| P2["P2: wait(P1_done) / print(P2) / signal(P2_done)"]
+    P2 -->|P2_done 初值0| P3["P3: wait(P2_done) / print(P3) / signal(P3_done)"]
+    P3 -->|P3_done 初值0| P4["P4: wait(P3_done) / print(P4)"]
+      </div>
+      <figcaption>24–25 笔试大题二：要求 P2 等 P1、P3 等 P1 和 P2、P4 等 P3。因为 P2 完成已经蕴含 P1 完成，P3 只需 <code>wait(P2_done)</code>。</figcaption>
+    </figure>
+
+    <div class="trap">
+      <b>死锁反例构造（必会分析）</b>如果 P3 错误地先执行 <code>wait(P1_done)</code> 再执行 <code>wait(P2_done)</code>：
+      P1 执行完发出唯一一次 <code>signal(P1_done)</code> 后，若调度器先运行 P3，P3 会抢走 <code>P1_done</code> 并在 <code>wait(P2_done)</code> 处阻塞；此时 P2 尝试 <code>wait(P1_done)</code> 也因计数已被耗尽而阻塞，P4 继续等 P3——P2、P3、P4 全部永久死锁。
+    </div>
+  </article>
+
+  <article class="topic" id="t3-3">
+    <div class="topic-head">
+      <h3>3.3 三大经典同步问题核心代码模板</h3>
+      <span class="pri p3">核心 · Bonus 高频</span>
+    </div>
+    <p class="src">2026-11-05 信号量应用课堂</p>
+    <p class="lead"><b>一句话记住</b>写任何同步题固定问三个问题：① 需要哪几个信号量、② 每个初值是多少、③ <b>同步 <code>wait</code> 永远写在互斥 <code>wait(mutex)</code> 外面</b>。</p>
+
+    <div class="twocol">
+      <div>
+        <h4>1. Bounded Buffer（生产者-消费者）</h4>
+        <p>初值：<code>mutex = 1</code>，<code>empty = N</code>（空槽数），<code>full = 0</code>（已填数）。</p>
+        <pre class="code"><span class="c">// Producer</span>
+wait(empty);     <span class="c">// 先等空槽（同步）</span>
+wait(mutex);     <span class="c">// 再锁缓冲区（互斥）</span>
+put_item();
+signal(mutex);
+signal(full);    <span class="c">// 通知消费者有货了</span>
+
+<span class="c">// Consumer</span>
+wait(full);      <span class="c">// 先等有货（同步）</span>
+wait(mutex);     <span class="c">// 再锁缓冲区（互斥）</span>
+get_item();
+signal(mutex);
+signal(empty);   <span class="c">// 释放一个空槽</span></pre>
+      </div>
+      <div>
+        <h4>2. First Readers-Writers（读者优先）</h4>
+        <p>变量：<code>int read_count = 0</code>；初值：<code>mutex = 1</code>（保护 <code>read_count</code>），<code>rw_mutex = 1</code>（写锁）。</p>
+        <pre class="code"><span class="c">// Writer</span>
+wait(rw_mutex);
+write_data();
+signal(rw_mutex);
+
+<span class="c">// Reader</span>
+wait(mutex);
+read_count++;
+<span class="k">if</span> (read_count == 1) wait(rw_mutex); <span class="c">// 首位读者上写锁</span>
+signal(mutex);
+read_data();
+wait(mutex);
+read_count--;
+<span class="k">if</span> (read_count == 0) signal(rw_mutex); <span class="c">// 末位读者解写锁</span>
+signal(mutex);</pre>
+      </div>
+    </div>
+
+    <div class="plain">
+      <b>3. Dining Philosophers（哲学家就餐）打破死锁的 3 种标准解法</b>
+      <ul>
+        <li><b>限流法：</b>增加 <code>room = 4</code>（5 个座位最多 4 人同时拿筷子），必然至少 1 人能拿到一双。</li>
+        <li><b>编号有序 / 奇偶反序法：</b>所有哲学家先拿编号较小的筷子（或让至少 1 人先拿右筷再拿左筷），破坏循环等待（Circular Wait）。</li>
+        <li><b>原子拿取法：</b>加一把全局 <code>mutex</code>，检查左右两根筷子都空闲才同时拿起，把“拿左+拿右”变成原子动作。</li>
+      </ul>
+    </div>
+
+    <div class="trap">
+      <b>必考死锁陷阱（Bounded Buffer）</b>生产者如果把顺序写反成 <code>wait(mutex)</code> → <code>wait(empty)</code>：当缓冲区满（<code>empty == 0</code>）时，生产者拿着 <code>mutex</code> 在 <code>wait(empty)</code> 上阻塞，消费者随后在 <code>wait(mutex)</code> 上阻塞，双方互等死锁！而两个 <code>signal</code> 交换顺序不会死锁（只是略微增加锁持有时间）。
+    </div>
+  </article>
+</section>

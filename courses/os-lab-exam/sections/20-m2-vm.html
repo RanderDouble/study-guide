@@ -1,0 +1,247 @@
+<section class="part" id="m2" data-toc="M2 Sv39 页表与虚存">
+  <p class="part-no">模块 2 · Virtual Memory &amp; Sv39</p>
+  <h2>虚拟内存与 RISC-V Sv39 三级页表</h2>
+  <p class="part-src">来源：2026-12-03 多级页表课堂、Lab 3 <code>vm.c</code>、寿黎但 12-15 92:10、张治坤 12-17 3:32、24–25 笔试大题三</p>
+
+  <div class="must">
+    <p class="must-t">本模块上机考只抓这 4 件事</p>
+    <ol>
+      <li>背牢 Sv39 的位切分：低 12 位是 <code>Page Offset</code>，往上依次 9 位 <code>VPN[0]</code>、9 位 <code>VPN[1]</code>、9 位 <code>VPN[2]</code>；每个 PTE 占 <b>8 字节</b>（64 位），一页 4 KiB 放 <b>512 个 PTE</b>。</li>
+      <li>精准区分两个移位：<b>写 PTE</b> 时 <code>(pa &gt;&gt; 12) &lt;&lt; 10</code>；<b>读 PTE</b> 时 <code>(pte &gt;&gt; 10) &lt;&lt; 12</code>。</li>
+      <li>会写 <b>只查表不分配的 <code>walk_4k</code></b>（查 3 级并检查全部非法标志位）以及 <b>缺页表则分配的 <code>create_mapping</code></b>，分清何时需要加减 <code>PA2VA_OFFSET</code>。</li>
+      <li>作为备用，能手算与写出 OPT / LRU / Clock 页面置换算法。</li>
+    </ol>
+  </div>
+
+  <p class="terms-title">核心术语（英文原名 + 定义）</p>
+  <dl class="terms">
+    <div><dt>Virtual Address (VA) &amp; Physical Address (PA)</dt><dd>虚拟地址是 CPU / 程序直接使用的逻辑地址；物理地址是实际访问主存硬件的地址，由 MMU 查页表完成翻译。</dd></div>
+    <div><dt>Page / Frame / Page Offset</dt><dd>虚拟空间按固定大小（Sv39 为 4 KiB = 4096 = 2<sup>12</sup> B）切分称 Page，物理内存等分称 Frame；页内偏移（低 12 位）在翻译前后原样不变。</dd></div>
+    <div><dt>VPN &amp; PPN</dt><dd>Virtual Page Number（虚拟页号，Sv39 分 3 段各 9 位：<code>VPN[2]</code>、<code>VPN[1]</code>、<code>VPN[0]</code>）与 Physical Page Number（物理页号，<code>PA &gt;&gt; 12</code>，占 44 位）。</dd></div>
+    <div><dt>Page Table Entry (PTE)</dt><dd>页表项。Sv39 中每项 64 位（8 字节）：bit 0~9 为标志位（<code>V,R,W,X,U,G,A,D,RSW</code>），bit 10~53 存下一级页表或目标物理页的 44 位 <code>PPN</code>，bit 54~63 为保留位（须为 0）。</dd></div>
+    <div><dt>Leaf PTE vs Non-leaf PTE</dt><dd>叶子表项 vs 目录表项。当 <code>V=1</code> 且 <code>R=W=X=0</code> 时，该 PTE 指向下一级页表（Non-leaf）；当 <code>R=1</code> 或 <code>X=1</code> 时，该 PTE 是最终映射叶子（Leaf）。</dd></div>
+    <div><dt><code>satp</code> &amp; <code>PA2VA_OFFSET</code></dt><dd><code>satp</code> 寄存器存放分页模式（Sv39 为 8）和根页表物理页号；内核开启虚拟内存后，通过线性映射 <code>VA = PA + PA2VA_OFFSET</code> 用虚拟地址读写物理页表。</dd></div>
+  </dl>
+
+  <article class="topic" id="t2-1">
+    <div class="topic-head">
+      <h3>2.1 Sv39 地址格式与 PTE 位布局</h3>
+      <span class="pri p3">核心 · 必背位宽</span>
+    </div>
+    <p class="src">Lab 3 指导书 · RISC-V Privileged Spec 10.4.1 · 24–25 笔试大题三</p>
+    <p class="lead"><b>一句话记住</b>VPN 是查表用的下标（不存进 PTE），PPN 存在 PTE 的 bit 10~53；从 VA 抽下标右移 <code>12 + 9*level</code> 再 <code>&amp; 0x1ff</code>，表项物理地址等于 <code>table_base + 8 * vpn</code>。</p>
+
+    <figure>
+      <div class="dia">
+        <svg viewBox="0 0 560 272" role="img" aria-label="RISC-V Sv39 Virtual Address and PTE bit layout">
+          <text x="16" y="20" class="ttl">1. Sv39 虚拟地址 VA（低 39 位有效，高 25 位为符号扩展）</text>
+          <text x="20" y="37" class="mono small">63..39</text>
+          <text x="115" y="37" class="mono small">38..30</text>
+          <text x="215" y="37" class="mono small">29..21</text>
+          <text x="315" y="37" class="mono small">20..12</text>
+          <text x="435" y="37" class="mono small">11..0</text>
+
+          <rect x="20" y="42" width="85" height="36" class="node ghost"/>
+          <text x="62" y="65" text-anchor="middle" class="mono small">Sign Ext</text>
+          <rect x="105" y="42" width="100" height="36" class="node hl"/>
+          <text x="155" y="65" text-anchor="middle" class="mono atxt">VPN[2] (9b)</text>
+          <rect x="205" y="42" width="100" height="36" class="node hl"/>
+          <text x="255" y="65" text-anchor="middle" class="mono atxt">VPN[1] (9b)</text>
+          <rect x="305" y="42" width="100" height="36" class="node hl"/>
+          <text x="355" y="65" text-anchor="middle" class="mono atxt">VPN[0] (9b)</text>
+          <rect x="405" y="42" width="135" height="36" class="node"/>
+          <text x="472" y="65" text-anchor="middle" class="mono">Offset (12b)</text>
+
+          <text x="16" y="108" class="ttl">2. Sv39 页表项 PTE（64 位 = 8 字节；注意 PPN 从 bit 10 开始，不是 bit 12！）</text>
+          <text x="20" y="125" class="mono small">63..54</text>
+          <text x="145" y="125" class="mono small">53..10 (44 bits)</text>
+          <text x="348" y="125" class="mono small">9..8</text>
+          <text x="392" y="125" class="mono small">7 6 5 4 3 2 1 0</text>
+
+          <rect x="20" y="130" width="76" height="38" class="node ghost"/>
+          <text x="58" y="154" text-anchor="middle" class="mono small">Resv(0)</text>
+          <rect x="96" y="130" width="244" height="38" class="node hl"/>
+          <text x="218" y="154" text-anchor="middle" class="mono atxt">PPN = PA &gt;&gt; 12</text>
+          <rect x="340" y="130" width="44" height="38" class="node"/>
+          <text x="362" y="154" text-anchor="middle" class="mono small">RSW</text>
+          <rect x="384" y="130" width="20" height="38" class="cell"/><text x="394" y="154" text-anchor="middle" class="mono small">D</text>
+          <rect x="404" y="130" width="20" height="38" class="cell"/><text x="414" y="154" text-anchor="middle" class="mono small">A</text>
+          <rect x="424" y="130" width="20" height="38" class="cell"/><text x="434" y="154" text-anchor="middle" class="mono small">G</text>
+          <rect x="444" y="130" width="20" height="38" class="cell"/><text x="454" y="154" text-anchor="middle" class="mono small">U</text>
+          <rect x="464" y="130" width="20" height="38" class="cell hl"/><text x="474" y="154" text-anchor="middle" class="mono small atxt">X</text>
+          <rect x="484" y="130" width="20" height="38" class="cell hl"/><text x="494" y="154" text-anchor="middle" class="mono small atxt">W</text>
+          <rect x="504" y="130" width="20" height="38" class="cell hl"/><text x="514" y="154" text-anchor="middle" class="mono small atxt">R</text>
+          <rect x="524" y="130" width="20" height="38" class="cell wn"/><text x="534" y="154" text-anchor="middle" class="mono small wtxt">V</text>
+
+          <rect x="20" y="182" width="524" height="76" rx="6" class="box"/>
+          <text x="32" y="203" class="mono small">掩码：V=0x1(bit0)  R=0x2(bit1)  W=0x4(bit2)  X=0x8(bit3)  U=0x10(bit4)</text>
+          <text x="32" y="224" class="mono small wtxt">非法判定：V==0 无效；(W==1 &amp;&amp; R==0) 硬件保留非法；bit 63..54 非零非法</text>
+          <text x="32" y="245" class="mono small atxt">角色判定：V==1 且 R=W=X=0 为中间目录项；(R|X)!=0 为叶子映射项</text>
+        </svg>
+      </div>
+      <figcaption>Sv39 位布局图：物理地址里 PPN 从 bit 12 起，但 PTE 里 PPN 从 bit 10 起——写回和解出永远差 2 位，不要写成 <code>&amp; ~0xfff</code>。</figcaption>
+    </figure>
+
+    <div class="fx">
+      <span class="tex-d" data-tex="\text{VPN}[l] = (\text{VA} \gg (12 + 9l))\ \&amp;\ \texttt{0x1ff},\quad \text{PTE\_addr} = \text{table\_base} + 8 \times \text{VPN}[l]">VPN[l] = (VA &gt;&gt; (12 + 9*l)) &amp; 0x1ff，PTE_addr = table_base + 8 * VPN[l]</span>
+    </div>
+
+    <div class="trap">
+      <b>位运算头号杀手</b>
+      <ul>
+        <li><b>写反移位：</b>把物理地址 <code>pa</code> 塞进 PTE 是 <code>((pa &gt;&gt; 12) &lt;&lt; 10) | flags</code>；从 PTE 还原物理基址是 <code>(pte &gt;&gt; 10) &lt;&lt; 12</code>。若错写成 <code>pte &amp; ~0xfff</code>，整个物理地址会缩小 4 倍！</li>
+        <li><b>保留组合非法：</b>RISC-V 规范明确规定 <code>R = 0, W = 1</code>（只写不可读）属于保留非法组合，遇到必须直接报错（Page Fault / 返回 false）。</li>
+        <li><b>混淆两个地址：</b>“在哪里读这个 PTE”是 <code>table_base + 8 * vpn</code>；“这个 PTE 指到哪里”是 <code>(pte &gt;&gt; 10) &lt;&lt; 12</code>，二者完全不同。</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="topic" id="t2-2">
+    <div class="topic-head">
+      <h3>2.2 三级页表遍历（Page Table Walk：VA → PA）</h3>
+      <span class="pri p3">核心 · 寿老师 &amp; 张老师共同强调</span>
+    </div>
+    <p class="src">寿黎但 12-15 92:10–95:00 · 24–25 笔试大题三 C 问</p>
+    <p class="lead"><b>一句话记住</b>从 <code>level = 2</code> 走到 <code>level = 0</code>，每级用 <code>VPN[level]</code> 定位 PTE，校验合法性与叶子/非叶子身份，取其 <code>PPN &lt;&lt; 12</code> 进入下一级，最后一级拼上 <code>va &amp; 0xfff</code> 得物理地址。</p>
+
+    <div class="walk" id="walk-sv39">
+      <p class="walk-title">分步手算：VA = 0x80000abc，根页表 0x1000，二级 0x2000，三级 0x3000，目标代码页 PA = 0xa000（V|R|X）</p>
+      <div class="walk-stage">
+        <div class="dia">
+          <svg viewBox="0 0 560 230" role="img" aria-label="Sv39 3-level page table walk example">
+            <text x="16" y="20" class="mono small">VA = 0x80000abc = 0b... 000000010 | 000000000 | 000000000 | 101010111100</text>
+            <g data-show="1-">
+              <rect x="20" y="34" width="110" height="32" class="node hl" data-hl="1"/>
+              <text x="75" y="55" text-anchor="middle" class="mono small atxt">VPN[2] = 2</text>
+              <rect x="140" y="34" width="110" height="32" class="node" data-hl="1"/>
+              <text x="195" y="55" text-anchor="middle" class="mono small">VPN[1] = 0</text>
+              <rect x="260" y="34" width="110" height="32" class="node" data-hl="1"/>
+              <text x="315" y="55" text-anchor="middle" class="mono small">VPN[0] = 0</text>
+              <rect x="380" y="34" width="160" height="32" class="node" data-hl="1,5"/>
+              <text x="460" y="55" text-anchor="middle" class="mono small">Offset = 0xabc</text>
+            </g>
+
+            <g data-show="2-">
+              <rect x="20" y="96" width="150" height="84" rx="6" class="box" data-hl="2"/>
+              <text x="95" y="114" text-anchor="middle" class="mono small atxt">Level 2 (根表 0x1000)</text>
+              <text x="95" y="134" text-anchor="middle" class="mono small">addr = 0x1000+8×2</text>
+              <text x="95" y="150" text-anchor="middle" class="mono small">= 0x1010</text>
+              <text x="95" y="170" text-anchor="middle" class="mono small wtxt">PTE = 0x801 (V)</text>
+            </g>
+            <g data-show="3-">
+              <line x1="170" y1="138" x2="202" y2="138" class="arrow" marker-end="url(#ah)"/>
+              <rect x="205" y="96" width="150" height="84" rx="6" class="box" data-hl="3"/>
+              <text x="280" y="114" text-anchor="middle" class="mono small atxt">Level 1 (中表 0x2000)</text>
+              <text x="280" y="134" text-anchor="middle" class="mono small">addr = 0x2000+8×0</text>
+              <text x="280" y="150" text-anchor="middle" class="mono small">= 0x2000</text>
+              <text x="280" y="170" text-anchor="middle" class="mono small wtxt">PTE = 0xc01 (V)</text>
+            </g>
+            <g data-show="4-">
+              <line x1="355" y1="138" x2="387" y2="138" class="arrow" marker-end="url(#ah)"/>
+              <rect x="390" y="96" width="150" height="84" rx="6" class="box" data-hl="4"/>
+              <text x="465" y="114" text-anchor="middle" class="mono small atxt">Level 0 (叶表 0x3000)</text>
+              <text x="465" y="134" text-anchor="middle" class="mono small">addr = 0x3000+8×0</text>
+              <text x="465" y="150" text-anchor="middle" class="mono small">= 0x3000</text>
+              <text x="465" y="170" text-anchor="middle" class="mono small wtxt">PTE = 0x280b (VRX)</text>
+            </g>
+            <g data-show="5-">
+              <rect x="110" y="194" width="340" height="28" rx="6" class="node hl" data-hl="5"/>
+              <text x="280" y="213" text-anchor="middle" class="mono atxt">PA = ((0x280b &gt;&gt; 10) &lt;&lt; 12) | 0xabc = 0xaabc</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <ol class="walk-steps">
+        <li>拆虚拟地址 0x80000abc：bit 31 为 1（其余高位 0），故 VPN[2] = (0x80000abc &gt;&gt; 30) &amp; 0x1ff = 2；VPN[1] = 0；VPN[0] = 0；Offset = 0xabc。</li>
+        <li>查 Level 2 根页表（基址 0x1000）：表项位于 0x1000 + 8×2 = 0x1010。它指向 0x2000 且是非叶子（仅 V=1），编码为 ((0x2000 &gt;&gt; 12) &lt;&lt; 10) | 1 = (2 &lt;&lt; 10) | 1 = 0x801。</li>
+        <li>查 Level 1 页表（基址 0x2000）：表项位于 0x2000 + 8×0 = 0x2000。它指向 0x3000 且是非叶子（仅 V=1），编码为 (3 &lt;&lt; 10) | 1 = 0xc01。</li>
+        <li>查 Level 0 末级页表（基址 0x3000）：表项位于 0x3000 + 8×0 = 0x3000。目标物理页 0xa000（PPN = 0xa），代码页权限 V|R|X = 0x1|0x2|0x8 = 0xb，编码为 (0xa &lt;&lt; 10) | 0xb = 0x280b。</li>
+        <li>合并页内偏移：从末级 PTE 解出物理页基址 ((0x280b &gt;&gt; 10) &lt;&lt; 12) = 0xa000，按位或上 Offset 0xabc，最终 PA = 0xaabc。</li>
+      </ol>
+    </div>
+
+    <div class="plain">
+      <b>只查 4 KiB 三级映射时的 5 条必检失败条件（少一条都可能挂 PTA 隐藏用例）</b>
+      <ol>
+        <li>表项地址在内存/稀疏表中查不到（缺失）。</li>
+        <li><code>(pte &amp; 0x1) == 0</code>（有效位 <code>V = 0</code>，未映射）。</li>
+        <li><code>((pte &amp; 0x4) &amp;&amp; !(pte &amp; 0x2))</code>（<code>W = 1, R = 0</code>，保留非法组合）或高位保留位 <code>(pte &gt;&gt; 54) != 0</code>。</li>
+        <li>在 <code>level &gt; 0</code> 时遇到叶子表项 <code>(pte &amp; 0xa) != 0</code>（1 GiB / 2 MiB 大页；若题干要求支持大页则提前返回，若仅限 4 KiB 则判失败）。</li>
+        <li>在 <code>level == 0</code> 时仍是目录项 <code>(pte &amp; 0xa) == 0</code>（末级不能再指子表）。</li>
+      </ol>
+    </div>
+  </article>
+
+  <article class="topic" id="t2-3">
+    <div class="topic-head">
+      <h3>2.3 <code>walk_4k</code>（只查表）vs <code>create_mapping</code>（建立映射）</h3>
+      <span class="pri p3">核心 · Lab 3 <code>vm.c</code> 原型</span>
+    </div>
+    <p class="src">Lab 3 <code>arch/riscv/kernel/vm.c</code> · <code>do_fork</code> 页表遍历</p>
+    <p class="lead"><b>一句话记住</b>翻译查询绝不分配新页，遇到无效表项直接返回失败；建立映射在中间级遇到 <code>V == 0</code> 时才调用 <code>kalloc()</code> 分配新页表页，并在末级写入目标 <code>PPN | perm</code>。</p>
+
+    <div class="twocol">
+      <div>
+        <h4><code>walk_4k</code>（只查表，翻译 VA → PA）</h4>
+        <ul>
+          <li>遇 <code>!(pte &amp; PTE_V)</code>：<b>直接返回失败（Page Fault）</b>，绝不修改页表或分配内存。</li>
+          <li>需校验 <code>R/W/X</code> 非法组合与叶子级别是否正确。</li>
+          <li>末级把 <code>((pte &gt;&gt; 10) &lt;&lt; 12) | (va &amp; 0xfff)</code> 写回 <code>*pa</code>。</li>
+        </ul>
+      </div>
+      <div>
+        <h4><code>create_mapping</code>（建立映射，Lab 3）</h4>
+        <ul>
+          <li>按 <code>PGSIZE</code>（0x1000）循环映射区间 <code>[va, va + sz)</code>。</li>
+          <li>中间级（level 2、1）遇 <code>!(*pte &amp; PTE_V)</code> 时 <code>kalloc()</code> 新页并写入 <code>((pa_new &gt;&gt; 12) &lt;&lt; 10) | PTE_V</code>（注意：中间级仅置 <code>PTE_V</code>，<code>R=W=X=0</code>！）。</li>
+          <li>末级（level 0）直接写 <code>((pa &gt;&gt; 12) &lt;&lt; 10) | perm</code>。</li>
+        </ul>
+      </div>
+    </div>
+
+    <pre class="code"><span class="k">void</span> create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa, uint64_t sz, uint64_t perm) {
+    uint64_t end = va + sz;
+    <span class="k">for</span> (; va &lt; end; va += PGSIZE, pa += PGSIZE) {
+        uint64_t vpn[3] = {(va &gt;&gt; 12) &amp; 0x1ff, (va &gt;&gt; 21) &amp; 0x1ff, (va &gt;&gt; 30) &amp; 0x1ff};
+        uint64_t *cur = pgtbl;
+        <span class="k">for</span> (<span class="k">int</span> level = 2; level &gt; 0; level--) {
+            uint64_t *pte = &amp;cur[vpn[level]];
+            <span class="k">if</span> (!(*pte &amp; PTE_V)) {
+                uint64_t *page = (uint64_t *)kalloc(); <span class="c">// 内核中返回虚拟地址</span>
+                *pte = ((((uint64_t)page - PA2VA_OFFSET) &gt;&gt; 12) &lt;&lt; 10) | PTE_V;
+            }
+            cur = (uint64_t *)((((*pte) &gt;&gt; 10) &lt;&lt; 12) + PA2VA_OFFSET);
+        }
+        cur[vpn[0]] = ((pa &gt;&gt; 12) &lt;&lt; 10) | perm;
+    }
+}</pre>
+
+    <div class="trap">
+      <b>看清环境要不要加减 <code>PA2VA_OFFSET</code>！</b>
+      在 Lab 3 真内核里，MMU 已开启，<code>kalloc()</code> 返回的是内核虚拟地址，而 PTE 里必须存<strong>物理页号</strong>，所以写 PTE 要 <code>- PA2VA_OFFSET</code>，读出 PTE 再解引用要 <code>+ PA2VA_OFFSET</code>。但在 <b>PTA 独立 C 模拟程序</b>里，页表直接用数组/物理地址表模拟（没有线性偏移），则<strong>不需要</strong> <code>PA2VA_OFFSET</code>——一切以题目给定的框架代码为准！
+    </div>
+  </article>
+
+  <article class="topic" id="t2-4">
+    <div class="topic-head">
+      <h3>2.4 备用考点：页面置换算法（OPT / LRU / Clock）</h3>
+      <span class="pri p2">次重点 · 防冷门</span>
+    </div>
+    <p class="src">张治坤 12-08 99:48 · 24–25 笔试 Q27</p>
+    <p class="lead"><b>一句话记住</b>缺页且物理帧已满时需挑一页换出：OPT 换“未来最久不用”，LRU 换“过去最久未用”，Clock（Second Chance）用环形指针找第一个 <code>ref = 0</code> 的帧，路过 <code>ref = 1</code> 时清零给第二次机会。</p>
+
+    <div class="tbl">
+      <table>
+        <tr><th>算法</th><th>换出策略</th><th>命中时动作</th><th>C 实现要点</th></tr>
+        <tr><td><b>OPT (Optimal)</b></td><td>向后扫描访问串，淘汰下一次出现最晚（或不再出现）的页</td><td>无状态更新</td><td>理论下界，需预知未来序列</td></tr>
+        <tr><td><b>LRU (Least Recently Used)</b></td><td>淘汰最近一次访问时间戳 <code>last_used</code> 最小的页</td><td>更新该页 <code>last_used = step</code></td><td>记录每帧的 <code>last_used</code>，换出时找最小值</td></tr>
+        <tr><td><b>Clock (Second Chance)</b></td><td>从指针 <code>hand</code> 顺时针扫：<code>ref == 1</code> 则清零并前进；遇 <code>ref == 0</code> 则替换该帧，置 <code>ref = 1</code>，<code>hand</code> 前进一步</td><td>只把命中帧的 <code>ref = 1</code>，<b>不移动 <code>hand</code></b></td><td>维护 <code>hand = (hand + 1) % frames</code></td></tr>
+      </table>
+    </div>
+
+    <div class="eg">
+      <b>真题校验（24–25 Q27）</b>4 个初始空帧，访问串 <code>1, 3, 7, 3, 4, 2, 3, 2, 6, 2, 1, 5, 6, 2, 1</code>：
+      OPT 共 <b>7 次</b>缺页（第 1, 2, 3, 5, 6, 9, 12 次）；LRU 与按顺序装入的 Clock 均为 <b>8 次</b>缺页（比 OPT 多在第 11 次访问页 1 时缺页）。
+    </div>
+  </article>
+</section>

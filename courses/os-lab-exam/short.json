@@ -1,0 +1,132 @@
+{
+  "groups": [
+    { "id": "sg-m1", "lec": "M1 进程调度", "sec": "m1", "kind": "PTA 编程 · 调度", "title": "M1 实战编程：Lab 2 调度与 Round Robin", "desc": "写完代码点「保存代码（同步给 AI 评测）」，然后直接在对话里告诉我，我会读 progress.json 并用本机 gcc 跑全套边界测试。" },
+    { "id": "sg-m2", "lec": "M2 Sv39页表与虚存", "sec": "m2", "kind": "PTA 编程 · Sv39", "title": "M2 实战编程：Sv39 页表查询与建立映射", "desc": "先手算验证位运算，再在代码框补全核心函数，保存后通知我用 gcc 验证。" },
+    { "id": "sg-m3", "lec": "M3 同步与互斥", "sec": "m3", "kind": "PTA 编程 · 同步", "title": "M3 实战编程：信号量队列与依赖同步", "desc": "掌握非忙等信号量的阻塞/唤醒队列操作以及前驱依赖填空。" }
+  ],
+  "items": [
+    {
+      "k": "sg-m1",
+      "id": "sa-m1-lab2",
+      "stem": "<b>PTA 编程题 1（Lab 2 变体）：</b>内核维护线程指针数组 <code>struct task_struct *task[nr_tasks]</code>，其中 <code>task[0]</code> 是 <code>idle</code>，普通线程下标为 <code>1 .. nr_tasks-1</code>。每个线程有 <code>state</code>（仅 <code>TASK_READY</code> / <code>TASK_RUNNING</code> 可运行，<code>TASK_BLOCKED</code> 不可运行）、<code>uint64_t counter</code>、<code>uint64_t priority</code>、<code>uint64_t pid</code>。请按要求补全 <code>do_timer()</code> 与防死循环版 <code>schedule()</code>。",
+      "note": "核心检查点：do_timer 先判 idle 与 counter==0 防无符号下溢；schedule 只选可运行态且用两轮扫描（非无限递归）防止全阻塞栈溢出。",
+      "steps": [
+        {
+          "ask": "补全 <code>do_timer()</code>：若 <code>current == idle</code> 或 <code>current-&gt;counter == 0</code> 或当前已非运行态，直接调用 <code>schedule()</code>；否则 <code>counter</code> 减 1，若减完归零则调用 <code>schedule()</code>。",
+          "pts": 4,
+          "code": true,
+          "lang": "c",
+          "rows": 11,
+          "starter": "void do_timer(void) {\n    // 已知全局变量：struct task_struct *idle, *current;\n    // 可调用函数：void schedule(void);\n    // TODO: 写在这里（约 6~8 行）\n\n}\n",
+          "sol": "<pre class='code'>void do_timer(void) {\n    if (current == idle || current-&gt;state != TASK_RUNNING || current-&gt;counter == 0) {\n        schedule();\n        return;\n    }\n    current-&gt;counter--;\n    if (current-&gt;counter == 0) {\n        schedule();\n    }\n}</pre>"
+        },
+        {
+          "ask": "补全 <code>schedule()</code>：从 <code>task[1..nr_tasks-1]</code> 中选出状态为 <code>TASK_READY</code> 或 <code>TASK_RUNNING</code> 且 <code>counter</code> 最大的线程（平局选 PID 较小者）。若所有可运行线程的 <code>counter</code> 均为 0，则把所有普通线程的 <code>counter</code> 重置为 <code>priority</code> 再重选一次；若重置后仍无可选线程，则切换到 <code>idle</code>。",
+          "pts": 6,
+          "code": true,
+          "lang": "c",
+          "rows": 16,
+          "starter": "void schedule(void) {\n    // 已知全局变量：struct task_struct *idle, *task[]; int nr_tasks;\n    // 状态常量：TASK_RUNNING, TASK_READY, TASK_BLOCKED\n    // 可调用函数：void switch_to(struct task_struct *next);\n    // TODO: 写在这里（不要无条件递归！）\n\n}\n",
+          "sol": "<pre class='code'>void schedule(void) {\n    for (int round = 0; round &lt; 2; ++round) {\n        struct task_struct *next = NULL;\n        uint64_t max_c = 0;\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            if (task[i]-&gt;state == TASK_BLOCKED) continue;\n            if (task[i]-&gt;counter &gt; max_c) {\n                max_c = task[i]-&gt;counter;\n                next = task[i];\n            }\n        }\n        if (next != NULL) {\n            switch_to(next);\n            return;\n        }\n        if (round == 0) {\n            for (int i = 1; i &lt; nr_tasks; ++i)\n                task[i]-&gt;counter = task[i]-&gt;priority;\n        }\n    }\n    switch_to(idle);\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m1",
+      "id": "sa-m1-rr",
+      "stem": "<b>PTA 编程题 2（Round Robin 队列边界）：</b>给定按到达时刻升序排列的 <code>n</code> 个进程（数组 <code>arrival[]</code>、<code>burst[]</code>）与时间片 <code>quantum</code>，实现 <code>round_robin(int n, const int arrival[], const int burst[], int quantum, bool new_first, int finish[])</code>，把每个进程的完成时刻写入 <code>finish[i]</code>。",
+      "note": "区分中途到达（arrival < now，恒先入队）与同刻到达（arrival == now，由 new_first 决定），并注意队空跳时和提前完成。",
+      "steps": [
+        {
+          "ask": "先手算核对：对 P1(0,9), P2(2,3), P3(4,5), P4(6,3)，<code>quantum = 2</code>，当 <code>new_first = false</code>（旧进程先回队）时，P1 的完成时刻 <code>finish[0]</code> 是多少？",
+          "pts": 2,
+          "accept": ["19"],
+          "sol": "19。t=2 时 P1 先回队成 [P1, P2]，P1 连跑 0~2 和 2~4，最终四个进程完成时刻依次为 19, 11, 20, 18。"
+        },
+        {
+          "ask": "补全 <code>round_robin</code> 函数（可用环形数组 <code>ready[]</code> 与 <code>head / tail / pending / now</code>）。",
+          "pts": 8,
+          "code": true,
+          "lang": "c",
+          "rows": 18,
+          "starter": "void round_robin(int n, const int arrival[], const int burst[],\n                 int quantum, bool new_first, int finish[]) {\n    int rem[1024], ready[1024];\n    for (int i = 0; i &lt; n; ++i) rem[i] = burst[i];\n    int head = 0, tail = 0, pending = 0, now = 0;\n    // TODO: 补全主循环（处理队空跳时、出队运行、中途/同刻入队、未完回队或记录 finish）\n\n}\n",
+          "sol": "<pre class='code'>void round_robin(int n, const int arrival[], const int burst[],\n                 int quantum, bool new_first, int finish[]) {\n    int rem[1024], ready[1024];\n    for (int i = 0; i &lt; n; ++i) rem[i] = burst[i];\n    int head = 0, tail = 0, pending = 0, now = 0;\n    while (pending &lt; n || head &lt; tail) {\n        if (head == tail &amp;&amp; now &lt; arrival[pending])\n            now = arrival[pending];\n        while (pending &lt; n &amp;&amp; arrival[pending] &lt;= now)\n            ready[tail++ % 1024] = pending++;\n        int pid = ready[head++ % 1024];\n        int run = rem[pid] &lt; quantum ? rem[pid] : quantum;\n        now += run;\n        rem[pid] -= run;\n        while (pending &lt; n &amp;&amp; (arrival[pending] &lt; now ||\n               (new_first &amp;&amp; arrival[pending] == now)))\n            ready[tail++ % 1024] = pending++;\n        if (rem[pid] &gt; 0)\n            ready[tail++ % 1024] = pid;\n        else\n            finish[pid] = now;\n    }\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m2",
+      "id": "sa-m2-walk",
+      "stem": "<b>PTA 编程题 3（Sv39 只查表不分配）：</b>给定稀疏物理内存表 <code>struct entry { uint64_t address, value; }</code>（共 <code>length</code> 条记录）与根页表物理基址 <code>root</code>，实现 4 KiB 三级页表查询函数 <code>bool walk_4k(uint64_t root, uint64_t va, const struct entry entries[], size_t length, uint64_t *pa)</code>。找不到记录、<code>V==0</code>、<code>W==1 &amp;&amp; R==0</code>、高位保留位非零、提前出现大页叶子、末级仍非叶子均返回 <code>false</code>。",
+      "note": "每一级先算 index = (va >> (12 + 9 * level)) & 0x1ff，再查 table + 8 * index；切勿把缺项当作 0 地址。",
+      "steps": [
+        {
+          "ask": "热身手算：若 <code>root = 0x1000</code>、<code>va = 0x80000abc</code>，Level 2 应查询的 PTE 物理地址是多少？（填十六进制）",
+          "pts": 2,
+          "accept": ["0x1010", "1010"],
+          "sol": "0x1010。VPN[2] = (0x80000abc >> 30) & 0x1ff = 2，地址 = 0x1000 + 8 * 2 = 0x1010。"
+        },
+        {
+          "ask": "补全 <code>walk_4k</code> 函数体（约 15 行）。",
+          "pts": 8,
+          "code": true,
+          "lang": "c",
+          "rows": 18,
+          "starter": "struct entry { uint64_t address, value; };\n\nbool walk_4k(uint64_t root, uint64_t va,\n             const struct entry entries[], size_t length, uint64_t *pa) {\n    uint64_t table = root;\n    // TODO: level 从 2 走到 0，校验全部非法条件，最后拼上页内偏移写入 *pa\n\n    return true;\n}\n",
+          "sol": "<pre class='code'>bool walk_4k(uint64_t root, uint64_t va,\n             const struct entry entries[], size_t length, uint64_t *pa) {\n    uint64_t table = root;\n    for (int level = 2; level &gt;= 0; --level) {\n        uint64_t index = (va &gt;&gt; (12 + 9 * level)) &amp; 0x1ff;\n        uint64_t addr = table + 8 * index;\n        size_t pos = 0;\n        while (pos &lt; length &amp;&amp; entries[pos].address != addr) ++pos;\n        if (pos == length) return false;\n        uint64_t pte = entries[pos].value;\n        if (!(pte &amp; 1) || ((pte &amp; 4) &amp;&amp; !(pte &amp; 2)) || (pte &gt;&gt; 54)) return false;\n        bool leaf = (pte &amp; 0xa) != 0;\n        if (leaf != (level == 0)) return false;\n        table = (pte &gt;&gt; 10) &lt;&lt; 12;\n    }\n    *pa = table | (va &amp; 0xfff);\n    return true;\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m2",
+      "id": "sa-m2-map",
+      "stem": "<b>PTA 编程题 4（Lab 3 <code>create_mapping</code> 原型）：</b>在开启线性映射（偏移为 <code>PA2VA_OFFSET</code>）的内核中，给定根页表虚拟地址 <code>pgtbl</code>、页对齐的 <code>va</code>/<code>pa</code>、大小 <code>sz</code> 和权限 <code>perm</code>（含 <code>PTE_V</code>），调用 <code>void *kalloc(void)</code>（返回清零后的 4 KiB 虚拟地址页）建立 Sv39 三级页表映射。",
+      "note": "中间级只置 PTE_V（R=W=X=0），写 PTE 前减 PA2VA_OFFSET，读 PTE 后加 PA2VA_OFFSET。",
+      "steps": [
+        {
+          "ask": "补全 <code>create_mapping</code>（约 12~15 行）。",
+          "pts": 10,
+          "code": true,
+          "lang": "c",
+          "rows": 18,
+          "starter": "void create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa,\n                    uint64_t sz, uint64_t perm) {\n    // 已知宏：PGSIZE (0x1000), PA2VA_OFFSET, PTE_V (0x1)\n    // 可调用：void *kalloc(void); （返回已清零的 4KiB 内核虚拟地址）\n    // TODO: 补全按页循环映射逻辑\n\n}\n",
+          "sol": "<pre class='code'>void create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa,\n                    uint64_t sz, uint64_t perm) {\n    uint64_t end = va + sz;\n    for (; va &lt; end; va += PGSIZE, pa += PGSIZE) {\n        uint64_t vpn[3] = {(va &gt;&gt; 12) &amp; 0x1ff, (va &gt;&gt; 21) &amp; 0x1ff, (va &gt;&gt; 30) &amp; 0x1ff};\n        uint64_t *cur = pgtbl;\n        for (int level = 2; level &gt; 0; --level) {\n            uint64_t *pte = &amp;cur[vpn[level]];\n            if (!(*pte &amp; PTE_V)) {\n                uint64_t *page = (uint64_t *)kalloc();\n                *pte = ((((uint64_t)page - PA2VA_OFFSET) &gt;&gt; 12) &lt;&lt; 10) | PTE_V;\n            }\n            cur = (uint64_t *)((((*pte) &gt;&gt; 10) &lt;&lt; 12) + PA2VA_OFFSET);\n        }\n        cur[vpn[0]] = ((pa &gt;&gt; 12) &lt;&lt; 10) | perm;\n    }\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m3",
+      "id": "sa-m3-sem",
+      "stem": "<b>PTA 编程题 5（非忙等信号量实现）：</b>给定信号量结构体 <code>struct semaphore { int value; struct queue wait_q; };</code>，以及辅助函数 <code>q_push(&amp;q, p)</code>、<code>struct task *q_pop(&amp;q)</code>、<code>block_current(void)</code>（将当前进程置为 BLOCKED 并调度）和 <code>wakeup(struct task *p)</code>（将 p 置为 READY 并放入就绪队列）。请实现 <code>sem_wait</code> 与 <code>sem_signal</code>。",
+      "note": "严防两个符号错误：wait 判 < 0，signal 判 <= 0；先入等待队列再 block_current()。",
+      "steps": [
+        {
+          "ask": "先做一题概念确认：若当前 <code>s-&gt;value == -1</code> 且等待队列有 1 个进程 P1，另一个进程调用 <code>sem_signal(s)</code> 后，<code>s-&gt;value</code> 变成多少？P1 是否应当被唤醒？",
+          "pts": 2,
+          "opts": [
+            "value 变为 0，应当唤醒 P1",
+            "value 变为 0，不应唤醒 P1",
+            "value 变为 1，应当唤醒 P1",
+            "value 保持 -1，应当唤醒 P1"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "漏唤醒（Lost Wakeup）！队列里还有等待者，自增后 <= 0 就必须唤醒。",
+            "2": "-1 + 1 = 0，不是 1。",
+            "3": "signal 必须先将 value 自增 1。"
+          },
+          "sol": "value 从 -1 增至 0，满足 value <= 0，出队并唤醒 P1。"
+        },
+        {
+          "ask": "补全 <code>sem_wait</code> 与 <code>sem_signal</code>（假定调用期间已关中断，无需另加自旋锁）。",
+          "pts": 8,
+          "code": true,
+          "lang": "c",
+          "rows": 16,
+          "starter": "void sem_wait(struct semaphore *s) {\n    // 可用：current, q_push(&s->wait_q, p), block_current()\n    // TODO\n\n}\n\nvoid sem_signal(struct semaphore *s) {\n    // 可用：q_pop(&s->wait_q), wakeup(p)\n    // TODO\n\n}\n",
+          "sol": "<pre class='code'>void sem_wait(struct semaphore *s) {\n    s-&gt;value--;\n    if (s-&gt;value &lt; 0) {\n        q_push(&amp;s-&gt;wait_q, current);\n        block_current();\n    }\n}\n\nvoid sem_signal(struct semaphore *s) {\n    s-&gt;value++;\n    if (s-&gt;value &lt;= 0) {\n        struct task *p = q_pop(&amp;s-&gt;wait_q);\n        wakeup(p);\n    }\n}</pre>"
+        }
+      ]
+    }
+  ]
+}
