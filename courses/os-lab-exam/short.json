@@ -1,8 +1,29 @@
 {
   "groups": [
-    { "id": "sg-m1", "lec": "M1 进程调度", "sec": "m1", "kind": "PTA 编程 · 调度", "title": "M1 实战编程：Lab 2 调度与 Round Robin", "desc": "写完代码点「保存代码（同步给 AI 评测）」，然后直接在对话里告诉我，我会读 progress.json 并用本机 gcc 跑全套边界测试。" },
-    { "id": "sg-m2", "lec": "M2 Sv39页表与虚存", "sec": "m2", "kind": "PTA 编程 · Sv39", "title": "M2 实战编程：Sv39 页表查询与建立映射", "desc": "先手算验证位运算，再在代码框补全核心函数，保存后通知我用 gcc 验证。" },
-    { "id": "sg-m3", "lec": "M3 同步与互斥", "sec": "m3", "kind": "PTA 编程 · 同步", "title": "M3 实战编程：信号量队列与依赖同步", "desc": "掌握非忙等信号量的阻塞/唤醒队列操作以及前驱依赖填空。" }
+    {
+      "id": "sg-m1",
+      "lec": "进程调度",
+      "sec": "sched",
+      "kind": "调度编程",
+      "title": "Lab 2 调度与 Round Robin",
+      "desc": "写完代码点「保存代码」（或 Ctrl/Cmd+S），然后在对话里告诉我，我会读 progress.json 并用本机 gcc 跑全套边界测试。"
+    },
+    {
+      "id": "sg-m2",
+      "lec": "Sv39 页表与虚拟内存",
+      "sec": "vm",
+      "kind": "页表编程",
+      "title": "Sv39 页表查询与建立映射",
+      "desc": "先手算验证位运算，再在代码框补全核心函数，保存后通知我用 gcc 验证。"
+    },
+    {
+      "id": "sg-m3",
+      "lec": "同步与互斥",
+      "sec": "sync",
+      "kind": "同步编程",
+      "title": "信号量队列与依赖同步",
+      "desc": "掌握非忙等信号量的阻塞/唤醒队列操作以及前驱依赖填空。"
+    }
   ],
   "items": [
     {
@@ -40,7 +61,9 @@
         {
           "ask": "先手算核对：对 P1(0,9), P2(2,3), P3(4,5), P4(6,3)，<code>quantum = 2</code>，当 <code>new_first = false</code>（旧进程先回队）时，P1 的完成时刻 <code>finish[0]</code> 是多少？",
           "pts": 2,
-          "accept": ["19"],
+          "accept": [
+            "19"
+          ],
           "sol": "19。t=2 时 P1 先回队成 [P1, P2]，P1 连跑 0~2 和 2~4，最终四个进程完成时刻依次为 19, 11, 20, 18。"
         },
         {
@@ -49,7 +72,7 @@
           "code": true,
           "lang": "c",
           "rows": 18,
-          "starter": "void round_robin(int n, const int arrival[], const int burst[],\n                 int quantum, bool new_first, int finish[]) {\n    int rem[1024], ready[1024];\n    for (int i = 0; i &lt; n; ++i) rem[i] = burst[i];\n    int head = 0, tail = 0, pending = 0, now = 0;\n    // TODO: 补全主循环（处理队空跳时、出队运行、中途/同刻入队、未完回队或记录 finish）\n\n}\n",
+          "starter": "void round_robin(int n, const int arrival[], const int burst[],\n                 int quantum, bool new_first, int finish[]) {\n    int rem[1024], ready[1024];\n    for (int i = 0; i < n; ++i) rem[i] = burst[i];\n    int head = 0, tail = 0, pending = 0, now = 0;\n    // TODO: 补全主循环（处理队空跳时、出队运行、中途/同刻入队、未完回队或记录 finish）\n\n}\n",
           "sol": "<pre class='code'>void round_robin(int n, const int arrival[], const int burst[],\n                 int quantum, bool new_first, int finish[]) {\n    int rem[1024], ready[1024];\n    for (int i = 0; i &lt; n; ++i) rem[i] = burst[i];\n    int head = 0, tail = 0, pending = 0, now = 0;\n    while (pending &lt; n || head &lt; tail) {\n        if (head == tail &amp;&amp; now &lt; arrival[pending])\n            now = arrival[pending];\n        while (pending &lt; n &amp;&amp; arrival[pending] &lt;= now)\n            ready[tail++ % 1024] = pending++;\n        int pid = ready[head++ % 1024];\n        int run = rem[pid] &lt; quantum ? rem[pid] : quantum;\n        now += run;\n        rem[pid] -= run;\n        while (pending &lt; n &amp;&amp; (arrival[pending] &lt; now ||\n               (new_first &amp;&amp; arrival[pending] == now)))\n            ready[tail++ % 1024] = pending++;\n        if (rem[pid] &gt; 0)\n            ready[tail++ % 1024] = pid;\n        else\n            finish[pid] = now;\n    }\n}</pre>"
         }
       ]
@@ -63,7 +86,10 @@
         {
           "ask": "热身手算：若 <code>root = 0x1000</code>、<code>va = 0x80000abc</code>，Level 2 应查询的 PTE 物理地址是多少？（填十六进制）",
           "pts": 2,
-          "accept": ["0x1010", "1010"],
+          "accept": [
+            "0x1010",
+            "1010"
+          ],
           "sol": "0x1010。VPN[2] = (0x80000abc >> 30) & 0x1ff = 2，地址 = 0x1000 + 8 * 2 = 0x1010。"
         },
         {
@@ -95,9 +121,34 @@
       ]
     },
     {
+      "k": "sg-m2",
+      "id": "sa-m2-replace",
+      "stem": "<b>PTA 编程题 5（页面置换：LRU 与 Clock）：</b>给定 <code>frames</code> 个初始空物理帧与长度为 <code>n</code> 的页面访问串 <code>ref[]</code>，实现 <code>sim_clock(int frames, const int ref[], int n)</code> 返回总缺页次数。约定：从第 0 帧顺序装入，命中和装入都置 <code>use = 1</code>，命中<strong>不移动</strong>指针 <code>hand</code>，替换时遇 <code>1</code> 清零并前移指针，装入后指针前移一步。",
+      "note": "Clock 最常见的两个错误：命中时误把 hand 加一；装入新页后忘了把 hand 前进一步。",
+      "steps": [
+        {
+          "ask": "先手算核对：3 个初始空帧，访问串 <code>1, 2, 3, 1, 4, 2</code>，使用 Clock（Second Chance）算法一共发生几次缺页？（填整数）",
+          "pts": 2,
+          "accept": [
+            "4"
+          ],
+          "sol": "4 次。前 3 步缺页装入 [1, 2, 3]（use 全 1，hand = 0）；第 4 步访问 1 命中（hand 仍为 0）；第 5 步访问 4 缺页，顺时针将 0、1、2 号帧 use 清零后在 0 号帧替换页 1，帧变为 [4, 2, 3]（hand = 1）；第 6 步访问 2 命中，共 4 次缺页。"
+        },
+        {
+          "ask": "补全 <code>sim_clock</code> 函数（约 12~15 行）。",
+          "pts": 8,
+          "code": true,
+          "lang": "c",
+          "rows": 16,
+          "starter": "int sim_clock(int frames, const int ref[], int n) {\n    int page[64], use[64], hand = 0, faults = 0;\n    for (int i = 0; i < frames; ++i) { page[i] = -1; use[i] = 0; }\n    // TODO: 遍历 ref[0..n-1]，命中只置 use=1；缺页按 Clock 指针扫描替换\n\n    return faults;\n}\n",
+          "sol": "<pre class='code'>int sim_clock(int frames, const int ref[], int n) {\n    int page[64], use[64], hand = 0, faults = 0;\n    for (int i = 0; i &lt; frames; ++i) { page[i] = -1; use[i] = 0; }\n    for (int t = 0; t &lt; n; ++t) {\n        int hit = -1;\n        for (int i = 0; i &lt; frames; ++i)\n            if (page[i] == ref[t]) { hit = i; break; }\n        if (hit != -1) { use[hit] = 1; continue; }\n        faults++;\n        while (use[hand] == 1) {\n            use[hand] = 0;\n            hand = (hand + 1) % frames;\n        }\n        page[hand] = ref[t];\n        use[hand] = 1;\n        hand = (hand + 1) % frames;\n    }\n    return faults;\n}</pre>"
+        }
+      ]
+    },
+    {
       "k": "sg-m3",
       "id": "sa-m3-sem",
-      "stem": "<b>PTA 编程题 5（非忙等信号量实现）：</b>给定信号量结构体 <code>struct semaphore { int value; struct queue wait_q; };</code>，以及辅助函数 <code>q_push(&amp;q, p)</code>、<code>struct task *q_pop(&amp;q)</code>、<code>block_current(void)</code>（将当前进程置为 BLOCKED 并调度）和 <code>wakeup(struct task *p)</code>（将 p 置为 READY 并放入就绪队列）。请实现 <code>sem_wait</code> 与 <code>sem_signal</code>。",
+      "stem": "<b>PTA 编程题 6（非忙等信号量实现）：</b>给定信号量结构体 <code>struct semaphore { int value; struct queue wait_q; };</code>，以及辅助函数 <code>q_push(&amp;q, p)</code>、<code>struct task *q_pop(&amp;q)</code>、<code>block_current(void)</code>（将当前进程置为 BLOCKED 并调度）和 <code>wakeup(struct task *p)</code>（将 p 置为 READY 并放入就绪队列）。请实现 <code>sem_wait</code> 与 <code>sem_signal</code>。",
       "note": "严防两个符号错误：wait 判 < 0，signal 判 <= 0；先入等待队列再 block_current()。",
       "steps": [
         {
@@ -125,6 +176,40 @@
           "rows": 16,
           "starter": "void sem_wait(struct semaphore *s) {\n    // 可用：current, q_push(&s->wait_q, p), block_current()\n    // TODO\n\n}\n\nvoid sem_signal(struct semaphore *s) {\n    // 可用：q_pop(&s->wait_q), wakeup(p)\n    // TODO\n\n}\n",
           "sol": "<pre class='code'>void sem_wait(struct semaphore *s) {\n    s-&gt;value--;\n    if (s-&gt;value &lt; 0) {\n        q_push(&amp;s-&gt;wait_q, current);\n        block_current();\n    }\n}\n\nvoid sem_signal(struct semaphore *s) {\n    s-&gt;value++;\n    if (s-&gt;value &lt;= 0) {\n        struct task *p = q_pop(&amp;s-&gt;wait_q);\n        wakeup(p);\n    }\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m3",
+      "id": "sa-m3-classic",
+      "stem": "<b>PTA 编程题 7（经典同步模型：First Readers-Writers 读者优先）：</b>共享数据由全局整型 <code>int read_count = 0</code> 和两个信号量 <code>mutex</code>（初值 1）、<code>rw_mutex</code>（初值 1）保护，已提供 <code>wait(sem)</code>、<code>signal(sem)</code>、<code>read_data()</code>、<code>write_data()</code>。请补全 <code>reader()</code> 与 <code>writer()</code> 函数。",
+      "note": "核心两句：首位读者（read_count == 1）对 rw_mutex 上锁，末位读者（read_count == 0）对 rw_mutex 解锁；read_count 修改必须在 mutex 内。",
+      "steps": [
+        {
+          "ask": "先判断一个常见错误：如果在 <code>reader()</code> 中把 <code>read_data()</code> 也包在 <code>wait(mutex)</code> 和 <code>signal(mutex)</code> 里面，会发生什么？",
+          "pts": 2,
+          "opts": [
+            "多个读者无法并发读取，退化成读读也互斥",
+            "会发生死锁，连第一个读者都无法退出",
+            "写者会抢先进入与读者同时修改数据",
+            "没有任何性能或行为影响"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "不会死锁，第一个读者读完后仍会释放 mutex，但失去了读者并发能力。",
+            "2": "rw_mutex 仍由第一个读者锁住，写者进不来。",
+            "3": "把耗时的 read_data() 锁在 mutex 内会阻塞所有后续读者。"
+          },
+          "sol": "mutex 只保护 read_count 的短暂修改；把 read_data() 包进去会阻止其他读者并发读。"
+        },
+        {
+          "ask": "补全 <code>reader()</code> 与 <code>writer()</code> 的同步代码。",
+          "pts": 8,
+          "code": true,
+          "lang": "c",
+          "rows": 18,
+          "starter": "void reader(void) {\n    // 已知：int read_count; sem_t mutex, rw_mutex;\n    // TODO: 实现第一类读者优先（允许读者并发，读写互斥）\n\n}\n\nvoid writer(void) {\n    // TODO\n\n}\n",
+          "sol": "<pre class='code'>void reader(void) {\n    wait(&amp;mutex);\n    read_count++;\n    if (read_count == 1) wait(&amp;rw_mutex);\n    signal(&amp;mutex);\n\n    read_data();\n\n    wait(&amp;mutex);\n    read_count--;\n    if (read_count == 0) signal(&amp;rw_mutex);\n    signal(&amp;mutex);\n}\n\nvoid writer(void) {\n    wait(&amp;rw_mutex);\n    write_data();\n    signal(&amp;rw_mutex);\n}</pre>"
         }
       ]
     }

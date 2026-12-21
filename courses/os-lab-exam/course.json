@@ -1,35 +1,29 @@
 {
-  "title": "操作系统 · 上机考冲刺（12/26）",
+  "title": "操作系统上机考冲刺",
   "subject": "操作系统",
-  "subtitle": "PTA 纯 C 代码填空：进程调度 · Sv39 三级页表 · 同步与互斥",
+  "subtitle": "PTA 纯 C 编程：进程调度、Sv39 三级页表、同步与互斥",
   "examDate": "2026-12-26 10:00–12:00 · 紫金港机房",
-  "hubOrder": 1,
-  "lang": "zh",
   "storageKey": "zju-os-2026-lab-exam",
   "lectures": [
-    "M1 进程调度",
-    "M2 Sv39页表与虚存",
-    "M3 同步与互斥"
+    "进程调度",
+    "Sv39 页表与虚拟内存",
+    "同步与互斥"
   ],
-  "tfLabels": [
-    "正确 (True)",
-    "错误 (False)"
+  "chapters": [
+    { "slug": "exam-overview", "title": "上机考试概况" },
+    { "slug": "c-prep", "title": "C 位运算速查" },
+    { "slug": "sched", "title": "进程调度", "sec": "sched" },
+    { "slug": "vm", "title": "Sv39 页表与虚拟内存", "sec": "vm" },
+    { "slug": "sync", "title": "同步与互斥", "sec": "sync" },
+    { "slug": "traps", "title": "高频边界坑清单" }
   ],
-  "practiceIntro": "每个模块讲解结束后都直接附带本节练习与 PTA C 代码作答框；所有作答、代码提交与星标会自动同步到 progress.json。",
-  "shortIntro": "包含手算分步题和 PTA 风格 C 语言代码作答框。写完代码点「保存代码（同步给 AI 评测）」后，在对话里通知我，我会直接读取 progress.json 并用本机 gcc 跑全套边界测试。",
+  "tfLabels": ["正确 (True)", "错误 (False)"],
   "mock": {
     "sections": [
-      { "cat": "tf", "n": 4, "title": "边界判断题", "short": "判断" },
-      { "cat": "single", "n": 6, "title": "机制与排错单选", "short": "单选" },
-      { "cat": "fill", "n": 3, "title": "地址与调度手算填空", "short": "填空" }
+      { "cat": "tf", "n": 4 },
+      { "cat": "single", "n": 6 },
+      { "cat": "fill", "n": 3 }
     ],
-    "minutes": [
-      { "m": 25, "note": "推荐" },
-      { "m": 45, "note": "宽松" },
-      0
-    ],
-    "defaultMinutes": 25,
-    "note": "注：真实上机考为 PTA 纯 C 编程题，本模拟卷用于限时检验概念、位运算手算与边界判错速度；完整写代码请在「简答分步」标签页或各节末尾完成。"
-  },
-  "footer": "依据 2026-2027 秋冬浙大操作系统课堂记录、Lab 2 / Lab 3 实验代码与往年真题整理。第 1 期聚焦 12/26 上机考，考后可增量追加 1/15 理论期末考章节。"
+    "defaultMinutes": 25
+  }
 }
