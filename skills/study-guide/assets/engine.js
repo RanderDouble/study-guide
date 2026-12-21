@@ -12,7 +12,7 @@
     zh: {
       partNo: "做题", title: "练习和考试",
       intro: "练习题和模拟考试的题互不重复。作答记录自动保存在这个浏览器里，和每节末尾「本节练习」是同一份。",
-      tabPractice: "练习题", tabSA: "简答分步", tabMock: "模拟考试", tabBook: "错题本", tabBookN: "错题本（{n}）", tabsAria: "选择题库",
+      tabPractice: "练习题", tabSA: "简答分步", tabMock: "模拟考试", tabBook: "错题本", tabBookN: "错题本（{n}）", tabStar: "⭐ 星标", tabStarN: "⭐ 星标（{n}）", tabsAria: "选择题库",
       scope: "范围", scopeAll: "全部（{n} 题）", scopeLec: "{lec}（{n} 题）", loading: "加载中",
       hintPractice: "选完马上看对错和解释，还能接着点别的选项，看它错在哪。多选题选好后点提交，按部分给分；填空题不分大小写、忽略空格，数值按大小判对。得分按第一次作答算。",
       hintSA: "每道拆成几步：先在纸上写，再填结果点「核对」；也可以直接看答案，对照标准答案自己判。按步骤给分。",
@@ -20,8 +20,19 @@
       hintTimer: "<b>计时：</b>做之前选好限时，点「开始计时」，倒计时显示在上面的条里，时间到自动交卷。",
       hintFlag: "<b>标记：</b>拿不准的题点题卡右上角的「🚩 标记」，题号会列在下面的条里，点题号直接跳过去；交卷后成绩单会告诉你标记的题错了几道、没标记的题又错了几道。",
       hintBook: "自动收集三类题：练习题第一次没做对的、模拟考交卷后做错的、模拟考里标记过的。每道题上面写着它是怎么进来的、你当时答的是什么。在这里重做不会改动原来的首次得分；重做对了就记为「重做对了」，默认只显示还没重做对的。",
+      hintStar: "汇总你收藏的重点题目和知识点。点「💬 问 AI 讲透」可一键复制带上下文的提问词；通过本地服务打开时，星标和错题会自动实时写入 progress.json，直接让 AI 读取即可。",
       partSep: "、", partN: "{n} 道{name}",
-      export: "导出进度", exportHint: "把这段内容交给 Claude（复制粘贴，或下载成文件），它会读出你的薄弱点，再出针对性的新题。", exportCopy: "复制", exportCopied: "已复制", exportSave: "下载 JSON",
+      export: "导出进度", exportHint: "把这段 JSON 交给 AI（复制粘贴或下载成文件），它会读取你的错题、星标和薄弱点；若通过本地服务打开，页面已自动同步到 progress.json。", exportCopy: "复制", exportCopied: "已复制", exportSave: "下载 JSON",
+      star: "☆ 星标", starred: "⭐ 已星标", starTitle: "收藏这道题或知识点，方便集中复习和让 AI 重点讲解",
+      askAI: "💬 问 AI 讲透", askAICopied: "✓ 已复制，粘贴给 AI", askAITitle: "复制带上下文的提问词，直接粘贴给 AI 深入讲解",
+      starBar: "已星标 <b>{n}</b> 项（题目 {q} · 知识点 {tp}）",
+      starAll: "全部", starQ: "只看题目", starTopic: "只看知识点",
+      starEmpty: "还没有星标内容。在任意知识点标题或题目右上角点「☆ 星标」即可收藏到这里。",
+      starEmptyF: "这个分类下暂时没有星标内容。",
+      starTopicsHead: "⭐ 星标知识点", starQuestionsHead: "⭐ 星标题目", jumpTopic: "跳回原文 →",
+      syncOn: "● 已自动同步 progress.json", syncSaving: "● 正在同步…", syncErr: "⚠ 本地同步已断开（已存浏览器）",
+      hubBack: "← 返回全部科目",
+      codeSave: "保存代码（同步给 AI 评测）", codeSaved: "✓ 已保存并同步，可直接通知 AI 编译评测", codeDraft: "已自动暂存草稿", codeReset: "重置骨架", codePeek: "查看参考实现", codeAria: "第 {i} 步代码输入框", codeLang: "代码作答",
       firstScore: "首次得分 {s}", fillAria: "填写答案", submit: "提交",
       fillRight: "<b>对了。</b>", fillWrong: "<b>不对。参考答案：{a}。</b>", fillFirst: "（第一次写的是「{v}」）",
       fillHint: "没认出这个答案，这次不算。写成数字或算式就行，比如 0.5、-1/2、2^-20、ln5；几个数用逗号隔开，比如 (1, -0.5)。",
@@ -86,7 +97,7 @@
     en: {
       partNo: "Practice", title: "Practice and exams",
       intro: "Practice questions and mock exam questions never overlap. Your answers are saved in this browser and shared with the practice box at the end of each section.",
-      tabPractice: "Practice", tabSA: "Short answer", tabMock: "Mock exam", tabBook: "Mistakes", tabBookN: "Mistakes ({n})", tabsAria: "Choose a bank",
+      tabPractice: "Practice", tabSA: "Short answer", tabMock: "Mock exam", tabBook: "Mistakes", tabBookN: "Mistakes ({n})", tabStar: "⭐ Starred", tabStarN: "⭐ Starred ({n})", tabsAria: "Choose a bank",
       scope: "Scope", scopeAll: "All ({n})", scopeLec: "{lec} ({n})", loading: "Loading",
       hintPractice: "You see right or wrong and an explanation right away, and you can keep clicking other options to see why they are wrong. Multi-select questions need a Submit and earn partial credit; fill-ins ignore case and spaces, and numbers are compared by value. Scores count your first try.",
       hintSA: "Each question is split into steps. Work on paper, type the result and press Check, or reveal the model answer and mark yourself. Points are given per step.",
@@ -94,8 +105,19 @@
       hintTimer: "<b>Timer:</b> pick a limit and press Start. The countdown sits in the bar above and the paper is handed in when it reaches zero.",
       hintFlag: "<b>Flags:</b> press 🚩 Flag on any question you are unsure about. Flagged numbers are listed below the bar for quick jumps, and the report compares flagged and unflagged mistakes.",
       hintBook: "Collects practice questions you missed on the first try, mock questions you got wrong, and mock questions you flagged. Each card says how it got here and what you answered. Redoing a question here never changes its first-try score; once you get it right it is marked as mastered.",
+      hintStar: "Collects every question and topic you starred. Press 💬 Ask AI to copy a structured prompt, or open via the local server to auto-sync progress.json for your AI agent.",
       partSep: ", ", partN: "{n} {name}",
-      export: "Export progress", exportHint: "Give this to Claude (paste it or save it as a file). It reads your weak spots and writes new targeted questions.", exportCopy: "Copy", exportCopied: "Copied", exportSave: "Download JSON",
+      export: "Export progress", exportHint: "Give this JSON to your AI agent (paste it or save it as a file). When served locally, progress is auto-synced to progress.json.", exportCopy: "Copy", exportCopied: "Copied", exportSave: "Download JSON",
+      star: "☆ Star", starred: "⭐ Starred", starTitle: "Star this item to collect it for focused review and AI follow-up",
+      askAI: "💬 Ask AI", askAICopied: "✓ Copied for AI", askAITitle: "Copy a structured prompt with context to paste into your AI chat",
+      starBar: "<b>{n}</b> starred ({q} questions · {tp} topics)",
+      starAll: "All", starQ: "Questions", starTopic: "Topics",
+      starEmpty: "Nothing starred yet. Click ☆ Star on any topic heading or question card to save it here.",
+      starEmptyF: "No starred items in this view.",
+      starTopicsHead: "⭐ Starred topics", starQuestionsHead: "⭐ Starred questions", jumpTopic: "Go to topic →",
+      syncOn: "● Auto-syncing progress.json", syncSaving: "● Syncing…", syncErr: "⚠ Local sync offline (saved in browser)",
+      hubBack: "← All courses",
+      codeSave: "Save code (sync for AI check)", codeSaved: "✓ Saved & synced — ask AI to compile and grade", codeDraft: "Draft auto-saved", codeReset: "Reset starter", codePeek: "Show model solution", codeAria: "Code editor for step {i}", codeLang: "Code",
       firstScore: "First try {s}", fillAria: "Your answer", submit: "Submit",
       fillRight: "<b>Correct.</b>", fillWrong: "<b>Not quite. Answer: {a}.</b>", fillFirst: " (first try: “{v}”)",
       fillHint: "Could not read that answer, so it was not recorded. Type a number or an expression such as 0.5, -1/2, 2^-20 or ln5; separate several numbers with commas, e.g. (1, -0.5).",
@@ -237,8 +259,8 @@
   var MINUTES = (MCFG.minutes || [45, 0]).map(function (m) { return typeof m === "number" ? { m: m } : m; });
   var DEF_MIN = MCFG.defaultMinutes != null ? MCFG.defaultMinutes : MINUTES[0].m;
 
-  /* ================= storage: localStorage first, mirrored to the artifact db ================= */
-  function blankPractice() { return { v: 1, scope: "all", ans: {}, sa: {}, redo: {}, updatedAt: "" }; }
+  /* ================= storage: localStorage first, mirrored to local serve.py (progress.json) and artifact db ================= */
+  function blankPractice() { return { v: 1, scope: "all", ans: {}, sa: {}, redo: {}, stars: {}, topicStars: {}, updatedAt: "" }; }
   function blankMock() { return { v: 1, paper: [], draft: {}, flags: {}, seen: {}, pcount: 0, submitted: false, result: null, history: [], timer: { limit: DEF_MIN, startedAt: "" }, updatedAt: "" }; }
   function fix(key, raw) {
     var st = key === "practice" ? blankPractice() : blankMock();
@@ -247,7 +269,7 @@
       st.paper = (st.paper || []).filter(function (id) { return BANKS.mock.imap[id]; });
       st.draft = st.draft || {}; st.history = st.history || []; st.flags = st.flags || {}; st.seen = st.seen || {}; st.pcount = st.pcount || 0;
       if (!st.timer || typeof st.timer !== "object") st.timer = { limit: DEF_MIN, startedAt: "" };
-    } else { st.ans = st.ans || {}; st.sa = st.sa || {}; st.redo = st.redo || {}; }
+    } else { st.ans = st.ans || {}; st.sa = st.sa || {}; st.redo = st.redo || {}; st.stars = st.stars || {}; st.topicStars = st.topicStars || {}; }
     return st;
   }
   function lsGet(k) { try { return localStorage.getItem(KEY + ":" + k); } catch (e) { return null; } }
@@ -271,16 +293,103 @@
       });
     }, key === "report" ? 2500 : 900);
   }
+
+  /* 本地 serve.py 自动同步到 progress.json；file:// 离线打开时不触发任何网络请求 */
+  var CAN_LOCAL_SYNC = typeof location !== "undefined" && (location.protocol === "http:" || location.protocol === "https:") && typeof window.fetch === "function";
+  var localSyncOn = false, localSyncTimer = null, localSyncBusy = false, localSyncAgain = false;
+  function setSyncBadge(mode) {
+    var host = document.getElementById("sync-host"); if (!host) return;
+    host.innerHTML = "";
+    if (!mode) return;
+    var b = el("span", "sync-badge" + (mode === "on" ? " on" : (mode === "err" ? " err" : "")),
+      mode === "on" ? t("syncOn") : (mode === "saving" ? t("syncSaving") : t("syncErr")));
+    host.appendChild(b);
+  }
+  function attachHubBack(url) {
+    if (!url || document.querySelector(".hub-nav")) return;
+    var toc = document.querySelector(".toc");
+    if (!toc) return;
+    var nav = el("div", "hub-nav");
+    var a = el("a", "hub-back", t("hubBack"));
+    a.href = url;
+    nav.appendChild(a);
+    toc.insertBefore(nav, toc.firstChild);
+    /* 在多科目模式下加载快捷切换下拉框，保持原生侧栏样式 */
+    fetch(url + "api/courses", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !Array.isArray(d.courses) || d.courses.length <= 1) return;
+        var sel = document.createElement("select");
+        sel.className = "hub-select";
+        sel.setAttribute("aria-label", ZH ? "切换科目或专题" : "Switch course");
+        d.courses.filter(function (c) { return c.built; }).forEach(function (c) {
+          var o = document.createElement("option");
+          o.value = c.url;
+          o.textContent = (c.subject ? c.subject + " · " : "") + c.title;
+          if (location.pathname.indexOf(c.url) === 0) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener("change", function () { if (sel.value) location.href = sel.value; });
+        nav.appendChild(sel);
+      })
+      .catch(function () {});
+  }
+  function pushLocalSync() {
+    if (!localSyncOn) return;
+    clearTimeout(localSyncTimer);
+    localSyncTimer = setTimeout(function () {
+      if (localSyncBusy) { localSyncAgain = true; return; }
+      localSyncBusy = true;
+      setSyncBadge("saving");
+      var body = JSON.stringify({ report: buildReport(), state: { practice: STATE.practice, mock: STATE.mock } });
+      fetch("api/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: body })
+        .then(function (res) { if (!res.ok) throw new Error(res.status); setSyncBadge("on"); })
+        .catch(function () { setSyncBadge("err"); })
+        .then(function () { localSyncBusy = false; if (localSyncAgain) { localSyncAgain = false; pushLocalSync(); } });
+    }, 500);
+  }
+  function initLocalSync() {
+    if (!CAN_LOCAL_SYNC) return;
+    fetch("api/progress", { cache: "no-store" })
+      .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+      .then(function (d) {
+        if (!d || typeof d !== "object" || d.error) return;
+        localSyncOn = true;
+        setSyncBadge("on");
+        if (d.hub && d.hubUrl) attachHubBack(d.hubUrl);
+        var dirty = false;
+        if (d.exists && d.state) {
+          ["practice", "mock"].forEach(function (key) {
+            var local = STATE[key];
+            var remote = fix(key, d.state[key]);
+            if (!hasData(key, local) || (remote.updatedAt && remote.updatedAt > (local.updatedAt || ""))) {
+              if (hasData(key, remote)) { STATE[key] = remote; writeLocal(key, remote); render(key); }
+            } else if (hasData(key, local) && JSON.stringify(remote) !== JSON.stringify(local)) {
+              dirty = true;
+            }
+          });
+          syncTopicStarUI();
+          renderStars();
+        } else if (hasData("practice", STATE.practice) || hasData("mock", STATE.mock)) {
+          dirty = true;
+        }
+        if (dirty) pushLocalSync();
+      })
+      .catch(function () { localSyncOn = false; });
+  }
+
   var STATE = {};
   function save(key) {
     var st = STATE[key];
     st.updatedAt = new Date().toISOString();
     writeLocal(key, st);
     pushDb(key); pushDb("report");
+    pushLocalSync();
   }
   function hasData(key, st) {
     if (!st) return false;
-    if (key === "practice") return Object.keys(st.ans || {}).length > 0 || Object.keys(st.sa || {}).length > 0;
+    if (key === "practice") return Object.keys(st.ans || {}).length > 0 || Object.keys(st.sa || {}).length > 0 ||
+      Object.keys(st.stars || {}).length > 0 || Object.keys(st.topicStars || {}).length > 0;
     return (st.paper || []).length > 0 || (st.history || []).length > 0;
   }
   function syncFromDb(key) {
@@ -483,6 +592,142 @@
     return "";
   }
   function metaLine(q, badge) { return [q.lec, q.src].filter(Boolean).join(" · ") + typeTag(q) + (badge || ""); }
+
+  /* ================= 星标 & 一键「问 AI 讲透」 ================= */
+  function copyText(text, btn) {
+    function ok() {
+      if (!btn) return;
+      var orig = btn.dataset.origLabel || btn.textContent;
+      btn.dataset.origLabel = orig;
+      btn.textContent = t("askAICopied");
+      btn.classList.add("copied");
+      clearTimeout(btn._cpTimer);
+      btn._cpTimer = setTimeout(function () { btn.textContent = orig; btn.classList.remove("copied"); }, 1800);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var copied = false;
+      try { copied = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (copied) ok();
+      else window.prompt(ZH ? "复制以下内容粘贴给 AI：" : "Copy and paste to your AI:", text);
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(ok, fallback);
+    } else {
+      fallback();
+    }
+  }
+  function isStarred(id) { return !!(STATE.practice && STATE.practice.stars && STATE.practice.stars[id]); }
+  function toggleStar(id, kind, obj) {
+    var st = STATE.practice; st.stars = st.stars || {};
+    if (st.stars[id]) delete st.stars[id]; else st.stars[id] = 1;
+    save("practice");
+    if (kind === "q" && obj) refreshQ(obj);
+    else if (kind === "sa" && obj) refreshSA(obj);
+    else if (kind === "mock" && obj) {
+      var old = document.getElementById("q-m-" + obj.id);
+      if (old) { var num = STATE.mock.paper.indexOf(obj.id) + 1; var n = mockCard(obj, num); old.replaceWith(n); renderTex(n); }
+    }
+    renderStars();
+  }
+  function starBtn(id, kind, obj) {
+    var on = isStarred(id);
+    var b = button("starbtn" + (on ? " on" : ""), on ? t("starred") : t("star"));
+    b.title = t("starTitle");
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.addEventListener("click", function () { toggleStar(id, kind, obj); });
+    return b;
+  }
+  function askBtn(makePrompt) {
+    var b = button("askbtn", t("askAI"));
+    b.title = t("askAITitle");
+    b.addEventListener("click", function () { copyText(makePrompt(), b); });
+    return b;
+  }
+  function buildQuestionPrompt(q, opts) {
+    opts = opts || {};
+    var lines = [];
+    lines.push((ZH ? "【问 AI 讲透 · 题目】" : "[Ask AI · Question]") + " " + (CFG.title || ""));
+    lines.push((ZH ? "题目 ID：" : "ID: ") + q.id + (q.lec ? " | " + q.lec : "") + (q.src ? " | " + q.src : ""));
+    lines.push((ZH ? "题干：" : "Question: ") + plain(q.stem));
+    if (q.opts && q.opts.length) {
+      lines.push(ZH ? "选项：" : "Options:");
+      displayOrder(q).forEach(function (idx, pos) {
+        lines.push("  " + L[pos] + ". " + plain(q.opts[idx].t));
+      });
+    }
+    var reveal = opts.reveal !== false;
+    if (opts.userAnswer != null && opts.userAnswer !== "") {
+      lines.push((ZH ? "我的作答：" : "My answer: ") + plain(opts.userAnswer));
+    }
+    if (reveal) {
+      var ansTxt = q.type === "card" ? plain(q.answer)
+        : (q.type === "fill" ? plain(refAnswer(q)) : plain(pickText(q, q.ans)));
+      lines.push((ZH ? "参考答案：" : "Reference answer: ") + ansTxt);
+      if (q.why) lines.push((ZH ? "页面原解析：" : "Existing explanation: ") + plain(q.why));
+    } else {
+      lines.push(ZH ? "状态：模拟考作答中（先不要直接剧透答案，请先提示切入思路）。" : "Status: in mock exam (hint first without spoiling the answer).");
+    }
+    lines.push(ZH
+      ? "诉求：请结合底层原理把这道题彻底讲透，说明关键判断依据和干扰项的常见陷阱，必要时用直白类比或图解帮我彻底理解。"
+      : "Request: Explain the underlying concept thoroughly, why each distractor is wrong, and give a clear analogy or visual breakdown.");
+    return lines.join("\n");
+  }
+  function buildSAPrompt(s) {
+    var r = saRec(s), lines = [];
+    lines.push((ZH ? "【问 AI 讲透 · 分步简答】" : "[Ask AI · Short Answer]") + " " + (CFG.title || ""));
+    lines.push((ZH ? "题目 ID：" : "ID: ") + s.id + (s.lec ? " | " + s.lec : "") + (s.kind ? " | " + s.kind : ""));
+    lines.push((ZH ? "题干：" : "Problem: ") + plain(s.stem));
+    s.steps.forEach(function (p, i) {
+      var rec = r[i] || {}, ok = stepOk(p, rec);
+      var stStr = ok === true ? (ZH ? "（已做对）" : " (right)") : (ok === false ? (ZH ? "（做错了）" : " (missed)") : (rec.saved ? (ZH ? "（已提交代码待评测）" : " (code saved)") : (ZH ? "（未完成）" : " (unanswered)")));
+      lines.push((ZH ? "第 " + (i + 1) + " 步" : "Step " + (i + 1)) + stStr + "：" + plain(p.ask));
+      if (p.code && rec.code) {
+        var lang = typeof p.lang === "string" ? p.lang : "";
+        lines.push((ZH ? "  我写的代码：" : "  My code:") + "\n```" + lang + "\n" + rec.code + "\n```");
+      }
+      if (rec.shown && p.sol) lines.push("  " + (ZH ? "参考步骤：" : "Model step: ") + plain(p.sol));
+    });
+    lines.push(ZH
+      ? "诉求：请把这道大题的完整解题思路和每一步的关键推导讲透，特别是我做错或卡住的步骤，帮我总结可复用的解题套路。"
+      : "Request: Walk me through the full reasoning step by step, focusing on missed or stuck steps.");
+    return lines.join("\n");
+  }
+  function topicInfo(tp) {
+    var sec = tp.closest ? tp.closest("section[id]") : null;
+    var h2 = sec ? sec.querySelector("h2") : null;
+    var h3 = tp.querySelector("h3");
+    var src = tp.querySelector(".src");
+    var lead = tp.querySelector(".lead");
+    return {
+      id: tp.id,
+      secId: sec ? sec.id : "",
+      lec: sec ? (sec.getAttribute("data-toc") || (h2 ? plain(h2.textContent) : sec.id)) : "",
+      title: h3 ? plain(h3.textContent) : tp.id,
+      src: src ? plain(src.textContent) : "",
+      lead: lead ? plain(lead.innerHTML.replace(/<\/b>\s*/i, "</b> · ")) : ""
+    };
+  }
+  function buildTopicPrompt(tp) {
+    var info = topicInfo(tp);
+    var bodyTxt = plain(tp.innerHTML).slice(0, 1200);
+    var lines = [
+      (ZH ? "【问 AI 讲透 · 知识点】" : "[Ask AI · Topic]") + " " + (CFG.title || ""),
+      (ZH ? "章节：" : "Section: ") + info.lec + (info.src ? " | " + info.src : ""),
+      (ZH ? "知识点：" : "Topic: ") + info.title,
+      info.lead ? ((ZH ? "核心概括：" : "Summary: ") + info.lead) : "",
+      (ZH ? "页面内容摘录：" : "Excerpt: ") + bodyTxt,
+      ZH
+        ? "诉求：请把这个知识点从底层原理给我彻底讲透——它解决什么问题、核心机制怎么运转、和相近概念怎么区分、考试最容易怎么挖坑，最好配一个直白例子或结构图；讲完后再出 1~2 道小问题考考我。"
+        : "Request: Explain this topic thoroughly from first principles—motivation, mechanism, common exam traps, and an intuitive example/diagram—then quiz me with 1–2 quick checks."
+    ].filter(Boolean);
+    return lines.join("\n");
+  }
   /* options are divs, not buttons, so their text can be selected with the mouse;
      a drag that ends with text selected does not count as choosing the option */
   function selecting() { var sl = window.getSelection ? window.getSelection() : null; return !!(sl && !sl.isCollapsed && String(sl).trim()); }
@@ -526,21 +771,33 @@
   function notCard(q) { return q.type !== "card"; }
   function groupBox(title, desc) { return el("div", "qgroup", "<h3>" + title + "</h3>" + (desc ? '<p class="qdesc">' + desc + "</p>" : "")); }
 
-  /* where: "p" practice center, "s" section box, "b" mistake notebook */
+  /* where: "p" practice center, "s" section box, "b" mistake notebook, "star" starred view */
   function practiceCard(q, num, where) {
     where = where || "p";
     var st = STATE.practice;
-    /* the notebook redoes a question under its own record, so first-try scores stay as they were */
-    var store = where === "b" ? (st.redo = st.redo || {}) : st.ans;
+    /* the notebook and mock-in-star view redo under redo so first-try scores stay intact */
+    var useRedo = where === "b" || (where === "star" && !!BANKS.mock.imap[q.id]);
+    var store = useRedo ? (st.redo = st.redo || {}) : st.ans;
     var c = el("div", "q"); c.id = "q-" + where + "-" + q.id; c.setAttribute("data-num", num);
+    if (isStarred(q.id)) c.classList.add("starred");
     var fs = q.type === "card" ? null : firstScore(q, store[q.id]);
-    c.appendChild(el("p", "qmeta", metaLine(q, fs != null ? scoreBadge(fs, t("firstScore", { s: fmt(fs) })) : "")));
+    var meta = el("p", "qmeta", span("qmetatxt", metaLine(q, fs != null ? scoreBadge(fs, t("firstScore", { s: fmt(fs) })) : "")));
+    var qacts = el("span", "qacts");
+    qacts.appendChild(starBtn(q.id, "q", q));
+    qacts.appendChild(askBtn(function () {
+      var r = store[q.id];
+      var answered = q.type === "card" ? !!(r && r.seen) : (r && r.first != null);
+      var ua = !answered ? null : (q.type === "fill" ? r.last : (q.type === "multi" ? pickText(q, r.sel || r.first) : pickText(q, r.first)));
+      return buildQuestionPrompt(q, { reveal: true, userAnswer: ua });
+    }));
+    meta.appendChild(qacts);
+    c.appendChild(meta);
     c.appendChild(el("div", "qstem", num + ". " + q.stem));
     function commit() { save("practice"); refreshQ(q); }
     /* a slip of the finger: wipe this question's record so the next answer counts as the first; outside the
        notebook its notebook redo goes too, or a later miss would show up as already mastered */
     function undoBtn() {
-      var w = confirmBtn(t("undo"), t("undoArmed"), function () { delete store[q.id]; if (where !== "b") delete st.redo[q.id]; commit(); }, "reset undo", "reset undo armed");
+      var w = confirmBtn(t("undo"), t("undoArmed"), function () { delete store[q.id]; if (!useRedo) delete st.redo[q.id]; commit(); }, "reset undo", "reset undo armed");
       w.firstChild.title = t("undoTitle");
       return w;
     }
@@ -669,8 +926,8 @@
     });
   }
   function refreshQ(q) {
-    swapCards("q-", q.id, ["p", "s", "b"], function (num, w) { return w === "b" ? bookCard(q, num) : practiceCard(q, num, w); });
-    updatePracticeBar(); updateSecHead(q.sec); updateBookBar();
+    swapCards("q-", q.id, ["p", "s", "b", "star"], function (num, w) { return w === "b" ? bookCard(q, num) : practiceCard(q, num, w); });
+    updatePracticeBar(); updateSecHead(q.sec); updateBookBar(); updateStarBar();
   }
 
   function zeroByLec() { var out = {}; LECS.forEach(function (u) { out[u] = { s: 0, m: 0 }; }); return out; }
@@ -728,7 +985,7 @@
 
   /* ================= short answer, step by step ================= */
   function saRec(s) { return (STATE.practice.sa || {})[s.id] || {}; }
-  function saStarted(s) { var r = saRec(s); return Object.keys(r).some(function (k) { return r[k] && (r[k].shown || r[k].tries); }); }
+  function saStarted(s) { var r = saRec(s); return Object.keys(r).some(function (k) { return r[k] && (r[k].shown || r[k].tries || r[k].saved); }); }
   /* a step answered by typing and judged by the checker, not marked by the student */
   function typedStep(p, rec) { return p.accept && rec.v != null && !rec.self; }
   /* a typed step is re-judged with the current checker, so older records benefit from looser matching too */
@@ -757,14 +1014,20 @@
     save("practice"); refreshSA(s);
   }
   function refreshSA(s) {
-    swapCards("sa-", s.id, ["p", "s"], function (num, w) { return saCard(s, num, w); });
-    updateSABar(); updateSecHead(s.sec);
+    swapCards("sa-", s.id, ["p", "s", "star"], function (num, w) { return saCard(s, num, w); });
+    updateSABar(); updateSecHead(s.sec); updateStarBar();
   }
   function saCard(s, num, where) {
     var r = saRec(s), sc = saScore(s), started = saStarted(s);
     var c = el("div", "q sa"); c.id = "sa-" + where + "-" + s.id; c.setAttribute("data-num", num);
+    if (isStarred(s.id)) c.classList.add("starred");
     var badge = started ? scoreBadge(sc.s / sc.m, t("saBadge", { s: sc.s, m: sc.m }) + (sc.f > sc.s ? t("saFixed", { f: sc.f }) : "")) : "";
-    c.appendChild(el("p", "qmeta", [s.lec, s.kind].filter(Boolean).join(" · ") + span("qtype fill", t("tSA")) + (s.opt ? span("qtype", t("optional")) : "") + badge));
+    var meta = el("p", "qmeta", span("qmetatxt", [s.lec, s.kind].filter(Boolean).join(" · ") + span("qtype fill", t("tSA")) + (s.opt ? span("qtype", t("optional")) : "") + badge));
+    var qacts = el("span", "qacts");
+    qacts.appendChild(starBtn(s.id, "sa", s));
+    qacts.appendChild(askBtn(function () { return buildSAPrompt(s); }));
+    meta.appendChild(qacts);
+    c.appendChild(meta);
     if (s.opt) c.appendChild(el("div", "why", t("optNote") + s.opt));
     c.appendChild(el("div", "qstem", num + ". " + s.stem));
     s.steps.forEach(function (p, i) {
@@ -818,6 +1081,61 @@
           fr.appendChild(chk); fr.appendChild(peek);
           box.appendChild(fr); box.appendChild(msg);
         }
+      } else if (p.code) {
+        var cbox = el("div", "code-box");
+        var ta = document.createElement("textarea");
+        ta.id = inId; ta.className = "code-input"; ta.rows = p.rows || 10;
+        ta.spellcheck = false;
+        ta.setAttribute("aria-label", t("codeAria", { i: i + 1 }));
+        ta.value = rec.code != null ? rec.code : (p.starter || "");
+        var status = el("span", "code-status", rec.saved ? t("codeSaved") : "");
+        var draftTimer = null;
+        /* 支持在代码框内按 Tab 插入 4 个空格，不跳焦 */
+        ta.addEventListener("keydown", function (e) {
+          if (e.key === "Tab") {
+            e.preventDefault();
+            var st0 = ta.selectionStart, ed0 = ta.selectionEnd;
+            ta.value = ta.value.slice(0, st0) + "    " + ta.value.slice(ed0);
+            ta.selectionStart = ta.selectionEnd = st0 + 4;
+          }
+        });
+        function saveCode(explicit) {
+          var st = STATE.practice; st.sa = st.sa || {};
+          var rr = st.sa[s.id] = st.sa[s.id] || {}, cur = rr[i] || {};
+          cur.code = ta.value;
+          cur.saved = true;
+          cur.savedAt = new Date().toISOString();
+          rr[i] = cur;
+          save("practice");
+          status.textContent = explicit ? t("codeSaved") : t("codeDraft");
+          status.className = "code-status" + (explicit ? " ok" : "");
+          updateSABar(); updateSecHead(s.sec);
+        }
+        ta.addEventListener("input", function () {
+          clearTimeout(draftTimer);
+          draftTimer = setTimeout(function () { saveCode(false); }, 600);
+        });
+        var actRow = el("div", "qfoot code-acts");
+        var saveBtn = button("btn", t("codeSave"));
+        saveBtn.addEventListener("click", function () { clearTimeout(draftTimer); saveCode(true); });
+        actRow.appendChild(saveBtn);
+        if (p.starter != null) {
+          var rstBtn = button("btn ghost", t("codeReset"));
+          rstBtn.addEventListener("click", function () { ta.value = p.starter; saveCode(false); });
+          actRow.appendChild(rstBtn);
+        }
+        if (!rec.shown) {
+          var pkC = button("btn ghost", t("codePeek"));
+          pkC.addEventListener("click", function () {
+            clearTimeout(draftTimer);
+            setStep(s, i, { code: ta.value, saved: true, savedAt: new Date().toISOString(), shown: true, self: true });
+          });
+          actRow.appendChild(pkC);
+        }
+        actRow.appendChild(status);
+        cbox.appendChild(ta);
+        cbox.appendChild(actRow);
+        box.appendChild(cbox);
       } else if (!rec.shown) {
         var pk = button("btn ghost", t("selfPeek"));
         pk.addEventListener("click", function () { setStep(s, i, { shown: true, self: true }); });
@@ -1107,7 +1425,9 @@
     if (locked) { var es = scoreOf(q, st.draft[q.id]); badge = scoreBadge(es, t("score", { s: fmt(es) })); }
     var flagged = !!(st.flags && st.flags[q.id]);
     if (flagged) c.classList.add("flagged");
+    if (isStarred(q.id)) c.classList.add("starred");
     var meta = el("p", "qmeta", span("qmetatxt", q.lec + typeTag(q) + badge));
+    var qacts = el("span", "qacts");
     var fb = button("flagbtn" + (flagged ? " on" : ""), flagged ? t("flagged") : t("flag"));
     fb.title = t("flagTitle");
     fb.setAttribute("aria-pressed", flagged ? "true" : "false");
@@ -1116,7 +1436,13 @@
       if (st.flags[q.id]) delete st.flags[q.id]; else st.flags[q.id] = 1;
       commit();
     });
-    meta.appendChild(fb);
+    qacts.appendChild(fb);
+    qacts.appendChild(starBtn(q.id, "mock", q));
+    qacts.appendChild(askBtn(function () {
+      var ua = answeredDraft(st.draft[q.id]) ? (q.type === "fill" ? st.draft[q.id] : pickText(q, st.draft[q.id])) : null;
+      return buildQuestionPrompt(q, { reveal: locked, userAnswer: ua });
+    }));
+    meta.appendChild(qacts);
     c.appendChild(meta);
     c.appendChild(el("div", "qstem", num + ". " + q.stem));
     function commit() { save("mock"); var n = mockCard(q, num); c.replaceWith(n); updateMockBar(); renderTex(n); }
@@ -1381,9 +1707,123 @@
     var w = document.querySelector("#bar-mock .clockwrap"); if (w) w.innerHTML = clockText(c);
   }, 1000);
 
-  function render(key) { if (key === "practice") { renderPractice(); renderSA(); renderSecBoxes(); } else renderMock(); renderBook(); }
+  /* ================= 星标视图（收藏题目 + 收藏知识点） ================= */
+  var STAR_FILTER = "all";
+  function starredQuestions() {
+    var stars = (STATE.practice && STATE.practice.stars) || {}, out = [];
+    BANKS.practice.items.forEach(function (q) { if (stars[q.id]) out.push({ kind: "q", bank: "practice", item: q }); });
+    SA.forEach(function (s) { if (stars[s.id]) out.push({ kind: "sa", bank: "short", item: s }); });
+    BANKS.mock.items.forEach(function (q) { if (stars[q.id]) out.push({ kind: "q", bank: "mock", item: q }); });
+    return out;
+  }
+  function starredTopics() {
+    var ts = (STATE.practice && STATE.practice.topicStars) || {};
+    return Object.keys(ts).map(function (id) { return ts[id]; }).filter(Boolean);
+  }
+  function updateStarBar() {
+    var qs = starredQuestions(), tps = starredTopics(), total = qs.length + tps.length;
+    var tab = document.querySelector('[data-tab="star"]');
+    if (tab) tab.textContent = total ? t("tabStarN", { n: total }) : t("tabStar");
+    var bar = document.getElementById("bar-star"); if (!bar) return;
+    bar.querySelector(".score").innerHTML = t("starBar", { n: total, q: qs.length, tp: tps.length });
+  }
+  function renderStars() {
+    var root = document.getElementById("bank-star"), bar = document.getElementById("bar-star");
+    updateStarBar();
+    if (!root || !bar) return;
+    var acts = bar.querySelector(".acts"); acts.innerHTML = "";
+    var seg = el("div", "seg");
+    [["all", t("starAll")], ["q", t("starQ")], ["topic", t("starTopic")]].forEach(function (x) {
+      var b = button("", x[1]); b.setAttribute("aria-pressed", STAR_FILTER === x[0] ? "true" : "false");
+      b.addEventListener("click", function () { STAR_FILTER = x[0]; renderStars(); });
+      seg.appendChild(b);
+    });
+    acts.appendChild(seg);
+    var qs = starredQuestions(), tps = starredTopics(), total = qs.length + tps.length;
+    root.innerHTML = "";
+    if (!total) { root.appendChild(el("p", "empty", t("starEmpty"))); return; }
+    var showT = STAR_FILTER === "all" || STAR_FILTER === "topic";
+    var showQ = STAR_FILTER === "all" || STAR_FILTER === "q";
+    var shown = 0;
+    if (showT && tps.length) {
+      var tg = groupBox(t("starTopicsHead"));
+      tps.forEach(function (tp) {
+        shown++;
+        var card = el("div", "star-topic");
+        var head = el("div", "star-topic-head");
+        head.appendChild(el("h4", "star-topic-title", '<a href="#' + esc(tp.id) + '">' + esc(tp.title) + "</a>"));
+        var ta = el("span", "qacts");
+        var jump = el("a", "reset", t("jumpTopic")); jump.href = "#" + tp.id;
+        var unstar = button("starbtn on", t("starred"));
+        unstar.addEventListener("click", function () {
+          delete STATE.practice.topicStars[tp.id];
+          save("practice"); syncTopicStarUI(); renderStars();
+        });
+        var ask = askBtn(function () {
+          var dom = document.getElementById(tp.id);
+          return dom ? buildTopicPrompt(dom) : (tp.title + "\n" + (tp.lead || ""));
+        });
+        ta.appendChild(jump); ta.appendChild(unstar); ta.appendChild(ask);
+        head.appendChild(ta);
+        card.appendChild(head);
+        if (tp.lec || tp.src) card.appendChild(el("p", "star-topic-meta", esc([tp.lec, tp.src].filter(Boolean).join(" · "))));
+        if (tp.lead) card.appendChild(el("p", "star-topic-lead", esc(tp.lead)));
+        tg.appendChild(card);
+      });
+      root.appendChild(tg);
+    }
+    if (showQ && qs.length) {
+      var qg = groupBox(t("starQuestionsHead"));
+      qs.forEach(function (entry, i) {
+        shown++;
+        if (entry.kind === "sa") qg.appendChild(saCard(entry.item, i + 1, "star"));
+        else qg.appendChild(practiceCard(entry.item, i + 1, "star"));
+      });
+      root.appendChild(qg);
+    }
+    if (!shown) root.appendChild(el("p", "empty", t("starEmptyF")));
+    renderTex(root);
+  }
+  function syncTopicStarUI() {
+    var ts = (STATE.practice && STATE.practice.topicStars) || {};
+    document.querySelectorAll("article.topic").forEach(function (tp) {
+      var on = !!ts[tp.id];
+      tp.classList.toggle("starred", on);
+      var b = tp.querySelector(".topic-acts .starbtn");
+      if (b) {
+        b.classList.toggle("on", on);
+        b.textContent = on ? t("starred") : t("star");
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+    });
+  }
+  function initTopics() {
+    var idx = 0;
+    document.querySelectorAll("article.topic").forEach(function (tp) {
+      idx++;
+      if (!tp.id) tp.id = "topic-" + idx;
+      var head = tp.querySelector(".topic-head") || tp.querySelector("h3");
+      if (!head || tp.querySelector(".topic-acts")) return;
+      var acts = el("span", "topic-acts");
+      var sb = button("starbtn", t("star"));
+      sb.title = t("starTitle");
+      sb.addEventListener("click", function () {
+        var st = STATE.practice; st.topicStars = st.topicStars || {};
+        if (st.topicStars[tp.id]) delete st.topicStars[tp.id];
+        else st.topicStars[tp.id] = topicInfo(tp);
+        save("practice"); syncTopicStarUI(); renderStars();
+      });
+      var ab = askBtn(function () { return buildTopicPrompt(tp); });
+      acts.appendChild(sb); acts.appendChild(ab);
+      if (head.classList && head.classList.contains("topic-head")) head.appendChild(acts);
+      else head.parentNode.insertBefore(acts, head.nextSibling);
+    });
+    syncTopicStarUI();
+  }
 
-  /* ================= progress report for Claude (export panel + db doc "progress/report") ================= */
+  function render(key) { if (key === "practice") { renderPractice(); renderSA(); renderSecBoxes(); } else renderMock(); renderBook(); renderStars(); }
+
+  /* ================= progress report for AI (progress.json + export panel + db doc) ================= */
   function buildReport() {
     var ps = STATE.practice, ms = STATE.mock, lec = {}, missed = [], sa = [];
     LECS.forEach(function (u) { lec[u] = { answered: 0, firstScore: 0, total: 0 }; });
@@ -1396,18 +1836,44 @@
       if (f < 0.999) missed.push({ id: q.id, lec: q.lec, group: (BANKS.practice.gmap[q.g] || {}).title || q.g, type: q.type, stem: plain(q.stem).slice(0, 240), firstAnswer: plain(pickText(q, r.first)), correct: plain(q.type === "fill" ? refAnswer(q) : pickText(q, q.ans)), redoneRight: mastered(q) });
     });
     LECS.forEach(function (u) { lec[u].firstScore = round2(lec[u].firstScore); });
+    var codeSubs = [];
     SA.forEach(function (s) {
+      var r = saRec(s);
+      s.steps.forEach(function (p, i) {
+        if (p.code && r[i] && r[i].code != null && r[i].saved) {
+          codeSubs.push({
+            id: s.id, step: i + 1, lec: s.lec, kind: s.kind, lang: p.lang || "",
+            ask: plain(p.ask).slice(0, 240), code: r[i].code, savedAt: r[i].savedAt || ""
+          });
+        }
+      });
       if (!saStarted(s)) return;
-      var k = saScore(s), r = saRec(s);
+      var k = saScore(s);
       sa.push({ id: s.id, lec: s.lec, kind: s.kind, firstScore: k.s, afterFixes: k.f, max: k.m, missedSteps: s.steps.map(function (p, i) { return stepFirst(p, r[i]) ? null : i + 1; }).filter(Boolean) });
     });
     var hist = ms.history || [], agg = {};
     hist.forEach(function (h) { Object.keys(h.units || {}).forEach(function (u) { agg[u] = agg[u] || { s: 0, m: 0 }; agg[u].s += h.units[u].s; agg[u].m += h.units[u].m; }); });
     var last = hist[hist.length - 1];
+    var starQs = starredQuestions().map(function (entry) {
+      var x = entry.item;
+      if (entry.kind === "sa") return { id: x.id, bank: "short", lec: x.lec, kind: x.kind, stem: plain(x.stem).slice(0, 240) };
+      var r = entry.bank === "practice" ? ps.ans[x.id] : ps.redo[x.id];
+      return {
+        id: x.id, bank: entry.bank, lec: x.lec, src: x.src || "", type: x.type,
+        stem: plain(x.stem).slice(0, 240),
+        answered: r && r.first != null ? plain(pickText(x, r.first)) : null,
+        correct: plain(x.type === "card" ? x.answer : (x.type === "fill" ? refAnswer(x) : pickText(x, x.ans)))
+      };
+    });
+    var starTps = starredTopics().map(function (tp) {
+      return { id: tp.id, lec: tp.lec, title: tp.title, src: tp.src || "", lead: tp.lead || "" };
+    });
     return {
-      kind: "study-guide-report", v: 1, course: CFG.title || "", key: KEY, at: new Date().toISOString(),
+      kind: "study-guide-report", v: 2, course: CFG.title || "", key: KEY, at: new Date().toISOString(),
       practice: { byLecture: lec, missed: missed },
       shortAnswer: sa,
+      codeSubmissions: codeSubs,
+      starred: { questions: starQs, topics: starTps },
       mock: {
         papers: hist.length, recent: hist.slice(-8).map(function (h) { return pct(h.s, h.m); }), byLecture: agg,
         last: last ? { at: last.at, score: last.s, max: last.m, usedSec: last.used, wrong: (last.wrong || []).map(function (id) {
@@ -1452,12 +1918,13 @@
     if (SA.length) tabs.push(["sa", t("tabSA")]);
     if (BANKS.mock.items.length) tabs.push(["mock", t("tabMock")]);
     tabs.push(["book", t("tabBook")]);
+    tabs.push(["star", t("tabStar")]);
     var parts = MOCK_SECTIONS.map(function (x) { return t("partN", { n: x.n, name: x.short || S.catShort[x.cat] || x.cat }); }).join(t("partSep"));
     function bar(id) { return '<div class="bank-bar" id="bar-' + id + '"><p class="score">' + t("loading") + '</p><div class="acts"></div></div>'; }
     var h = '<p class="part-no">' + t("partNo") + "</p><h2>" + t("title") + '</h2><p class="part-src">' + (CFG.practiceIntro || t("intro")) + "</p>" +
       '<div class="pc-controls"><div class="seg" role="group" aria-label="' + t("tabsAria") + '">' +
       tabs.map(function (x, i) { return '<button type="button" data-tab="' + x[0] + '" aria-pressed="' + (i ? "false" : "true") + '">' + x[1] + "</button>"; }).join("") +
-      '</div><span id="export-host"></span></div>' +
+      '</div><span id="sync-host"></span><span id="export-host"></span></div>' +
       '<div class="bankwrap" id="wrap-practice"><div class="pc-controls"><label for="scope-practice">' + t("scope") + ' <select id="scope-practice"></select></label></div>' +
       '<p class="modehint">' + t("hintPractice") + "</p>" + bar("practice") + '<div id="sum-practice" hidden></div><div id="bank-practice"></div></div>';
     if (SA.length) h += '<div class="bankwrap" id="wrap-sa" hidden><p class="modehint">' + (CFG.shortIntro || t("hintSA")) + "</p>" + bar("sa") + '<div id="bank-sa"></div></div>';
@@ -1465,6 +1932,7 @@
       '<p class="modehint">' + t("hintTimer") + '</p><p class="modehint">' + t("hintFlag") + "</p>" + bar("mock") +
       '<div class="flagbar" id="flags-mock" hidden></div><div id="sum-mock" hidden></div><div id="bank-mock"></div></div>';
     h += '<div class="bankwrap" id="wrap-book" hidden><p class="modehint">' + t("hintBook") + "</p>" + bar("book") + '<div id="bank-book"></div></div>';
+    h += '<div class="bankwrap" id="wrap-star" hidden><p class="modehint">' + t("hintStar") + "</p>" + bar("star") + '<div id="bank-star"></div></div>';
     sec.innerHTML = h;
     exportPanel(document.getElementById("export-host"));
   }
@@ -1540,13 +2008,16 @@
       sel.addEventListener("change", function () { STATE.practice.scope = sel.value; save("practice"); renderPractice(); });
     }
     render("practice"); if (BANKS.mock.items.length) render("mock");
+    initTopics();
     syncFromDb("practice"); if (BANKS.mock.items.length) syncFromDb("mock");
+    initLocalSync();
     document.querySelectorAll("[data-tab]").forEach(function (tb) {
       tb.addEventListener("click", function () {
         var which = tb.getAttribute("data-tab");
         document.querySelectorAll("[data-tab]").forEach(function (x) { x.setAttribute("aria-pressed", x === tb ? "true" : "false"); });
         document.querySelectorAll(".bankwrap").forEach(function (w) { w.hidden = w.id !== "wrap-" + which; });
         if (which === "book") renderBook();
+        if (which === "star") renderStars();
         lsSet("tab", which);
       });
     });

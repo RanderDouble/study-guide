@@ -55,6 +55,13 @@ window.MathJax = {
 };
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.min.js" defer></script>"""
+MERMAID = """<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: "base", themeVariables: {
+  primaryColor: "#D0EADD", primaryTextColor: "#13201A", primaryBorderColor: "#0C6A52",
+  lineColor: "#4B5D55", secondaryColor: "#FBE4DA", tertiaryColor: "#F8FCFA", fontFamily: "IBM Plex Sans, Noto Sans SC, sans-serif"
+}});
+</script>"""
 MARKERS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
 <marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahw"/></marker>
@@ -318,6 +325,11 @@ def check_short(short, rep, ids, lectures, sec_ids, practice_groups):
                     rep.err(f"{where} step {i}: 'ans' must index into 'opts'")
             elif p.get("accept") is not None and not answerable(p["accept"]):
                 rep.err(f"{where} step {i}: 'accept' must be a list of answers, each a non-empty text or a number")
+            if p.get("code"):
+                if p.get("starter") is not None and not isinstance(p.get("starter"), str):
+                    rep.err(f"{where} step {i}: 'starter' must be a string")
+                if p.get("lang") is not None and not isinstance(p.get("lang"), str):
+                    rep.err(f"{where} step {i}: 'lang' must be a string")
 
 
 def cat_of(q, tf_labels=None):
@@ -691,6 +703,7 @@ def build(course, out, strict=False):
     # \u003c for every "<" keeps "</script>" and "<!--" in a string from closing or confusing the script tag
     data_js = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     uses_tex = "data-tex" in body or "data-tex" in data_js
+    uses_mermaid = 'class="mermaid"' in body or "class='mermaid'" in body or "mermaid" in data_js and "class=" in data_js
     css = (ASSETS / "page.css").read_text(encoding="utf-8")
     if "extra.css" in extras:
         css += "\n" + extras["extra.css"]
@@ -707,6 +720,7 @@ def build(course, out, strict=False):
         f'<link rel="stylesheet" href="{FONTS}">',
         f"<style>\n{css}\n</style>",
         MATHJAX if uses_tex else "",
+        MERMAID if uses_mermaid else "",
         "</head>",
         "<body>",
         MARKERS,

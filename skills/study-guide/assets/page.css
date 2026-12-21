@@ -417,4 +417,42 @@ html{scroll-behavior:smooth}
 .export-panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%}
 .export-panel textarea{display:block;width:100%;min-width:0;max-width:560px;font-family:var(--f-mono);font-size:12px;line-height:1.5;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:6px 8px;margin-top:6px;resize:vertical}
 #export-host{display:contents}
-@media print{.toc,.rail,.bank-bar,.secprac,#practice{display:none!important}.wrap{display:block}}
+/* 星标、问AI讲透按钮与知识点头部操作 */
+.qacts{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
+.starbtn,.askbtn{font-family:var(--f-body);font-size:12.5px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:2px 10px;cursor:pointer;white-space:nowrap;line-height:1.45;transition:border-color .15s,background .15s,color .15s}
+.starbtn:hover,.starbtn:focus-visible{border-color:#C68A00;color:#8F6000;outline:none}
+.starbtn.on{background:#FFF3CD;border-color:#C68A00;color:#8F6000;font-weight:600}
+.askbtn:hover,.askbtn:focus-visible{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);outline:none}
+.askbtn.copied{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
+.q.starred{border-color:#D49B1A;box-shadow:inset 4px 0 0 #D49B1A}
+.q.flagged.starred{box-shadow:inset 4px 0 0 #B7791F, inset 8px 0 0 #F2C94C}
+.topic-head{align-items:center}
+.topic-acts{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.topic.starred > .topic-head h3{text-decoration:underline;text-decoration-color:#D49B1A;text-underline-offset:4px;text-decoration-thickness:2px}
+/* 星标视图中的知识点卡片 */
+.star-topic{background:var(--surface);border:1px solid #D49B1A;border-left:4px solid #D49B1A;border-radius:10px;padding:12px 16px;margin:10px 0}
+.star-topic-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.star-topic-title{font-family:var(--f-display);font-weight:700;font-size:17px;margin:0}
+.star-topic-title a{color:var(--ink);text-decoration:none}
+.star-topic-title a:hover{color:var(--accent);text-decoration:underline}
+.star-topic-meta{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin:0 0 6px}
+.star-topic-lead{font-size:14.5px;margin:0;color:var(--ink)}
+/* 本地同步状态徽章 */
+.sync-badge{font-family:var(--f-mono);font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap}
+.sync-badge.on{border-color:var(--good);color:var(--good);background:#E7F6EC}
+.sync-badge.err{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+/* 多行代码作答框与多科目侧栏导航（复用原书册配色与字阶） */
+.code-box{margin-top:8px}
+.code-input{display:block;width:100%;box-sizing:border-box;font-family:var(--f-mono);font-size:13.5px;line-height:1.55;tab-size:4;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);resize:vertical;min-height:140px}
+.code-input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.code-acts{margin-top:8px;align-items:center}
+.code-status{font-size:12.5px;color:var(--muted)}
+.code-status.ok{color:var(--good);font-weight:500}
+.hub-nav{display:grid;gap:6px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.hub-back{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;border-radius:6px;padding:5px 8px;background:var(--surface);border:1px solid var(--line);transition:background .15s,border-color .15s}
+.hub-back:hover{background:var(--accent-soft);border-color:var(--accent)}
+.hub-select{width:100%;font-family:var(--f-body);font-size:12.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer}
+.hub-select:focus{outline:2px solid var(--accent);outline-offset:1px}
+/* Mermaid 容器 */
+.mermaid{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0;overflow-x:auto;text-align:center}
+@media print{.toc,.rail,.bank-bar,.secprac,#practice,.topic-acts,.qacts,.sync-badge,.hub-nav{display:none!important}.wrap{display:block}}

@@ -1,23 +1,24 @@
 ---
 name: study-guide
-description: Build an interactive exam review website for a course. It has lecture-by-lecture notes with slide references and plain-language explanations, a practice bank that explains every option, step-by-step short answers, timed mock exams drawn from a separate pool calibrated to the real exam, and a mistake notebook. Exported progress lets you find weak spots and write targeted new drills. Use this whenever a student wants to prepare for a midterm, final or quiz, or asks for a study guide, review page, practice questions or a mock exam from their slides, notes or course website. Also use it when they share exam-prep progress and ask what to review next, even if they never say "website".
+description: Build and iterate an interactive exam review website from course slides or notes, with lecture-order explanations followed by per-section practice, rich visual diagrams (inline SVG, step-by-step walkthroughs, Mermaid), multi-type question banks, mistake notebook, global starring (questions and topics), one-click "Ask AI" context copy, and local auto-sync to progress.json. Use whenever a student prepares for a midterm/final/quiz, asks for a study guide, 复习网页, 题库/刷题, 课件知识点讲解+配套题目, or shares progress.json / starred items / mistakes for targeted drills and deep explanations.
 license: MIT
-compatibility: Works with any agent that can run scripts. Needs Python 3 to build (standard library only; count_exam.py also needs pypdf). Web access helps research the course; a browser tool in the student's signed-in browser lets the agent fetch course files from Canvas and similar sites, and also helps check the page. The built page is one HTML file that works offline except for fonts and MathJax from public CDNs.
+compatibility: Works with any agent that can run scripts. Needs Python 3 to build and optionally serve locally (standard library only; count_exam.py also needs pypdf). Built review.html works offline (except CDN fonts/MathJax/Mermaid when used); serve.py enables automatic progress.json sync.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Study guide
 
-You produce **one self-contained HTML page** per exam, built from a course folder of plain files by `scripts/build.py`. The page has three parts:
+You produce **one self-contained HTML page** (`review.html`) per course/exam, built from a course folder of plain files by `scripts/build.py`. The page connects explanation, visualization, practice, and AI follow-up in one flow:
 
-- **Notes**, one section per lecture. Every claim cites a slide page. Each topic comes with plain-language boxes, worked examples, figures and red "trap" boxes. A practice box at the end of each section lets the student test themselves right after reading.
-- **A practice center** with four tabs:
-  - a practice bank with instant feedback and an explanation for every option;
-  - step-by-step short answers with partial credit;
-  - timed mock exams drawn from their own pool in the real exam's proportions;
-  - a mistake notebook that fills itself.
-- **A progress report**, which the page keeps for you. You read it later and write new drills that target what the student actually got wrong.
+- **Lecture-order Notes → Section Practice**: one section per lecture/chapter following the slides or notes. Each topic has a concise lead, plain-language explanation, concrete example before formulas, structured visuals (inline SVG, walkthroughs, Mermaid, comparison tables), and trap boxes. Every `article.topic` automatically gets **⭐ Star** and **💬 Ask AI** buttons; each section ends with its bound practice box so the student moves straight from explanation into practice.
+- **Practice Center** with five tabs:
+  - Practice bank (single/multi/tf/fill/card) with instant feedback and per-option explanations;
+  - Step-by-step short answers with partial credit;
+  - Timed mock exams drawn from a separate pool;
+  - Mistake notebook (auto-collected misses and mock flags);
+  - **⭐ Starred** view collecting starred questions and starred topics, all with **💬 Ask AI**.
+- **AI-readable Progress (`progress.json`)**: when opened via `scripts/serve.py`, every answer, mistake, and star auto-syncs to `<course-dir>/progress.json` for zero-copy AI reading; when opened directly as a local HTML file, the page falls back to `localStorage` + **Export progress** JSON.
 
 The engine (`assets/engine.js`) and the styles (`assets/page.css`) are finished and tested, so your job is the content and the questions. Most of what makes a page useful is in the reference files; read them when you reach that step.
 
@@ -106,9 +107,9 @@ Delete the demo's sections and questions as you replace them. See `references/da
 
 ## 4. Write the sections
 
-Write one file per lecture in `sections/` (`10-l1.html`, `20-l2.html`, …), plus `00-hero.html` for logistics and a final traps list. Each lecture is a `<section class="part" id="...">`. Its practice box appears automatically when a practice group points at that id with `"sec"`.
+Write one file per lecture/chapter in `sections/` (`10-l1.html`, `20-l2.html`, …) **following the exact order of the slides or notes**, plus `00-hero.html` for overview/logistics and `90-traps.html` for a final traps list. Each lecture is a `<section class="part" id="...">`. Bind a practice group to that id via `"sec"` so the section transitions directly from explanation to practice. Give every `<article class="topic">` a stable semantic `id` (e.g. `id="t1-2"`): the engine uses it to persist topic stars, jump back from the Starred tab, and populate the **💬 Ask AI** prompt.
 
-`references/content-standard.md` has the full recipe and the HTML for every component. In short: cite every claim, open hard lectures with a glossary and analogies, give each topic a one-line lead, a concrete example before any formula, a plain-language box, a figure where a picture helps, and a trap box for what true/false questions twist. For the one process per lecture students find hardest to follow, a step-by-step walkthrough (section 8 there) builds the figure up one step at a time and can read the steps aloud.
+`references/content-standard.md` has the full recipe, visual selection matrix, and HTML for every component. Match each concept to an explicit visual instead of prose walls: use inline SVG (`div.dia > svg`) for numerical mechanisms/memory layouts/curves, `.walk` step-by-step walkthroughs for multi-step algorithms, `<div class="mermaid">` for state machines/flowcharts/sequences, and `.twocol` or `div.tbl` for side-by-side comparisons.
 
 ## 5. Write the questions
 
@@ -141,26 +142,35 @@ Add `--strict` to make warnings end the build with exit code 2 (the page is stil
 
 ## 7. Deliver
 
-- **Local (any agent):** open the page in the student's **default browser** (macOS `open "<path>"`; Windows PowerShell `Invoke-Item "<path>"`; Linux `xdg-open "<path>"`) and give the file path. Don't leave them with a copy in your own preview or built-in browser pane: progress is saved per browser (localStorage), and the student will come back in their normal browser. Your browser tool is for your own checks in step 6. If the command opens an editor instead of a browser (some computers link `.html` to one), tell the student to right-click the file and open it with their browser. The **Export progress** button in the practice center gives the student JSON to paste back to you.
-- **claude.ai artifact (Claude only; experimental, not yet tested end to end):** publish the built HTML and grant the `db` capability. If `window.claude.use("db")` is available, the engine mirrors progress to the docs `progress/practice` and `progress/mock` and keeps a summary in `progress/report`. Before relying on it, answer one question on the published page and read `progress/report` back. If the doc is missing, tell the student to use **Export progress** instead.
+- **Local multi-course Hub with auto-sync (recommended):** store each subject/topic course folder under `<repo>/courses/<slug>/` (with optional `subject`, `subtitle`, `examDate`, `hubOrder` in `course.json`) and run:
+  ```bash
+  python3 <skill-dir>/scripts/serve.py
+  ```
+  It serves a unified multi-subject Hub on `http://127.0.0.1:8765/` listing every course under `<repo>/courses/` with live accuracy, mistakes, stars, and submitted code counts; clicking a card opens `/c/<slug>/` and auto-syncs to `<repo>/courses/<slug>/progress.json`. Passing a single course folder (`serve.py <course-dir>`) still serves that single course directly.
+  For coding exams, `short.json` steps support `"code": true` (`lang`, `starter`, `rows`), rendering a monospace code editor that syncs code drafts/submissions into `progress.json` (`report.codeSubmissions`) so the AI can read, compile, and grade them locally.
+- **Offline fallback (no server):** opening `<course-dir>/review.html` directly in the student's default browser works cleanly without a server; progress stays in browser `localStorage` and can be shared via **Export progress**.
+- **claude.ai / Magpie artifact (optional):** publish the built HTML with `db` capability if the student wants browser-hosted persistence.
 
-Tell the student in two or three lines how to use the page: read a section, do its practice box, mock exams near the end, and the mistake notebook the day before.
+Tell the student briefly how to use the page: read each section in slide order → do its end-of-section practice → star hard topics or questions (`☆ 星标`) → click **💬 问 AI 讲透** anytime to paste context into chat, or ask the AI directly to read `progress.json`.
 
-## 8. Close the loop
+## 8. Close the loop (and answer deep-dive questions)
 
-When the student comes back, read their progress before changing anything. Use the exported JSON they paste or send (its `report` field), or the `progress/report` db doc if artifact sync is working. The report lists:
+When the student comes back for review or sends a **💬 问 AI 讲透** prompt:
 
-- first-try accuracy per lecture;
-- every missed practice question with what they answered and the right answer;
-- short-answer steps they missed;
-- mock-exam history, plus the last paper's wrong and flagged questions.
+- **Reading progress:** check `<course-dir>/progress.json` first (its `report` object is already up to date when served via `serve.py`). Fall back to exported JSON pasted by the student or artifact `progress/report`. The report lists:
+  - first-try accuracy per lecture;
+  - every missed practice question with first answer and correct answer;
+  - short-answer steps missed;
+  - **`starred.topics`** and **`starred.questions`** (items the student explicitly marked for focus);
+  - mock-exam history, plus the last paper's wrong and flagged questions.
+- **Deep-dive on a single question or topic ("问 AI 讲透"):** explain from first principles (motivation → mechanism → intuitive analogy or diagram → why distractors/common misconceptions fail), then offer 1–2 fresh check questions and offer to append them or an improved diagram back into the course folder.
 
-Then:
+Then, for progress-based review iterations:
 
-1. **Name the weak spots** in a few lines. Count lectures below about 80% first-try accuracy, repeated misconceptions, and short-answer steps that keep failing. Also count questions flagged as unsure but answered right; those are shaky knowledge too.
-2. **Write new drills** for each weak spot. Re-ask the same concept in different words, numbers or scenarios; never repeat the question they missed. Add them to `practice.json` with new ids, and to `mock.json` if the mock pool is thin there.
-3. **Fix the explanation**, not just the questions. If a misconception repeats, the section probably explains it badly. Add a plain-language box, a worked example, a figure or a step-by-step walkthrough aimed at that exact mix-up.
-4. Rebuild, then tell the student what changed and where.
+1. **Name the weak spots & starred priorities** in a few lines: lectures under 80%, repeated misconceptions, starred topics/questions, and mock questions flagged as unsure.
+2. **Write new drills** for each weak spot and starred concept using new scenarios/numbers and new ids in `practice.json` (and `mock.json` if thin).
+3. **Upgrade the explanation and visuals** in `sections/*.html` wherever a topic was starred or repeatedly missed—add a plain-language box, concrete walkthrough, comparison table, SVG figure, or Mermaid diagram targeting that exact confusion.
+4. Rebuild (`build.py <course-dir>`), verify cleanly, and summarize what changed.
 
 ### Keep saved progress valid when editing
 

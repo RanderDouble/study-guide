@@ -7,6 +7,10 @@ All files are UTF-8 JSON. Text fields that say HTML may contain inline markup (`
 | Field | Required | Meaning |
 |---|---|---|
 | `title` | yes | page title |
+| `subject` | no | subject/category name used to group cards in the multi-course Hub (`serve.py`) |
+| `subtitle` | no | short subtitle shown on the Hub card |
+| `examDate` | no | exam date string shown on the Hub card |
+| `hubOrder` | no | numeric sort order inside a subject group on the Hub |
 | `lang` | no (`zh`) | interface language: `zh` or `en` |
 | `storageKey` | yes | progress namespace, letters/digits/`._-`; never change it after the student starts |
 | `lectures` | recommended | ordered lecture labels used by groups, e.g. `["L1", "L2", "L3–L4"]` |
@@ -55,7 +59,8 @@ All files are UTF-8 JSON. Text fields that say HTML may contain inline markup (`
     "steps": [
       { "ask": "HTML", "pts": 3, "accept": ["0.019"], "sol": "HTML" },
       { "ask": "HTML", "pts": 1, "opts": ["HTML", "…"], "ans": 0, "ow": { "1": "why option 1 is wrong" }, "sol": "HTML" },
-      { "ask": "HTML", "pts": 2, "sol": "HTML (self-check step)" }
+      { "ask": "HTML", "pts": 2, "sol": "HTML (self-check step)" },
+      { "ask": "HTML", "pts": 4, "code": true, "lang": "c", "starter": "void fn() {\n    // TODO\n}\n", "rows": 10, "sol": "HTML (model code)" }
     ] }]
 }
 ```
@@ -64,12 +69,17 @@ A group may use `"g": "<practice group id>"` instead of `lec` and `sec` to inher
 
 ## Progress (what the page stores)
 
-localStorage keys are `<storageKey>:practice` and `<storageKey>:mock`. When the page runs as a Claude artifact with the `db` capability, they are also mirrored to the db docs `progress/practice` and `progress/mock` as `{ v: 1, state, updatedAt }`. This sync is experimental and not yet tested end to end.
+localStorage keys are `<storageKey>:practice` and `<storageKey>:mock`.
+
+- **Local auto-sync (`scripts/serve.py`):** supports both single-course (`serve.py <course-dir>`) and multi-course Hub mode (`serve.py`, defaulting to `<repo>/courses/`, or `serve.py --hub <dir>`). Every save debounces a `POST api/progress` that atomically writes `<course-dir>/progress.json` with `{ report, state: { practice, mock } }`. In Hub mode, courses live under `<hub>/<slug>/` and are served at `/c/<slug>/`. When opened directly via `file://`, no network requests are made.
+- **Artifact db sync (optional):** when running inside an artifact with `db` capability, progress mirrors to `progress/practice`, `progress/mock`, and `progress/report`.
 
 - `practice.state`:
   - `ans[id]` holds first-try records: `{ first, tried[] }` (single/tf), `{ first, sel[], submitted }` (multi), `{ first, last }` (fill), `{ seen }` (card).
   - `sa[id][stepIndex]` holds `{ v, ok, shown, tries, self, fix, tried }`.
   - `redo[id]` holds notebook redos.
+  - `stars[id]`: `1` for any starred practice, short-answer, or mock question id.
+  - `topicStars[topicId]`: `{ id, secId, lec, title, src, lead }` for starred `<article class="topic">` blocks.
   - Option indexes are the authored (original) indexes.
 - `mock.state`:
   - `paper[]`: the current paper's ids.
@@ -80,14 +90,25 @@ localStorage keys are `<storageKey>:practice` and `<storageKey>:mock`. When the 
 
 ## Progress report (what you read)
 
-The page rebuilds this summary after every answer. It is included as `report` in the **Export progress** JSON (tested) and available from the console as `StudyGuide.report()`. When artifact sync works, it is also stored as the db doc `progress/report` (experimental).
+The page rebuilds this summary after every answer or star toggle. It is written to `<course-dir>/progress.json` (when served via `serve.py`), included as `report` in the **Export progress** JSON, and available from the console as `StudyGuide.report()`.
 
 ```json
 {
-  "kind": "study-guide-report", "v": 1, "course": "…", "key": "storageKey", "at": "ISO time",
+  "kind": "study-guide-report", "v": 2, "course": "…", "key": "storageKey", "at": "ISO time",
   "practice": {
     "byLecture": { "L1": { "answered": 6, "firstScore": 4.5, "total": 8 } },
     "missed": [{ "id": "p2-4", "lec": "L2", "group": "…", "type": "single", "stem": "plain text",
+                 "firstAnswer": "…", "correct": "…", "redoneRight": false }]
+  },
+  "shortAnswer": [],
+  "codeSubmissions": [{ "id": "sa-c1", "step": 1, "lec": "M1", "kind": "C coding", "lang": "c", "ask": "…", "code": "…", "savedAt": "ISO time" }],
+  "starred": {
+    "questions": [{ "id": "p1-2", "bank": "practice", "lec": "L1", "src": "L1 p.8", "type": "single",
+                    "stem": "…", "answered": "…", "correct": "…" }],
+    "topics": [{ "id": "t1-1", "lec": "L1", "title": "…", "src": "…", "lead": "…" }]
+  }
+}
+```
                  "firstAnswer": "B (About 90%)", "correct": "A (About 15%)", "redoneRight": false }]
   },
   "shortAnswer": [{ "id": "sa-a1", "lec": "L2", "kind": "Bayes' rule", "firstScore": 6, "afterFixes": 9, "max": 10, "missedSteps": [1, 4] }],

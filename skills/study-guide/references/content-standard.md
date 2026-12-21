@@ -20,7 +20,7 @@ The goal is a page a struggling student can learn from in one pass, and a strong
 - `90-traps.html`: a numbered list of the one-word twists true/false questions love, each pointing back to its topic number.
 - Optional `95-sheet.html`: a dense printable summary (`div.sheet` with `h4` headings and short `p`s).
 
-A section's practice box is appended automatically when a practice group has `"sec": "<that section id>"`. Topic ids (`article.topic[id]`) and their `h3` numbers ("2.3 …") feed the right-hand rail on wide screens.
+A section's practice box is appended automatically when a practice group has `"sec": "<that section id>"`. Topic ids (`article.topic[id]`) and their `h3` numbers ("2.3 …") feed the right-hand rail on wide screens, and the engine automatically injects **⭐ Star** and **💬 Ask AI** buttons into every `article.topic > .topic-head`. Always give every `<article class="topic">` a stable, meaningful `id` (e.g. `id="t2-3"`).
 
 ## 2. The lecture recipe
 
@@ -76,14 +76,27 @@ Copy these; the classes are styled in `assets/page.css`. Use `&lt;` for a litera
 
 Diagram classes inside `div.dia > svg`: `text` (with `.small`, `.ttl`, `.mono`, `.mth`, `.atxt` accent, `.wtxt` warning, `.halo` for text over lines), `.node` (`.hl`, `.wn`, `.ghost`), `.edge` (`.acc`, `.wn`, `.ghost`, `.thin`), `.arrow` (`marker-end` arrowhead built in; `.wn` for red), `.axis`, `.grid`, `.box` (`.acc`, `.fill`, `.wfill`), `.cell` (`.hl`, `.wn`, `.z`), `.dot` (`.w`, `.o`), `.curve` (`.a`, `.w`, `.m` dashed), `.band`, `.bar` (`.w`, `.l` light).
 
-## 4. Figures
+## 4. Figures & visual selection
+
+Choose the visual form by what the concept actually is, rather than dumping walls of prose or ASCII art:
+
+| Concept type | Best visual component | Why |
+|---|---|---|
+| State machines, lifecycles, call chains, protocol handshakes, dependency DAGs | `<div class="mermaid">...</div>` | Clean automatic layout; `build.py` injects Mermaid automatically whenever `class="mermaid"` appears |
+| Memory layouts, page tables, address translation, coordinate curves, trees/grids with exact numbers | Inline SVG (`div.dia > svg`, `viewBox="0 0 560 H"`) | Exact pixel alignment, matches booklet palette, works 100% offline |
+| Multi-step algorithms or derivations (scheduling, page replacement, deadlock, Bayes) | `.walk` step-by-step walkthrough (section 8) | Reveals one state change per click instead of overwhelming one static frame |
+| Confusable concepts side-by-side (process vs. thread, paging vs. segmentation) | `.twocol` cards or `div.tbl > table` | Scannable contrast on dimensions exams twist |
+| Short pipeline / causal chain (3–6 stages) | `div.flow` pills | Zero-clutter linear summary |
+
+Rules for inline SVG and Mermaid diagrams:
 
 - Draw inline SVG inside `<figure><div class="dia"><svg viewBox="0 0 560 H" role="img" aria-label="…">…</svg></div><figcaption>…</figcaption></figure>`. Use a 560-wide viewBox: the box keeps a 560 px minimum width and scrolls sideways on phones instead of shrinking the text.
-- Show the mechanism with real numbers: the actual grid of outcomes, the tree with counts, the curve with the point marked. Avoid boxes of abstract words.
+- For Mermaid, wrap in `<figure><div class="mermaid">...</div><figcaption>…</figcaption></figure>`. Use supported types (`flowchart LR/TD`, `stateDiagram-v2`, `sequenceDiagram`, `classDiagram`) and quote node labels containing parentheses or punctuation (`A["Ready (就绪)"]`).
+- Show the mechanism with real numbers or concrete entities (actual PIDs, virtual/physical addresses, grid of outcomes), never empty boxes of vague buzzwords.
 - Math-heavy topics get plotted curves (learning-rate schedules, likelihoods, distributions) computed from the formula, not sketched.
-- Use colors only through the classes above, so figures match the page.
+- For SVG, use colors only through the CSS classes above, so figures match the page.
 - Before delivering, check that no text overlaps another label, a line or an arrowhead. Compute text extents (about 0.55 × font size per Latin character, 1 × per CJK character), then confirm with a screenshot.
-- The caption says what to notice, with the slide reference.
+- Every figure needs a `<figcaption>` stating the key takeaway and slide reference.
 
 ## 5. Formulas
 
