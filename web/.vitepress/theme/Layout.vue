@@ -1,0 +1,217 @@
+<script setup lang="ts">
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useData, useRoute } from "vitepress";
+import DefaultTheme from "vitepress/theme";
+import { ensureCourseLoaded, plainText, toggleTopicStar } from "./store";
+
+const { Layout } = DefaultTheme;
+const { isDark } = useData();
+const route = useRoute();
+
+interface OutlineHeading {
+  id: string;
+  text: string;
+  level: number;
+}
+
+const headings = ref<OutlineHeading[]>([]);
+const activeId = ref("");
+
+function currentSlug(): string {
+  const parts = route.path.split("/").filter(Boolean);
+  return parts.length >= 1 ? parts[0] : "";
+}
+
+function collectLead(h2: HTMLElement): string {
+  const el = h2.nextElementSibling;
+  if (!el || el.tagName === "H2") return "";
+  return plainText(el.textContent).slice(0, 140);
+}
+
+function triggerSearch() {
+  if (typeof window === "undefined") return;
+  const btn = document.querySelector(".VPNavBarSearch button, #local-search button, .DocSearch-Button") as HTMLButtonElement | null;
+  if (btn) {
+    btn.click();
+    return;
+  }
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+}
+
+function toggleTheme() {
+  isDark.value = !isDark.value;
+}
+
+function scrollToHeading(id: string) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  activeId.value = id;
+  if (typeof history !== "undefined") history.replaceState(null, "", `#${id}`);
+}
+
+function headingLabel(el: HTMLElement): string {
+  return Array.from(el.childNodes)
+    .filter((n) => n.nodeType === Node.TEXT_NODE || (n instanceof HTMLElement && !n.classList.contains("header-anchor") && !n.classList.contains("sg-topic-acts")))
+    .map((n) => n.textContent || "")
+    .join("")
+    .trim();
+}
+
+function scanOutline() {
+  if (typeof document === "undefined") return;
+  const doc = document.querySelector(".vp-doc");
+  if (!doc) {
+    headings.value = [];
+    return;
+  }
+  const list: OutlineHeading[] = [];
+  doc.querySelectorAll("h2[id], h3[id]").forEach((node) => {
+    const el = node as HTMLElement;
+    // 跳过刷题卡片内部标题
+    if (el.closest(".sg-q, .sg-sec-prac")) return;
+    const text = headingLabel(el);
+    if (text) list.push({ id: el.id, text, level: el.tagName === "H2" ? 2 : 3 });
+  });
+  headings.value = list;
+  updateActiveHeading();
+}
+
+function updateActiveHeading() {
+  if (typeof document === "undefined" || !headings.value.length) return;
+  let cur = headings.value[0].id;
+  for (const h of headings.value) {
+    const el = document.getElementById(h.id);
+    if (el && el.getBoundingClientRect().top <= 110) cur = h.id;
+  }
+  activeId.value = cur;
+}
+
+async function enhancePage() {
+  if (typeof window === "undefined") return;
+  await nextTick();
+  scanOutline();
+
+  const slug = currentSlug();
+  if (!slug || route.path.endsWith("/practice") || route.path === "/" || route.path === `/${slug}/`) return;
+
+  const bundle = await ensureCourseLoaded(slug);
+  await nextTick();
+
+  const doc = document.querySelector(".vp-doc");
+  if (!doc) return;
+  const pageTitle = document.querySelector(".vp-doc h1")?.textContent?.trim() || "";
+
+  doc.querySelectorAll("h2[id]").forEach((node) => {
+    const h2 = node as HTMLElement;
+    if (h2.closest(".sg-q, .sg-sec-prac") || h2.querySelector(".sg-topic-acts")) return;
+    h2.classList.add("sg-topic-h2");
+
+    const titleText = headingLabel(h2);
+    const tid = `${route.path}#${h2.id}`;
+
+    const acts = document.createElement("span");
+    acts.className = "sg-topic-acts";
+
+    const starBtn = document.createElement("button");
+    starBtn.type = "button";
+    starBtn.className = "sg-pill";
+
+    const syncStar = () => {
+      const on = !!bundle.state.practice.topicStars[tid];
+      starBtn.classList.toggle("star-on", on);
+      starBtn.textContent = on ? "⭐ 已星标" : "☆ 星标";
+    };
+    syncStar();
+
+    starBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleTopicStar(bundle, {
+        id: tid,
+        path: route.path,
+        lec: pageTitle,
+        title: titleText,
+        lead: collectLead(h2),
+      });
+      syncStar();
+    });
+
+    acts.appendChild(starBtn);
+    h2.appendChild(acts);
+  });
+}
+
+let scrollTick = false;
+function onScroll() {
+  if (scrollTick) return;
+  scrollTick = true;
+  requestAnimationFrame(() => {
+    scrollTick = false;
+    updateActiveHeading();
+  });
+}
+
+onMounted(() => {
+  enhancePage();
+  window.addEventListener("scroll", onScroll, { passive: true });
+});
+
+onBeforeUnmount(() => {
+  if (typeof window !== "undefined") window.removeEventListener("scroll", onScroll);
+});
+
+watch(() => route.path, () => nextTick(enhancePage));
+</script>
+
+<template>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--vp-c-brand-1)" />
+      </marker>
+    </defs>
+  </svg>
+
+  <Layout>
+    <!-- 左侧栏顶部：站点名 + 主题切换 + 本地搜索 -->
+    <template #sidebar-nav-before>
+      <div class="sg-side-tools">
+        <div class="sg-side-brand">
+          <span class="sg-side-title">课程复习站</span>
+          <button
+            type="button"
+            class="sg-icon-btn"
+            :title="isDark ? '切换到浅色模式' : '切换到深色模式'"
+            :aria-label="isDark ? '切换到浅色模式' : '切换到深色模式'"
+            @click="toggleTheme"
+          >
+            {{ isDark ? "☀ 浅色" : "☾ 深色" }}
+          </button>
+        </div>
+        <button type="button" class="sg-side-search" @click="triggerSearch">
+          <span>🔍 搜索知识点</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+      </div>
+    </template>
+
+    <!-- 左侧栏底部：本页目录（常驻吸底/可滚动，实时跟踪阅读位置） -->
+    <template #sidebar-nav-after>
+      <div v-if="headings.length" class="sg-side-outline">
+        <div class="sg-side-outline-title">本页目录</div>
+        <ul>
+          <li v-for="h in headings" :key="h.id" :class="{ sub: h.level === 3 }">
+            <a
+              :href="`#${h.id}`"
+              :class="{ active: activeId === h.id }"
+              @click.prevent="scrollToHeading(h.id)"
+            >
+              {{ h.text }}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </template>
+  </Layout>
+</template>

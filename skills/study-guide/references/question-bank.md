@@ -57,6 +57,7 @@ Use multi-select only if the exam has it, or to practice a "which of these alway
 Mirror the exam's short-answer types. If the official bank's short answer is "compute the gradient of sigmoid + BCE for one example", write 2–4 versions with different numbers and break each into the steps a grader gives points for.
 
 - **A step** has `ask`, `pts`, `sol` (the model answer with working) and one of:
+  - `code: true` (+ `lang`, `starter`): CodeMirror 6 editor step for C/C++ coding tasks. Never HTML-escape `<`, `>`, `&` in `starter` (it renders as plain text).
   - `accept`: a tolerant fill-in. A wrong answer stays editable and the answer is not revealed until the student asks.
   - `opts` + `ans` (+ `ow` explanations for wrong options): a choice, shown shuffled.
   - neither: the student writes on paper, reveals `sol` and marks themselves.
@@ -79,15 +80,15 @@ New papers prefer questions not drawn before, so the pool should hold at least t
 
 ## 8. Audit checklist
 
-`build.py` checks these automatically, as errors (E) or warnings (W):
+`validate_course.py --strict` checks these automatically, as errors (E) or warnings (W):
 
-- (E) ids unique across all banks, groups exist, answers index real options, fill-ins have `accept` with no empty or non-text entries;
-- (W) every choice option has a `why` that shows some text (`&nbsp;` or an empty tag doesn't count);
-- (W) no two options of a question show the same text (case and markup count, so `mW` and `MW` differ);
-- (W) the right answer is the single longest option in at most about 30% of single-choice questions;
+- (E) ids unique across all banks, groups exist, answers index real options, fill-ins have `accept` with no empty entries, and `short.json` code `starter` contains no HTML entities (`&lt;`/`&gt;`/`&amp;`);
+- (W) no artificial prefixes (`M1`, `L1`, `Part 1`, `00`) in chapter/lecture/group titles;
+- (W) every choice option has a `why` that shows some text;
+- (W) no two options of a question show the same text;
+- (W) the right answer is the single longest option in at most 35% of single-choice questions;
 - (W) multi-select questions don't all have the same number of correct answers;
 - (W) true/false answers are between 30% and 70% True;
-- (W) no letter is the shown correct answer in more than 40% of single-choice questions, counting only pile-ups a fair shuffle would produce less than 10% of the time (4 of 9 at one letter is normal; 6 of 10 is not). The engine shuffles options per question with a fixed seed, so a small bank can still come out lopsided. The warning suggests a `"show"` letter for a few questions. `show` moves the answer on screen without touching the stored options, so it is safe even for questions students have already answered;
 - (W) no mock stem is a practice stem with only numbers or a word or two changed;
 - (W) each mock section's pool can fill the paper, ideally twice over.
 
@@ -105,6 +106,6 @@ When the report shows a weak spot:
 - **Find the misconception, not just the topic.** "Picked P(+ | D) for P(D | +) twice" is a misconception; "missed two L2 questions" is a topic.
 - **Write 2–4 new questions per misconception.** Use a new scenario and new numbers, and make the tempting wrong answer an option, so a correct answer shows the misconception is gone.
 - **Questions they flagged but got right** are worth one new question each; the knowledge is shaky.
-- **Short-answer steps** that fail repeatedly need a new walkthrough in the section (`ol.steps`) as well as new practice.
+- **Short-answer steps** that fail repeatedly need a new step-by-step walkthrough in the chapter Markdown (`<Walkthrough>` or numbered steps) as well as new practice.
 - **Add with new ids**, in the same group as the original, so the section box and lecture stats pick them up. Never edit the options of answered questions.
 - **Tell the student** which questions are new and why. A line like "3 new questions on reading conditionals backwards, in the L2 box" is enough.

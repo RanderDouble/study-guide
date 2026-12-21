@@ -1,0 +1,258 @@
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { defineConfig } from "vitepress";
+import texmath from "markdown-it-texmath";
+import katex from "katex";
+
+const require = createRequire(import.meta.url);
+const WEB_DIR = path.resolve(__dirname, "..");
+const COURSES_DIR = path.resolve(WEB_DIR, "../courses");
+
+interface ChapterMeta {
+  slug: string;
+  title: string;
+  sec?: string;
+}
+
+interface CourseMeta {
+  slug: string;
+  title: string;
+  subject?: string;
+  subtitle?: string;
+  examDate?: string;
+  storageKey?: string;
+  chapters?: ChapterMeta[];
+  lectures?: string[];
+}
+
+function readJsonSafe<T = any>(filePath: string): T | null {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    return JSON.parse(fs.readFileSync(filePath, "utf-8")) as T;
+  } catch {
+    return null;
+  }
+}
+
+function discoverCourses(): CourseMeta[] {
+  if (!fs.existsSync(COURSES_DIR)) return [];
+  const list: CourseMeta[] = [];
+  for (const entry of fs.readdirSync(COURSES_DIR, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
+    const cfgPath = path.join(COURSES_DIR, entry.name, "course.json");
+    const cfg = readJsonSafe<CourseMeta>(cfgPath);
+    if (!cfg) continue;
+    list.push({ ...cfg, slug: entry.name });
+  }
+  return list.sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+// 所有专题直接作为统一左侧边栏的可折叠分组，无需单独的总入口页面
+function buildUnifiedSidebar(courses: CourseMeta[]) {
+  return courses.map((c, idx) => {
+    const base = `/${c.slug}/`;
+    const chapterItems = (c.chapters || []).map((ch) => ({
+      text: ch.title,
+      link: ch.slug === "index" ? base : `${base}${ch.slug}`,
+    }));
+    const items = [{ text: "课程概览", link: base }, ...chapterItems];
+    if (fs.existsSync(path.join(COURSES_DIR, c.slug, "practice.md"))) {
+      items.push({ text: "本专题刷题与错题", link: `${base}practice` });
+    }
+    return {
+      text: c.title,
+      collapsed: courses.length > 1 && idx > 0,
+      items,
+    };
+  });
+}
+
+function attachApiMiddleware(middlewares: any) {
+  const SAFE_SLUG = /^[A-Za-z0-9_-]+$/;
+
+  middlewares.use((req: any, res: any, next: any) => {
+    const rawUrl = (req.url || "").split("?")[0];
+
+    // 访问根路径直接跳转到第一个专题，不展示独立总入口页
+    if (req.method === "GET" && (rawUrl === "/" || rawUrl === "/index.html")) {
+      const list = discoverCourses();
+      if (list.length > 0) {
+        res.statusCode = 302;
+        res.setHeader("Location", `/${list[0].slug}/`);
+        res.end();
+        return;
+      }
+    }
+
+    if (!rawUrl.startsWith("/api/")) return next();
+
+    const sendJson = (status: number, data: unknown) => {
+      const body = JSON.stringify(data, null, 2);
+      res.statusCode = status;
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(body);
+    };
+
+    const dataMatch = rawUrl.match(/^\/api\/course-data\/([^/]+)$/);
+    if (req.method === "GET" && dataMatch) {
+      const slug = decodeURIComponent(dataMatch[1]);
+      if (!SAFE_SLUG.test(slug)) return sendJson(400, { error: "invalid slug" });
+      const dir = path.join(COURSES_DIR, slug);
+      const config = readJsonSafe<any>(path.join(dir, "course.json"));
+      if (!config) return sendJson(404, { error: "course not found" });
+      return sendJson(200, {
+        slug,
+        config,
+        practice: readJsonSafe<any>(path.join(dir, "practice.json")) || { groups: [], items: [] },
+        mock: readJsonSafe<any>(path.join(dir, "mock.json")) || { groups: [], items: [] },
+        short: readJsonSafe<any>(path.join(dir, "short.json")) || { groups: [], items: [] },
+      });
+    }
+
+    const progMatch = rawUrl.match(/^\/api\/progress\/([^/]+)$/);
+    if (progMatch) {
+      const slug = decodeURIComponent(progMatch[1]);
+      if (!SAFE_SLUG.test(slug)) return sendJson(400, { error: "invalid slug" });
+      const dir = path.join(COURSES_DIR, slug);
+      if (!fs.existsSync(dir)) return sendJson(404, { error: "course not found" });
+      const file = path.join(dir, "progress.json");
+
+      if (req.method === "GET") {
+        const data = readJsonSafe<any>(file);
+        if (!data) return sendJson(200, { exists: false });
+        return sendJson(200, { ...data, exists: true });
+      }
+
+      if (req.method === "POST") {
+        let raw = "";
+        req.on("data", (chunk: Buffer) => {
+          raw += chunk.toString("utf-8");
+        });
+        req.on("end", () => {
+          try {
+            const payload = JSON.parse(raw);
+            if (!payload || typeof payload !== "object") {
+              return sendJson(400, { error: "payload must be a JSON object" });
+            }
+            const tmp = file + ".tmp";
+            fs.writeFileSync(tmp, JSON.stringify(payload, null, 2) + "\n", "utf-8");
+            fs.renameSync(tmp, file);
+            return sendJson(200, { ok: true, path: file });
+          } catch (err: any) {
+            return sendJson(400, { error: String(err?.message || err) });
+          }
+        });
+        return;
+      }
+    }
+
+    return next();
+  });
+}
+
+function studySyncPlugin() {
+  return {
+    name: "study-guide-sync-api",
+    configureServer(server: any) {
+      attachApiMiddleware(server.middlewares);
+      // 监听 courses/ 下 course.json / practice.md 变动，AI 新增课程或章节后自动重启刷新侧栏
+      server.watcher.add(COURSES_DIR);
+      let restartTimer: any = null;
+      const onFileEvent = (filePath: string) => {
+        const base = path.basename(filePath);
+        if (base === "course.json" || base === "practice.md") {
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(() => {
+            server.restart().catch(() => {});
+          }, 350);
+        }
+      };
+      server.watcher.on("add", onFileEvent);
+      server.watcher.on("change", onFileEvent);
+      server.watcher.on("unlink", onFileEvent);
+    },
+    configurePreviewServer(server: any) {
+      attachApiMiddleware(server.middlewares);
+    },
+  };
+}
+
+const courses = discoverCourses();
+
+export default defineConfig({
+  srcDir: "../courses",
+  srcExclude: ["**/sections/**", "**/review.html", "**/README.md"],
+  lang: "zh-CN",
+  title: "课程复习站",
+  description: "按课件顺序讲解、随堂刷题、错题与星标追踪",
+  head: [
+    [
+      "link",
+      {
+        rel: "icon",
+        type: "image/svg+xml",
+        href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233451b2'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='white'%3E%E2%9C%8E%3C/text%3E%3C/svg%3E",
+      },
+    ],
+  ],
+  cleanUrls: true,
+  lastUpdated: false,
+  markdown: {
+    config(md) {
+      md.use(texmath, {
+        engine: katex,
+        delimiters: "dollars",
+        katexOptions: { throwOnError: false, strict: false },
+      });
+      const origFence = md.renderer.rules.fence!;
+      md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+        const token = tokens[idx];
+        if (token.info.trim().toLowerCase() === "mermaid") {
+          const encoded = Buffer.from(token.content, "utf-8").toString("base64");
+          return `<MermaidBlock code-b64="${encoded}" />\n`;
+        }
+        return origFence(tokens, idx, options, env, self);
+      };
+    },
+  },
+  themeConfig: {
+    siteTitle: "课程复习站",
+    nav: [],
+    sidebar: buildUnifiedSidebar(courses),
+    search: {
+      provider: "local",
+      options: {
+        translations: {
+          button: { buttonText: "搜索知识点", buttonAriaLabel: "搜索知识点" },
+          modal: {
+            noResultsText: "没有找到相关内容",
+            resetButtonTitle: "清除搜索",
+            footer: { selectText: "跳转", navigateText: "切换", closeText: "关闭" },
+          },
+        },
+      },
+    },
+    outline: { label: "本页目录", level: [2, 3] },
+    docFooter: { prev: "上一节", next: "下一节" },
+    darkModeSwitchLabel: "深浅主题",
+    lightModeSwitchTitle: "切换到浅色模式",
+    darkModeSwitchTitle: "切换到深色模式",
+    sidebarMenuLabel: "课程目录",
+    returnToTopLabel: "回到顶部",
+  },
+  vite: {
+    plugins: [studySyncPlugin()],
+    resolve: {
+      alias: {
+        vue: path.dirname(require.resolve("vue/package.json")),
+      },
+    },
+    server: {
+      fs: {
+        allow: [WEB_DIR, COURSES_DIR],
+      },
+    },
+  },
+});

@@ -1,0 +1,26 @@
+{
+  "name": "study-guide-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev --host 127.0.0.1 --port 8770",
+    "build": "vitepress build",
+    "preview": "vitepress preview --host 127.0.0.1 --port 8770",
+    "serve": "vitepress preview --host 0.0.0.0 --port 8770"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.18.0",
+    "@codemirror/commands": "^6.8.0",
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/theme-one-dark": "^6.1.2",
+    "@codemirror/view": "^6.36.0",
+    "katex": "^0.16.21",
+    "markdown-it-texmath": "^1.0.0",
+    "mermaid": "^11.4.1",
+    "vitepress": "^1.6.3",
+    "vue": "^3.5.48"
+  }
+}

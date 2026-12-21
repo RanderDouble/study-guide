@@ -1,195 +1,72 @@
 ---
 name: study-guide
-description: Build and iterate an interactive exam review website from course slides or notes, with lecture-order explanations followed by per-section practice, rich visual diagrams (inline SVG, step-by-step walkthroughs, Mermaid), multi-type question banks, mistake notebook, global starring (questions and topics), one-click "Ask AI" context copy, and local auto-sync to progress.json. Use whenever a student prepares for a midterm/final/quiz, asks for a study guide, 复习网页, 题库/刷题, 课件知识点讲解+配套题目, or shares progress.json / starred items / mistakes for targeted drills and deep explanations.
+description: Build and iterate a modern VitePress exam review website with light/dark mode, unified multi-course collapsible sidebar, lecture-order Markdown notes, Mermaid/SVG/walkthrough visuals, per-section interactive practice, CodeMirror 6 C/C++ code editor, mistake notebook, global starring (questions and topics), and silent automatic progress.json sync. Use whenever a student prepares for a midterm/final/lab exam, asks for 复习网页, 题库/刷题, 课件知识点讲解+配套题目, or shares progress.json / starred items / mistakes / code submissions for review and deep explanation.
 license: MIT
-compatibility: Works with any agent that can run scripts. Needs Python 3 to build and optionally serve locally (standard library only; count_exam.py also needs pypdf). Built review.html works offline (except CDN fonts/MathJax/Mermaid when used); serve.py enables automatic progress.json sync.
+compatibility: Needs Node.js + pnpm (for VitePress at /home/rander/Tools/Agents/study-guide/web) and Python 3 (for validate_course.py, extract_pptx.py, count_exam.py).
 metadata:
-  version: "0.2.0"
+  version: "0.4.0"
 ---
 
-# Study guide
+# Study guide (VitePress + CodeMirror 6)
 
-You produce **one self-contained HTML page** (`review.html`) per course/exam, built from a course folder of plain files by `scripts/build.py`. The page connects explanation, visualization, practice, and AI follow-up in one flow:
-
-- **Lecture-order Notes → Section Practice**: one section per lecture/chapter following the slides or notes. Each topic has a concise lead, plain-language explanation, concrete example before formulas, structured visuals (inline SVG, walkthroughs, Mermaid, comparison tables), and trap boxes. Every `article.topic` automatically gets **⭐ Star** and **💬 Ask AI** buttons; each section ends with its bound practice box so the student moves straight from explanation into practice.
-- **Practice Center** with five tabs:
-  - Practice bank (single/multi/tf/fill/card) with instant feedback and per-option explanations;
-  - Step-by-step short answers with partial credit;
-  - Timed mock exams drawn from a separate pool;
-  - Mistake notebook (auto-collected misses and mock flags);
-  - **⭐ Starred** view collecting starred questions and starred topics, all with **💬 Ask AI**.
-- **AI-readable Progress (`progress.json`)**: when opened via `scripts/serve.py`, every answer, mistake, and star auto-syncs to `<course-dir>/progress.json` for zero-copy AI reading; when opened directly as a local HTML file, the page falls back to `localStorage` + **Export progress** JSON.
-
-The engine (`assets/engine.js`) and the styles (`assets/page.css`) are finished and tested, so your job is the content and the questions. Most of what makes a page useful is in the reference files; read them when you reach that step.
+All courses live under `/home/rander/Tools/Agents/study-guide/courses/<course-slug>/`. The VitePress frontend under `/home/rander/Tools/Agents/study-guide/web/` is finished (minimal two-column layout with search, light/dark toggle, course tree, and page outline all in the left sidebar; CodeMirror 6 C/C++ editor; Mermaid + KaTeX; silent `progress.json` sync; auto-reload when `course.json` changes). **Edit only Markdown and JSON inside `courses/<course-slug>/`**; leave `web/` untouched unless the student asks to change the site UI.
 
 | When you are about to... | Read |
 |---|---|
-| write the lecture sections | `references/content-standard.md` |
-| write or audit questions, or calibrate the mock exam | `references/question-bank.md` |
-| check a field name, the progress format or the db docs | `references/data-format.md` |
+| write Markdown chapters and visuals | `references/content-standard.md` |
+| write or audit questions | `references/question-bank.md` |
+| check JSON schema or `progress.json` format | `references/data-format.md` |
 
-`examples/demo/` is a complete small course (fictional PROB 101, three lectures). When unsure how something should look, copy the pattern from its sources: `sections/*.html`, `practice.json`, `mock.json` and `short.json`.
+Helper scripts in `<skill-dir>/scripts/`:
+- `validate_course.py <course-dir> --strict`: fast (~100ms) structural + question-bank quality check. Run after every edit.
+- `extract_pptx.py deck.pptx --output deck.json`: read `.pptx` slides and speaker notes when needed.
+- `count_exam.py sample.pdf`: measure a sample exam's layout without revealing questions.
 
-Don't read `assets/engine.js`, `assets/page.css` or any built `review.html`. `build.py` inlines them, they are tens of thousands of tokens, and nothing in them needs your edits.
+## 1. Naming Rules (Enforced by `validate_course.py`)
 
-In the commands below, `<skill-dir>` is the folder that contains this `SKILL.md`. On Windows, use `py -3` (or `python`) instead of `python3`: there `python3` is often a Microsoft Store placeholder that prints nothing and exits with code 9009, or opens the Store. Elsewhere, if `python3` is not found, try `python`.
+- Use real subject and chapter names directly in `course.json`, Markdown headings, and question groups (e.g. `进程调度`, `Sv39 页表与虚拟内存`, `同步与互斥`).
+- Keep titles free of invented prefix codes (`M1`, `M2`, `L1`, `Part 1`, `00`, `模块一`).
+- Keep `course.json` lean (`title`, `subject`, `subtitle`, `examDate`, `storageKey`, `lectures`, `chapters`, `tfLabels`, `mock`).
 
-**No Python at all?** Offer to install it for the student instead of sending them off to do it. Installing software changes their computer, so **ask first and wait for a yes**: say what you'll install, what will pop up and what they'll click. Once they agree, do it:
-- **Windows:** `winget install -e --id Python.Python.3.13 --source winget` (`--source winget` avoids the Microsoft Store source, whose first use asks a Y/N question inside your shell that the student can't see or answer). If `winget` is missing, open the Microsoft Store page for "Python install manager" and ask them to click **Get**. Windows may ask for permission; they click **Yes**.
-- **macOS:** run `xcode-select --install`. Apple's window offers the command line developer tools, which include Python 3 and Git; they click **Install**, then **Agree** to the license, wait a few minutes, and click **Done**.
-- **Linux:** use the system package manager (for example `sudo apt install python3`); they type their own password if asked.
+## 2. Three Standard Workflows
 
-Afterwards, open a new shell, because PATH only updates there, and check with `py -3 --version` or `python3 --version`. On Windows a new shell inside the same app can keep the old PATH, so a successful install can look like a failure. If the check fails, call the new interpreter by its full path, usually `%LOCALAPPDATA%\Programs\Python\Python313\python.exe` or `C:\Program Files\Python313\python.exe` (on Windows on ARM the folder is `Python313-arm64`), and keep going in the same chat. If the install can't run from your shell at all, give the student the exact clicks instead.
+### A. Create a new course / topic
 
-## 1. Find out what the exam is
+Create `/home/rander/Tools/Agents/study-guide/courses/<course-slug>/` with:
+1. `course.json`: metadata + ordered `chapters: [{ "slug": "sched", "title": "进程调度", "sec": "sched" }]`.
+2. `index.md`: concise exam info table + chapter links.
+3. `<chapter-slug>.md`: one standard Markdown file per chapter in slide order. Every `##` heading gets a **☆ 星标** button automatically; end chapters that have practice items with `<SectionPractice section="<sec>" />`.
+4. `practice.md`: frontmatter `aside: false` + `# 本专题刷题与错题` + `<PracticeCenter />` (each course owns its own five-tab practice view: 练习题, 编程与分步, 模拟考试, 错题本, ⭐ 星标).
+5. `practice.json`, plus optional `mock.json` (independent pool) and `short.json` (step-by-step or `"code": true` CodeMirror 6 coding tasks).
 
-Get these facts first. Look them up when you can, and ask the student only for what you cannot find. Students often don't know the format yet; that doesn't block the notes or the practice bank. Build those from the lectures you have, and say on the page which facts are still unconfirmed (step 3).
+When the VitePress dev server is already running, saving `course.json` automatically reloads the unified left sidebar—no manual restart required.
 
-- **Exam:** date and time, length in minutes, which lectures are in scope, the format, and allowed materials. Format means question types, how many of each and their points. Materials means note sheets, a calculator or nothing.
-- **Sources:** slides (PDFs or links), readings, the course website, and any official practice questions, quiz results or sample exam.
-- **Student:** the language they want the page in (`lang`: `zh` or `en` for the interface; write the content in their language), and how strong their background is. A student who says "I'm lost" needs plain-language boxes on almost every topic.
+### B. Incrementally add chapters or questions
 
-### Get the files yourself
+- Append new chapters to `course.json -> chapters` and create their `<slug>.md`.
+- Keep `storageKey` and existing question `id`s unchanged once the student has started; append new questions with fresh `id`s rather than reordering options on answered questions.
+- Editing `.md` or `.json` files takes effect immediately on refresh.
 
-Most students have not downloaded anything yet, so don't stop at "please send me your slides". Collect the files into a `materials/` folder in the working directory (not inside the course folder), in this order:
+### C. Review progress, evaluate code, or deep-dive a topic
 
-1. **What is already here.** Files the student attached or dragged into the chat, and PDFs in the current folder. Look before asking.
-2. **Public pages.** Many course websites, schedules and slide links are public. If you have web access, open them and download the slides directly.
-3. **Pages behind a login** (Canvas, Moodle, Blackboard, Piazza). Check whether you have a tool that works in the student's own signed-in browser, such as the Claude in Chrome tools in Claude Code or a computer-use tool. That browser is the student's account, so **ask first and wait for a yes**, unless the student already asked you to fetch from it: name the site, the course and the files ("Canvas, STAT 240, the slides for lectures 1–4 and the syllabus"). Once they agree, download only those files and list what you got. Stay inside that course's files, modules and syllabus; don't open grades, messages, submissions or other courses. If a sign-in page appears, ask the student to sign in; never type a password.
-4. **No such tool, or the student says no.** Offer the two ways in one short message and let the student pick:
-   - connect a browser extension your agent supports (for Claude Code, Claude in Chrome), then say so, and you fetch the files you named;
-   - or download the files themselves, with the exact clicks. On Canvas: open the course, go to **Files**, tick the slides for the lectures in scope (and the syllabus) and press **Download**, which makes one zip. If the instructor hid **Files**, go through **Modules** and download each slide file. Then drag the zip into the chat or tell you the folder.
+1. Read `/home/rander/Tools/Agents/study-guide/courses/<course-slug>/progress.json` directly:
+   - `report.practice.missed`: missed practice questions + student's first answer.
+   - `report.starred.topics` & `report.starred.questions`: items the student starred.
+   - `report.codeSubmissions`: C/C++ code saved from CodeMirror 6 steps.
+   - `report.mock.last`: recent mock exam misses and flags.
+2. Explain starred topics or repeated misconceptions from first principles with examples/diagrams; for code submissions, inspect edge cases (and optionally compile/test with local `gcc` when asked).
+3. Upgrade weak explanations in `<chapter>.md` or append targeted drills to `practice.json`, then re-run `validate_course.py`.
 
-Whichever way, collect only course material for the exam's scope: never homework solutions, answer keys or graded submissions. Fetch a sample exam only if the student asks, and don't open it (see step 2).
+## 3. Validate & Serve
 
-Ask only for what you need first: the slides for the lectures in scope. The syllabus, practice questions and a sample exam can come later. Unzip archives yourself. Convert `.pptx` or `.key` decks to PDF when you can, so slide references match the page numbers the student sees. If a `.pptx` can't be converted, or its speaker notes hold content the slides leave out, read it with `python3 <skill-dir>/scripts/extract_pptx.py deck.pptx --output deck.json`: text, tables and speaker notes per slide, numbered 1, 2, 3 in presentation order. Hidden slides count and are marked `hidden`. A PDF export leaves them out unless "Include hidden slides" was ticked, so if the student reads a PDF, check whether it has them before citing page numbers. It can't read text inside pictures, charts or diagrams, so look at the slides it lists under `look`; a slide it couldn't read says so under `problem`.
-
-If you can browse, research the course yourself: the schedule page, the syllabus and posted quiz results. Look for patterns worth telling the student, such as "the in-class checkpoint questions come right after a specific slide" or "the official bank says it uses the same format as the exam". Put the logistics in the page's hero section.
-
-**Check the course's AI policy** in the syllabus. Some courses forbid AI-generated study material or ban AI help on graded work. If the policy forbids this, tell the student before building. Never put graded homework answers on the page.
-
-## 2. Calibrate the mock exam without spoilers
-
-Students often want to save the official sample exam for one timed run. Then do not read its questions; measure it instead:
-
-```bash
-python3 <skill-dir>/scripts/count_exam.py sample_exam.pdf
-```
-
-The script never prints question, option or scenario text. It prints:
-
-- the number of pages and questions, and the options per question;
-- point values, the time limit and the cover instructions (calculator, notes);
-- part headings and question ranges that share a scenario ("Questions 11–14 …");
-- the numbers of questions that refer back to earlier material.
-
-Use the output to set the mock sections (types and counts) and the time limit. A question that refers back, such as a short answer reusing an earlier scenario, belongs with that scenario when you describe the exam's structure.
-
-If the script cannot tell you something, report it as unknown and ask the student to look at the cover page. If nobody knows, carry on and label your guess (step 3). Do not write your own probe that prints words or numbers from inside the questions. Even a stray "total" or "%" hints at a question's topic, and the numbers in an equation give the question away.
-
-Ask before opening any sample or answer key. Even when the student allows reading it, use it only for calibration (structure, difficulty, style). Never copy its questions or scenarios into the page.
-
-## 3. Set up the course folder
+Always run the fast validator after any course edit:
 
 ```bash
-python3 <skill-dir>/scripts/build.py --init <course-dir>
+python3 <skill-dir>/scripts/validate_course.py /home/rander/Tools/Agents/study-guide/courses/<course-slug> --strict
 ```
 
-This copies the demo course. Then edit `course.json`:
-
-- `title`, `lang` and `lectures`. Lecture labels are exactly what questions and groups use, e.g. `"L1"` or `"L5–L6"`.
-- `storageKey`: unique per course and exam, e.g. `"bio201-mt1"`. Progress is stored under it, so **never change it once the student has started**.
-- `mock.sections`: one entry per question type, in exam order, with counts matching the real paper.
-- `mock.minutes`: limits to choose from. Include the real one; if the mock omits long questions, also offer a proportionally shorter one.
-- If the format or time limit is unknown, pick a sensible layout and say it's a guess, in `mock.note` and in the hero ("practice layout: the real exam's format isn't announced yet"). Never present your own counts or the demo's defaults as the real exam. If you can't write a useful mock pool yet, delete `mock.json`; the page then hides the mock tab.
-
-Delete the demo's sections and questions as you replace them. See `references/data-format.md` for every field.
-
-## 4. Write the sections
-
-Write one file per lecture/chapter in `sections/` (`10-l1.html`, `20-l2.html`, …) **following the exact order of the slides or notes**, plus `00-hero.html` for overview/logistics and `90-traps.html` for a final traps list. Each lecture is a `<section class="part" id="...">`. Bind a practice group to that id via `"sec"` so the section transitions directly from explanation to practice. Give every `<article class="topic">` a stable semantic `id` (e.g. `id="t1-2"`): the engine uses it to persist topic stars, jump back from the Starred tab, and populate the **💬 Ask AI** prompt.
-
-`references/content-standard.md` has the full recipe, visual selection matrix, and HTML for every component. Match each concept to an explicit visual instead of prose walls: use inline SVG (`div.dia > svg`) for numerical mechanisms/memory layouts/curves, `.walk` step-by-step walkthroughs for multi-step algorithms, `<div class="mermaid">` for state machines/flowcharts/sequences, and `.twocol` or `div.tbl` for side-by-side comparisons.
-
-## 5. Write the questions
-
-There are three banks. `references/question-bank.md` has the rules and the audit checklist.
-
-- `practice.json`: 8–15 questions per lecture. Mix single choice, true/false, multi-select and fill-in, plus an occasional flashcard. Every option has its own explanation.
-- `mock.json`: **its own questions**, never copies of practice items. Aim for about twice what one paper draws from each type, so repeat papers differ. Match the real exam's style as far as you know it.
-- `short.json` (optional): step-by-step versions of the exam's short-answer types. Each step is a tolerant fill-in, a choice, or a self-check against the model answer.
-
-## 6. Build and check
+If the VitePress server is not already running on `http://127.0.0.1:8770/`, start it once:
 
 ```bash
-python3 <skill-dir>/scripts/build.py <course-dir>
+pnpm --dir /home/rander/Tools/Agents/study-guide/web dev
 ```
-
-Errors stop the build. Warnings come from the question-bank checks; fix them unless you have a reason not to. They flag patterns such as:
-
-- the correct answer is the longest option in too many questions;
-- one letter is the shown answer too often;
-- two options of one question show the same text;
-- every multi-select has the same number of answers;
-- a mock question is a practice question with new numbers.
-
-Add `--strict` to make warnings end the build with exit code 2 (the page is still written), so you can keep fixing until it is clean. Then open `<course-dir>/review.html` in a browser and check:
-
-- the console shows no errors and formulas render;
-- answering a practice question, a short-answer step and a full mock paper works;
-- at 375 px width nothing scrolls the page sideways (figures and tables scroll inside their own boxes);
-- no text in a figure overlaps a line, an arrowhead or other text (take a screenshot).
-
-## 7. Deliver
-
-- **Local multi-course Hub with auto-sync (recommended):** store each subject/topic course folder under `<repo>/courses/<slug>/` (with optional `subject`, `subtitle`, `examDate`, `hubOrder` in `course.json`) and run:
-  ```bash
-  python3 <skill-dir>/scripts/serve.py
-  ```
-  It serves a unified multi-subject Hub on `http://127.0.0.1:8765/` listing every course under `<repo>/courses/` with live accuracy, mistakes, stars, and submitted code counts; clicking a card opens `/c/<slug>/` and auto-syncs to `<repo>/courses/<slug>/progress.json`. Passing a single course folder (`serve.py <course-dir>`) still serves that single course directly.
-  For coding exams, `short.json` steps support `"code": true` (`lang`, `starter`, `rows`), rendering a monospace code editor that syncs code drafts/submissions into `progress.json` (`report.codeSubmissions`) so the AI can read, compile, and grade them locally.
-- **Offline fallback (no server):** opening `<course-dir>/review.html` directly in the student's default browser works cleanly without a server; progress stays in browser `localStorage` and can be shared via **Export progress**.
-- **claude.ai / Magpie artifact (optional):** publish the built HTML with `db` capability if the student wants browser-hosted persistence.
-
-Tell the student briefly how to use the page: read each section in slide order → do its end-of-section practice → star hard topics or questions (`☆ 星标`) → click **💬 问 AI 讲透** anytime to paste context into chat, or ask the AI directly to read `progress.json`.
-
-## 8. Close the loop (and answer deep-dive questions)
-
-When the student comes back for review or sends a **💬 问 AI 讲透** prompt:
-
-- **Reading progress:** check `<course-dir>/progress.json` first (its `report` object is already up to date when served via `serve.py`). Fall back to exported JSON pasted by the student or artifact `progress/report`. The report lists:
-  - first-try accuracy per lecture;
-  - every missed practice question with first answer and correct answer;
-  - short-answer steps missed;
-  - **`starred.topics`** and **`starred.questions`** (items the student explicitly marked for focus);
-  - mock-exam history, plus the last paper's wrong and flagged questions.
-- **Deep-dive on a single question or topic ("问 AI 讲透"):** explain from first principles (motivation → mechanism → intuitive analogy or diagram → why distractors/common misconceptions fail), then offer 1–2 fresh check questions and offer to append them or an improved diagram back into the course folder.
-
-Then, for progress-based review iterations:
-
-1. **Name the weak spots & starred priorities** in a few lines: lectures under 80%, repeated misconceptions, starred topics/questions, and mock questions flagged as unsure.
-2. **Write new drills** for each weak spot and starred concept using new scenarios/numbers and new ids in `practice.json` (and `mock.json` if thin).
-3. **Upgrade the explanation and visuals** in `sections/*.html` wherever a topic was starred or repeatedly missed—add a plain-language box, concrete walkthrough, comparison table, SVG figure, or Mermaid diagram targeting that exact confusion.
-4. Rebuild (`build.py <course-dir>`), verify cleanly, and summarize what changed.
-
-### Keep saved progress valid when editing
-
-Records are keyed by `storageKey`, question `id` and **original option index**. So:
-
-- keep the `storageKey` and existing ids;
-- don't reorder, insert or delete options in questions that have been answered (append a new question instead);
-- don't reuse an old id for a different question;
-- if a question's meaning or answer changes, give it a new id and remove the old one. Records for removed ids are ignored, not misread.
-
-The engine shuffles the order options are shown in with a seed from the id, so the stored indexes stay correct. To change which letter an answer is shown as, set `"show"` (see `references/data-format.md`) instead of reordering options. Fixing typos or wording in stems and explanations is always safe, and so is editing section HTML.
-
-## What students asked for
-
-These lessons come from building review pages that were used for real exams:
-
-- Abstract explanations didn't land. Students asked for concrete numbers first ("flip a coin 10 times…"), then the formula, with derivations folded away and labelled as not on the exam.
-- Studying several lectures before practicing was exhausting. That is why every section ends with its own practice box.
-- Format pickiness was infuriating, such as being marked wrong for `1/2` instead of `0.5`. The engine compares numeric answers by value; list text variants in `accept`.
-- Students learn answer patterns fast. The correct answer was usually the longest option, every multi-select had 3 answers, and the correct answer was always B. The build audits the first two; the engine shuffles display order.
-- A mock exam that reused practice questions measured memory, not understanding. That is why the mock pool is separate.
-- Students wanted to select option text to copy it, and a timer that submits by itself when time runs out.
