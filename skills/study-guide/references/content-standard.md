@@ -6,13 +6,12 @@ Write standard, readable Markdown inside `courses/<course-slug>/<chapter>.md`. A
 
 1. `# 章节真实名称` (no artificial `M1`/`L1`/`Part 1` prefixes).
 2. A concise `::: info 本章核心清单` box listing the 3–5 exam deliverables.
-3. Optional term table (`| 英文原名 | 定义 |`) when introducing dense terminology.
-4. One `## 知识点名称` per concept:
+3. Optional term table (`| 英文原名 | 定义 |`) as a quick-reference glossary—**never rely on the glossary alone**: whenever any technical term or abbreviation appears for the **first time in body prose**, explain its Chinese meaning and role inline right where it appears so a zero-basis student can read top-to-bottom without jumping back and forth.
+4. One `## 知识点名称` per concept, organized in a clear **causal progression** (never dump a diagram or formula cold without explanation):
    - Each `##` automatically receives a **⭐ 星标** button in the UI.
    - Start with `> **一句话记住**：...` summarizing the core rule in one sentence.
-   - Give concrete numbers/examples before formulas (`$...$` inline, `$$...$$` display).
-   - Add a visual matching the concept type (table below).
-   - End high-risk topics with `::: danger 高频陷阱` or `::: warning`.
+   - Follow the flow: **Why this mechanism exists (what problem it solves) → How it works step by step (explaining every state/transition/field in plain technical prose) → Concrete numeric example → Diagram / Formula / Code → Edge cases (`::: danger 高频陷阱` or `::: warning`)**.
+   - Every Mermaid diagram or SVG must be introduced with what problem it shows and walked through in prose so a reader with zero prior knowledge understands every node and edge.
 5. End the file with `<SectionPractice section="<sec>" />` so the student transitions directly from reading to practice and coding.
 
 ## Visual selection
