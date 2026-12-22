@@ -54,8 +54,25 @@
     },
     {
       "k": "sg-m1",
+      "id": "sa-m1-rr-hook",
+      "stem": "<b>PTA 编程题 2（内核回调式 Round Robin · 10 行核心填空，最贴合 12/22 考情）：</b>评测框架按物理时钟每 1 拍推进时间，并在调用本函数<b>之前</b>已把本拍新到达的进程放进 Ready Queue（即新到先入队）。已封装辅助函数 <code>q_push(p)</code>、<code>struct task_struct *q_pop(void)</code>、<code>bool q_empty(void)</code>，以及全局兜底线程 <code>idle</code>。请补全 <code>rr_on_tick(struct task_struct *cur, int quantum)</code>，返回下一拍应运行的进程指针。",
+      "note": "真实内核回调没有“跳时”：当前进程先扣 remaining 并累加 slice_used；remaining==0 立即结束不回队；slice_used==quantum 回队尾；需切换时队空返回 idle。",
+      "steps": [
+        {
+          "ask": "补全 <code>rr_on_tick</code>（约 10 行）：处理当前进程扣减与提前完成/时间片耗尽退回，以及队空兜底返回 <code>idle</code>。",
+          "pts": 10,
+          "code": true,
+          "lang": "c",
+          "rows": 18,
+          "starter": "struct task_struct *rr_on_tick(struct task_struct *cur, int quantum) {\n    // 已知：cur->remaining, cur->slice_used, cur->state\n    // 状态：TASK_RUNNING, TASK_READY, TASK_TERMINATED；全局：idle\n    // 辅助：void q_push(struct task_struct *p); struct task_struct *q_pop(void); bool q_empty(void);\n    // TODO: 写在这里（约 10 行）\n\n}\n",
+          "sol": "<pre class='code'>struct task_struct *rr_on_tick(struct task_struct *cur, int quantum) {\n    if (cur != NULL &amp;&amp; cur != idle) {\n        cur-&gt;remaining--;\n        cur-&gt;slice_used++;\n        if (cur-&gt;remaining == 0) {\n            cur-&gt;state = TASK_TERMINATED;\n            cur = NULL;\n        } else if (cur-&gt;slice_used == quantum) {\n            cur-&gt;slice_used = 0;\n            cur-&gt;state = TASK_READY;\n            q_push(cur);\n            cur = NULL;\n        }\n    }\n    if (cur != NULL &amp;&amp; cur != idle) return cur;\n    if (q_empty()) return idle;\n    struct task_struct *next = q_pop();\n    next-&gt;state = TASK_RUNNING;\n    next-&gt;slice_used = 0;\n    return next;\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m1",
       "id": "sa-m1-rr",
-      "stem": "<b>PTA 编程题 2（Round Robin 队列边界）：</b>给定按到达时刻升序排列的 <code>n</code> 个进程（数组 <code>arrival[]</code>、<code>burst[]</code>）与时间片 <code>quantum</code>，实现 <code>round_robin(int n, const int arrival[], const int burst[], int quantum, bool new_first, int finish[])</code>，把每个进程的完成时刻写入 <code>finish[i]</code>。",
+      "stem": "<b>PTA 编程题 3（Round Robin 离线模拟版）：</b>若题目不提供内核回调框架，而是直接给出按到达时刻升序排列的 <code>n</code> 个进程（数组 <code>arrival[]</code>、<code>burst[]</code>）与时间片 <code>quantum</code>，实现 <code>round_robin(int n, const int arrival[], const int burst[], int quantum, bool new_first, int finish[])</code>，把每个进程的完成时刻写入 <code>finish[i]</code>。",
       "note": "区分中途到达（arrival < now，恒先入队）与同刻到达（arrival == now，由 new_first 决定），并注意队空跳时和提前完成。",
       "steps": [
         {
