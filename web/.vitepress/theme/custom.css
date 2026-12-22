@@ -648,12 +648,30 @@
   margin: 8px 0 0;
   padding: 12px 14px;
   border-radius: 8px;
-  overflow-x: auto;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   background: var(--vp-code-block-bg);
   color: var(--vp-c-text-1);
   font-family: var(--vp-font-family-mono);
   font-size: 13px;
   line-height: 1.6;
+}
+
+/* Markdown 代码块自动换行，避免长注释或长语句横向滚动 */
+.vp-doc div[class*="language-"] pre {
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.vp-doc div[class*="language-"] code {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Mermaid 与内联 SVG（自适应白天/黑夜） */

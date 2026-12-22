@@ -73,6 +73,7 @@ onMounted(() => {
     doc: props.modelValue,
     extensions: [
       lineNumbers(),
+      EditorView.lineWrapping,
       highlightActiveLine(),
       highlightActiveLineGutter(),
       history(),
