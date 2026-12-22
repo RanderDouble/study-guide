@@ -1,28 +1,52 @@
 # Sv39 页表与虚拟内存
 
-来源：多级页表课堂、Lab 3 `vm.c`、24–25 笔试大题三。
+来源：多级页表课堂、Lab 3 `vm.c`、Lab 5 `do_fork`、24–25 笔试大题三与 Q27。
 
 ::: info 本章核心清单
-1. 背牢 Sv39 位切分：低 12 位 `Page Offset`，往上依次 9 位 `VPN[0]`、9 位 `VPN[1]`、9 位 `VPN[2]`；每个 PTE 占 **8 字节**，一页 4 KiB 放 **512 个 PTE**。
-2. 精准区分两个移位：**写 PTE** 时 `(pa >> 12) << 10`；**读 PTE** 时 `(pte >> 10) << 12`。
-3. 熟练区分**只查表不分配的 `walk_4k`** 与 **缺页表则分配的 `create_mapping`**，分清何时需要加减 `PA2VA_OFFSET`。
-4. 作为备用，会手算与写出 OPT / LRU / Clock 页面置换算法。
+1. 理解为什么引入虚拟内存、4 KiB 分页以及 RISC-V **Sv39 三级页表**（9+9+9+12 位切分与 8 字节 PTE）。
+2. 牢记两组核心位运算：提取页号 `(va >> (12 + 9*l)) & 0x1ff`；写 PTE `((pa >> 12) << 10) | flags` 与解 PTE `(pte >> 10) << 12`。
+3. 分清**只查表不分配的 `walk_4k`** 与 **缺中级页表则分配的 `create_mapping`**，搞懂何时需要加减 `PA2VA_OFFSET`。
+4. 掌握物理帧不足时的三种页面置换算法（**OPT / LRU / Clock**）及其 C 实现。
 :::
 
-## 核心术语速览
+## 为什么要有虚拟内存、分页和 Sv39 三级页表？
 
-| 英文原名 | 定义 |
-| :--- | :--- |
-| **Virtual Address (VA) & Physical Address (PA)** | 程序使用虚拟地址，MMU 查页表翻译为访问主存硬件的物理地址。 |
-| **Page / Frame / Page Offset** | 4 KiB（$2^{12}$ B）切分单位；低 12 位页内偏移翻译前后原样不变。 |
-| **VPN & PPN** | Sv39 虚拟页号分 3 段各 9 位（`VPN[2..0]`）；物理页号 `PPN = PA >> 12` 占 44 位。 |
-| **Page Table Entry (PTE)** | 64 位（8 字节）：bit 0~9 标志位（`V,R,W,X,U,G,A,D,RSW`），bit 10~53 存 44 位 `PPN`，bit 54~63 保留为 0。 |
-| **Leaf vs Non-leaf PTE** | `V=1` 且 `R=W=X=0` 指向下一级页表（目录项）；`R=1` 或 `X=1` 为最终映射（叶子项）。 |
-| **`satp` & `PA2VA_OFFSET`** | `satp` 存分页模式（Sv39 为 8）与根页表 PPN；内核开启线性映射后经 `VA = PA + PA2VA_OFFSET` 访问页表。 |
+> **一句话记住**：为了隔离不同进程的内存并省下页表空间，RISC-V Sv39 把 4 KiB 作为最小映射单位，把 27 位虚拟页号拆成三段各 9 位的索引（`VPN[2..0]`），查三级页表把虚拟页号换成物理页号，低 12 位页内偏移原样不变。
 
-## Sv39 地址格式与 PTE 位布局
+### 1. 从物理地址到分页：为什么要把地址切成“页号 + 偏移”？
 
-> **一句话记住**：`VPN` 是查表下标（不存进 PTE），`PPN` 存在 PTE 的 bit 10~53；取下标为 `(VA >> (12 + 9*level)) & 0x1ff`，表项物理地址为 `table_base + 8 * vpn`。
+如果所有程序都直接读写内存条上的真实地址——**PA（Physical Address，物理地址）**，两个程序很容易互相覆盖数据，而且必须为每个程序找到一整块连续的物理内存。操作系统因此引入了一层间接映射：程序和 CPU 指令中看到的都是各自独立的 **VA（Virtual Address，虚拟地址）**，每次访存时由硬件 **MMU（Memory Management Unit，内存管理单元）** 查表翻译成对应的物理地址 `PA`。
+
+如果按“每 1 个字节”记录一条映射，映射表本身会比内存条大很多倍。因此操作系统把虚拟空间和物理内存都按固定大小 **4 KiB（4096 = $2^{12}$ 字节）** 切成等大的块：
+- 虚拟地址空间里的一块 4 KiB 叫 **Page（页）**；物理内存里的一块 4 KiB 叫 **Frame（物理帧）**。
+- 一个地址内部第几个字节的位置叫 **Page Offset（页内偏移）**，因为 $4096 = 2^{12}$，所以它占最低的 **12 位（bit 11..0）**。整页搬移时，页内相对位置不变，**低 12 位在翻译前后原样照抄**。
+- 高位剩下的部分用来区分“这是第几页”：虚拟地址的高位叫 **VPN（Virtual Page Number，虚拟页号）**，物理地址的高位叫 **PPN（Physical Page Number，物理页号，`PA >> 12`）**。翻译的本质就是：**查表把 `VPN` 换成 `PPN`，再拼上原来的低 12 位 `Page Offset`**。
+
+### 2. 为什么 Sv39 要拆成“三级页表”？
+
+在 64 位 RISC-V 的 **Sv39（39-bit Virtual Addressing，39 位虚拟寻址分页模式）** 中，虚拟地址虽然存在 64 位寄存器里，但只有低 39 位有效（高 25 位与第 38 位保持一致，全 0 为用户空间，全 1 为内核空间）。去掉 12 位页内偏移后，**VPN 一共占 27 位**。
+
+如果只建一张巨大的单级数组表，需要 $2^{27}$ 条表项；每条 **PTE（Page Table Entry，页表项，记录一页映射关系和权限的 64 位记录）** 占 **8 字节**，单是给 1 个进程建页表就要吃掉 $2^{27} \times 8\text{ B} = 1\text{ GiB}$ 内存，而大部分进程只用到其中极小一部分虚拟地址。
+
+**三级页表的解法（时间换空间）**：把 27 位 VPN 均分成三段，每段 **9 位**，从高到低记作 `VPN[2]`（根级，bit 38..30）、`VPN[1]`（中间级，bit 29..21）、`VPN[0]`（末级，bit 20..12）。
+- 每一级页表只有 $2^9 = 512$ 项，每项 8 字节，整张表 $512 \times 8 = 4096\text{ B}$，**恰好塞进 1 个 4 KiB 物理页**。
+- 没有用到的地址区间，下级页表根本不需要分配，极大节省内存。
+- 根页表的物理页号存放在硬件控制寄存器 **`satp`（Supervisor Address Translation and Protection Register，监管态地址转换与保护寄存器）** 中（同时将 `MODE` 字段设为 `8` 表示启用 Sv39）。
+
+### 3. 页表项（PTE）里的 64 位是怎么排的？
+
+一条 64 位 PTE 从低到高分成三部分：
+- **bit 0..9（低 10 位标志位）**：
+  - `V`（Valid，bit 0 = `0x1`）：有效位。`V = 0` 表示该表项无效（未映射），访问会触发 **Page Fault（缺页异常）**。
+  - `R / W / X`（Readable / Writable / Executable，bit 1/2/3 = `0x2 / 0x4 / 0x8`）：读、写、执行权限位。它们同时决定了表项的身份：
+    - 当 `V = 1` 且 **`R = W = X = 0`** 时，这是 **Non-leaf PTE（非叶子目录项）**，里面的 `PPN` 指向**下一级页表的物理基址**。
+    - 当 `V = 1` 且 **`R = 1` 或 `X = 1`** 时，这是 **Leaf PTE（叶子表项）**，里面的 `PPN` 指向**最终数据/代码所在的物理页基址**。
+    - 当 `V = 1` 且 **`R = 0, W = 1`**（只写不可读）时，RISC-V 规范明确规定这是**保留非法组合**，必须报错。
+  - `U / G / A / D / RSW`（bit 4..9）：用户态可访问、全局页、访问位、脏位、软件保留位。
+- **bit 10..53（44 位 `PPN`）**：存放目标页的物理页号。注意：在物理地址里 PPN 从 **bit 12** 开始，但在 PTE 里低 10 位给了标志位，所以 PPN 从 **bit 10** 开始——这就是为什么写回和解出必须做移位换算。
+- **bit 54..63（高 10 位保留位）**：硬件要求必须全为 `0`，非零即非法。
+
+把上面这些位宽画成下面两行对齐图，就能把所有公式一眼记死：
 
 <div class="dia">
   <svg viewBox="0 0 560 272" role="img" aria-label="RISC-V Sv39 Virtual Address and PTE bit layout">
@@ -74,13 +98,28 @@ $$\text{VPN}[l] = (\text{VA} \gg (12 + 9l))\ \&\ \texttt{0x1ff},\quad \text{PTE\
 
 ::: danger 位运算头号杀手
 - **写反移位**：写 PTE 是 `((pa >> 12) << 10) | flags`；解 PTE 是 `(pte >> 10) << 12`。误写成 `pte & ~0xfff` 会让物理地址缩小 4 倍。
-- **保留组合非法**：`R = 0, W = 1`（只写不可读）属于硬件保留非法组合，遇到必须立刻判失败。
-- **分清两个地址**：“去哪读这个 PTE”是 `table_base + 8 * vpn`；“这个 PTE 指向哪”是 `(pte >> 10) << 12`。
+- **分清两个地址**：“去哪里读这条 PTE”是 `table_base + 8 * vpn`（因为每条 PTE 占 8 字节）；“这条 PTE 指向哪里”是 `(pte >> 10) << 12`。
+- **VPN 不存在 PTE 里**：在常规多级页表中，VPN 只是用来定位数组下标的索引，PTE 内部只存 PPN 和标志位。
 :::
 
 ## 三级页表遍历（Page Table Walk：VA → PA）
 
-> **一句话记住**：从 `level = 2` 走到 `level = 0`，每级用 `VPN[level]` 定位 PTE，校验合法性与叶子/非叶子身份，取其 `PPN << 12` 进入下一级，最后一级拼上 `va & 0xfff` 得物理地址。
+> **一句话记住**：从根页表（`level = 2`）走到末级页表（`level = 0`），每一级都执行相同的四步：拆下标 → 算表项物理地址并读出 PTE → 校验合法性与目录/叶子身份 → 取出下级基址；最后把目标页基址与低 12 位偏移合并。
+
+### 1. 每一级都在做什么？
+
+假设我们要翻译 `VA = 0x80000abc`，已知根页表（Level 2）物理基址在 `0x1000`，二级页表（Level 1）在 `0x2000`，末级页表（Level 0）在 `0x3000`，最终代码页（可读可执行，权限 `V|R|X = 0xb`）位于物理页 `0xa000`。
+
+循环 `level = 2, 1, 0` 时，每一级机械地重复这 4 步：
+1. **取当前级下标**：`index = (va >> (12 + 9 * level)) & 0x1ff`。
+2. **找表项位置并读取**：因为每个表项占 8 字节，所以表项存放在 `addr = table + 8 * index`。如果该地址在给定稀疏表里根本不存在，立刻返回失败。
+3. **检验 PTE 合法性与层级角色**：
+   - `V == 0`（`!(pte & 1)`）→ 未映射，失败。
+   - `W == 1 && R == 0`（`(pte & 4) && !(pte & 2)`）或高位保留位非零（`pte >> 54`）→ 硬件非法表项，失败。
+   - 判是不是叶子：`leaf = (pte & 0xa) != 0`（即 `R` 或 `X` 至少一位为 1）。在仅允许 4 KiB 三级映射的题里，**Level 2 和 Level 1 必须是非叶子（`leaf == false`），Level 0 必须是叶子（`leaf == true`）**，不符就返回失败（注：若 `level > 0` 出现叶子，在 RISC-V 规范里对应 1 GiB / 2 MiB 大页）。
+4. **解出下一级页表（或目标物理页）基址**：`table = (pte >> 10) << 12`。
+
+三轮走完后，`table` 已经是目标物理页基址 `0xa000`，只需 `*pa = table | (va & 0xfff)` 拼上页内偏移即可得到 `0xaabc`。点击下方分步推演核对每一级的具体十六进制数值：
 
 <Walkthrough
   title="分步手算：VA = 0x80000abc，根表 0x1000，二级 0x2000，三级 0x3000，目标物理页 0xa000（V|R|X）"
@@ -136,24 +175,30 @@ $$\text{VPN}[l] = (\text{VA} \gg (12 + 9l))\ \&\ \texttt{0x1ff},\quad \text{PTE\
   </div>
 </Walkthrough>
 
-**只查 4 KiB 映射时的 5 条必检失败条件**：
-1. 表项地址在稀疏内存中查不到（缺失）。
-2. `(pte & 0x1) == 0`（有效位 `V = 0`）。
-3. `((pte & 0x4) && !(pte & 0x2))`（`W = 1, R = 0` 非法）或高位保留位 `(pte >> 54) != 0`。
-4. 在 `level > 0` 时遇到叶子表项 `(pte & 0xa) != 0`（大页；仅限 4 KiB 时判失败）。
-5. 在 `level == 0` 时仍是目录项 `(pte & 0xa) == 0`。
+> **访存次数提示**：在没有 **TLB（Translation Lookaside Buffer，快表，硬件用来缓存近期页表翻译结果的高速缓存）** 命中时，三级页表需要查 3 次页表内存 + 1 次读取最终数据 = 共 **4 次**访存。
 
 ## `walk_4k`（只查表）vs `create_mapping`（建立映射）
 
-> **一句话记住**：翻译查询绝不分配新页，遇无效项直接返回失败；建立映射在中间级遇 `V == 0` 时才 `kalloc()` 分配新页表页，末级写入目标 `PPN | perm`。
+> **一句话记住**：`walk_4k` 是“只读翻译”，遇到空表项必须立刻返回失败；`create_mapping` 是“写入建表”，遇到中间级空表项要调用 `kalloc()` 分配新的 4 KiB 页表页。
+
+### 1. 为什么内核代码里会多出一个 `PA2VA_OFFSET`？
+
+很多同学看 Lab 3 `vm.c` 时最困惑的就是加减 `PA2VA_OFFSET`。原因很简单：
+- 在内核开启虚拟内存后，CPU 执行 C 代码解引用指针 `*cur` 时，**硬件会把指针值当作虚拟地址去查页表**。
+- 为了让内核能方便读写任意物理内存，Lab 3 预先做了一段 **Linear Mapping（线性映射 / 直接映射）**，把所有物理地址加上固定常数偏移 `PA2VA_OFFSET` 映射到内核高地址（`VA = PA + PA2VA_OFFSET`）。
+- 于是产生了两条铁律：
+  1. `kalloc()` 返回给 C 代码的是**内核虚拟地址**，但写进 PTE 的必须是硬件认识的**物理页号**，所以写之前要减掉偏移：`(uint64_t)page - PA2VA_OFFSET`。
+  2. 从 PTE 解出下一级页表地址 `(((*pte) >> 10) << 12)` 后，得到的是**物理地址**，C 代码想用指针 `cur[vpn]` 读写它，必须加回偏移：`+ PA2VA_OFFSET`。
 
 | 对比项 | `walk_4k`（只查表） | `create_mapping`（建立映射） |
 | :--- | :--- | :--- |
-| 遇 `!(pte & PTE_V)` | 直接返回 `false`（Page Fault） | 中间级调 `kalloc()` 分配清零页并置 `PTE_V` |
-| 权限位校验 | 必须校验 `W && !R`、保留位和叶子层级 | 中间级仅置 `PTE_V`（`R=W=X=0`），末级写 `perm` |
-| 返回结果 | 写入 `*pa = ((pte >> 10) << 12) | (va & 0xfff)` | 按 `PGSIZE` 循环完成 `[va, va + sz)` 映射 |
+| 使用时机 | 翻译已存在的 `VA → PA` | 给一段区间 `[va, va + sz)` 建立页表映射 |
+| 遇 `!(pte & PTE_V)` | 直接返回 `false`（绝不修改页表） | 中间级调 `kalloc()` 分配清零页并置 `PTE_V` |
+| 权限位设置/校验 | 校验 `W && !R`、保留位和叶子层级 | 中间级仅置 `PTE_V`（`R=W=X=0`），末级写 `perm` |
+| 是否加减 `PA2VA_OFFSET` | PTA 纯物理数组模拟中**不加** | Lab 3 已开分页内核中**要加减** |
 
 ```c
+// Lab 3 create_mapping：按 PGSIZE (4 KiB) 逐页建立三级映射
 void create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa, uint64_t sz, uint64_t perm) {
     uint64_t end = va + sz;
     for (; va < end; va += PGSIZE, pa += PGSIZE) {
@@ -162,7 +207,7 @@ void create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa, uint64_t sz, uint
         for (int level = 2; level > 0; level--) {
             uint64_t *pte = &cur[vpn[level]];
             if (!(*pte & PTE_V)) {
-                uint64_t *page = (uint64_t *)kalloc(); // 内核中返回虚拟地址
+                uint64_t *page = (uint64_t *)kalloc(); // 返回内核虚拟地址
                 *pte = ((((uint64_t)page - PA2VA_OFFSET) >> 12) << 10) | PTE_V;
             }
             cur = (uint64_t *)((((*pte) >> 10) << 12) + PA2VA_OFFSET);
@@ -172,11 +217,9 @@ void create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa, uint64_t sz, uint
 }
 ```
 
-::: danger 看清环境要不要加减 `PA2VA_OFFSET`
-在 Lab 3 真内核里，`kalloc()` 返回内核虚拟地址，写 PTE 前要 `- PA2VA_OFFSET`，读 PTE 解引用前要 `+ PA2VA_OFFSET`。但在 PTA 纯物理数组模拟环境里**不需要**偏移——一切以题干框架代码为准。
-:::
+### 2. 实战对照：把 `walk` 和 `create_mapping` 串起来的 `do_fork`
 
-**实战对照：Lab 5 `do_fork` 中“查父进程页表 + 深拷贝到子进程”**（你实验 `proc.c` 的真实片段，一次串联 `walk` 与 `create_mapping`）：
+在实验 `proc.c` 的 `do_fork` 中，因为采用了 **Demand Paging（按需调页，进程刚创建时不立刻分配全部物理页，等到真正访问触发缺页异常时才分配）**，父进程一段虚拟区间（VMA）里只有一部分页建立了有效映射。所以 `do_fork` 先对父进程页表做**只读 walk**（遇到未映射直接跳过，绝不给父进程乱分配页），对已映射的页再申请新物理页深拷贝内容，并调 `create_mapping` 写进子进程页表：
 
 ```c
 for (uint64_t va = PGROUNDDOWN(vma->vm_start); va < vma->vm_end; va += PGSIZE) {
@@ -184,10 +227,10 @@ for (uint64_t va = PGROUNDDOWN(vma->vm_start); va < vma->vm_end; va += PGSIZE) {
     uint64_t *cur = current->pgd;
     int mapped = 1;
     for (int level = 2; level > 0; level--) {
-        if (!(cur[vpn[level]] & PTE_V)) { mapped = 0; break; } // 只查不分配！
+        if (!(cur[vpn[level]] & PTE_V)) { mapped = 0; break; } // 只查不分配
         cur = (uint64_t *)(((cur[vpn[level]] >> 10) << 12) + PA2VA_OFFSET);
     }
-    if (!mapped || !(cur[vpn[0]] & PTE_V)) continue;           // 未触发缺页的页跳过
+    if (!mapped || !(cur[vpn[0]] & PTE_V)) continue;           // 未映射页跳过
     uint64_t parent_pa = (cur[vpn[0]] >> 10) << 12;
     uint64_t perm = cur[vpn[0]] & 0x1f;                        // 保留 V|R|W|X|U
     void *page = kalloc();
@@ -196,19 +239,29 @@ for (uint64_t va = PGROUNDDOWN(vma->vm_start); va < vma->vm_end; va += PGSIZE) {
 }
 ```
 
+::: danger 环境差异提醒
+PTA 独立 C 模拟题如果没有定义 `PA2VA_OFFSET`（例如用数组直接模拟物理内存），就不要凭习惯去加减偏移；一切以题目给出的函数签名和宏为准。
+:::
+
 ## 备用考点：页面置换算法（OPT / LRU / Clock）
 
-> **一句话记住**：物理帧已满时，OPT 换未来最久不用，LRU 换过去最久未用，Clock 用环形指针找首个 `ref = 0` 的帧，路过 `ref = 1` 时清零给第二次机会。
+> **一句话记住**：当程序访问的页不在内存中（触发缺页）且所有物理帧都已被占满时，操作系统必须按置换策略挑一页换出到磁盘，再把新页装进来。
+
+张治坤老师在 12 月 8 日课后曾点名过三种经典页面置换算法，它们的核心区别在于**怎么挑“牺牲页（Victim Page）”**：
+
+1. **OPT（Optimal，最佳置换算法）**：往后看未来的访问序列，淘汰**下一次出现时间最晚**（或者以后再也不出现）的页。它能达到理论最少缺页次数，但现实系统无法预知未来，常用来做对比基准。
+2. **LRU（Least Recently Used，最近最久未使用）**：用过去预测未来——为每个物理帧记录最近一次被访问的步号 `last[i]`。每次**命中（Page Hit）**时把对应帧的 `last[hit] = t` 刷新为当前步号；发生**缺页（Page Fault）**需要替换时，挑 `last[i]` 最小的那个帧换出。
+3. **Clock（时钟算法 / Second Chance，二次机会算法）**：LRU 维护精确时间戳开销偏大，Clock 用环形数组加一个 1 比特引用位 `use[i]` 近似 LRU，并维护一个顺时针扫描指针 `hand`：
+   - **命中时**：只需把命中帧的 `use[hit] = 1`，**绝对不要移动指针 `hand`**。
+   - **缺页替换时**：从当前 `hand` 开始顺时针检查——如果 `use[hand] == 1`，说明它近期用过，给它“第二次机会”：把 `use[hand]` 清为 `0` 并前进一格；直到找到第一个 `use[hand] == 0` 的帧，把新页装入该帧、置 `use[hand] = 1`，最后把 `hand` 前进一格指向下一帧。
 
 | 算法 | 换出策略 | 命中时动作 | C 实现要点 |
 | :--- | :--- | :--- | :--- |
-| **OPT** | 淘汰下一次出现最晚（或不再出现）的页 | 无状态更新 | 需向后扫描访问串 |
-| **LRU** | 淘汰 `last_used` 时间戳最小的页 | `last_used = step` | 每帧记录最近访问步号 |
-| **Clock** | 顺时针扫：`ref == 1` 清零并前进；遇 `ref == 0` 替换并置 `ref = 1` 后前进 | 只把命中帧置 `ref = 1`，**不动指针 `hand`** | `hand = (hand + 1) % frames` |
+| **OPT** | 淘汰未来最晚再用（或不再用）的页 | 无状态更新 | 向后扫描访问串 |
+| **LRU** | 淘汰 `last[i]` 最小的帧 | `last[hit] = t` | 空帧初始化 `last = -1` 会最先被选中 |
+| **Clock** | 沿 `hand` 扫：`1` 清零前进，`0` 替换置 `1` 后前进 | 仅置 `use[hit] = 1`，**不动 `hand`** | `hand = (hand + 1) % frames` |
 
 > **真题校验（24–25 Q27）**：4 个初始空帧，访问串 `1, 3, 7, 3, 4, 2, 3, 2, 6, 2, 1, 5, 6, 2, 1`：OPT 共 **7 次**缺页；LRU 与 Clock 均为 **8 次**缺页。
-
-**张治坤 12-08 点名算法 · LRU 与 Clock (Second Chance) 精简 C 模板**：
 
 ```c
 // LRU：返回缺页总次数（frames 为帧数，ref[] 为长度 n 的访问串）
@@ -237,7 +290,7 @@ int sim_clock(int frames, const int ref[], int n) {
         int hit = -1;
         for (int i = 0; i < frames; ++i)
             if (page[i] == ref[t]) { hit = i; break; }
-        if (hit != -1) { use[hit] = 1; continue; }  // 命中不移动 hand！
+        if (hit != -1) { use[hit] = 1; continue; }  // 命中不移动 hand
         faults++;
         while (use[hand] == 1) {
             use[hand] = 0;
@@ -249,5 +302,17 @@ int sim_clock(int frames, const int ref[], int n) {
     return faults;
 }
 ```
+
+## 核心术语速查表
+
+| 英文原名 | 定义 |
+| :--- | :--- |
+| **VA / PA / MMU** | 虚拟地址 / 物理地址 / 负责硬件地址翻译的内存管理单元。 |
+| **Page / Frame / Page Offset** | 4 KiB 虚拟页 / 物理帧 / 低 12 位页内偏移（翻译前后不变）。 |
+| **VPN & PPN** | Sv39 虚拟页号（3 段各 9 位 `VPN[2..0]`）与物理页号（`PA >> 12`，44 位）。 |
+| **PTE (Page Table Entry)** | 64 位（8 字节）页表项：bit 0..9 标志位，bit 10..53 存 PPN，bit 54..63 保留为 0。 |
+| **Leaf vs Non-leaf PTE** | `V=1, R=W=X=0` 指向下级页表（目录项）；`R=1` 或 `X=1` 为最终物理页（叶子项）。 |
+| **`satp` / `PA2VA_OFFSET` / TLB** | 根页表控制寄存器 / 内核线性映射偏移 / 缓存近期翻译结果的硬件快表。 |
+| **Demand Paging & Page Fault** | 按需调页（用到时才分配装入）与缺页异常。 |
 
 <SectionPractice section="vm" />
