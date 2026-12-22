@@ -7,6 +7,7 @@ import katex from "katex";
 
 const require = createRequire(import.meta.url);
 const WEB_DIR = path.resolve(__dirname, "..");
+const CONFIG_PATH = path.join(WEB_DIR, ".vitepress", "config.mts");
 const COURSES_DIR = path.resolve(WEB_DIR, "../courses");
 
 interface ChapterMeta {
@@ -157,21 +158,31 @@ function studySyncPlugin() {
     name: "study-guide-sync-api",
     configureServer(server: any) {
       attachApiMiddleware(server.middlewares);
-      // 监听 courses/ 下 course.json / practice.md 变动，AI 新增课程或章节后自动重启刷新侧栏
+      // 监听 courses/ 下 course.json / practice.md 变动，通过更新 config.mts mtime 触发 VitePress 原生配置重载刷新侧栏
       server.watcher.add(COURSES_DIR);
-      let restartTimer: any = null;
+      let ready = false;
+      const readyTimer = setTimeout(() => { ready = true; }, 1200);
+      let reloadTimer: any = null;
       const onFileEvent = (filePath: string) => {
+        if (!ready) return;
         const base = path.basename(filePath);
         if (base === "course.json" || base === "practice.md") {
-          clearTimeout(restartTimer);
-          restartTimer = setTimeout(() => {
-            server.restart().catch(() => {});
+          clearTimeout(reloadTimer);
+          reloadTimer = setTimeout(() => {
+            try {
+              const now = new Date();
+              fs.utimesSync(CONFIG_PATH, now, now);
+            } catch {}
           }, 350);
         }
       };
       server.watcher.on("add", onFileEvent);
       server.watcher.on("change", onFileEvent);
       server.watcher.on("unlink", onFileEvent);
+      server.httpServer?.once("close", () => {
+        clearTimeout(readyTimer);
+        clearTimeout(reloadTimer);
+      });
     },
     configurePreviewServer(server: any) {
       attachApiMiddleware(server.middlewares);
