@@ -2,11 +2,13 @@
 
 来源：CPU Scheduling 课堂、Lab 2 `proc.c`、12-15 / 12-22 课堂复习提示、24–25 笔试大题一。
 
-::: info 本章核心清单（12/22 机考必考核心）
+::: info 本章核心清单（12/22 晚正式通知：唯一非 Bonus 必考核心，含两个小题！）
 1. 理解为什么需要调度、进程五态转换，以及 **PCB（`struct task_struct`）** 中参与调度的核心字段（框架会给，不用背拼写，只需 1 秒认出作用）。
-2. 掌握**内核回调式 10 行填空**（今年上机考最主流形态）：**Lab 2 `do_timer()` / `schedule()`** 与 **Round Robin（时间片轮转）内核回调**——时间由评测框架推进，队空切 `idle` 或返回 `NULL`。
-3. 吃透寿老师重点点名的 **Round Robin 同刻边界**：时间片耗尽与新进程同刻到达谁先入队、中途到达、提前完成，同时分清“内核回调式”与“离线模拟式”的差异。
-4. 掌握 **抢占式 SJF（SRTF）与抢占式优先级** 的剩余时间比较与平局方向。
+2. 吃透**最可能出成“两小题”的核心组合**：
+   - 组合 A：Lab 2 的 **`do_timer()` + `schedule()`**（两段紧耦合内核回调，各约 6~10 行）；
+   - 组合 B：**两种基础调度算法各 1 小题**（如 **Round Robin 就绪队列** + **Lab 2 优先级计数 / SJF / SRTF / 优先级 / MLFQ**）。
+3. 精准掌握寿老师重点点名的 **Round Robin 边界**：同刻到达 vs 时间片耗尽先后、中途到达、提前完成、队空切 `idle`。
+4. 掌握 **FCFS / SJF / SRTF / 优先级（含 Aging）/ MLFQ** 的 5~10 行核心 C 逻辑与平局方向。
 :::
 
 ## 为什么需要进程调度，进程有哪些状态？
@@ -289,14 +291,21 @@ while (pending < n || head < tail) {
 }
 ```
 
-## 抢占式 SJF（SRTF）与抢占式优先级调度
+## 抢占式 SJF（SRTF）、优先级与常见调度变体
 
-> **一句话记住**：Preemptive SJF（又称 **SRTF，Shortest Remaining Time First，最短剩余时间优先**）每次从所有已到达且未完成的进程中选 **Remaining Time 最小者**运行；抢占式优先级调度则选**优先级最高者**。
+> **一句话记住**：如果两道调度小题除了 Lab 2 / RR 之外还考到其他经典算法，核心都只是换一个“**从就绪进程里挑谁**”或“**用完时间片放回哪条队列**”的 5~10 行规则。
+
+### 1. FCFS、SJF / SRTF 与 Priority（优先级）核心对比
+
+- **FCFS（First-Come First-Served，先来先服务）**：非抢占，直接按到达顺序取 FIFO 队首一直跑到 `remaining == 0`。
+- **SJF / SRTF（Shortest Job First / Shortest Remaining Time First，短作业优先 / 最短剩余时间优先）**：非抢占 SJF 只在当前进程结束后挑 `burst` 最小的；抢占式 SRTF 在每拍/新进程到达时都挑当前 **`remaining` 最小** 的（理论平均等待时间最短）。
+- **Priority Scheduling（优先级调度）**：挑优先级最高者（有非抢占和抢占两种）。固定优先级可能导致低优先级进程 **Starvation（饥饿）**，常用 **Aging（老化，随等待时间递增逐步提高优先级）** 解决。
 
 如果题干要求选剩余时间最短或优先级最高（张老师 12-22 提到“如果需要排序会给你现成排序函数”），核心比较逻辑只有 5 行：
 
 ```c
 // 在当前已就绪的进程数组中选出“剩余时间最短”的进程（内核回调式，队空返回 idle）
+// 若改为抢占式优先级调度，把 remaining 比较换成 priority 比较即可（注意数小优先还是数大优先！）
 struct task_struct *pick_srtf(struct task_struct *tasks[], int n) {
     struct task_struct *best = NULL;
     for (int i = 0; i < n; ++i) {
@@ -317,9 +326,29 @@ struct task_struct *pick_srtf(struct task_struct *tasks[], int n) {
 | **Preemptive SJF (SRTF)** | `0:P1, 2:P2, 5:P3, 6:P4, 9:P3, 13:P1` | `20, 5, 13, 9` | `3.75 / 8.75` |
 | **Preemptive Priority（数小优先）** | `0:P1, 4:P3, 9:P1, 14:P2, 17:P4` | `14, 17, 9, 20` | `7.0 / 12.0` |
 
+### 2. Multilevel Feedback Queue（MLFQ，多级反馈队列）防冷门速览
+
+课堂（10-22）重点讲过三层队列（如 `Q0` 8ms RR → `Q1` 16ms RR → `Q2` FCFS）：
+- **新进程**先进入最高优先级队列 `Q0`（保证短交互任务快速响应）。
+- **选人规则**：总是从**编号最小（优先级最高）且非空**的队列取队首运行。
+- **降级规则**：若进程把当前队列 `level` 的整个时间片用满仍未完成，说明偏向长计算，将其降级到下一层 `if (level + 1 < MAX_LEVEL) level++` 再入队；若在时间片用满前就因 I/O 阻塞或提前结束，则**不降级**。
+
+```c
+// MLFQ 选人 + 降级核心片段（约 8 行）
+if (cur->slice_used == quantum[cur->level] && cur->remaining > 0) {
+    if (cur->level + 1 < MAX_LEVEL) cur->level++; // 用满时间片才降级
+    q_push(cur->level, cur);
+}
+for (int lv = 0; lv < MAX_LEVEL; ++lv) {          // 从最高优先级队列往下找首个非空队列
+    if (!q_empty(lv)) return q_pop(lv);
+}
+return idle;
+```
+
 ::: danger 易错点
 1. **比较对象**：SRTF 比较的是当前**剩余时间 `remaining`**，不是初始总 `burst`。
 2. **优先级方向**：理论题常约定数小优先，Lab 2 代码约定 `1` 最低、`10` 最高，写 `<` 还是 `>` 前必须看清题干。
+3. **MLFQ 边界**：最高级 `level` 降级时别越界（`level + 1 < MAX_LEVEL`），已在最底层队列的进程不能继续加 1。
 :::
 
 ## 核心术语速查表
