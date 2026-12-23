@@ -66,7 +66,6 @@
     <text x="355" y="65" text-anchor="middle" class="mono atxt">VPN[0] (9b)</text>
     <rect x="405" y="42" width="135" height="36" class="node"/>
     <text x="472" y="65" text-anchor="middle" class="mono">Offset (12b)</text>
-
     <text x="16" y="108" class="ttl">2. Sv39 页表项 PTE（64 位 = 8 字节；PPN 从 bit 10 开始，不是 bit 12）</text>
     <text x="20" y="125" class="mono small">63..54</text>
     <text x="145" y="125" class="mono small">53..10 (44 bits)</text>
@@ -86,7 +85,6 @@
     <rect x="484" y="130" width="20" height="38" class="cell hl"/><text x="494" y="154" text-anchor="middle" class="mono small atxt">W</text>
     <rect x="504" y="130" width="20" height="38" class="cell hl"/><text x="514" y="154" text-anchor="middle" class="mono small atxt">R</text>
     <rect x="524" y="130" width="20" height="38" class="cell wn"/><text x="534" y="154" text-anchor="middle" class="mono small wtxt">V</text>
-
     <rect x="20" y="182" width="524" height="76" rx="6" class="box"/>
     <text x="32" y="203" class="mono small">掩码：V=0x1(bit0)  R=0x2(bit1)  W=0x4(bit2)  X=0x8(bit3)  U=0x10(bit4)</text>
     <text x="32" y="224" class="mono small wtxt">非法判定：V==0 无效；(W==1 &amp;&amp; R==0) 硬件保留非法；bit 63..54 非零非法</text>

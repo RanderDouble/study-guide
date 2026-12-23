@@ -674,6 +674,45 @@
   word-break: break-word;
 }
 
+/* KaTeX 长公式自动换行（按顶层数学运算块 .base 折行，极端不可拆分块在容器内滚动不撑破页面） */
+.sg-math-block {
+  max-width: 100%;
+  margin: 14px 0;
+  padding: 4px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.sg-math-block .katex-display {
+  margin: 0;
+  overflow: visible;
+}
+
+.sg-math-block .katex-display > .katex {
+  white-space: normal;
+  text-align: center;
+}
+
+.sg-math-block .katex-display > .katex > .katex-html {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.85;
+}
+
+.sg-math-block .katex-display > .katex > .katex-html > .base {
+  margin: 0.2em 0;
+}
+
+.sg-math-inline .katex,
+.sg-math-inline .katex .katex-html {
+  white-space: normal;
+}
+
+.sg-math-inline .katex .base {
+  margin-bottom: 0.1em;
+}
+
 /* Mermaid 与内联 SVG（自适应白天/黑夜） */
 .sg-mermaid {
   margin: 16px 0;

@@ -246,10 +246,13 @@ def main():
                 md_path = course / f"{slug}.md"
                 if not md_path.is_file():
                     errs.append(f"course.json chapter {slug!r}: missing {md_path.name}")
-                elif ch.get("sec"):
+                else:
                     md_text = md_path.read_text(encoding="utf-8")
-                    if f'section="{ch["sec"]}"' not in md_text and f"section='{ch['sec']}'" not in md_text:
+                    if ch.get("sec") and f'section="{ch["sec"]}"' not in md_text and f"section='{ch['sec']}'" not in md_text:
                         warns.append(f"{md_path.name}: missing <SectionPractice section=\"{ch['sec']}\" />")
+                    for svg_idx, m in enumerate(re.finditer(r"<svg\b.*?</svg>", md_text, re.S), 1):
+                        if "\n\n" in m.group(0):
+                            errs.append(f"{md_path.name}: inline <svg> #{svg_idx} contains a blank line (breaks Markdown HTML block)")
         for lec in cfg.get("lectures") or []:
             if isinstance(lec, str) and AI_PREFIX_RE.search(lec.strip()):
                 warns.append(f"course.json lecture {lec!r}: avoid artificial M1/L1/Part prefix")

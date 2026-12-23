@@ -236,6 +236,21 @@ export default defineConfig({
         delimiters: "dollars",
         katexOptions: { throwOnError: false, strict: false },
       });
+      // 用标准 HTML + v-pre 包裹 KaTeX 输出，避免 Vue 吞掉 <eq>/<eqn> 自定义标签，并支持长公式自动换行
+      const renderKatex = (src: string, displayMode: boolean) =>
+        katex.renderToString(src, { displayMode, throwOnError: false, strict: false });
+      for (const name of ["math_inline", "math_inline_double"]) {
+        if (md.renderer.rules[name]) {
+          md.renderer.rules[name] = (tokens, idx) =>
+            `<span class="sg-math-inline" v-pre>${renderKatex(tokens[idx].content, name === "math_inline_double")}</span>`;
+        }
+      }
+      for (const name of ["math_block", "math_block_eqno"]) {
+        if (md.renderer.rules[name]) {
+          md.renderer.rules[name] = (tokens, idx) =>
+            `<div class="sg-math-block" v-pre>${renderKatex(tokens[idx].content, true)}</div>\n`;
+        }
+      }
       const origFence = md.renderer.rules.fence!;
       md.renderer.rules.fence = (tokens, idx, options, env, self) => {
         const token = tokens[idx];

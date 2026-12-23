@@ -71,10 +71,10 @@ If the VitePress server is not already running on `http://127.0.0.1:8770/`, star
 pnpm --dir /home/rander/Tools/Agents/study-guide/web dev
 ```
 
-## 4. Sync to GitHub Pages
+## 4. Sync to GitHub Pages (Default Auto-Push)
 
-The repository ships a GitHub Actions workflow (`.github/workflows/pages.yml`) that builds `web/.vitepress/dist` (bundling static `course-data/<slug>.json` and auto-detecting `VITEPRESS_BASE`) and deploys to GitHub Pages whenever `courses/**` or `web/**` is pushed to `main`.
+The repository ships a GitHub Actions workflow (`.github/workflows/pages.yml`) that builds `web/.vitepress/dist` (bundling static `course-data/<slug>.json` and auto-detecting `VITEPRESS_BASE`) and deploys to `https://randerdouble.github.io/study-guide/` whenever `courses/**` or `web/**` is pushed to `main`.
 
-- **After every completed course edit and `validate_course.py` pass**, remind the student to commit and push (`git push`) so GitHub Pages updates automatically (do not push without the student's confirmation unless they explicitly asked to push/deploy in this turn).
-- Before pushing, verify `git remote -v` points to the student's own GitHub repository rather than an upstream template repo.
-- Note for the student when needed: on GitHub Pages (pure static hosting), answers/stars/code persist in browser `localStorage`; local `pnpm dev` continues to auto-sync `courses/<slug>/progress.json` for AI review.
+- **Default behavior (authorized by student):** after every completed course/site edit that passes `validate_course.py --strict`, directly run `git add`, `git commit`, and `git push origin main` without asking for per-push confirmation, then verify the Pages deploy workflow succeeds.
+- Guardrail: before pushing, confirm `git remote -v` points to the student's own repository (`RanderDouble/study-guide`) and never commit `courses/*/progress.json` or credentials.
+- On GitHub Pages (pure static hosting), answers/stars/code persist in browser `localStorage`; local `pnpm dev` continues to auto-sync `courses/<slug>/progress.json` for AI review.
