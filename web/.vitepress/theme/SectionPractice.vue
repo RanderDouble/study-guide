@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { useRoute } from "vitepress";
+import { useData, useRoute } from "vitepress";
 import QuestionCard from "./QuestionCard.vue";
 import ShortAnswerCard from "./ShortAnswerCard.vue";
-import { ensureCourseLoaded, firstScore, getBundle } from "./store";
+import { ensureCourseLoaded, extractCourseSlug, firstScore, getBundle } from "./store";
 
 const props = defineProps<{
   course?: string;
@@ -11,19 +11,16 @@ const props = defineProps<{
   defaultOpen?: boolean;
 }>();
 
+const { site } = useData();
 const route = useRoute();
 const open = ref(!!props.defaultOpen);
 
-const slug = computed(() => {
-  if (props.course) return props.course;
-  const parts = route.path.split("/").filter(Boolean);
-  return parts[0] || "";
-});
+const slug = computed(() => props.course || extractCourseSlug(route.path, site.value.base));
 
 const bundle = computed(() => getBundle(slug.value));
 
 onMounted(() => {
-  if (slug.value) ensureCourseLoaded(slug.value);
+  if (slug.value) ensureCourseLoaded(slug.value, site.value.base);
 });
 
 const qs = computed(() => bundle.value.practice.items.filter((q) => q.sec === props.section));

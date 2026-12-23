@@ -470,14 +470,60 @@ function hasAnyData(part: "practice" | "mock", st: any): boolean {
   return (st.paper || []).length > 0 || (st.history || []).length > 0;
 }
 
-export async function ensureCourseLoaded(slug: string): Promise<CourseBundle> {
+export function normalizeBase(base = "/"): string {
+  const b = (base || "/").trim();
+  const withLead = b.startsWith("/") ? b : "/" + b;
+  return withLead.endsWith("/") ? withLead : withLead + "/";
+}
+
+export function stripBase(routePath: string, base = "/"): string {
+  const nb = normalizeBase(base);
+  if (nb !== "/" && routePath.startsWith(nb)) {
+    return "/" + routePath.slice(nb.length);
+  }
+  if (nb !== "/" && routePath === nb.slice(0, -1)) {
+    return "/";
+  }
+  return routePath.startsWith("/") ? routePath : "/" + routePath;
+}
+
+export function extractCourseSlug(routePath: string, base = "/"): string {
+  const rel = stripBase(routePath, base);
+  return rel.split("/").filter(Boolean)[0] || "";
+}
+
+function isLocalServer(): boolean {
+  if (typeof window === "undefined") return false;
+  const h = window.location.hostname;
+  return h === "127.0.0.1" || h === "localhost" || h === "::1";
+}
+
+export async function ensureCourseLoaded(slug: string, base = "/"): Promise<CourseBundle> {
   const b = getBundle(slug);
   if (b.loaded || b.loading || typeof window === "undefined") return b;
   b.loading = true;
   try {
-    const res = await fetch(`/api/course-data/${encodeURIComponent(slug)}`, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const nb = normalizeBase(base);
+    const apiUrl = `/api/course-data/${encodeURIComponent(slug)}`;
+    const staticUrl = `${nb}course-data/${encodeURIComponent(slug)}.json`;
+
+    let data: any = null;
+    const tryFetchJson = async (url: string) => {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) return null;
+      const ct = res.headers.get("content-type") || "";
+      if (!ct.includes("json") && !url.endsWith(".json")) return null;
+      return await res.json();
+    };
+
+    // 本地开发优先走 /api/course-data 热读最新 JSON；纯静态部署（GitHub Pages）直接读打包好的静态 JSON
+    const isDev = Boolean((import.meta as any).env?.DEV);
+    if (isDev) {
+      data = (await tryFetchJson(apiUrl)) || (await tryFetchJson(staticUrl));
+    } else {
+      data = (await tryFetchJson(staticUrl)) || (isLocalServer() ? await tryFetchJson(apiUrl) : null);
+    }
+    if (!data) throw new Error(`无法加载课程数据：${slug}`);
     b.config = data.config || {};
     const tfLabels = b.config.tfLabels || ["正确", "错误"];
     b.practice = prepItems(data.practice, tfLabels);
@@ -500,39 +546,42 @@ export async function ensureCourseLoaded(slug: string): Promise<CourseBundle> {
 
     b.loaded = true;
 
-    // 再与本地 progress.json 同步合并
-    try {
-      const pr = await fetch(`/api/progress/${encodeURIComponent(slug)}`, { cache: "no-store" });
-      if (pr.ok) {
-        const pd = await pr.json();
-        b.syncStatus = "on";
-        let needPush = false;
-        if (pd.exists && pd.state) {
-          const rp = fixPractice(pd.state.practice);
-          const rm = fixMock(pd.state.mock, mockIds, defMin);
-          if (!hasAnyData("practice", b.state.practice) || (rp.updatedAt && rp.updatedAt > (b.state.practice.updatedAt || ""))) {
-            if (hasAnyData("practice", rp)) {
-              b.state.practice = rp;
-              localStorage.setItem(lsKey(b, "practice"), JSON.stringify(rp));
+    // 仅在本地服务环境下与硬盘 progress.json 同步，GitHub Pages 纯静态环境下静默使用 localStorage
+    if (isLocalServer()) {
+      try {
+        const pr = await fetch(`/api/progress/${encodeURIComponent(slug)}`, { cache: "no-store" });
+        const ct = pr.headers.get("content-type") || "";
+        if (pr.ok && ct.includes("json")) {
+          const pd = await pr.json();
+          b.syncStatus = "on";
+          let needPush = false;
+          if (pd.exists && pd.state) {
+            const rp = fixPractice(pd.state.practice);
+            const rm = fixMock(pd.state.mock, mockIds, defMin);
+            if (!hasAnyData("practice", b.state.practice) || (rp.updatedAt && rp.updatedAt > (b.state.practice.updatedAt || ""))) {
+              if (hasAnyData("practice", rp)) {
+                b.state.practice = rp;
+                localStorage.setItem(lsKey(b, "practice"), JSON.stringify(rp));
+              }
+            } else if (hasAnyData("practice", b.state.practice) && JSON.stringify(rp) !== JSON.stringify(b.state.practice)) {
+              needPush = true;
             }
-          } else if (hasAnyData("practice", b.state.practice) && JSON.stringify(rp) !== JSON.stringify(b.state.practice)) {
+            if (!hasAnyData("mock", b.state.mock) || (rm.updatedAt && rm.updatedAt > (b.state.mock.updatedAt || ""))) {
+              if (hasAnyData("mock", rm)) {
+                b.state.mock = rm;
+                localStorage.setItem(lsKey(b, "mock"), JSON.stringify(rm));
+              }
+            } else if (hasAnyData("mock", b.state.mock) && JSON.stringify(rm) !== JSON.stringify(b.state.mock)) {
+              needPush = true;
+            }
+          } else if (hasAnyData("practice", b.state.practice) || hasAnyData("mock", b.state.mock)) {
             needPush = true;
           }
-          if (!hasAnyData("mock", b.state.mock) || (rm.updatedAt && rm.updatedAt > (b.state.mock.updatedAt || ""))) {
-            if (hasAnyData("mock", rm)) {
-              b.state.mock = rm;
-              localStorage.setItem(lsKey(b, "mock"), JSON.stringify(rm));
-            }
-          } else if (hasAnyData("mock", b.state.mock) && JSON.stringify(rm) !== JSON.stringify(b.state.mock)) {
-            needPush = true;
-          }
-        } else if (hasAnyData("practice", b.state.practice) || hasAnyData("mock", b.state.mock)) {
-          needPush = true;
+          if (needPush) pushProgress(b);
         }
-        if (needPush) pushProgress(b);
+      } catch {
+        b.syncStatus = "idle";
       }
-    } catch {
-      b.syncStatus = "idle";
     }
   } catch (err: any) {
     b.error = String(err?.message || err);

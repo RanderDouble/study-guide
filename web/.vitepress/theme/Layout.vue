@@ -2,10 +2,10 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useData, useRoute } from "vitepress";
 import DefaultTheme from "vitepress/theme";
-import { ensureCourseLoaded, plainText, toggleTopicStar } from "./store";
+import { ensureCourseLoaded, extractCourseSlug, plainText, stripBase, toggleTopicStar } from "./store";
 
 const { Layout } = DefaultTheme;
-const { isDark } = useData();
+const { isDark, site } = useData();
 const route = useRoute();
 
 interface OutlineHeading {
@@ -18,8 +18,7 @@ const headings = ref<OutlineHeading[]>([]);
 const activeId = ref("");
 
 function currentSlug(): string {
-  const parts = route.path.split("/").filter(Boolean);
-  return parts.length >= 1 ? parts[0] : "";
+  return extractCourseSlug(route.path, site.value.base);
 }
 
 function collectLead(h2: HTMLElement): string {
@@ -93,9 +92,10 @@ async function enhancePage() {
   scanOutline();
 
   const slug = currentSlug();
-  if (!slug || route.path.endsWith("/practice") || route.path === "/" || route.path === `/${slug}/`) return;
+  const relPath = stripBase(route.path, site.value.base);
+  if (!slug || relPath.endsWith("/practice") || relPath === "/" || relPath === `/${slug}/` || relPath === `/${slug}`) return;
 
-  const bundle = await ensureCourseLoaded(slug);
+  const bundle = await ensureCourseLoaded(slug, site.value.base);
   await nextTick();
 
   const doc = document.querySelector(".vp-doc");
@@ -108,7 +108,7 @@ async function enhancePage() {
     h2.classList.add("sg-topic-h2");
 
     const titleText = headingLabel(h2);
-    const tid = `${route.path}#${h2.id}`;
+    const tid = `${relPath}#${h2.id}`;
 
     const acts = document.createElement("span");
     acts.className = "sg-topic-acts";
@@ -129,7 +129,7 @@ async function enhancePage() {
       e.stopPropagation();
       toggleTopicStar(bundle, {
         id: tid,
-        path: route.path,
+        path: relPath,
         lec: pageTitle,
         title: titleText,
         lead: collectLead(h2),

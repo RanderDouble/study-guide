@@ -191,10 +191,29 @@ function studySyncPlugin() {
 }
 
 const courses = discoverCourses();
+const rawBase = (process.env.VITEPRESS_BASE || "/").trim();
+const siteBase = (rawBase.startsWith("/") ? rawBase : "/" + rawBase).replace(/\/+$/, "") + "/";
 
 export default defineConfig({
+  base: siteBase,
   srcDir: "../courses",
   srcExclude: ["**/sections/**", "**/review.html", "**/README.md"],
+  buildEnd(siteConfig) {
+    // 静态构建时将每个课程的题库打包输出到 dist/course-data/<slug>.json，供 GitHub Pages 无后端加载
+    const outDir = path.join(siteConfig.outDir, "course-data");
+    fs.mkdirSync(outDir, { recursive: true });
+    for (const c of discoverCourses()) {
+      const dir = path.join(COURSES_DIR, c.slug);
+      const bundle = {
+        slug: c.slug,
+        config: readJsonSafe<any>(path.join(dir, "course.json")) || {},
+        practice: readJsonSafe<any>(path.join(dir, "practice.json")) || { groups: [], items: [] },
+        mock: readJsonSafe<any>(path.join(dir, "mock.json")) || { groups: [], items: [] },
+        short: readJsonSafe<any>(path.join(dir, "short.json")) || { groups: [], items: [] },
+      };
+      fs.writeFileSync(path.join(outDir, `${c.slug}.json`), JSON.stringify(bundle), "utf-8");
+    }
+  },
   lang: "zh-CN",
   title: "课程复习站",
   description: "按课件顺序讲解、随堂刷题、错题与星标追踪",

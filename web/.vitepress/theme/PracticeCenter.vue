@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { useRoute, useRouter } from "vitepress";
+import { useData, useRoute, useRouter, withBase } from "vitepress";
 import QuestionCard from "./QuestionCard.vue";
 import ShortAnswerCard from "./ShortAnswerCard.vue";
 import {
   ensureCourseLoaded,
+  extractCourseSlug,
   firstScore,
   getBundle,
   pickText,
@@ -15,10 +16,11 @@ import {
 } from "./store";
 
 const props = defineProps<{ course?: string }>();
+const { site } = useData();
 const route = useRoute();
 const router = useRouter();
 
-const slug = computed(() => props.course || route.path.split("/").filter(Boolean)[0] || "");
+const slug = computed(() => props.course || extractCourseSlug(route.path, site.value.base));
 const bundle = computed(() => getBundle(slug.value));
 
 const tab = ref<"practice" | "short" | "mock" | "book" | "star">("practice");
@@ -28,7 +30,7 @@ const starFilter = ref<"all" | "q" | "topic">("all");
 const clearArmed = ref(false);
 
 onMounted(() => {
-  if (slug.value) ensureCourseLoaded(slug.value);
+  if (slug.value) ensureCourseLoaded(slug.value, site.value.base);
 });
 
 const key = computed(() => bundle.value.config?.storageKey || bundle.value.slug);
@@ -183,7 +185,8 @@ function clearPracticeAns() {
 }
 
 function goTopic(path: string, id: string) {
-  router.go(id.includes("#") ? id : `${path}#${id}`);
+  const target = id.includes("#") ? id : `${path}#${id}`;
+  router.go(withBase(target));
 }
 </script>
 
