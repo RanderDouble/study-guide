@@ -65,7 +65,7 @@ Always run the fast validator after any course edit:
 python3 <skill-dir>/scripts/validate_course.py /home/rander/Tools/Agents/study-guide/courses/<course-slug> --strict
 ```
 
-If the VitePress server is not already running on `http://127.0.0.1:8770/`, start it once:
+Local preview runs as a persistent `systemd --user` service (`study-guide.service`) on `http://127.0.0.1:8770/`. Check or restart it with `systemctl --user status study-guide.service` / `systemctl --user restart study-guide.service` instead of spawning a duplicate server. If not installed on another machine, start manually with:
 
 ```bash
 pnpm --dir /home/rander/Tools/Agents/study-guide/web dev
