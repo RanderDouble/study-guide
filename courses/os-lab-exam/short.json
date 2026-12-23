@@ -55,17 +55,17 @@
     {
       "k": "sg-m1",
       "id": "sa-m1-rr-hook",
-      "stem": "<b>PTA 编程题 2（内核回调式 Round Robin · 10 行核心填空，最贴合 12/22 考情）：</b>评测框架按物理时钟每 1 拍推进时间，并在调用本函数<b>之前</b>已把本拍新到达的进程放进 Ready Queue（即新到先入队）。已封装辅助函数 <code>q_push(p)</code>、<code>struct task_struct *q_pop(void)</code>、<code>bool q_empty(void)</code>，以及全局兜底线程 <code>idle</code>。请补全 <code>rr_on_tick(struct task_struct *cur, int quantum)</code>，返回下一拍应运行的进程指针。",
-      "note": "真实内核回调没有“跳时”：当前进程先扣 remaining 并累加 slice_used；remaining==0 立即结束不回队；slice_used==quantum 回队尾；需切换时队空返回 idle。",
+      "stem": "<b>PTA 编程题 2（内核回调式 Round Robin · 10 行核心填空，最贴合 12/22 考情）：</b>评测框架按物理时钟每 1 拍推进时间，并在调用本函数<b>之前</b>已把本拍新到达的进程放进 Ready Queue（即新到先入队）。复用 <code>struct task_struct</code> 的 <code>state</code>、<code>counter</code>（本次时间片剩余拍数，上场时设为 <code>quantum</code>）与 <code>remaining</code>（进程总剩余时间）。已封装 <code>q_push(p)</code>、<code>q_pop()</code>、<code>q_empty()</code> 及全局 <code>idle</code>。请补全 <code>rr_on_tick(struct task_struct *cur, uint64_t quantum)</code>。",
+      "note": "复用 counter 表示本次时间片余额（与 Lab 2 一致）：先判 >0 再扣 remaining 与 counter；remaining==0 立即结束不回队；counter==0 回队尾；新上场进程设置 next->counter = quantum。",
       "steps": [
         {
           "ask": "补全 <code>rr_on_tick</code>（约 10 行）：处理当前进程扣减与提前完成/时间片耗尽退回，以及队空兜底返回 <code>idle</code>。",
           "pts": 10,
           "code": true,
           "lang": "c",
-          "rows": 18,
-          "starter": "struct task_struct *rr_on_tick(struct task_struct *cur, int quantum) {\n    // 已知：cur->remaining, cur->slice_used, cur->state\n    // 状态：TASK_RUNNING, TASK_READY, TASK_TERMINATED；全局：idle\n    // 辅助：void q_push(struct task_struct *p); struct task_struct *q_pop(void); bool q_empty(void);\n    // TODO: 写在这里（约 10 行）\n\n}\n",
-          "sol": "<pre class='code'>struct task_struct *rr_on_tick(struct task_struct *cur, int quantum) {\n    if (cur != NULL &amp;&amp; cur != idle) {\n        cur-&gt;remaining--;\n        cur-&gt;slice_used++;\n        if (cur-&gt;remaining == 0) {\n            cur-&gt;state = TASK_TERMINATED;\n            cur = NULL;\n        } else if (cur-&gt;slice_used == quantum) {\n            cur-&gt;slice_used = 0;\n            cur-&gt;state = TASK_READY;\n            q_push(cur);\n            cur = NULL;\n        }\n    }\n    if (cur != NULL &amp;&amp; cur != idle) return cur;\n    if (q_empty()) return idle;\n    struct task_struct *next = q_pop();\n    next-&gt;state = TASK_RUNNING;\n    next-&gt;slice_used = 0;\n    return next;\n}</pre>"
+          "rows": 20,
+          "starter": "struct task_struct {\n    uint64_t state;      // TASK_RUNNING / TASK_READY / TASK_TERMINATED\n    uint64_t pid;\n    uint64_t counter;    // 本次时间片剩余拍数（上场时设为 quantum）\n    uint64_t remaining;  // 进程总剩余运行时间（归 0 即完成）\n};\n\nstruct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {\n    // 全局：idle；辅助：void q_push(struct task_struct *p); struct task_struct *q_pop(void); bool q_empty(void);\n    // TODO: 写在这里（约 10 行）\n\n}\n",
+          "sol": "<pre class='code'>struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {\n    if (cur != NULL &amp;&amp; cur != idle) {\n        if (cur-&gt;remaining &gt; 0) cur-&gt;remaining--;\n        if (cur-&gt;counter &gt; 0) cur-&gt;counter--;\n        if (cur-&gt;remaining == 0) {\n            cur-&gt;state = TASK_TERMINATED;\n            cur = NULL;\n        } else if (cur-&gt;counter == 0) {\n            cur-&gt;state = TASK_READY;\n            q_push(cur);\n            cur = NULL;\n        }\n    }\n    if (cur != NULL &amp;&amp; cur != idle) return cur;\n    if (q_empty()) return idle;\n    struct task_struct *next = q_pop();\n    next-&gt;state = TASK_RUNNING;\n    next-&gt;counter = quantum;\n    return next;\n}</pre>"
         }
       ]
     },
@@ -91,6 +91,41 @@
           "rows": 18,
           "starter": "void round_robin(int n, const int arrival[], const int burst[],\n                 int quantum, bool new_first, int finish[]) {\n    int rem[1024], ready[1024];\n    for (int i = 0; i < n; ++i) rem[i] = burst[i];\n    int head = 0, tail = 0, pending = 0, now = 0;\n    // TODO: 补全主循环（处理队空跳时、出队运行、中途/同刻入队、未完回队或记录 finish）\n\n}\n",
           "sol": "<pre class='code'>void round_robin(int n, const int arrival[], const int burst[],\n                 int quantum, bool new_first, int finish[]) {\n    int rem[1024], ready[1024];\n    for (int i = 0; i &lt; n; ++i) rem[i] = burst[i];\n    int head = 0, tail = 0, pending = 0, now = 0;\n    while (pending &lt; n || head &lt; tail) {\n        if (head == tail &amp;&amp; now &lt; arrival[pending])\n            now = arrival[pending];\n        while (pending &lt; n &amp;&amp; arrival[pending] &lt;= now)\n            ready[tail++ % 1024] = pending++;\n        int pid = ready[head++ % 1024];\n        int run = rem[pid] &lt; quantum ? rem[pid] : quantum;\n        now += run;\n        rem[pid] -= run;\n        while (pending &lt; n &amp;&amp; (arrival[pending] &lt; now ||\n               (new_first &amp;&amp; arrival[pending] == now)))\n            ready[tail++ % 1024] = pending++;\n        if (rem[pid] &gt; 0)\n            ready[tail++ % 1024] = pid;\n        else\n            finish[pid] = now;\n    }\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m1",
+      "id": "sa-m1-ppt-sjf",
+      "stem": "<b>PTA 编程题（Ch5 PPT 5.14–5.15 原例：非抢占 SJF 与抢占式 SRTF 两小题）：</b>评测框架按物理时钟每 1 拍更新新到达进程为 <code>TASK_READY</code>，并调用你的调度决策函数。全局兜底线程为 <code>idle</code>，进程结构体字段为 <code>state</code>（<code>TASK_READY</code> / <code>TASK_RUNNING</code> / <code>TASK_TERMINATED</code>）、<code>burst</code>、<code>remaining</code>。请分别补全非抢占 SJF 与抢占式 SRTF 两个 8 行核心函数。",
+      "note": "两题只差在 cur 未完成时是直接 return cur（非抢占），还是以 cur 为初始 best 并用严格小于 < 允许更短剩余者抢占（SRTF）。",
+      "steps": [
+        {
+          "ask": "先用 Ch5 5.15 原表手算：<code>P1(0,7), P2(2,4), P3(4,1), P4(5,4)</code>，采用抢占式 SRTF。在 <code>t = 5</code> 时 P3 刚好结束、P4 到达，下一拍应当运行哪个进程？（填 P1 / P2 / P3 / P4）",
+          "pts": 2,
+          "accept": [
+            "P2",
+            "p2"
+          ],
+          "sol": "P2。0~2 跑 P1(剩5)，2~4 跑 P2(剩2)，4~5 跑完 P3。t=5 时就绪池剩余时间：P2=2、P4=4、P1=5，最小的是 P2。"
+        },
+        {
+          "ask": "小题 A：补全非抢占 SJF 函数 <code>pick_nonpreempt_sjf</code>（约 8 行）。若 <code>cur</code> 仍在运行且 <code>remaining &gt; 0</code> 则继续跑它；否则从 <code>tasks[0..n-1]</code> 的 <code>TASK_READY</code> 进程中选 <code>burst</code> 最小者，无则返回 <code>idle</code>。",
+          "pts": 4,
+          "code": true,
+          "lang": "c",
+          "rows": 14,
+          "starter": "struct task_struct {\n    uint64_t state;      // TASK_RUNNING / TASK_READY / TASK_TERMINATED\n    uint64_t pid;\n    uint64_t burst;      // 总 CPU 运行需求\n    uint64_t remaining;  // 剩余运行时间\n};\n\nstruct task_struct *pick_nonpreempt_sjf(struct task_struct *cur,\n                                        struct task_struct *tasks[], int n) {\n    // 全局：idle\n    // TODO: 写在这里（约 8 行）\n\n}\n",
+          "sol": "<pre class='code'>struct task_struct *pick_nonpreempt_sjf(struct task_struct *cur,\n                                        struct task_struct *tasks[], int n) {\n    if (cur != NULL &amp;&amp; cur != idle &amp;&amp; cur-&gt;state == TASK_RUNNING &amp;&amp; cur-&gt;remaining &gt; 0)\n        return cur;\n    struct task_struct *best = NULL;\n    for (int i = 0; i &lt; n; ++i) {\n        if (tasks[i]-&gt;state != TASK_READY) continue;\n        if (best == NULL || tasks[i]-&gt;burst &lt; best-&gt;burst)\n            best = tasks[i];\n    }\n    return best != NULL ? best : idle;\n}</pre>"
+        },
+        {
+          "ask": "小题 B：补全抢占式 SRTF 函数 <code>pick_preempt_srtf</code>（约 8 行）。以仍在运行且未完成的 <code>cur</code> 为基准，仅当候选 <code>TASK_READY</code> 进程的 <code>remaining</code> <b>严格小于</b>当前最优者时才替换，无则返回 <code>idle</code>。",
+          "pts": 4,
+          "code": true,
+          "lang": "c",
+          "rows": 14,
+          "starter": "struct task_struct {\n    uint64_t state;      // TASK_RUNNING / TASK_READY / TASK_TERMINATED\n    uint64_t pid;\n    uint64_t burst;      // 总 CPU 运行需求\n    uint64_t remaining;  // 剩余运行时间\n};\n\nstruct task_struct *pick_preempt_srtf(struct task_struct *cur,\n                                      struct task_struct *tasks[], int n) {\n    // 全局：idle；规则：仅当候选 remaining 严格小于 cur->remaining 时才抢占\n    // TODO: 写在这里（约 8 行）\n\n}\n",
+          "sol": "<pre class='code'>struct task_struct *pick_preempt_srtf(struct task_struct *cur,\n                                      struct task_struct *tasks[], int n) {\n    struct task_struct *best =\n        (cur != NULL &amp;&amp; cur != idle &amp;&amp; cur-&gt;state == TASK_RUNNING &amp;&amp; cur-&gt;remaining &gt; 0)\n            ? cur : NULL;\n    for (int i = 0; i &lt; n; ++i) {\n        if (tasks[i]-&gt;state != TASK_READY) continue;\n        if (best == NULL || tasks[i]-&gt;remaining &lt; best-&gt;remaining)\n            best = tasks[i];\n    }\n    return best != NULL ? best : idle;\n}</pre>"
         }
       ]
     },
@@ -134,6 +169,40 @@
           "rows": 18,
           "starter": "void create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa,\n                    uint64_t sz, uint64_t perm) {\n    // 已知宏：PGSIZE (0x1000), PA2VA_OFFSET, PTE_V (0x1)\n    // 可调用：void *kalloc(void); （返回已清零的 4KiB 内核虚拟地址）\n    // TODO: 补全按页循环映射逻辑\n\n}\n",
           "sol": "<pre class='code'>void create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa,\n                    uint64_t sz, uint64_t perm) {\n    uint64_t end = va + sz;\n    for (; va &lt; end; va += PGSIZE, pa += PGSIZE) {\n        uint64_t vpn[3] = {(va &gt;&gt; 12) &amp; 0x1ff, (va &gt;&gt; 21) &amp; 0x1ff, (va &gt;&gt; 30) &amp; 0x1ff};\n        uint64_t *cur = pgtbl;\n        for (int level = 2; level &gt; 0; --level) {\n            uint64_t *pte = &amp;cur[vpn[level]];\n            if (!(*pte &amp; PTE_V)) {\n                uint64_t *page = (uint64_t *)kalloc();\n                *pte = ((((uint64_t)page - PA2VA_OFFSET) &gt;&gt; 12) &lt;&lt; 10) | PTE_V;\n            }\n            cur = (uint64_t *)((((*pte) &gt;&gt; 10) &lt;&lt; 12) + PA2VA_OFFSET);\n        }\n        cur[vpn[0]] = ((pa &gt;&gt; 12) &lt;&lt; 10) | perm;\n    }\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m2",
+      "id": "sa-m2-ppt-trans",
+      "stem": "<b>PTA 编程题（Ch8 PPT 8.31 / 8.38 / 8.59 原例：单级分页与分段地址翻译，Bonus 通用防变式）：</b>若 Bonus 题不限于 Sv39，而是直接考察课件里的单级分页（含 valid-invalid bit）或分段（<code>d &lt; limit</code> 越界检查），请补全两个 6 行核心地址翻译函数。",
+      "note": "单级分页必查 p >= pt_len || !pt[p].valid；分段必查 seg >= stlr || offset >= st[seg].limit（严格小于，等于也越界）。",
+      "steps": [
+        {
+          "ask": "热身手算（Ch8 8.31 原例）：物理内存 32 B、页大小 4 B（<code>offset_bits = 2</code>）、页表 <code>[5, 6, 1, 2]</code>（均有效），逻辑地址 <code>LA = 10</code> 翻译后的物理地址是多少？（填十进制整数）",
+          "pts": 2,
+          "accept": [
+            "6"
+          ],
+          "sol": "6。页号 p = 10 >> 2 = 2，页内偏移 d = 10 & 3 = 2；查页表得物理帧 f = pt[2] = 1；物理地址 PA = (1 << 2) | 2 = 6。"
+        },
+        {
+          "ask": "补全单级分页翻译函数 <code>translate_page</code>（约 6 行）：拆出页号 <code>p</code> 与页内偏移 <code>d</code>，若 <code>p &gt;= pt_len</code> 或 <code>!pt[p].valid</code> 返回 <code>false</code>，否则写入 <code>*pa</code> 并返回 <code>true</code>。",
+          "pts": 4,
+          "code": true,
+          "lang": "c",
+          "rows": 12,
+          "starter": "struct pte { uint32_t frame; bool valid; };\n\nbool translate_page(uint32_t la, uint32_t offset_bits,\n                    const struct pte pt[], size_t pt_len, uint32_t *pa) {\n    // TODO: 拆出 p 和 d，校验越界与 valid，再拼接 *pa（约 6 行）\n\n}\n",
+          "sol": "<pre class='code'>bool translate_page(uint32_t la, uint32_t offset_bits,\n                    const struct pte pt[], size_t pt_len, uint32_t *pa) {\n    uint32_t p = la &gt;&gt; offset_bits;\n    uint32_t d = la &amp; ((1u &lt;&lt; offset_bits) - 1u);\n    if (p &gt;= pt_len || !pt[p].valid) return false;\n    *pa = (pt[p].frame &lt;&lt; offset_bits) | d;\n    return true;\n}</pre>"
+        },
+        {
+          "ask": "补全分段地址翻译函数 <code>translate_seg</code>（约 5 行）：检查段号 <code>seg &lt; stlr</code> 且段内偏移 <code>offset &lt; st[seg].limit</code>，合法则写入 <code>*pa = st[seg].base + offset</code> 并返回 <code>true</code>，否则返回 <code>false</code>。",
+          "pts": 4,
+          "code": true,
+          "lang": "c",
+          "rows": 11,
+          "starter": "struct seg_desc { uint32_t limit; uint32_t base; };\n\nbool translate_seg(uint32_t seg, uint32_t offset,\n                   const struct seg_desc st[], size_t stlr, uint32_t *pa) {\n    // TODO: 检查段号和 offset < limit，再加 base（约 5 行）\n\n}\n",
+          "sol": "<pre class='code'>bool translate_seg(uint32_t seg, uint32_t offset,\n                   const struct seg_desc st[], size_t stlr, uint32_t *pa) {\n    if (seg &gt;= stlr || offset &gt;= st[seg].limit) return false;\n    *pa = st[seg].base + offset;\n    return true;\n}</pre>"
         }
       ]
     },

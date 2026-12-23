@@ -249,6 +249,83 @@ for (uint64_t va = PGROUNDDOWN(vma->vm_start); va < vma->vm_end; va += PGSIZE) {
 PTA 独立 C 模拟题如果没有定义 `PA2VA_OFFSET`（例如用数组直接模拟物理内存），就不要凭习惯去加减偏移；一切以题目给出的函数签名和宏为准。
 :::
 
+## 课件原例：通用地址翻译原型（Ch8 PPT，Bonus 防变式）
+
+> **一句话记住**：`ch8 Main Memory.pptx` 与 `ch9 Virtual Memory.pptx` 中**没有 Sv39 数值例题**；如果 Bonus 题不限定 RISC-V Sv39，而是照课件出通用地址翻译函数，核心就是下面 4 种不超过 10 行的“越界/有效位校验 + 地址拼接”。
+
+### 1. 基址与界限（Dynamic Relocation，Ch8 8.13 / 8.19 / 8.23）
+
+在最简单的连续内存分配模型里，硬件用两个寄存器保护并重定位进程地址：
+- **`limit`（界限寄存器）**：当前进程合法逻辑地址的最大长度，逻辑地址 `LA` 必须满足 **`LA < limit`（严格小于，等于也越界）**。
+- **`relocation` / `base`（重定位 / 基址寄存器）**：进程在物理内存中的起始地址。越界检查通过后，硬件执行 `PA = base + LA`。
+
+课件原例：`8.19` 中 `relocation = 14000, LA = 346 → PA = 14346`；`8.13` 中 `base = 300040, limit = 120900`，合法物理区间为左闭右开 `[300040, 420940)`，最后一个合法字节是 `420939`。
+
+### 2. 单级分页与有效位校验（Single-Level Paging，Ch8 8.31 / 8.38）
+
+给定页大小 $2^n$（`offset_bits = n`），逻辑地址 `LA` 的高位移出页号 `p = LA >> n`（等价 `LA / 2^n`），低 `n` 位取出页内偏移 `d = LA & ((1u << n) - 1)`（等价 `LA % 2^n`），查页表得物理帧号 `f = pt[p].frame`，最终拼接 `PA = (f << n) | d`。
+
+**Ch8 8.31 原表展开**（物理内存 32 B，页大小 4 B即 `n = 2`，页表 `[5, 6, 1, 2]`）：
+
+| 页号 `p` | 逻辑地址 `LA` | 对应字符 | 页表帧号 `f` | 物理地址 `PA = f × 4 + d` |
+| ---: | :--- | :--- | ---: | :--- |
+| `0` | `0, 1, 2, 3` | `a, b, c, d` | `5` | `20, 21, 22, 23` |
+| `1` | `4, 5, 6, 7` | `e, f, g, h` | `6` | `24, 25, 26, 27` |
+| `2` | `8, 9, 10, 11` | `i, j, k, l` | `1` | `4, 5, 6, 7` |
+| `3` | `12, 13, 14, 15` | `m, n, o, p` | `2` | `8, 9, 10, 11` |
+
+**Ch8 8.38 保护陷阱**：页表第 0–5 项的 **valid-invalid bit（有效-无效位）** 为 `v`（合法），第 6、7 项帧号栏虽然填了 `0`，但有效位是 `i`（无效）。代码里必须先检查 `p < pt_len && pt[p].valid`，绝不能跳过有效位检查直接返回帧 0 的地址：
+
+```c
+// 单级分页地址翻译（7 行，覆盖 Ch8 8.31 与 8.38）
+struct pte { uint32_t frame; bool valid; };
+
+bool translate_page(uint32_t la, uint32_t offset_bits,
+                    const struct pte pt[], size_t pt_len, uint32_t *pa) {
+    uint32_t p = la >> offset_bits;
+    uint32_t d = la & ((1u << offset_bits) - 1u);
+    if (p >= pt_len || !pt[p].valid) return false;
+    *pa = (pt[p].frame << offset_bits) | d;
+    return true;
+}
+```
+
+### 3. 通用多级页表位宽与 4 KB / 4 MB 大页切换（Ch8 8.44–8.46 / 8.64）
+
+只要看清题干给的每一级位宽，就用 `>>` 和掩码 `(1ULL << bits) - 1` 逐段拆出索引，逻辑与 Sv39 完全同构：
+
+| 课件原图 | 架构 / 场景 | 从高位到低位的位宽拆分 | 代码要点 |
+| :--- | :--- | :--- | :--- |
+| **Ch8 8.44–8.45** | 32 位地址，1 KiB 页 | `12 (p1) / 10 (p2) / 10 (offset)` | 外层右移 20 取 12 位，内层右移 10 取 10 位 |
+| **Ch8 8.46 上 / 下** | 64 位地址，4 KiB 页 | 二级 `42 / 10 / 12`；三级 `32 / 10 / 10 / 12` | 64 位移位必须用 `uint64_t` 与 `1ULL` |
+| **Ch8 8.64 (Pentium)** | 32 位 4 KB 普通页 vs 4 MB 大页 | 4 KB：`10 / 10 / 12`；4 MB：`10 / 22` | 读页目录项 PDE 后先看页大小标志位：若为大页则跳过二级页表，直接把低 22 位拼作偏移 |
+
+### 4. 分段地址翻译（Segmentation，Ch8 8.56–8.59）
+
+分段把逻辑地址表示成二元组 `(s, d)`，其中 `s` 是 **Segment Number（段号）**，`d` 是 **Offset（段内偏移）**。硬件寄存器 **STBR（Segment-Table Base Register，段表基址寄存器）** 指向段表，**STLR（Segment-Table Length Register，段表长度寄存器）** 记录段总数。翻译前必须依次做两重越界判断：`s < STLR` 且 `d < limit[s]`，通过后再算 `PA = base[s] + d`。
+
+**Ch8 8.59 原段表**（特别留意原表列序为 **`limit` 在前、`base` 在后**，切勿读反）：
+
+| 段号 `s` | 段用途 | `limit`（段长） | `base`（物理基址） | 合法物理区间 `[base, base + limit)` |
+| ---: | :--- | ---: | ---: | :--- |
+| `0` | subroutine | `1000` | `1400` | `[1400, 2400)` |
+| `1` | Sqrt | `400` | `6300` | `[6300, 6700)` |
+| `2` | main program | `400` | `4300` | `[4300, 4700)` |
+| `3` | stack | `1100` | `3200` | `[3200, 4300)` |
+| `4` | symbol table | `1000` | `4700` | `[4700, 5700)` |
+
+```c
+// 分段地址翻译（5 行，覆盖 Ch8 8.56–8.59）
+struct seg_desc { uint32_t limit; uint32_t base; };
+
+bool translate_seg(uint32_t seg, uint32_t offset,
+                   const struct seg_desc st[], size_t stlr, uint32_t *pa) {
+    if (seg >= stlr || offset >= st[seg].limit) return false;
+    *pa = st[seg].base + offset;
+    return true;
+}
+```
+
 ## 备选考点：页面置换算法（OPT / LRU / Clock）
 
 > **一句话记住**：当程序访问的页不在内存中（触发缺页）且所有物理帧都已被占满时，操作系统必须按置换策略挑一页换出到磁盘，再把新页装进来。

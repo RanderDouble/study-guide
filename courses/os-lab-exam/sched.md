@@ -29,17 +29,21 @@ struct thread_struct {
     uint64_t s[12];  // s0~s11 被调用者保存寄存器：暂停时必须保留的现场
 };
 
-/* Lab 2 进程/线程控制块 PCB（机考题面会直接给出结构体定义，不用死背，只需看懂用途） */
+/* Lab 2 与机考通用进程/线程控制块 PCB（机考题面会直接给出结构体定义，不用死背，只需看懂用途） */
 struct task_struct {
-    uint64_t state;    // 当前状态（TASK_RUNNING / TASK_READY / TASK_BLOCKED）
-    uint64_t counter;  // 本轮剩余时间片：时钟中断扣它，调度器比它
-    uint64_t priority; // 静态优先级：全为 0 重置时执行 counter = priority
-    uint64_t pid;      // 唯一进程号：平局判断（Tie-breaking）用
+    uint64_t state;     // 当前状态（TASK_RUNNING / TASK_READY / TASK_BLOCKED / TASK_TERMINATED）
+    uint64_t counter;   // 本次时间片剩余拍数：Lab 2 重置为 priority；RR/MLFQ 上场时设为 quantum
+    uint64_t priority;  // 静态优先级：Lab 2 全 0 重置或 Priority 调度时使用
+    uint64_t pid;       // 唯一进程号：平局判断（Tie-breaking）用
+    /* 以下字段在 Lab 2 死循环线程里没有，但在 RR / SJF / SRTF / MLFQ 题目中按需出现 */
+    uint64_t burst;     // 总 CPU 运行需求（非抢占 SJF 比较用）
+    uint64_t remaining; // 尚未跑完的总剩余时间（RR / SRTF 判提前完成与比较用）
+    uint64_t level;     // 当前所在队列层级（仅 MLFQ 使用）
     struct thread_struct thread; // 上下文现场（Lab 4/5 还会多出 pgd 页表基址与 mm）
 };
 ```
 
-> **机考看代码要点**：调度填空题通常只操作 `state`、`counter`（或 `remaining`）、`priority`、`pid` 这 4 个字段；不考手写汇编上下文切换。
+> **机考看代码要点**：整章后续的 Lab 2、RR、SJF/SRTF、MLFQ 代码都复用同一个 `struct task_struct` 字段名——**`counter` 始终表示“本次上 CPU 还能再跑几拍（当前时间片余额）”**，`remaining` 表示“进程总共还剩几拍没跑完”；不考手写汇编上下文切换。
 
 ### 2. 进程为什么分成五种状态？
 
@@ -156,19 +160,26 @@ void schedule(void) {
 结合 12 月 22 日张老师和伍老师的最新说明（**框架搭好、队列指针操作封装成现成辅助函数、只填一个约 10 行的核心函数**），PTA 考 RR 极可能长成下面这种**按拍回调**形式——外部框架按真实时钟每 1 拍推进 `now`、把本拍到达的新进程入队或传给你，你只负责填调度决策函数：
 
 ```c
+/* 复用上文的 struct task_struct：RR 只需用到下面 4 个字段 */
+struct task_struct {
+    uint64_t state;      // TASK_RUNNING / TASK_READY / TASK_TERMINATED
+    uint64_t pid;        // 进程号
+    uint64_t counter;    // 本次时间片剩余拍数（上 CPU 时设为 quantum，每拍减 1）
+    uint64_t remaining;  // 进程总剩余运行时间（减到 0 表示任务彻底结束）
+};
+
 // 假设框架已封装好：q_push(p) 入队尾、q_pop() 弹队首、q_empty() 判空
 // 规则：新到达进程已由框架在调本函数前放入 Ready Queue（即“新到先入队”）
-struct task_struct *rr_on_tick(struct task_struct *cur, int quantum) {
+struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {
     if (cur != NULL && cur != idle) {
-        cur->remaining--;
-        cur->slice_used++;
+        if (cur->remaining > 0) cur->remaining--; // 必先判 >0 再自减，防 uint64_t 下溢
+        if (cur->counter > 0) cur->counter--;
         if (cur->remaining == 0) {
             cur->state = TASK_TERMINATED;     // 提前完成：立即结束，不回队！
             cur = NULL;
-        } else if (cur->slice_used == quantum) {
-            cur->slice_used = 0;
+        } else if (cur->counter == 0) {
             cur->state = TASK_READY;
-            q_push(cur);                      // 时间片耗尽且未完：退回队尾
+            q_push(cur);                      // 本次时间片耗尽且未完：退回队尾
             cur = NULL;
         }
     }
@@ -176,13 +187,13 @@ struct task_struct *rr_on_tick(struct task_struct *cur, int quantum) {
     if (q_empty()) return idle;                 // 真实内核：队空直接切 idle，不跳时！
     struct task_struct *next = q_pop();
     next->state = TASK_RUNNING;
-    next->slice_used = 0;
+    next->counter = quantum;                    // 新上场进程拿到完整时间片 quantum
     return next;
 }
 ```
 
 看懂上面短短几行里藏着的 **4 个核心边界**：
-1. **提前完成立刻切换**：哪怕 `slice_used < quantum`，只要 `remaining == 0` 就直接置结束并切下一个，绝不空占剩下的时间片。
+1. **提前完成立刻切换**：哪怕本次时间片还没用完（`counter > 0`），只要 `remaining == 0` 就直接置结束并切下一个，绝不空占剩下的时间片。
 2. **同刻入队顺序（Tie-breaking Rule，平局顺序规则）**：
    - 如果框架在调 `rr_on_tick()` **之前**把 `t = now` 新到达的进程放进队列 → 本函数里 `q_push(cur)` 排在后面，这就是 **newly arrived process is enqueued before the quantum-expired process（新到先入队）**。
    - 如果框架在调 `rr_on_tick()` **之后**才把 `t = now` 新到达的进程放进队列 → 本函数里 `q_push(cur)` 先执行，这就是 **preempted process is re-enqueued before the newly arrived process（旧者先回队）**。
@@ -334,13 +345,17 @@ struct task_struct *pick_srtf(struct task_struct *tasks[], int n) {
 - **降级规则**：若进程把当前队列 `level` 的整个时间片用满仍未完成，说明偏向长计算，将其降级到下一层 `if (level + 1 < MAX_LEVEL) level++` 再入队；若在时间片用满前就因 I/O 阻塞或提前结束，则**不降级**。
 
 ```c
-// MLFQ 选人 + 降级核心片段（约 8 行）
-if (cur->slice_used == quantum[cur->level] && cur->remaining > 0) {
-    if (cur->level + 1 < MAX_LEVEL) cur->level++; // 用满时间片才降级
+// MLFQ 选人 + 降级核心片段（复用 counter 表示本层剩余时间片，level 表示队列层级）
+if (cur->counter == 0 && cur->remaining > 0) {
+    if (cur->level + 1 < MAX_LEVEL) cur->level++; // 用满本层时间片才降级
     q_push(cur->level, cur);
 }
 for (int lv = 0; lv < MAX_LEVEL; ++lv) {          // 从最高优先级队列往下找首个非空队列
-    if (!q_empty(lv)) return q_pop(lv);
+    if (!q_empty(lv)) {
+        struct task_struct *next = q_pop(lv);
+        next->counter = quantum[lv];              // 分配该层级对应的时间片
+        return next;
+    }
 }
 return idle;
 ```
@@ -350,6 +365,130 @@ return idle;
 2. **优先级方向**：理论题常约定数小优先，Lab 2 代码约定 `1` 最低、`10` 最高，写 `<` 还是 `>` 前必须看清题干。
 3. **MLFQ 边界**：最高级 `level` 降级时别越界（`level + 1 < MAX_LEVEL`），已在最底层队列的进程不能继续加 1。
 :::
+
+## 课件原例对照（Ch5 PPT 高频原型）
+
+> **一句话记住**：张治坤班 `ch5 CPU Scheduling.pptx` 里的经典数字例题，可以直接对应机考“同一框架两小题”的出题套路；先把这几组原表和边界跑通，遇到改编题就能直接套用。
+
+### 1. 同表双小题原型：非抢占 SJF vs 抢占式 SRTF（Ch5 5.13–5.15）
+
+课件第 5.14 页和第 5.15 页共用完全相同的 4 个进程输入表，区别只有一条：**是否允许中途抢占**。注意第 5.13 页明确给出的抢占条件是新到达进程的 CPU 需求**严格小于**当前运行进程的剩余时间（代码里必须写 `<`，相等时不抢占）。
+
+| 进程 | Arrival Time（到达时刻） | Burst Time（总运行需求） | 5.14 非抢占 SJF 等待时间 | 5.15 抢占式 SRTF 等待时间 |
+| :--- | ---: | ---: | ---: | ---: |
+| `P1` | 0 | 7 | 0（0–7） | 9（0–2, 11–16） |
+| `P2` | 2 | 4 | 6（8–12） | 1（2–4, 5–7） |
+| `P3` | 4 | 1 | 3（7–8） | 0（4–5） |
+| `P4` | 5 | 4 | 7（12–16） | 2（7–11） |
+| **平均等待** | — | — | **4.0** | **3.0** |
+
+点击下方分步推演，对照两条甘特图看清为什么在 `t = 5` 时 `P4` 到达后仍然继续运行 `P2`：
+
+<Walkthrough
+  title="Ch5 5.14–5.15 同表分步推演：非抢占 SJF（上）vs 抢占式 SRTF（下）"
+  :steps="[
+    't = 0~2：只有 P1 在系统内，两种算法都先运行 P1。到 t = 2 时 P2(burst=4) 到达，P1 还剩 5。非抢占 SJF 继续跑 P1；抢占式 SRTF 因 4 < 5，立刻切换到 P2。',
+    't = 4：P3(burst=1) 到达。此时 SRTF 中正在运行的 P2 还剩 2，因为 1 < 2，P3 立刻抢占 P2。非抢占 SJF 依然让 P1 跑到 t = 7 才结束。',
+    't = 5：SRTF 中 P3 刚跑完（剩 0），同时 P4(burst=4) 到达。此刻就绪进程剩余时间分别为 P2=2、P4=4、P1=5，因此 SRTF 选最短的 P2 继续运行到 t = 7。',
+    't = 7：非抢占 SJF 中 P1 终于完成，就绪池有 P2(4)、P3(1)、P4(4)，选最短的 P3(7~8) 再依次跑 P2(8~12) 和 P4(12~16)。SRTF 中 P2 完成，在 P4(4) 与 P1(5) 中选 P4(7~11)。',
+    't = 11~16：SRTF 中 P4 完成，最后把 P1 剩下的 5 单位跑完（11~16），平均等待时间 3.0 小于非抢占 SJF 的 4.0。'
+  ]"
+>
+  <div class="dia">
+    <svg viewBox="0 0 560 220" role="img" aria-label="Ch5 5.14 SJF and 5.15 SRTF Gantt chart comparison">
+      <text x="16" y="20" class="ttl">5.14 非抢占 SJF（平均等待 = 4.0）</text>
+      <line x1="20" y1="68" x2="540" y2="68" class="axis"/>
+      <text x="20" y="84" class="mono small">0</text>
+      <text x="230" y="84" class="mono small">7</text>
+      <text x="260" y="84" class="mono small">8</text>
+      <text x="380" y="84" class="mono small">12</text>
+      <text x="500" y="84" class="mono small">16</text>
+      <g data-show="1-">
+        <rect x="20" y="30" width="210" height="36" class="node" data-hl="1-2"/>
+        <text x="125" y="53" text-anchor="middle" class="mono">P1 (0-7)</text>
+      </g>
+      <g data-show="4-">
+        <rect x="230" y="30" width="30" height="36" class="node wn" data-hl="4"/>
+        <text x="245" y="53" text-anchor="middle" class="mono small wtxt">P3</text>
+        <rect x="260" y="30" width="120" height="36" class="node" data-hl="4"/>
+        <text x="320" y="53" text-anchor="middle" class="mono">P2 (8-12)</text>
+        <rect x="380" y="30" width="120" height="36" class="node" data-hl="4-5"/>
+        <text x="440" y="53" text-anchor="middle" class="mono">P4 (12-16)</text>
+      </g>
+      <text x="16" y="122" class="ttl">5.15 抢占式 SRTF（严格小于才抢占，平均等待 = 3.0）</text>
+      <line x1="20" y1="170" x2="540" y2="170" class="axis"/>
+      <text x="20" y="186" class="mono small">0</text>
+      <text x="80" y="186" class="mono small">2</text>
+      <text x="140" y="186" class="mono small">4</text>
+      <text x="170" y="186" class="mono small">5</text>
+      <text x="230" y="186" class="mono small">7</text>
+      <text x="350" y="186" class="mono small">11</text>
+      <text x="500" y="186" class="mono small">16</text>
+      <g data-show="1-">
+        <rect x="20" y="132" width="60" height="36" class="node" data-hl="1"/>
+        <text x="50" y="155" text-anchor="middle" class="mono small">P1</text>
+        <rect x="80" y="132" width="60" height="36" class="node hl" data-hl="1"/>
+        <text x="110" y="155" text-anchor="middle" class="mono small atxt">P2</text>
+      </g>
+      <g data-show="2-">
+        <rect x="140" y="132" width="30" height="36" class="node wn" data-hl="2"/>
+        <text x="155" y="155" text-anchor="middle" class="mono small wtxt">P3</text>
+      </g>
+      <g data-show="3-">
+        <rect x="170" y="132" width="60" height="36" class="node hl" data-hl="3"/>
+        <text x="200" y="155" text-anchor="middle" class="mono small atxt">P2(剩2)</text>
+      </g>
+      <g data-show="4-">
+        <rect x="230" y="132" width="120" height="36" class="node" data-hl="4"/>
+        <text x="290" y="155" text-anchor="middle" class="mono">P4 (7-11)</text>
+      </g>
+      <g data-show="5-">
+        <rect x="350" y="132" width="150" height="36" class="node" data-hl="5"/>
+        <text x="425" y="155" text-anchor="middle" class="mono">P1 剩余5 (11-16)</text>
+      </g>
+      <text x="20" y="210" class="mono small">关键边界：t=5 时 P4(4) 到达，但 P2 只剩 2，故继续跑 P2；仅新到达/就绪剩余 &lt; 当前剩余时才切换。</text>
+    </svg>
+  </div>
+</Walkthrough>
+
+如果机考把 5.14 和 5.15 做成同一内核框架下的两道 8 行 C 函数填空，两者的差异集中在一句话——**是否先把未完成的 `cur` 直接返回（非抢占），还是以 `cur` 为初始 `best` 允许更短者覆盖（抢占）**：
+
+```c
+// 小题 A：非抢占 SJF（cur 未完成则继续跑；否则从 TASK_READY 里选 burst 最小者）
+struct task_struct *pick_nonpreempt_sjf(struct task_struct *cur,
+                                        struct task_struct *tasks[], int n) {
+    if (cur != NULL && cur != idle && cur->state == TASK_RUNNING && cur->remaining > 0)
+        return cur;
+    struct task_struct *best = NULL;
+    for (int i = 0; i < n; ++i) {
+        if (tasks[i]->state != TASK_READY) continue;
+        if (best == NULL || tasks[i]->burst < best->burst) best = tasks[i];
+    }
+    return best != NULL ? best : idle;
+}
+
+// 小题 B：抢占式 SRTF（以未完成的 cur 为初始 best，仅当候选 remaining 严格更小时才抢占）
+struct task_struct *pick_preempt_srtf(struct task_struct *cur,
+                                      struct task_struct *tasks[], int n) {
+    struct task_struct *best =
+        (cur != NULL && cur != idle && cur->state == TASK_RUNNING && cur->remaining > 0)
+            ? cur : NULL;
+    for (int i = 0; i < n; ++i) {
+        if (tasks[i]->state != TASK_READY) continue;
+        if (best == NULL || tasks[i]->remaining < best->remaining) best = tasks[i];
+    }
+    return best != NULL ? best : idle;
+}
+```
+
+### 2. 课件其余高频数字例题速查（FCFS / RR `q=20` / 五进程对照）
+
+| 课件页码 | 原始输入数据 | 算法与核心结果 | 写代码时的边界启示 |
+| :--- | :--- | :--- | :--- |
+| **Ch5 5.11–5.12** | `P1=24, P2=3, P3=3`（均 `t=0`） | FCFS 按 `P1,P2,P3` 等待 `0,24,27`（平均 `17`）；换序 `P2,P3,P1` 等待 `6,0,3`（平均 `3`） | 展示 **Convoy Effect（护航效应）**，FCFS 对到达顺序极其敏感。 |
+| **Ch5 5.22** | `P1=53, P2=17, P3=68, P4=24`（均 `t=0`） | RR `q=20`：`P1(0-20), P2(20-37), P3(37-57), P4(57-77), P1(77-97), P3(97-117), P4(117-121), P1(121-134), P3(134-154), P3(154-162)`；完成时刻 `134, 37, 162, 121`，平均等待 `73` | `P2` 跑 `17` 提前完成立刻切走；只剩 `P3` 时仍按时间片在 `154` 切开。 |
+| **Ch5 5.24** | `P1=6, P2=3, P3=1, P4=7`（均 `t=0`） | 非抢占 SJF 顺序 `P3,P2,P1,P4`，平均周转 `(1+4+10+17)/4 = 8`；RR 平均周转随 `q=1..7` 并非单调变化 | 切忌用直觉猜 `q` 越大平均周转越小，必须跑完序列再算。 |
+| **Ch5 5.46–5.48** | 反推同组 5 进程：`10, 29, 3, 7, 12`（均 `t=0`） | 5.46 为 FCFS（`0,10,39,42,49,61`）；5.47 为非抢占 SJF（`P3,P4,P1,P5,P2`）；5.48 为 RR `q=10`（`P1,P2,P3,P4,P5,P2,P5,P2`） | 适合拿来当作自测用例，一次性交叉验证三种调度函数。 |
 
 ## 核心术语速查表
 
