@@ -108,22 +108,77 @@ $$\text{VPN}[l] = (\text{VA} \gg (12 + 9l))\ \&\ \texttt{0x1ff},\quad \text{PTE\
 
 ## 三级页表遍历（Page Table Walk：VA → PA）
 
-> **一句话记住**：从根页表（`level = 2`）走到末级页表（`level = 0`），每一级都执行相同的四步：拆下标 → 算表项物理地址并读出 PTE → 校验合法性与目录/叶子身份 → 取出下级基址；最后把目标页基址与低 12 位偏移合并。
+> **一句话记住**：从根页表（`level = 2`）走到末级页表（`level = 0`），每一级都做相同的四步：**拆下标 → 算格子地址并读出 `pte` → 校验合法性与角色 → 对读出的 `pte` 解出下级表基址**；三层走完后把最终物理页基址与低 12 位偏移拼在一起。
 
-### 1. 每一级都在做什么？
+### 0. 零基础完整流程（先分清符号，再走完三层）
 
-假设我们要翻译 `VA = 0x80000abc`，已知根页表（Level 2）物理基址在 `0x1000`，二级页表（Level 1）在 `0x2000`，末级页表（Level 0）在 `0x3000`，最终代码页（可读可执行，权限 `V|R|X = 0xb`）位于物理页 `0xa000`。
+先分清最容易混的 4 对符号（看懂这 4 条，后面的公式全部能现场推出来）：
 
-循环 `level = 2, 1, 0` 时，每一级机械地重复这 4 步：
-1. **取当前级下标**：`index = (va >> (12 + 9 * level)) & 0x1ff`。
-2. **找表项位置并读取**：因为每个表项占 8 字节，所以表项存放在 `addr = table + 8 * index`。如果该地址在给定稀疏表里根本不存在，立刻返回失败。
-3. **检验 PTE 合法性与层级角色**：
-   - `V == 0`（`!(pte & 1)`）→ 未映射，失败。
-   - `W == 1 && R == 0`（`(pte & 4) && !(pte & 2)`）或高位保留位非零（`pte >> 54`）→ 硬件非法表项，失败。
-   - 判是不是叶子：`leaf = (pte & 0xa) != 0`（即 `R` 或 `X` 至少一位为 1）。在仅允许 4 KiB 三级映射的题里，**Level 2 和 Level 1 必须是非叶子（`leaf == false`），Level 0 必须是叶子（`leaf == true`）**，不符就返回失败（注：若 `level > 0` 出现叶子，在 RISC-V 规范里对应 1 GiB / 2 MiB 大页）。
-4. **解出下一级页表（或目标物理页）基址**：`table = (pte >> 10) << 12`。
+| 符号 / 写法 | 含义 | 最常见的混淆与纠正 |
+| :--- | :--- | :--- |
+| **`l`** vs **`VPN[l]`** | `l` 是**层号**（`2 / 1 / 0`，三张表）；`VPN[l]` 是**格子下标**（9 位整数 `0 ~ 511`，每张表正好 512 格 × 8 字节 = 4096 B = 1 页） | 算格子偏移是 **`8 * VPN[l]`**，不是 `8 * l` |
+| **`PTE_addr`** vs **`pte`** | `PTE_addr = table_base + 8 * VPN[l]` 是**去哪里读**（格子地址）；`pte` 是**从那个地址读出来的 64 位数值**（格子内容） | 只有读出来的 **`pte`** 才拿去做 `(pte >> 10) << 12`，`PTE_addr` 绝不做移位 |
+| **`(pte >> 10) << 12`** vs `<< 2` / `& ~0xfff` | 物理地址中 PPN 从 bit 12 起，PTE 中低 10 位给了 Flags 所以 PPN 从 bit 10 起；先 `>> 10` **丢掉低 10 位标志位**，再 `<< 12` 归位并补 12 个 `0` | 直接 `pte << 2` 会把标志位混进地址（如 `0xc0b << 2 = 0x302c`）；直接 `pte & ~0xfff`（`~0xfff` 是高 52 位为 1、低 12 位为 0，用于清低 12 位）会把 bit 11..10 的 PPN 直接清没 |
+| **`((pa >> 12) << 10) \| flags`** | 写回 PTE 时，先 `>> 12` 清掉低 12 位偏移得到纯 PPN，再 `<< 10` 空出低 10 位，最后用按位或 `\|` 把权限位（如 `V=0x1, R=0x2, X=0x8`）填进低 10 位 | 直接 `(pa >> 2) \| flags` 遇到未页对齐的 `pa` 会把偏移混进 Flags 污染权限 |
 
-三轮走完后，`table` 已经是目标物理页基址 `0xa000`，只需 `*pa = table | (va & 0xfff)` 拼上页内偏移即可得到 `0xaabc`。点击下方分步推演核对每一级的具体十六进制数值：
+整套从虚拟地址 `VA` 翻译到物理地址 `PA` 的完整流程如下：
+
+```mermaid
+flowchart TD
+    S["输入：根页表物理基址 root、虚拟地址 VA"] --> SPLIT["步骤 1：切分 VA（12 / 21 / 30 位）\nVPN[2]=(VA>>30)&0x1ff, VPN[1]=(VA>>21)&0x1ff\nVPN[0]=(VA>>12)&0x1ff, Offset=VA&0xfff"]
+    SPLIT --> INIT["初始化：table_base = root，level = 2"]
+    INIT --> ADDR["步骤 2：算本级格子物理地址\nPTE_addr = table_base + 8 * VPN[level]"]
+    ADDR --> READ{"步骤 3：去内存读出 PTE_addr 处的 64 位值 pte\n（查不到该地址则直接失败）"}
+    READ -- "查不到" --> FAIL["返回 false（翻译失败 / Page Fault）"]
+    READ -- "读到 pte" --> CHK{"步骤 4：合法性与角色校验\n1. V==1  2. 非(W=1且R=0)  3. 高10位==0\n4. level=2,1 为非叶子，level=0 为叶子"}
+    CHK -- "任一项不满足" --> FAIL
+    CHK -- "全部通过" --> DECODE["步骤 5：对读出的 pte 解出下一级物理基址\ntable_base = (pte >> 10) << 12"]
+    DECODE --> LOOP{"level > 0 ？"}
+    LOOP -- "是：level-- 进入下一级表" --> ADDR
+    LOOP -- "否：已走完 level = 0" --> OUT["步骤 6：拼回原样页内偏移\nPA = table_base | (VA & 0xfff)，返回 true"]
+```
+
+**一整套完整流程直接对照 C 代码（`walk_4k` 逐行对应上面 6 步）**：
+
+```c
+bool walk_4k(uint64_t root, uint64_t va,
+             const struct entry entries[], size_t length, uint64_t *pa) {
+    // 1. 先按 12 / 21 / 30 切出三级下标（等价于循环里写 (va >> (12 + 9 * level)) & 0x1ff）
+    uint64_t vpn[3] = {
+        (va >> 12) & 0x1ff,  // level 0 格子下标（0..511）
+        (va >> 21) & 0x1ff,  // level 1 格子下标（0..511）
+        (va >> 30) & 0x1ff,  // level 2 格子下标（0..511）
+    };
+    uint64_t table_base = root;  // 当前正在查的那张表的起始物理地址（从根表开始）
+
+    for (int level = 2; level >= 0; --level) {
+        // 2. 算本级格子所在的字节地址（每格 8 字节）
+        uint64_t pte_addr = table_base + 8 * vpn[level];
+
+        // 3. 去物理内存表 entries[] 里读出 pte_addr 存放的 64 位数值 pte
+        size_t pos = 0;
+        while (pos < length && entries[pos].address != pte_addr) ++pos;
+        if (pos == length) return false;       // 找不到这条表项 -> 未映射
+        uint64_t pte = entries[pos].value;     // 拿到格子里的内容 pte
+
+        // 4. 校验合法性（V==0 / 保留组合 W=1,R=0 / 高10位非零）与叶子层级匹配
+        if (!(pte & 1) || ((pte & 4) && !(pte & 2)) || (pte >> 54)) return false;
+        bool is_leaf = (pte & 0xa) != 0;       // R(0x2) 或 X(0x8) 任一为 1 即叶子
+        if (is_leaf != (level == 0)) return false;
+
+        // 5. 对读出来的 pte（不是 pte_addr）解出下一张表（或最终物理页）基址
+        table_base = (pte >> 10) << 12;
+    }
+
+    // 6. 三层走完，table_base 就是目标物理页基址，按位或拼回原封不动的低 12 位偏移
+    *pa = table_base | (va & 0xfff);
+    return true;
+}
+```
+
+### 1. 用一组具体数字走完三层
+
+假设我们要翻译 `VA = 0x80000abc`，已知根页表（Level 2）物理基址在 `0x1000`，二级页表（Level 1）在 `0x2000`，末级页表（Level 0）在 `0x3000`，最终代码页（可读可执行，权限 `V|R|X = 0xb`）位于物理页 `0xa000`。点击下方分步推演核对每一级的 `PTE_addr`、读出的 `pte` 与解出的下一级 `table_base`：
 
 <Walkthrough
   title="分步手算：VA = 0x80000abc，根表 0x1000，二级 0x2000，三级 0x3000，目标物理页 0xa000（V|R|X）"
