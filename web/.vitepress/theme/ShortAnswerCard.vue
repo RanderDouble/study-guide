@@ -257,15 +257,15 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
               :class="r.pass ? 'pass' : 'fail'"
             >
               <span class="sg-test-mark">{{ r.pass ? "✓" : "✗" }}</span>
-              <span class="sg-test-name">{{ r.name }}</span>
-              <span v-if="!r.pass && r.detail" class="sg-test-detail">{{ r.detail }}</span>
+              <span class="sg-test-name">测试点 {{ ri + 1 }}</span>
+              <span class="sg-test-status">{{ r.pass ? "通过" : "答案错误" }}</span>
             </li>
           </ul>
 
           <ul v-else-if="testRuns[i].phase === 'static'" class="sg-test-list">
-            <li v-for="(cname, ci) in testCasesOf(i)" :key="ci" class="sg-test-row">
+            <li v-for="(_, ci) in testCasesOf(i)" :key="ci" class="sg-test-row">
               <span class="sg-test-mark">•</span>
-              <span class="sg-test-name">{{ cname }}</span>
+              <span class="sg-test-name">测试点 {{ ci + 1 }}</span>
             </li>
           </ul>
         </div>

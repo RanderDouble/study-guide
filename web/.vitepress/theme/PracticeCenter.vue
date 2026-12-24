@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useData, useRoute, useRouter, withBase } from "vitepress";
 import QuestionCard from "./QuestionCard.vue";
 import ShortAnswerCard from "./ShortAnswerCard.vue";
+import SgSelect, { type DropdownOption } from "./SgSelect.vue";
 import {
   ensureCourseLoaded,
   extractCourseSlug,
@@ -161,6 +162,33 @@ const totalStarCount = computed(() => {
   return qCnt + cCnt + tCnt;
 });
 
+// 专题下拉框选项与实时计数
+const lecOptions = computed<DropdownOption[]>(() => {
+  const opts: DropdownOption[] = [];
+  let allN = 0;
+  for (const lec of lectures.value) {
+    const n = practiceByLec(lec).length + shortByLec(lec).length;
+    allN += n;
+    opts.push({ value: lec, label: shortLec(lec), count: n });
+  }
+  return [{ value: "all", label: "全部", count: allN }, ...opts];
+});
+
+// 题型下拉框选项与实时计数（随当前专题联动）
+const kindOptions = computed<DropdownOption[]>(() => {
+  let codeN = 0;
+  let otherN = 0;
+  for (const lec of visibleLectures.value) {
+    codeN += shortByLec(lec).length;
+    otherN += practiceByLec(lec).length;
+  }
+  return [
+    { value: "all", label: "全部", count: codeN + otherN },
+    { value: "code", label: "编程", count: codeN },
+    { value: "other", label: "其他", count: otherN },
+  ];
+});
+
 // 专题下拉框后的实时计数（当前所选专题下的总题数）
 const lecCount = computed(() => {
   let n = 0;
@@ -211,26 +239,15 @@ function goTopic(path: string, id: string) {
 <template>
   <div v-if="!bundle.loaded" style="padding: 20px; color: var(--vp-c-text-2)">加载题库中…</div>
   <div v-else>
-    <!-- 极简单行筛选栏：无前置标签，全两字，数字紧跟下拉框 -->
+    <!-- 极简单行筛选栏：自定义主题下拉框 + 两字短名 + 数字紧跟其后 -->
     <div class="sg-filter-bar">
       <div class="sg-select-group">
-        <span class="sg-select-wrap">
-          <select v-model="selectedLec" class="sg-select" aria-label="专题">
-            <option value="all">全部</option>
-            <option v-for="lec in lectures" :key="lec" :value="lec">{{ shortLec(lec) }}</option>
-          </select>
-        </span>
+        <SgSelect v-model="selectedLec" :options="lecOptions" aria-label="专题" />
         <span class="sg-inline-num">{{ lecCount }}</span>
       </div>
 
       <div class="sg-select-group">
-        <span class="sg-select-wrap">
-          <select v-model="selectedKind" class="sg-select" aria-label="题型">
-            <option value="all">全部</option>
-            <option value="code">编程</option>
-            <option value="other">其他</option>
-          </select>
-        </span>
+        <SgSelect v-model="selectedKind" :options="kindOptions" aria-label="题型" />
         <span class="sg-inline-num">{{ kindCount }}</span>
       </div>
 
