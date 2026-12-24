@@ -64,7 +64,7 @@ function buildUnifiedSidebar(courses: CourseMeta[]) {
     }
     return {
       text: c.title,
-      collapsed: courses.length > 1 && idx > 0,
+      collapsed: courses.length > 1,
       items,
     };
   });

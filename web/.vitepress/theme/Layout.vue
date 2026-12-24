@@ -16,6 +16,54 @@ interface OutlineHeading {
 
 const headings = ref<OutlineHeading[]>([]);
 const activeId = ref("");
+const outlineTarget = ref<HTMLElement | null>(null);
+
+function normPath(raw: string): string {
+  const clean = raw.split("#")[0].split("?")[0];
+  const rel = stripBase(clean, site.value.base)
+    .replace(/\/index\.html$/, "/")
+    .replace(/\.html$/, "")
+    .replace(/\/+$/, "");
+  return rel || "/";
+}
+
+function findActiveSidebarItem(): HTMLElement | null {
+  if (typeof document === "undefined") return null;
+  const cur = normPath(route.path);
+  const links = document.querySelectorAll<HTMLAnchorElement>(
+    ".VPSidebar .VPSidebarItem.is-link > .item > a.link"
+  );
+  for (const a of links) {
+    const href = a.getAttribute("href") || "";
+    if (normPath(href) === cur) {
+      return a.closest(".VPSidebarItem") as HTMLElement | null;
+    }
+  }
+  return document.querySelector<HTMLElement>(".VPSidebar .VPSidebarItem.is-link.is-active");
+}
+
+function scrollTargetIntoView(target: HTMLElement) {
+  const row = (target.querySelector(":scope > .item") as HTMLElement | null) || target;
+  row.scrollIntoView({ block: "nearest" });
+}
+
+function attachOutline() {
+  const target = findActiveSidebarItem();
+  outlineTarget.value = target;
+  if (target) {
+    nextTick(() => scrollTargetIntoView(target));
+  } else if (typeof requestAnimationFrame !== "undefined") {
+    requestAnimationFrame(() => {
+      if (!outlineTarget.value) {
+        const retry = findActiveSidebarItem();
+        if (retry) {
+          outlineTarget.value = retry;
+          nextTick(() => scrollTargetIntoView(retry));
+        }
+      }
+    });
+  }
+}
 
 function currentSlug(): string {
   return extractCourseSlug(route.path, site.value.base);
@@ -44,9 +92,13 @@ function toggleTheme() {
 function scrollToHeading(id: string) {
   const target = document.getElementById(id);
   if (!target) return;
-  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 24);
+  window.scrollTo({ top, behavior: "smooth" });
   activeId.value = id;
   if (typeof history !== "undefined") history.replaceState(null, "", `#${id}`);
+  if (typeof window !== "undefined" && window.innerWidth < 960) {
+    (document.querySelector(".VPBackdrop") as HTMLElement | null)?.click();
+  }
 }
 
 function headingLabel(el: HTMLElement): string {
@@ -90,6 +142,7 @@ async function enhancePage() {
   if (typeof window === "undefined") return;
   await nextTick();
   scanOutline();
+  attachOutline();
 
   const slug = currentSlug();
   const relPath = stripBase(route.path, site.value.base);
@@ -158,10 +211,18 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  outlineTarget.value = null;
   if (typeof window !== "undefined") window.removeEventListener("scroll", onScroll);
 });
 
-watch(() => route.path, () => nextTick(enhancePage));
+watch(
+  () => route.path,
+  () => {
+    outlineTarget.value = null;
+    headings.value = [];
+    nextTick(enhancePage);
+  }
+);
 </script>
 
 <template>
@@ -196,22 +257,20 @@ watch(() => route.path, () => nextTick(enhancePage));
       </div>
     </template>
 
-    <!-- 左侧栏底部：本页目录（常驻吸底/可滚动，实时跟踪阅读位置） -->
-    <template #sidebar-nav-after>
-      <div v-if="headings.length" class="sg-side-outline">
-        <div class="sg-side-outline-title">本页目录</div>
-        <ul>
-          <li v-for="h in headings" :key="h.id" :class="{ sub: h.level === 3 }">
-            <a
-              :href="`#${h.id}`"
-              :class="{ active: activeId === h.id }"
-              @click.prevent="scrollToHeading(h.id)"
-            >
-              {{ h.text }}
-            </a>
-          </li>
-        </ul>
-      </div>
-    </template>
+    <!-- 左侧栏底部不单独堆叠目录；本页目录通过下方 Teleport 直接展开到当前激活页面项的下一级缩进 -->
   </Layout>
+
+  <Teleport v-if="outlineTarget && headings.length" :to="outlineTarget">
+    <ul class="sg-nested-outline vp-raw" aria-label="本页目录">
+      <li v-for="h in headings" :key="h.id" :class="{ sub: h.level === 3 }">
+        <a
+          :href="`#${h.id}`"
+          :class="{ active: activeId === h.id }"
+          @click.prevent="scrollToHeading(h.id)"
+        >
+          {{ h.text }}
+        </a>
+      </li>
+    </ul>
+  </Teleport>
 </template>
