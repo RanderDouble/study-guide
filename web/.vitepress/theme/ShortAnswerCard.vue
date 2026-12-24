@@ -19,7 +19,6 @@ const props = defineProps<{
 }>();
 
 const fillInputs = reactive<Record<number, string>>({});
-const savedHints = reactive<Record<number, string>>({});
 
 const starred = computed(() => !!props.bundle.state.practice.stars[props.item.id]);
 const saMap = computed(() => props.bundle.state.practice.sa[props.item.id] || {});
@@ -46,8 +45,11 @@ function onCodeChange(i: number, val: string) {
 
 function onCodeSave(i: number) {
   patchStep(i, { code: getCodeVal(props.item.steps[i], i), savedAt: new Date().toISOString() }, true);
-  savedHints[i] = "已保存";
-  setTimeout(() => { savedHints[i] = ""; }, 1800);
+}
+
+function resetCode(step: ShortStep, i: number) {
+  if (step.starter == null) return;
+  patchStep(i, { code: step.starter, savedAt: new Date().toISOString() }, true);
 }
 
 function checkFillStep(step: ShortStep, i: number) {
@@ -93,8 +95,6 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
           :model-value="getCodeVal(step, i)"
           :lang="step.lang || 'c'"
           :readonly-prefix="step.readonlyPrefix"
-          :starter="step.starter"
-          :saved-hint="savedHints[i]"
           @update:model-value="onCodeChange(i, $event)"
           @save="onCodeSave(i)"
         />
@@ -121,6 +121,15 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
             :style="stepRec(i).ok === false ? 'border-color: var(--sg-bad); color: var(--sg-bad)' : ''"
           >
             ✗ 待复盘
+          </button>
+          <button
+            v-if="step.starter != null"
+            type="button"
+            class="sg-btn subtle sm"
+            style="margin-left: auto"
+            @click="resetCode(step, i)"
+          >
+            重置
           </button>
         </div>
         <div v-if="stepRec(i).shown" class="sg-why sg-sol">

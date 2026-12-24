@@ -32,8 +32,6 @@ const props = defineProps<{
   modelValue: string;
   lang?: string;
   readonlyPrefix?: string;
-  starter?: string;
-  savedHint?: string;
 }>();
 
 const emit = defineEmits<{
@@ -355,30 +353,11 @@ onBeforeUnmount(() => {
   view?.destroy();
   view = null;
 });
-
-function resetStarter() {
-  if (props.starter != null) {
-    emit("update:modelValue", props.starter);
-    emit("save");
-  }
-}
 </script>
 
 <template>
   <div class="sg-editor-wrap">
-    <div class="sg-editor-bar">
-      <span>{{ (lang || "c").toUpperCase() }} 编辑器 · Tab 补全 / 成员自动提示（-> / .）</span>
-      <span style="display: inline-flex; gap: 6px; align-items: center">
-        <span v-if="savedHint" style="color: var(--sg-ok)">{{ savedHint }}</span>
-        <button v-if="starter" type="button" class="sg-btn subtle sm" @click="resetStarter">重置骨架</button>
-        <button type="button" class="sg-btn sm" @click="emit('save')">保存代码</button>
-      </span>
-    </div>
-    <template v-if="readonlyPrefix">
-      <div class="sg-editor-subbar">已有框架代码（只读）</div>
-      <div ref="prefixHost" class="sg-cm-prefix" />
-      <div class="sg-editor-subbar editable">在下方补全函数</div>
-    </template>
+    <div v-if="readonlyPrefix" ref="prefixHost" class="sg-cm-prefix" />
     <div ref="host" class="sg-cm-host" />
   </div>
 </template>

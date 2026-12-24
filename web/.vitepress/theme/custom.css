@@ -610,39 +610,15 @@
   background: var(--vp-c-bg);
 }
 
-.sg-editor-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px;
+.sg-cm-prefix {
   border-bottom: 1px solid var(--vp-c-divider);
-  background: var(--vp-c-bg-alt);
-  font-size: 12.5px;
-  color: var(--vp-c-text-2);
-}
-
-.sg-editor-subbar {
-  padding: 3px 12px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--vp-c-text-3);
-  background: var(--vp-c-bg-soft);
-  border-bottom: 1px solid var(--vp-c-divider);
-}
-
-.sg-editor-subbar.editable {
-  border-top: 1px solid var(--vp-c-divider);
-  background: var(--vp-c-bg-alt);
-  color: var(--vp-c-brand-1);
 }
 
 .sg-cm-prefix .cm-editor {
   font-size: 13px;
   font-family: var(--vp-font-family-mono);
   max-height: 280px;
-  opacity: 0.9;
+  opacity: 0.88;
 }
 
 .sg-cm-prefix .cm-scroller {
