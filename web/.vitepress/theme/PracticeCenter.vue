@@ -35,6 +35,16 @@ const QTYPE_ORDER: { key: "single" | "multi" | "tf" | "fill"; label: string }[] 
   { key: "fill", label: "填空题" },
 ];
 
+const SHORT_LEC_MAP: Record<string, string> = {
+  进程调度: "调度",
+  "Sv39 页表与虚拟内存": "内存",
+};
+
+function shortLec(lec: string): string {
+  if (SHORT_LEC_MAP[lec]) return SHORT_LEC_MAP[lec];
+  return lec.length <= 2 ? lec : lec.slice(0, 2);
+}
+
 const showOther = computed(() => selectedKind.value === "all" || selectedKind.value === "other");
 const showCode = computed(() => selectedKind.value === "all" || selectedKind.value === "code");
 
@@ -130,7 +140,7 @@ function shortSubGroups(lec: string) {
   const map = new Map<string, { id: string; title: string; items: ShortItem[] }>();
   for (const s of list) {
     const gid = s.k || "default";
-    const title = shortGroupMap.value.get(gid) || s.kind || "编程题";
+    const title = shortGroupMap.value.get(gid) || s.kind || "编程";
     if (!map.has(gid)) map.set(gid, { id: gid, title, items: [] });
     map.get(gid)!.items.push(s);
   }
@@ -151,17 +161,28 @@ const totalStarCount = computed(() => {
   return qCnt + cCnt + tCnt;
 });
 
-// 当前筛选结果实时题目计数（显示在筛选栏同一行右侧）
-const visibleCounts = computed(() => {
-  let other = 0;
-  let code = 0;
+// 专题下拉框后的实时计数（当前所选专题下的总题数）
+const lecCount = computed(() => {
+  let n = 0;
   for (const lec of visibleLectures.value) {
-    if (showOther.value) other += practiceByLec(lec).length;
-    if (showCode.value) code += shortByLec(lec).length;
+    n += practiceByLec(lec).length + shortByLec(lec).length;
   }
-  const topics = onlyStarred.value ? starredTopics.value.length : 0;
-  return { other, code, topics, total: other + code + topics };
+  return n;
 });
+
+// 题型下拉框后的实时计数（当前专题 + 当前题型下的题数）
+const kindCount = computed(() => {
+  let n = 0;
+  for (const lec of visibleLectures.value) {
+    if (showOther.value) n += practiceByLec(lec).length;
+    if (showCode.value) n += shortByLec(lec).length;
+  }
+  return n;
+});
+
+const totalVisible = computed(
+  () => kindCount.value + (onlyStarred.value ? starredTopics.value.length : 0)
+);
 
 function wrongNote(q: QuestionItem): string {
   if (!isWrongQ(q)) return "";
@@ -190,28 +211,28 @@ function goTopic(path: string, id: string) {
 <template>
   <div v-if="!bundle.loaded" style="padding: 20px; color: var(--vp-c-text-2)">加载题库中…</div>
   <div v-else>
-    <!-- 单行筛选栏：专题下拉框 + 题型下拉框 + 星标错题开关 + 右侧实时题目数量 -->
+    <!-- 极简单行筛选栏：无前置标签，全两字，数字紧跟下拉框 -->
     <div class="sg-filter-bar">
-      <label class="sg-select-field">
-        <span class="sg-filter-label">专题</span>
+      <div class="sg-select-group">
         <span class="sg-select-wrap">
-          <select v-model="selectedLec" class="sg-select" aria-label="按专题筛选">
-            <option value="all">全部专题</option>
-            <option v-for="lec in lectures" :key="lec" :value="lec">{{ lec }}</option>
-          </select>
-        </span>
-      </label>
-
-      <label class="sg-select-field">
-        <span class="sg-filter-label">题型</span>
-        <span class="sg-select-wrap">
-          <select v-model="selectedKind" class="sg-select sg-select-sm" aria-label="按题型筛选">
+          <select v-model="selectedLec" class="sg-select" aria-label="专题">
             <option value="all">全部</option>
-            <option value="code">编程题</option>
-            <option value="other">其他题</option>
+            <option v-for="lec in lectures" :key="lec" :value="lec">{{ shortLec(lec) }}</option>
           </select>
         </span>
-      </label>
+        <span class="sg-inline-num">{{ lecCount }}</span>
+      </div>
+
+      <div class="sg-select-group">
+        <span class="sg-select-wrap">
+          <select v-model="selectedKind" class="sg-select" aria-label="题型">
+            <option value="all">全部</option>
+            <option value="code">编程</option>
+            <option value="other">其他</option>
+          </select>
+        </span>
+        <span class="sg-inline-num">{{ kindCount }}</span>
+      </div>
 
       <button
         type="button"
@@ -219,34 +240,22 @@ function goTopic(path: string, id: string) {
         :class="{ active: onlyStarred }"
         @click="onlyStarred = !onlyStarred"
       >
-        {{ onlyStarred ? "⭐ 错题与星标" : "☆ 错题与星标" }}{{ totalStarCount ? `（${totalStarCount}）` : "" }}
+        <span>{{ onlyStarred ? "⭐" : "☆" }} 星标</span>
+        <span v-if="totalStarCount" class="sg-star-num">{{ totalStarCount }}</span>
       </button>
 
-      <div class="sg-filter-right">
-        <span class="sg-filter-count">
-          <template v-if="selectedKind === 'all'">
-            共 <b>{{ visibleCounts.code }}</b> 道编程 · <b>{{ visibleCounts.other }}</b> 道其他
-          </template>
-          <template v-else-if="selectedKind === 'code'">
-            共 <b>{{ visibleCounts.code }}</b> 道编程题
-          </template>
-          <template v-else>
-            共 <b>{{ visibleCounts.other }}</b> 道其他题
-          </template>
-        </span>
-        <button
-          type="button"
-          class="sg-btn sm"
-          :class="clearArmed ? 'warn' : 'subtle'"
-          @click="clearPracticeAns"
-        >
-          {{ clearArmed ? "确认清空？" : "清空作答" }}
-        </button>
-      </div>
+      <button
+        type="button"
+        class="sg-btn sm sg-clear-btn"
+        :class="clearArmed ? 'warn' : 'subtle'"
+        @click="clearPracticeAns"
+      >
+        {{ clearArmed ? "确认" : "清空" }}
+      </button>
     </div>
 
     <!-- 空状态提示 -->
-    <p v-if="visibleCounts.total === 0" style="color: var(--vp-c-text-2); padding: 18px 0">
+    <p v-if="totalVisible === 0" style="color: var(--vp-c-text-2); padding: 18px 0">
       {{
         onlyStarred
           ? "当前筛选下暂无错题或星标。做错的题目或测试未通过的编程题会自动加星标收录到这里。"
@@ -254,15 +263,15 @@ function goTopic(path: string, id: string) {
       }}
     </p>
 
-    <!-- 开启错题与星标时，先展示匹配的星标知识点 -->
+    <!-- 开启星标过滤时展示匹配的星标知识点 -->
     <template v-if="onlyStarred && starredTopics.length">
-      <h2 id="star-topics" class="sg-prac-h2">⭐ 星标知识点</h2>
+      <h2 id="star-topics" class="sg-prac-h2">⭐ 知识点</h2>
       <div v-for="tp in starredTopics" :key="tp.id" class="sg-star-topic">
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
           <strong>{{ tp.title }}</strong>
           <span style="display: inline-flex; gap: 6px">
             <button type="button" class="sg-pill" @click="goTopic(tp.path, tp.id)">跳回原文 →</button>
-            <button type="button" class="sg-pill star-on" @click="toggleTopicStar(bundle, tp)">⭐ 取消星标</button>
+            <button type="button" class="sg-pill star-on" @click="toggleTopicStar(bundle, tp)">⭐ 取消</button>
           </span>
         </div>
         <p v-if="tp.lec" style="font-size: 12.5px; color: var(--vp-c-text-2); margin: 4px 0">{{ tp.lec }}</p>
@@ -270,11 +279,11 @@ function goTopic(path: string, id: string) {
       </div>
     </template>
 
-    <!-- 按「专题 × 编程题 / 其他题」两两配对渲染，并同步挂入左侧目录 -->
+    <!-- 按「专题 × 编程 / 其他」两两配对渲染，并同步挂入左侧目录 -->
     <template v-for="(lec, li) in visibleLectures" :key="lec">
-      <!-- 专题 · 编程题 -->
+      <!-- 专题 · 编程 -->
       <template v-if="showCode && shortByLec(lec).length">
-        <h2 :id="`prac-lec-${li}-code`" class="sg-prac-h2">{{ lec }} · 编程题</h2>
+        <h2 :id="`prac-lec-${li}-code`" class="sg-prac-h2">{{ shortLec(lec) }} · 编程</h2>
         <template v-for="sg in shortSubGroups(lec)" :key="sg.id">
           <h3 :id="`prac-lec-${li}-code-${sg.id}`" class="sg-prac-h3">
             {{ sg.title }}（{{ sg.items.length }}）
@@ -289,9 +298,9 @@ function goTopic(path: string, id: string) {
         </template>
       </template>
 
-      <!-- 专题 · 其他题 -->
+      <!-- 专题 · 其他 -->
       <template v-if="showOther && practiceByLec(lec).length">
-        <h2 :id="`prac-lec-${li}-other`" class="sg-prac-h2">{{ lec }} · 其他题</h2>
+        <h2 :id="`prac-lec-${li}-other`" class="sg-prac-h2">{{ shortLec(lec) }} · 其他</h2>
         <template v-for="tg in practiceTypeGroups(lec)" :key="tg.key">
           <h3 :id="`prac-lec-${li}-other-${tg.key}`" class="sg-prac-h3">
             {{ tg.label }}（{{ tg.items.length }}）
@@ -300,7 +309,7 @@ function goTopic(path: string, id: string) {
             <p v-if="onlyStarred && isWrongQ(q)" style="font-size: 12.5px; color: var(--vp-c-text-2); margin: 12px 0 -6px">
               <span class="sg-badge warn" style="margin-right: 6px">错题</span>
               {{ wrongNote(q) }}
-              <span v-if="isMasteredQ(q)" class="sg-badge ok" style="margin-left: 6px">重做已掌握</span>
+              <span v-if="isMasteredQ(q)" class="sg-badge ok" style="margin-left: 6px">已掌握</span>
             </p>
             <QuestionCard
               :bundle="bundle"
