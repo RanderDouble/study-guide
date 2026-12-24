@@ -92,6 +92,7 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
         <CodeEditor
           :model-value="getCodeVal(step, i)"
           :lang="step.lang || 'c'"
+          :readonly-prefix="step.readonlyPrefix"
           :starter="step.starter"
           :saved-hint="savedHints[i]"
           @update:model-value="onCodeChange(i, $event)"

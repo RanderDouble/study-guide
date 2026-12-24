@@ -41,6 +41,7 @@ export interface ShortStep {
   code?: boolean;
   lang?: string;
   rows?: number;
+  readonlyPrefix?: string;
   starter?: string;
 }
 

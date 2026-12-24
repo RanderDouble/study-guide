@@ -623,6 +623,37 @@
   color: var(--vp-c-text-2);
 }
 
+.sg-editor-subbar {
+  padding: 3px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--vp-c-text-3);
+  background: var(--vp-c-bg-soft);
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.sg-editor-subbar.editable {
+  border-top: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-alt);
+  color: var(--vp-c-brand-1);
+}
+
+.sg-cm-prefix .cm-editor {
+  font-size: 13px;
+  font-family: var(--vp-font-family-mono);
+  max-height: 240px;
+  opacity: 0.9;
+}
+
+.sg-cm-prefix .cm-scroller {
+  overflow: auto;
+}
+
+.sg-cm-prefix .cm-cursor,
+.sg-cm-prefix .cm-dropCursor {
+  display: none !important;
+}
+
 .sg-cm-host .cm-editor {
   font-size: 13.5px;
   font-family: var(--vp-font-family-mono);
