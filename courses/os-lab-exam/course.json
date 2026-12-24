@@ -15,6 +15,7 @@
     { "slug": "sched", "title": "进程调度", "sec": "sched" },
     { "slug": "vm", "title": "Sv39 页表与虚拟内存", "sec": "vm" },
     { "slug": "sync", "title": "同步与互斥", "sec": "sync" },
+    { "slug": "cheatsheet", "title": "考前逻辑与伪代码速记" },
     { "slug": "traps", "title": "高频边界坑清单" }
   ],
   "tfLabels": ["正确 (True)", "错误 (False)"],
