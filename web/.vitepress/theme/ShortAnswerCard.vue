@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive } from "vue";
 import CodeEditor from "./CodeEditor.vue";
+import { formatCCode } from "./formatC";
 import {
   LETTERS,
   fillCheck,
@@ -52,6 +53,14 @@ function resetCode(step: ShortStep, i: number) {
   patchStep(i, { code: step.starter, savedAt: new Date().toISOString() }, true);
 }
 
+function formatCode(step: ShortStep, i: number) {
+  const cur = getCodeVal(step, i);
+  const next = formatCCode(cur);
+  if (next !== cur) {
+    patchStep(i, { code: next, savedAt: new Date().toISOString() }, true);
+  }
+}
+
 function checkFillStep(step: ShortStep, i: number) {
   const val = (fillInputs[i] ?? stepRec(i).v ?? "").trim();
   if (!val) return;
@@ -98,38 +107,28 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
           @update:model-value="onCodeChange(i, $event)"
           @save="onCodeSave(i)"
         />
-        <div class="sg-foot">
+        <div class="sg-foot" style="justify-content: flex-end">
           <button
             type="button"
             class="sg-btn ghost sm"
             @click="patchStep(i, { shown: !stepRec(i).shown })"
           >
-            {{ stepRec(i).shown ? "收起参考实现" : "查看参考实现" }}
-          </button>
-          <button
-            type="button"
-            class="sg-btn subtle sm"
-            @click="patchStep(i, { ok: true })"
-            :style="stepRec(i).ok === true ? 'border-color: var(--sg-ok); color: var(--sg-ok)' : ''"
-          >
-            ✓ 标记已掌握
-          </button>
-          <button
-            type="button"
-            class="sg-btn subtle sm"
-            @click="patchStep(i, { ok: false })"
-            :style="stepRec(i).ok === false ? 'border-color: var(--sg-bad); color: var(--sg-bad)' : ''"
-          >
-            ✗ 待复盘
+            {{ stepRec(i).shown ? "收起" : "参考" }}
           </button>
           <button
             v-if="step.starter != null"
             type="button"
             class="sg-btn subtle sm"
-            style="margin-left: auto"
             @click="resetCode(step, i)"
           >
             重置
+          </button>
+          <button
+            type="button"
+            class="sg-btn subtle sm"
+            @click="formatCode(step, i)"
+          >
+            格式化
           </button>
         </div>
         <div v-if="stepRec(i).shown" class="sg-why sg-sol">

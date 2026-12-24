@@ -14,8 +14,10 @@ import {
   bracketMatching,
   defaultHighlightStyle,
   indentOnInput,
+  indentUnit,
   syntaxHighlighting,
 } from "@codemirror/language";
+import { formatCCode } from "./formatC";
 import {
   acceptCompletion,
   autocompletion,
@@ -282,6 +284,7 @@ onMounted(() => {
       highlightActiveLine(),
       highlightActiveLineGutter(),
       history(),
+      indentUnit.of("    "),
       indentOnInput(),
       bracketMatching(),
       closeBrackets(),
@@ -299,6 +302,13 @@ onMounted(() => {
         ...defaultKeymap,
         ...historyKeymap,
         indentWithTab,
+        {
+          key: "Shift-Alt-f",
+          run: () => {
+            format();
+            return true;
+          },
+        },
         {
           key: "Mod-s",
           run: () => {
@@ -346,6 +356,18 @@ watch(isDark, () => {
     prefixView.dispatch({ effects: prefixThemeCompartment.reconfigure(prefixThemeExt()) });
   }
 });
+
+function format() {
+  if (!view) return;
+  const cur = view.state.doc.toString();
+  const next = formatCCode(cur);
+  if (next !== cur) {
+    view.dispatch({ changes: { from: 0, to: cur.length, insert: next } });
+    emit("save");
+  }
+}
+
+defineExpose({ format });
 
 onBeforeUnmount(() => {
   prefixView?.destroy();
