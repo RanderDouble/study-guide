@@ -125,16 +125,16 @@ $$\text{VPN}[l] = (\text{VA} \gg (12 + 9l))\ \&\ \texttt{0x1ff},\quad \text{PTE\
 
 ```mermaid
 flowchart TD
-    S["输入：根表物理基址 root、虚拟地址 VA"] --> SPLIT["1. 拆 VA：右移 30/21/12 位 & 0x1ff 得 VPN[2..0]；Offset = VA & 0xfff"]
+    S["输入：根表基址 root 与虚拟地址 VA"] --> SPLIT["1. 拆 VA：右移 30/21/12 位再 & 0x1ff 得 VPN2/1/0；Offset = VA & 0xfff"]
     SPLIT --> INIT["初始化：table_base = root，level = 2"]
-    INIT --> ADDR["2. 算格子地址：PTE_addr = table_base + 8 * VPN[level]"]
-    ADDR --> READ["3. 读取内存 PTE_addr 处的 64 位值 pte"]
+    INIT --> ADDR["2. 算格子地址：PTE_addr = table_base + 8 * vpn"]
+    ADDR --> READ["3. 读取 PTE_addr 处的 64 位值 pte"]
     READ -- "查不到" --> FAIL["返回 false"]
     READ -- "读到 pte" --> CHK["4. 校验：V==1、非(W=1且R=0)、高10位==0、叶子层级匹配"]
-    CHK -- "任一项不合法" --> FAIL
+    CHK -- "不合法" --> FAIL
     CHK -- "全部通过" --> DECODE["5. 对 pte 解出下级基址：table_base = (pte >> 10) << 12"]
     DECODE -- "level > 0（level--）" --> ADDR
-    DECODE -- "level == 0（走完3级）" --> OUT["6. 拼偏移：PA = table_base | (VA & 0xfff)，返回 true"]
+    DECODE -- "level == 0（走完3级）" --> OUT["6. 拼页内偏移：PA = table_base | (VA & 0xfff)，返回 true"]
 ```
 
 **一整套完整流程直接对照 C 代码（`walk_4k` 逐行对应上面 6 步）**：
