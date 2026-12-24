@@ -30,7 +30,7 @@
       "k": "sg-m1",
       "id": "sa-m1-lab2",
       "stem": "<b>PTA 编程题 1（优先级计数调度 · Lab 2 原型）</b><p>单核时钟每拍触发一次 <code>do_timer()</code>。调度器从普通线程 <code>task[1 .. nr_tasks - 1]</code>（跳过 <code>TASK_BLOCKED</code>）中选 <code>counter</code> 最大者上 CPU（平局选 <code>pid</code> 较小者），每拍减 1，归零重新调度；所有可运行普通线程的 <code>counter</code> 均为 0 时，将所有普通线程的 <code>counter</code> 重置为各自的 <code>priority</code> 再重选；若仍无可选线程则切回 <code>idle</code>。</p>",
-      "note": "do_timer 先判 idle、非运行态与 counter==0 防 uint64_t 下溢；schedule 用两轮循环（round < 2）防止全阻塞递归爆栈。",
+      "note": "do_timer 先判 idle、非运行态与 counter==0 防 uint64_t 下溢；schedule 跳过 TASK_BLOCKED（含 RUNNING 和 READY），未找到只重置再扫一遍（不递归），统一 switch_to(next)。",
       "steps": [
         {
           "ask": "补全 <code>do_timer()</code>：当前为 <code>idle</code>、非 <code>TASK_RUNNING</code> 或 <code>counter == 0</code> 时直接调用 <code>schedule()</code>；否则 <code>counter</code> 减 1，减完归零再调用 <code>schedule()</code>。",
@@ -50,7 +50,7 @@
           "rows": 16,
           "readonlyPrefix": "enum { TASK_RUNNING, TASK_READY, TASK_BLOCKED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t counter;\n    uint64_t priority;\n    uint64_t pid;\n};\n\nextern struct task_struct *idle, *task[];\nextern int nr_tasks;\nextern void switch_to(struct task_struct *next);",
           "starter": "void schedule(void) {\n    \n}\n",
-          "sol": "<pre class='code'>void schedule(void) {\n    for (int round = 0; round &lt; 2; ++round) {\n        struct task_struct *next = NULL;\n        uint64_t max_c = 0;\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            if (task[i]-&gt;state == TASK_BLOCKED) continue;\n            if (task[i]-&gt;counter &gt; max_c) {\n                max_c = task[i]-&gt;counter;\n                next = task[i];\n            }\n        }\n        if (next != NULL) {\n            switch_to(next);\n            return;\n        }\n        if (round == 0) {\n            for (int i = 1; i &lt; nr_tasks; ++i)\n                task[i]-&gt;counter = task[i]-&gt;priority;\n        }\n    }\n    switch_to(idle);\n}</pre>"
+          "sol": "<pre class='code'>void schedule(void) {\n    struct task_struct *next = idle;\n    for (int i = 1; i &lt; nr_tasks; ++i) {\n        if (task[i]-&gt;state != TASK_BLOCKED &amp;&amp; task[i]-&gt;counter &gt; next-&gt;counter)\n            next = task[i];\n    }\n    if (next == idle) {\n        for (int i = 1; i &lt; nr_tasks; ++i)\n            task[i]-&gt;counter = task[i]-&gt;priority;\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            if (task[i]-&gt;state != TASK_BLOCKED &amp;&amp; task[i]-&gt;counter &gt; next-&gt;counter)\n                next = task[i];\n        }\n    }\n    switch_to(next);\n}</pre>"
         }
       ]
     },
@@ -68,7 +68,7 @@
           "rows": 16,
           "readonlyPrefix": "enum { TASK_RUNNING, TASK_READY, TASK_TERMINATED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t pid;\n    uint64_t counter;\n    uint64_t remaining;\n};\n\nextern struct task_struct *idle;\nextern void q_push(struct task_struct *p);\nextern struct task_struct *q_pop(void);\nextern bool q_empty(void);",
           "starter": "struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {\n    \n}\n",
-          "sol": "<pre class='code'>struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {\n    if (cur != NULL &amp;&amp; cur != idle) {\n        if (cur-&gt;remaining &gt; 0) cur-&gt;remaining--;\n        if (cur-&gt;counter &gt; 0) cur-&gt;counter--;\n        if (cur-&gt;remaining == 0) {\n            cur-&gt;state = TASK_TERMINATED;\n            cur = NULL;\n        } else if (cur-&gt;counter == 0) {\n            cur-&gt;state = TASK_READY;\n            q_push(cur);\n            cur = NULL;\n        }\n    }\n    if (cur != NULL &amp;&amp; cur != idle) return cur;\n    if (q_empty()) return idle;\n    struct task_struct *next = q_pop();\n    next-&gt;state = TASK_RUNNING;\n    next-&gt;counter = quantum;\n    return next;\n}</pre>"
+          "sol": "<pre class='code'>struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {\n    if (cur != NULL &amp;&amp; cur != idle) {\n        if (cur-&gt;remaining &gt; 0) cur-&gt;remaining--;\n        if (cur-&gt;counter &gt; 0) cur-&gt;counter--;\n        if (cur-&gt;remaining == 0) {\n            cur-&gt;state = TASK_TERMINATED;\n        } else if (cur-&gt;counter == 0) {\n            cur-&gt;state = TASK_READY;\n            q_push(cur);\n        } else {\n            return cur;\n        }\n    }\n    if (q_empty()) return idle;\n    struct task_struct *next = q_pop();\n    next-&gt;state = TASK_RUNNING;\n    next-&gt;counter = quantum;\n    return next;\n}</pre>"
         }
       ]
     },

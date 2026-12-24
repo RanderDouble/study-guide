@@ -82,8 +82,8 @@ for (uint64_t now = 0; done < n; ++now) {
 
 **中文三步逻辑**：
 1. **`do_timer()`**：当前是 `idle`、非运行态或 `counter == 0` → 直接调 `schedule()` 返回；否则 `counter--`，减完归 0 再调 `schedule()`。
-2. **`schedule()` 第 1 轮**：从 `i = 1` 到 `nr_tasks - 1` 跳过 `TASK_BLOCKED`，找 `counter > max_c` 的最大者；找到立刻 `switch_to(next)`。
-3. **全 0 重置 + 兜底**：第 1 轮找不到则把所有普通线程 `counter = priority` 后再扫第 2 轮；两轮仍找不到（全阻塞）直接 `switch_to(idle)`。
+2. **`schedule()` 找最大者**：初值 `next = idle`（`idle->counter == 0`），从 `i = 1` 到 `nr_tasks - 1` 跳过 `TASK_BLOCKED`，找 `counter > next->counter` 的最大者。
+3. **全 0 重置再扫一遍 + 统一交接**：若 `next == idle`，重置所有普通线程 `counter = priority` 再扫一遍；最后统一 `switch_to(next)`（全阻塞时 `next` 仍是 `idle`）。
 
 ```c
 void do_timer(void) {
@@ -96,22 +96,22 @@ void do_timer(void) {
 }
 
 void schedule(void) {
-    for (int round = 0; round < 2; ++round) {
-        struct task_struct *next = NULL;
-        uint64_t max_c = 0;
-        for (int i = 1; i < nr_tasks; ++i) {
-            if (task[i]->state == TASK_BLOCKED) continue;
-            if (task[i]->counter > max_c) { max_c = task[i]->counter; next = task[i]; }
-        }
-        if (next != NULL) { switch_to(next); return; }
-        if (round == 0)
-            for (int i = 1; i < nr_tasks; ++i) task[i]->counter = task[i]->priority;
+    struct task_struct *next = idle;
+    for (int i = 1; i < nr_tasks; ++i)
+        if (task[i]->state != TASK_BLOCKED && task[i]->counter > next->counter)
+            next = task[i];
+
+    if (next == idle) {
+        for (int i = 1; i < nr_tasks; ++i) task[i]->counter = task[i]->priority;
+        for (int i = 1; i < nr_tasks; ++i)
+            if (task[i]->state != TASK_BLOCKED && task[i]->counter > next->counter)
+                next = task[i];
     }
-    switch_to(idle);
+    switch_to(next);
 }
 ```
 
-> **防挂红线**：① `do_timer()` 必须先判 `counter == 0` 再自减；② 平局选 PID 较小用正序 `>`，选 PID 较大用 `>=`；③ 用 `round < 2` 不用无限递归，防止全阻塞栈溢出。
+> **防挂红线**：① `do_timer()` 必须先判 `counter == 0` 再自减；② 状态写 `!= TASK_BLOCKED`（含 `TASK_RUNNING` 和 `TASK_READY`）；③ 没找到只重置并再扫一遍，不递归，防全阻塞栈溢出。
 
 ---
 
@@ -120,19 +120,19 @@ void schedule(void) {
 #### A. 内核按拍回调版（最贴合 PTA 10 行框架填空）
 
 **中文三步逻辑**：
-1. 若当前进程不是 `idle`，先保护性扣减 `remaining` 与 `counter`。
-2. **先判结束再判到期**：`remaining == 0` 置 `TASK_TERMINATED`（绝不回队）；否则若 `counter == 0` 置 `TASK_READY` 并 `q_push(cur)` 回队尾。
-3. 若当前进程继续有效则直接返回 `cur`；否则队空返回 `idle`，非空则 `q_pop()` 弹出队首、置 `TASK_RUNNING` 并**重设 `next->counter = quantum`**。
+1. 若当前有普通进程在跑，保护性扣减 `remaining` 与 `counter`。
+2. **三选一分流**：`remaining == 0` 置 `TASK_TERMINATED`（不回队）；`else if (counter == 0)` 置 `TASK_READY` 回队尾；`else` 直接 `return cur` 继续跑。
+3. 走到下面一定需要换新人：队空返回 `idle`，非空 `q_pop()` 弹队首、置 `TASK_RUNNING` 并重设 `next->counter = quantum`。
 
 ```c
 struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {
     if (cur != NULL && cur != idle) {
         if (cur->remaining > 0) cur->remaining--;
         if (cur->counter > 0) cur->counter--;
-        if (cur->remaining == 0) { cur->state = TASK_TERMINATED; cur = NULL; }
-        else if (cur->counter == 0) { cur->state = TASK_READY; q_push(cur); cur = NULL; }
+        if (cur->remaining == 0) cur->state = TASK_TERMINATED;
+        else if (cur->counter == 0) { cur->state = TASK_READY; q_push(cur); }
+        else return cur;
     }
-    if (cur != NULL && cur != idle) return cur;
     if (q_empty()) return idle;
     struct task_struct *next = q_pop();
     next->state = TASK_RUNNING;

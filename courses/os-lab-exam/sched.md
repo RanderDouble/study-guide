@@ -116,32 +116,31 @@ void do_timer(void) {
 }
 
 void schedule(void) {
-    for (int round = 0; round < 2; ++round) { // 最多两轮，防止全阻塞时递归爆栈
-        struct task_struct *next = NULL;
-        uint64_t max_c = 0;
-        for (int i = 1; i < nr_tasks; ++i) {  // 从 1 开始跳过 idle
-            if (task[i]->state == TASK_BLOCKED) continue;
-            if (task[i]->counter > max_c) {   // 严格大于：平局选 PID 较小者
-                max_c = task[i]->counter;
+    // 1. 直接扫一遍，找 counter 最大的非阻塞线程（idle->counter == 0，天然作初值）
+    struct task_struct *next = idle;
+    for (int i = 1; i < nr_tasks; ++i) {
+        if (task[i]->state != TASK_BLOCKED && task[i]->counter > next->counter)
+            next = task[i];
+    }
+
+    // 2. 全为 0 没找到时，集体重置后再扫一遍（不递归，彻底防全阻塞栈溢出）
+    if (next == idle) {
+        for (int i = 1; i < nr_tasks; ++i)
+            task[i]->counter = task[i]->priority;
+        for (int i = 1; i < nr_tasks; ++i) {
+            if (task[i]->state != TASK_BLOCKED && task[i]->counter > next->counter)
                 next = task[i];
-            }
-        }
-        if (next != NULL) {
-            switch_to(next);
-            return;
-        }
-        if (round == 0) {
-            for (int i = 1; i < nr_tasks; ++i)
-                task[i]->counter = task[i]->priority;
         }
     }
-    switch_to(idle); // 无可运行普通进程时切回 idle
+
+    // 3. 统一交接（找到切 next；全阻塞时 next 仍是 idle，自动切回 idle）
+    switch_to(next);
 }
 ```
 
 ::: warning PTA 改编 Lab 2 时最常考的 3 个细节
 1. **无符号下溢**：`counter` 是 `uint64_t`，忘了先判 `counter == 0` 就自减会回绕成 $2^{64}-1$。
-2. **全阻塞兜底**：原实验简化成只有 `TASK_RUNNING` 一种状态，直接递归 `schedule()`；PTA 如果有 `TASK_BLOCKED`，必须用上面的两轮循环，找不到时切 `idle`（或返回 `NULL`），避免栈溢出。
+2. **全阻塞兜底**：原实验简化成只有 `TASK_RUNNING` 一种状态，直接递归 `schedule()`；PTA 如果有 `TASK_BLOCKED`，必须像上面这样“重置后再扫一遍即止”，找不到时 `next` 保持 `idle` 直接 `switch_to(idle)`，避免递归栈溢出。
 3. **平局方向**：正序 + `>` 选 PID 较小者；正序 + `>=`（或倒序 + `>`）选 PID 较大者，读题时务必核对。
 :::
 
@@ -171,23 +170,25 @@ struct task_struct {
 // 假设框架已封装好：q_push(p) 入队尾、q_pop() 弹队首、q_empty() 判空
 // 规则：新到达进程已由框架在调本函数前放入 Ready Queue（即“新到先入队”）
 struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {
+    // 1. 当前有普通进程在跑：扣 1 拍，按“结束 / 到期 / 继续”三选一
     if (cur != NULL && cur != idle) {
-        if (cur->remaining > 0) cur->remaining--; // 必先判 >0 再自减，防 uint64_t 下溢
+        if (cur->remaining > 0) cur->remaining--; // 先判 >0 再自减，防 uint64_t 下溢
         if (cur->counter > 0) cur->counter--;
         if (cur->remaining == 0) {
-            cur->state = TASK_TERMINATED;     // 提前完成：立即结束，不回队！
-            cur = NULL;
+            cur->state = TASK_TERMINATED;     // 跑完：不回队，往下换新人
         } else if (cur->counter == 0) {
             cur->state = TASK_READY;
-            q_push(cur);                      // 本次时间片耗尽且未完：退回队尾
-            cur = NULL;
+            q_push(cur);                      // 时间片耗尽：回队尾，往下换新人
+        } else {
+            return cur;                       // 既没完也没到期：直接继续跑
         }
     }
-    if (cur != NULL && cur != idle) return cur; // 还在时间片内，继续跑当前进程
-    if (q_empty()) return idle;                 // 真实内核：队空直接切 idle，不跳时！
+
+    // 2. 走到这里一定需要换新人：队空切 idle，非空弹队首并重设时间片
+    if (q_empty()) return idle;
     struct task_struct *next = q_pop();
     next->state = TASK_RUNNING;
-    next->counter = quantum;                    // 新上场进程拿到完整时间片 quantum
+    next->counter = quantum;
     return next;
 }
 ```
@@ -510,15 +511,14 @@ struct task_struct *mlfq_on_tick(struct task_struct *cur) {
         if (cur->counter > 0) cur->counter--;
         if (cur->remaining == 0) {
             cur->state = TASK_TERMINATED;
-            cur = NULL;
         } else if (cur->counter == 0) {
             if (cur->level + 1 < MAX_LEVEL) cur->level++; // 用满本层时间片才降到下一层（不越界）
             cur->state = TASK_READY;
             q_push(cur->level, cur);
-            cur = NULL;
+        } else {
+            return cur;                                   // 既没完也没到期，继续跑
         }
     }
-    if (cur != NULL && cur != idle) return cur;
     for (int lv = 0; lv < MAX_LEVEL; ++lv) {              // lv 为队列层号，从 0（最高优）往下找首个非空队列
         if (!q_empty(lv)) {
             struct task_struct *next = q_pop(lv);
