@@ -6,10 +6,10 @@ const props = defineProps<{ rootB64: string }>();
 const { isDark } = useData();
 const svgRef = ref<SVGSVGElement | null>(null);
 const errMsg = ref("");
+const folded = ref(false);
 
 let mm: any = null;
 let parsedRoot: any = null;
-let allFolded = false;
 
 const LIGHT_PALETTE = ["#4f46e5", "#0284c7", "#059669", "#d97706", "#db2777", "#7c3aed"];
 const DARK_PALETTE = ["#818cf8", "#38bdf8", "#34d399", "#fbbf24", "#f472b6", "#a78bfa"];
@@ -57,7 +57,6 @@ async function mountMarkmap() {
       },
       parsedRoot
     );
-    // 字体和 KaTeX 布局稳定后再 fit 一次，确保首次完整居中
     setTimeout(() => mm?.fit?.(), 120);
   } catch (e: any) {
     errMsg.value = String(e?.message || e);
@@ -74,8 +73,8 @@ function zoomBy(factor: number) {
 
 function toggleFoldAll() {
   if (!mm || !parsedRoot) return;
-  allFolded = !allFolded;
-  setFoldDepth(parsedRoot, 0, allFolded ? 1 : 99);
+  folded.value = !folded.value;
+  setFoldDepth(parsedRoot, 0, folded.value ? 1 : 99);
   mm.setData(parsedRoot);
   setTimeout(() => mm?.fit?.(), 280);
 }
@@ -95,16 +94,40 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="sg-markmap" :class="{ dark: isDark }">
-    <div class="sg-markmap-bar">
-      <span class="sg-markmap-tip">点击节点圆点可折叠 / 展开 · 支持拖拽与缩放</span>
-      <span class="sg-markmap-acts">
-        <button type="button" class="sg-pill" @click="zoomBy(1.2)">＋ 放大</button>
-        <button type="button" class="sg-pill" @click="zoomBy(0.84)">－ 缩小</button>
-        <button type="button" class="sg-pill" @click="toggleFoldAll">折叠 / 展开</button>
-        <button type="button" class="sg-pill" @click="fitView">居中适应</button>
-      </span>
-    </div>
     <svg ref="svgRef" class="sg-markmap-svg" />
+    <div class="sg-mm-dock" role="toolbar" aria-label="思维导图控制">
+      <button type="button" class="sg-mm-icon" title="放大" aria-label="放大" @click="zoomBy(1.2)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M8 3.5v9M3.5 8h9" />
+        </svg>
+      </button>
+      <button type="button" class="sg-mm-icon" title="缩小" aria-label="缩小" @click="zoomBy(0.84)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M3.5 8h9" />
+        </svg>
+      </button>
+      <span class="sg-mm-sep" aria-hidden="true" />
+      <button
+        type="button"
+        class="sg-mm-icon"
+        :title="folded ? '全部展开' : '折叠分支'"
+        :aria-label="folded ? '全部展开' : '折叠分支'"
+        @click="toggleFoldAll"
+      >
+        <svg v-if="folded" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 6l3-3 3 3M5 10l3 3 3-3" />
+        </svg>
+        <svg v-else viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 4l3 3 3-3M5 12l3-3 3 3" />
+        </svg>
+      </button>
+      <button type="button" class="sg-mm-icon" title="重置居中" aria-label="重置居中" @click="fitView">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 6V3.5A1 1 0 0 1 3.5 2.5H6M10 2.5h2.5a1 1 0 0 1 1 1V6M13.5 10v2.5a1 1 0 0 1-1 1H10M6 13.5H3.5a1 1 0 0 1-1-1V10" />
+          <circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+    </div>
     <p v-if="errMsg" style="color: var(--sg-bad); font-size: 13px; padding: 8px 12px">思维导图渲染失败：{{ errMsg }}</p>
   </div>
 </template>
