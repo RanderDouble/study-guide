@@ -36,6 +36,46 @@ priority  : 静态优先级（Lab 2 / Priority 调度用）
 level     : 当前所在队列层级（仅 MLFQ 使用）
 ```
 
+### 外层总调度循环速览（看懂框架怎么调你的 10 行）
+
+机考大概率已把外层搭成现成框架、只挖出里面的 10 行核心函数让你填。所有调度算法的外层驱动只有 3 种固定结构：
+
+- **Lab 2 外层**：硬件时钟每拍触发 `do_timer()` → 归零时调 `schedule()` → `switch_to(next)`（线程是无限循环，无 `arrival`/`finish`）。
+- **队列类外层（RR / MLFQ）**：每拍把 `arrival == now` 压入队尾（MLFQ 一律压 `Q0`）→ 调你的 `rr_on_tick()` / `mlfq_on_tick()` → 记录刚结束进程的 `finish = now`。
+- **数组挑最值外层（FCFS / SJF / SRTF / Priority 共用）**：每拍把 `arrival == now` 置 `TASK_READY` → 调你的 `pick_next(cur, tasks, n)` → 切换 `state` 并扣减 `cur->remaining--`（归 0 记 `finish = now + 1` 并切 `idle`）。
+
+```c
+/* A. 队列类外层（RR / MLFQ 共用；MLFQ 仅多一行 level=0 并 q_push(0, &tasks[i])） */
+for (uint64_t now = 0; finished < n; ++now) {
+    for (int i = 0; i < n; ++i)
+        if (tasks[i].state == TASK_NEW && tasks[i].arrival == now) {
+            tasks[i].state = TASK_READY; q_push(&tasks[i]);
+        }
+    struct task_struct *prev = cur;
+    cur = rr_on_tick(cur, quantum); // 或 mlfq_on_tick(cur)
+    if (prev != idle && prev->state == TASK_TERMINATED && prev->finish == 0) {
+        prev->finish = now; finished++;
+    }
+}
+
+/* B. 数组挑最值外层（FCFS / SJF / SRTF / Priority 共用，只换中间的 pick_next） */
+for (uint64_t now = 0; done < n; ++now) {
+    for (int i = 0; i < n; ++i)
+        if (raw[i].state == TASK_NEW && raw[i].arrival == now) raw[i].state = TASK_READY;
+    struct task_struct *next = pick_next(cur, tasks, n); // 换 pick_fcfs/pick_sjf/pick_srtf/pick_priority
+    if (cur != next) {
+        if (cur != idle && cur->state == TASK_RUNNING) cur->state = TASK_READY;
+        if (next != idle) next->state = TASK_RUNNING;
+        cur = next;
+    }
+    if (cur != idle && --cur->remaining == 0) {
+        cur->state = TASK_TERMINATED; cur->finish = now + 1; cur = idle; done++;
+    }
+}
+```
+
+> **考场拿到框架先核 3 件事**：① `remaining--` / `counter--` 是框架扣了还是归你扣；② `arrival == now` 是在调你函数之前还是之后入队；③ 队空时期待返回 `idle` 还是 `NULL`。
+
 ---
 
 ### 模板 1：Lab 2 计数调度（`do_timer` + `schedule`）
@@ -108,18 +148,20 @@ struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {
 
 #### B. 离线输入表模拟版（若题目直接给 `arrival[]` / `burst[]` 数组）
 
+**变量速查**：`pending`（下一个尚未到达的进程下标，初值 `0`）、`ready[]` + `head`/`tail`（环形队列数组与队首/队尾游标，`head == tail` 为空、`CAP` 为队列容量）、`now`（当前仿真时刻）、`rem[]`（各进程剩余运行时间，初值等于 `burst[]`）、`run`（本次实际运行步长）、`new_first`（`true` 新到先入队 / `false` 旧者先回队）、`finish[]`（输出各进程完成时刻）。
+
 ```c
-// 循环条件：还有未到达的 OR 队列非空（绝不能只写 head < tail）
+// 循环条件：还有未到达的进程(pending < n) 或 就绪队列非空(head < tail)
 while (pending < n || head < tail) {
-    if (head == tail && now < arrival[pending]) now = arrival[pending]; // 队空跳时
-    while (pending < n && arrival[pending] <= now) ready[tail++ % CAP] = pending++;
-    int pid = ready[head++ % CAP];
-    int run = rem[pid] < quantum ? rem[pid] : quantum; // 提前完成只推进实际步长
+    if (head == tail && now < arrival[pending]) now = arrival[pending]; // 队空快进到下个待到达时刻
+    while (pending < n && arrival[pending] <= now) ready[tail++ % CAP] = pending++; // 到点进程入队
+    int pid = ready[head++ % CAP];                                      // 弹队首运行
+    int run = rem[pid] < quantum ? rem[pid] : quantum;                  // 提前完成只推进实际步长
     now += run; rem[pid] -= run;
     while (pending < n && (arrival[pending] < now || (new_first && arrival[pending] == now)))
-        ready[tail++ % CAP] = pending++;               // 中途到达恒先入队；同刻看 new_first
-    if (rem[pid] > 0) ready[tail++ % CAP] = pid;
-    else finish[pid] = now;
+        ready[tail++ % CAP] = pending++;                                // 中途到达恒先入队；同刻看 new_first
+    if (rem[pid] > 0) ready[tail++ % CAP] = pid;                        // 未完回队尾
+    else finish[pid] = now;                                             // 跑完登记完成时刻
 }
 ```
 
@@ -217,22 +259,23 @@ $$\text{Turnaround} = T_{\text{completion}} - T_{\text{arrival}},\quad \text{Wai
 5. 叶子身份与层级不匹配：`bool leaf = (pte & 0xa) != 0; if (leaf != (level == 0)) return false;`（若题目允许 1 GiB / 2 MiB 大页，则在 `level > 0 && leaf` 时直接把低 `12 + 9 * level` 位作偏移返回）。
 
 ```c
+/* root: 根页表物理基址；va: 待翻译虚拟地址；entries[0..len-1]: 稀疏物理内存表{address, value}；*pa: 输出物理地址 */
 bool walk_4k(uint64_t root, uint64_t va,
              const struct entry entries[], size_t len, uint64_t *pa) {
-    uint64_t table = root;
+    uint64_t table = root; // 当前这一级页表的物理基址，从根页表逐级向下跳转
     for (int level = 2; level >= 0; --level) {
-        uint64_t vpn = (va >> (12 + 9 * level)) & 0x1ff;
-        uint64_t addr = table + 8 * vpn;
-        size_t pos = 0;
+        uint64_t vpn = (va >> (12 + 9 * level)) & 0x1ff; // 取出本级 9 位页表下标
+        uint64_t addr = table + 8 * vpn;                 // 该条 8 字节 PTE 所在的物理地址
+        size_t pos = 0;                                  // 在 entries[] 中线性查找 addr 的下标
         while (pos < len && entries[pos].address != addr) ++pos;
-        if (pos == len) return false;
+        if (pos == len) return false;                    // 查不到记录 -> 未映射失败
         uint64_t pte = entries[pos].value;
         if (!(pte & 1) || ((pte & 4) && !(pte & 2)) || (pte >> 54)) return false;
-        bool leaf = (pte & 0xa) != 0;
-        if (leaf != (level == 0)) return false;
-        table = (pte >> 10) << 12;
+        bool leaf = (pte & 0xa) != 0;                    // R(0x2) 或 X(0x8) 为 1 即叶子表项
+        if (leaf != (level == 0)) return false;          // 仅 level 0 允许为叶子
+        table = (pte >> 10) << 12;                       // 解出下级页表（或目标物理页）基址
     }
-    *pa = table | (va & 0xfff);
+    *pa = table | (va & 0xfff);                          // 拼回低 12 位页内偏移
     return true;
 }
 ```
@@ -248,19 +291,20 @@ bool walk_4k(uint64_t root, uint64_t va,
 - 从 PTE 解出物理基址 → **用 C 指针 `cur[vpn]` 访问前要加 `PA2VA_OFFSET`**。
 
 ```c
+/* pgtbl: 根页表内核虚拟地址；va/pa: 起始虚实地址；sz: 映射总字节数；perm: 末级权限掩码；PGSIZE: 单页大小 4096 */
 void create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa, uint64_t sz, uint64_t perm) {
     for (uint64_t end = va + sz; va < end; va += PGSIZE, pa += PGSIZE) {
         uint64_t vpn[3] = {(va >> 12) & 0x1ff, (va >> 21) & 0x1ff, (va >> 30) & 0x1ff};
-        uint64_t *cur = pgtbl;
+        uint64_t *cur = pgtbl; // 当前层级页表的内核虚拟地址指针
         for (int level = 2; level > 0; --level) {
             uint64_t *pte = &cur[vpn[level]];
-            if (!(*pte & PTE_V)) {
+            if (!(*pte & PTE_V)) { // 中间级目录项无效时，分配清零新页并写回其物理页号
                 uint64_t *page = (uint64_t *)kalloc();
                 *pte = ((((uint64_t)page - PA2VA_OFFSET) >> 12) << 10) | PTE_V;
             }
-            cur = (uint64_t *)((((*pte) >> 10) << 12) + PA2VA_OFFSET);
+            cur = (uint64_t *)((((*pte) >> 10) << 12) + PA2VA_OFFSET); // 解出物理基址后转回内核虚址继续查
         }
-        cur[vpn[0]] = ((pa >> 12) << 10) | perm;
+        cur[vpn[0]] = ((pa >> 12) << 10) | perm; // 末级叶子项写入物理页号与权限
     }
 }
 ```
@@ -270,27 +314,27 @@ void create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa, uint64_t sz, uint
 ### 模板 8：Ch8 课件通用地址翻译三小件（防 Bonus 不限 Sv39）
 
 ```c
-/* 1. 动态重定位（Ch8 8.19 / 8.23）：严格小于 limit 才合法 */
+/* 1. 动态重定位（Ch8 8.19 / 8.23）：la 逻辑地址，base 物理基址，limit 合法长度上限，*pa 输出物理地址 */
 bool translate_reloc(uint32_t la, uint32_t base, uint32_t limit, uint32_t *pa) {
-    if (la >= limit) return false;
+    if (la >= limit) return false; // 必须严格小于 limit，等于也越界
     *pa = base + la;
     return true;
 }
 
-/* 2. 单级分页 + 有效位（Ch8 8.31 / 8.38）：先查越界和 valid，再拼接 */
+/* 2. 单级分页 + 有效位（Ch8 8.31 / 8.38）：offset_bits 页内偏移位数 n（页大小 2^n），pt[0..pt_len-1] 单级页表 */
 bool translate_page(uint32_t la, uint32_t offset_bits,
                     const struct pte pt[], size_t pt_len, uint32_t *pa) {
-    uint32_t p = la >> offset_bits;
-    uint32_t d = la & ((1u << offset_bits) - 1u);
-    if (p >= pt_len || !pt[p].valid) return false;
-    *pa = (pt[p].frame << offset_bits) | d;
+    uint32_t p = la >> offset_bits;                     // 高位为页号 p
+    uint32_t d = la & ((1u << offset_bits) - 1u);       // 低 offset_bits 位为页内偏移 d（1u 为无符号 1）
+    if (p >= pt_len || !pt[p].valid) return false;      // 页号越界或有效位无效均报错
+    *pa = (pt[p].frame << offset_bits) | d;             // 物理帧号左移后拼回页内偏移
     return true;
 }
 
-/* 3. 分段地址翻译（Ch8 8.56–8.59）：段号 < stlr 且偏移 < limit；注意 8.59 原表 limit 在前 base 在后 */
+/* 3. 分段地址翻译（Ch8 8.56–8.59）：seg 段号，offset 段内偏移，st[0..stlr-1] 段表数组（stlr 为段表总项数） */
 bool translate_seg(uint32_t seg, uint32_t offset,
                    const struct seg_desc st[], size_t stlr, uint32_t *pa) {
-    if (seg >= stlr || offset >= st[seg].limit) return false;
+    if (seg >= stlr || offset >= st[seg].limit) return false; // 段号或段内偏移越界均报错
     *pa = st[seg].base + offset;
     return true;
 }

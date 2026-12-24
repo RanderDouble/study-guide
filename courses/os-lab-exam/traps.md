@@ -9,7 +9,7 @@ PTA 机考后台会用随机输入/输出跑单元测试（Unit Test），很多
 | `do_timer()` 直接 `current->counter--` | `counter` 是无符号 `uint64_t`，值为 `0` 时减 1 发生 **Unsigned Underflow（无符号下溢）**，变成 $2^{64}-1$ 长期霸占 CPU | 先判 `if (current == idle \|\| current->counter == 0) { schedule(); return; }` 再自减 |
 | RR 每次固定 `now += quantum` | 当进程剩余时间小于时间片时多算了空闲时间，后续所有进程的完成时刻整体偏大 | 每次取 `run = rem[pid] < quantum ? rem[pid] : quantum; now += run;` |
 | RR “旧者先回队”时把所有新到达都排在旧进程后 | 混淆了“中途到达”与“同刻到达”：时间片中途（`arrival < now`）到达的进程早就已经入队了 | 中途到达（`arrival < now`）恒先入队，仅同刻（`arrival == now`）由规则决定 |
-| 队空时没做兜底（或把内核回调与离线模拟混写） | 内核回调式里队空继续 `q_pop()` 会读空队列崩溃；离线模拟式里若 `while (head < tail)` 则后面晚到达的进程直接漏跑 | **内核回调式**：`if (q_empty()) return idle;`（真实时间由外部框架推进，绝不跳时）；**离线模拟式**：`while (pending < n \|\| head < tail)`，队空时 `now = arrival[pending]` |
+| 队空时没做兜底（或把内核回调与离线模拟混写） | 内核回调式里队空继续 `q_pop()` 会读空队列崩溃；离线模拟式里若只判队列非空（`head < tail`），后面晚到达的进程会直接漏跑 | **内核回调式**：`if (q_empty()) return idle;`（真实时间由外部框架推进，绝不跳时）；**离线模拟式**：`pending` 为下一个尚未到达的进程下标，循环条件写 `while (pending < n \|\| head < tail)`，队空时快进 `now = arrival[pending]` |
 | `schedule()` 扫描从 `i = 0` 开始，或全阻塞时无条件递归 `schedule()` | `task[0]` 是 `idle`（空闲兜底线程）不应参与竞争；全部阻塞时重置后仍无候选，无限递归会栈溢出 | 扫描从 `i = 1` 开始跳过阻塞态；用最多两轮循环 `for (round = 0; round < 2; ++round)`，仍找不到切回 `idle` |
 | 不看题干直接写 `>` 或 `>=` | 正序扫描下 `>` 在平局时选 PID 较小者，`>=` 选 PID 较大者，输出顺序会直接判错 | 提交前核对题干的 **Tie-breaking Rule（平局顺序规则）** 与优先级大小方向 |
 

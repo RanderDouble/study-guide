@@ -202,43 +202,45 @@ $$\text{VPN}[l] = (\text{VA} \gg (12 + 9l))\ \&\ \texttt{0x1ff},\quad \text{PTE\
 | 是否加减 `PA2VA_OFFSET` | PTA 纯物理数组模拟中**不加** | Lab 3 已开分页内核中**要加减** |
 
 ```c
-// Lab 3 create_mapping：按 PGSIZE (4 KiB) 逐页建立三级映射
+// Lab 3 create_mapping：按 PGSIZE (4 KiB = 0x1000) 逐页建立三级映射
+// 参数：pgtbl 根页表内核虚拟地址；va/pa 起始虚实地址；sz 映射总字节数；perm 末级权限掩码
 void create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa, uint64_t sz, uint64_t perm) {
-    uint64_t end = va + sz;
+    uint64_t end = va + sz; // 映射区间的结束虚拟地址（左闭右开）
     for (; va < end; va += PGSIZE, pa += PGSIZE) {
         uint64_t vpn[3] = {(va >> 12) & 0x1ff, (va >> 21) & 0x1ff, (va >> 30) & 0x1ff};
-        uint64_t *cur = pgtbl;
+        uint64_t *cur = pgtbl; // 当前层级页表的内核虚拟地址指针
         for (int level = 2; level > 0; level--) {
-            uint64_t *pte = &cur[vpn[level]];
-            if (!(*pte & PTE_V)) {
-                uint64_t *page = (uint64_t *)kalloc(); // 返回内核虚拟地址
-                *pte = ((((uint64_t)page - PA2VA_OFFSET) >> 12) << 10) | PTE_V;
+            uint64_t *pte = &cur[vpn[level]]; // 指向当前页表项的指针
+            if (!(*pte & PTE_V)) {            // 中间级页表不存在时，分配一页新的清零页表
+                uint64_t *page = (uint64_t *)kalloc(); // 返回新页的内核虚拟地址
+                *pte = ((((uint64_t)page - PA2VA_OFFSET) >> 12) << 10) | PTE_V; // 转物理地址再编码进 PTE
             }
-            cur = (uint64_t *)((((*pte) >> 10) << 12) + PA2VA_OFFSET);
+            cur = (uint64_t *)((((*pte) >> 10) << 12) + PA2VA_OFFSET); // 解出物理基址，加偏移转成内核虚址
         }
-        cur[vpn[0]] = ((pa >> 12) << 10) | perm;
+        cur[vpn[0]] = ((pa >> 12) << 10) | perm; // 末级叶子项写入物理页号与权限
     }
 }
 ```
 
 ### 2. 实战对照：把 `walk` 和 `create_mapping` 串起来的 `do_fork`
 
-在实验 `proc.c` 的 `do_fork` 中，因为采用了 **Demand Paging（按需调页，进程刚创建时不立刻分配全部物理页，等到真正访问触发缺页异常时才分配）**，父进程一段虚拟区间（VMA）里只有一部分页建立了有效映射。所以 `do_fork` 先对父进程页表做**只读 walk**（遇到未映射直接跳过，绝不给父进程乱分配页），对已映射的页再申请新物理页深拷贝内容，并调 `create_mapping` 写进子进程页表：
+在实验 `proc.c` 的 `do_fork` 中，因为采用了 **Demand Paging（按需调页，进程刚创建时不立刻分配全部物理页，等到真正访问触发缺页异常时才分配）**，父进程一段虚拟内存区域 **VMA（Virtual Memory Area，记录某段连续虚拟地址 `[vm_start, vm_end)` 及其属性的结构体）** 里只有一部分页建立了有效映射。所以 `do_fork` 先对父进程页表做**只读 walk**（遇到未映射直接跳过，绝不给父进程乱分配页），对已映射的页再申请新物理页深拷贝内容，并调 `create_mapping` 写进子进程页表：
 
 ```c
+// PGROUNDDOWN(x)：向下对齐到 4 KiB 页边界（清除低 12 位）；current->pgd / child->pgd 为父/子进程根页表虚址
 for (uint64_t va = PGROUNDDOWN(vma->vm_start); va < vma->vm_end; va += PGSIZE) {
     uint64_t vpn[3] = {(va >> 12) & 0x1ff, (va >> 21) & 0x1ff, (va >> 30) & 0x1ff};
     uint64_t *cur = current->pgd;
-    int mapped = 1;
+    int mapped = 1; // 标记当前 va 在父进程三级页表中是否有效映射（0 表示中途断链）
     for (int level = 2; level > 0; level--) {
-        if (!(cur[vpn[level]] & PTE_V)) { mapped = 0; break; } // 只查不分配
+        if (!(cur[vpn[level]] & PTE_V)) { mapped = 0; break; } // 只查不分配，缺页表直接退出
         cur = (uint64_t *)(((cur[vpn[level]] >> 10) << 12) + PA2VA_OFFSET);
     }
-    if (!mapped || !(cur[vpn[0]] & PTE_V)) continue;           // 未映射页跳过
-    uint64_t parent_pa = (cur[vpn[0]] >> 10) << 12;
-    uint64_t perm = cur[vpn[0]] & 0x1f;                        // 保留 V|R|W|X|U
-    void *page = kalloc();
-    memcpy(page, (void *)(parent_pa + PA2VA_OFFSET), PGSIZE);
+    if (!mapped || !(cur[vpn[0]] & PTE_V)) continue;           // 未映射页直接跳过
+    uint64_t parent_pa = (cur[vpn[0]] >> 10) << 12;            // 解出父进程该页的物理基址
+    uint64_t perm = cur[vpn[0]] & 0x1f;                        // 0x1f = 0b11111，提取低 5 位权限 V|R|W|X|U
+    void *page = kalloc();                                     // 为子进程分配独立的新物理页（返回内核虚址）
+    memcpy(page, (void *)(parent_pa + PA2VA_OFFSET), PGSIZE);  // 按物理页对应的内核虚址深拷贝 4 KiB 内容
     create_mapping(child->pgd, va, (uint64_t)page - PA2VA_OFFSET, PGSIZE, perm);
 }
 ```
@@ -276,14 +278,15 @@ PTA 独立 C 模拟题如果没有定义 `PA2VA_OFFSET`（例如用数组直接�
 
 ```c
 // 单级分页地址翻译（7 行，覆盖 Ch8 8.31 与 8.38）
+// 参数：la 逻辑地址，offset_bits 页内偏移位数 n（页大小 2^n），pt[0..pt_len-1] 单级页表数组，*pa 输出物理地址
 struct pte { uint32_t frame; bool valid; };
 
 bool translate_page(uint32_t la, uint32_t offset_bits,
                     const struct pte pt[], size_t pt_len, uint32_t *pa) {
-    uint32_t p = la >> offset_bits;
-    uint32_t d = la & ((1u << offset_bits) - 1u);
-    if (p >= pt_len || !pt[p].valid) return false;
-    *pa = (pt[p].frame << offset_bits) | d;
+    uint32_t p = la >> offset_bits;               // 高位为页号 p
+    uint32_t d = la & ((1u << offset_bits) - 1u); // 低 offset_bits 位为页内偏移 d（1u 表示无符号 1）
+    if (p >= pt_len || !pt[p].valid) return false; // 越界或有效位无效直接报错
+    *pa = (pt[p].frame << offset_bits) | d;       // 物理帧号左移后拼上页内偏移
     return true;
 }
 ```
@@ -314,11 +317,12 @@ bool translate_page(uint32_t la, uint32_t offset_bits,
 
 ```c
 // 分段地址翻译（5 行，覆盖 Ch8 8.56–8.59）
+// 参数：seg 段号，offset 段内偏移，st[0..stlr-1] 段表数组（stlr 为段表总项数），*pa 输出物理地址
 struct seg_desc { uint32_t limit; uint32_t base; };
 
 bool translate_seg(uint32_t seg, uint32_t offset,
                    const struct seg_desc st[], size_t stlr, uint32_t *pa) {
-    if (seg >= stlr || offset >= st[seg].limit) return false;
+    if (seg >= stlr || offset >= st[seg].limit) return false; // 段号越界或偏移 >= limit 报错
     *pa = st[seg].base + offset;
     return true;
 }
@@ -345,7 +349,9 @@ bool translate_seg(uint32_t seg, uint32_t offset,
 > **真题校验（24–25 Q27）**：4 个初始空帧，访问串 `1, 3, 7, 3, 4, 2, 3, 2, 6, 2, 1, 5, 6, 2, 1`：OPT 共 **7 次**缺页；LRU 与 Clock 均为 **8 次**缺页。
 
 ```c
-// LRU：返回缺页总次数（frames 为帧数，ref[] 为长度 n 的访问串）
+// LRU：返回缺页总次数（frames 为物理帧总数，ref[0..n-1] 为长度 n 的页面访问序列）
+// 变量：page[i] 第 i 帧当前存放的页号（-1 为空帧）；last[i] 该帧最近一次被访问的步号（-1 表示空帧）；
+//       hit 命中帧下标（-1 表示未命中即缺页）；victim 被选中换出的牺牲帧下标；faults 累计缺页次数
 int sim_lru(int frames, const int ref[], int n) {
     int page[64], last[64], faults = 0;
     for (int i = 0; i < frames; ++i) { page[i] = -1; last[i] = -1; }
@@ -353,17 +359,18 @@ int sim_lru(int frames, const int ref[], int n) {
         int hit = -1;
         for (int i = 0; i < frames; ++i)
             if (page[i] == ref[t]) { hit = i; break; }
-        if (hit != -1) { last[hit] = t; continue; } // 命中仅更新时间戳
+        if (hit != -1) { last[hit] = t; continue; } // 命中仅刷新最近访问步号
         faults++;
         int victim = 0;
         for (int i = 1; i < frames; ++i)
-            if (last[i] < last[victim]) victim = i; // 空帧 last=-1 最先被选中
+            if (last[i] < last[victim]) victim = i; // 空帧 last=-1 最小，会最先被选中
         page[victim] = ref[t]; last[victim] = t;
     }
     return faults;
 }
 
-// Clock (Second Chance)：命中置 use=1 不动 hand；替换遇 1 清零前进，遇 0 装入后前进
+// Clock (Second Chance)：use[i] 为第 i 帧的 1 比特引用位，hand 为顺时针扫描指针
+// 规则：命中仅置 use[hit]=1 不动 hand；替换遇 1 清零前进，遇 0 装入新页置 1 后前进一格
 int sim_clock(int frames, const int ref[], int n) {
     int page[64], use[64], hand = 0, faults = 0;
     for (int i = 0; i < frames; ++i) { page[i] = -1; use[i] = 0; }
@@ -371,7 +378,7 @@ int sim_clock(int frames, const int ref[], int n) {
         int hit = -1;
         for (int i = 0; i < frames; ++i)
             if (page[i] == ref[t]) { hit = i; break; }
-        if (hit != -1) { use[hit] = 1; continue; }  // 命中不移动 hand
+        if (hit != -1) { use[hit] = 1; continue; }  // 命中绝不移动 hand
         faults++;
         while (use[hand] == 1) {
             use[hand] = 0;

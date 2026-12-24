@@ -197,6 +197,37 @@ struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {
 2. **先判 `remaining == 0` 再判 `counter == 0`**：如果进程恰好在时间片最后一拍把任务跑完，两个值会同时变成 `0`，必须先判结束，不能把已完成的进程误塞回队列。
 3. **队空兜底**：`q_empty()` 时返回 `idle`（或按题干返回 `NULL`），真实时钟由外部框架自然推进到下一拍。
 
+**补充：外层总调度循环长什么样？（看懂谁在调你的 `rr_on_tick`）**
+机考大概率已把外层循环写成现成框架、只让你填 `rr_on_tick()`；但看懂下面这 18 行外层代码，上考场就能 30 秒核对清“谁扣时间、新到达在哪入队、队空返回什么”：
+
+```c
+/* RR 外层总循环（逐拍驱动 Tick-by-Tick）：通常由考试框架提供 */
+void run_rr_simulation(struct task_struct tasks[], int n, uint64_t quantum) {
+    struct task_struct *cur = idle; // 当前正在 CPU 上运行的进程指针（空闲时指向 idle）
+    int finished = 0;               // 已彻底运行结束的进程数量
+
+    for (uint64_t now = 0; finished < n; ++now) { // now 为当前物理时钟拍数，每拍 +1，无需跳时
+        // ① [框架] 把本拍刚到达（state 仍为新建 TASK_NEW 且 arrival == now）的进程放入队尾
+        for (int i = 0; i < n; ++i) {
+            if (tasks[i].state == TASK_NEW && tasks[i].arrival == now) {
+                tasks[i].state = TASK_READY;
+                q_push(&tasks[i]);
+            }
+        }
+        // ② [考题核心 10 行] 结算上一拍的 cur，并决定下一拍谁上 CPU
+        struct task_struct *prev = cur; // 暂存结算前正在跑的进程，便于下面检查它是否刚结束
+        cur = rr_on_tick(cur, quantum);
+        // ③ [框架] 如果 prev 刚好在这一拍结束且尚未登记 finish，记录它的完成时刻
+        if (prev != idle && prev->state == TASK_TERMINATED && prev->finish == 0) {
+            prev->finish = now;
+            finished++;
+        }
+    }
+}
+```
+
+> **考场读外层框架 3 步检查**：① `remaining--` 和 `counter--` 是框架先扣了，还是归你扣（别重复减）；② `arrival == now` 的新进程是在调你函数之前还是之后入队；③ 队空时框架期待返回 `idle` 还是 `NULL`。
+
 ### 3. 最容易糊涂的边界：同刻入队顺序（Tie-breaking Rule）到底怎么回事？
 
 上面 `rr_on_tick()` 里只写了“把旧进程 `cur` 放回队尾”，没写“把新到达进程放进队尾”，是因为那一步在外部框架里。把两步拼到一起看，就一下明白了：
@@ -330,21 +361,51 @@ cur = dispatch_if_needed(cur);    // ③ 需要换人时，从队首弹出下一
 
 ### 5. 补充：如果题目出成“离线输入表算完成时刻”（而非内核回调）
 
-少数类似数据结构题的考法会直接给你完整数组 `arrival[]`、`burst[]`，让你自己写一个主循环算出 `finish[]`。因为没有真实硬件时钟，当 Ready Queue 为空但还有未来进程时，用一行 `now = arrival[pending]` 在算术上快进掉本来在跑 `idle` 的空白时间：
+少数类似数据结构题的考法不给你外层按拍时钟，而是直接给你按到达时刻从小到大排好序的完整数组 `arrival[]`、`burst[]`，让你自己写主循环把每个进程的完成时刻填进 `finish[]`。
+
+先看清这段代码里用到的所有变量，每个都只干一件事：
+
+| 变量名 | 含义与作用 |
+| :--- | :--- |
+| `n` | 进程总数（下标 `0 .. n-1`，已按 `arrival[]` 从小到大排好序）。 |
+| `pending` | **待到达指针（下一个尚未到达的进程下标，初值 `0`）**：`0 .. pending-1` 都已到达过，`pending .. n-1` 还没到点；`pending == n` 表示全部进程都已到达。 |
+| `ready[]`、`head`、`tail` | 用普通数组手写的**环形 FIFO 就绪队列**：`head` 指向队首（下一次出队位置），`tail` 指向队尾空位（下一次入队位置）；`head == tail` 表示队空，`head < tail` 表示队里有进程；下标对数组容量 `CAP` 取模即可循环复用空间。 |
+| `now` | 当前仿真时钟时刻（初值 `0`）。因为没有真实硬件时钟，每次直接把 `now` 往后推进一整段 `run`。 |
+| `remaining[]` | 每个进程还剩多少运行时间（初值拷贝自 `burst[]`，减到 `0` 表示完成）。 |
+| `run` | 当前进程本次上 CPU 实际运行的时长，取 `min(remaining[pid], quantum)`（防止最后一段不足时间片时多加时间）。 |
+| `new_first` | 布尔开关：`true` 表示同刻撞车时**新到先入队**，`false` 表示**旧者先回队**。 |
+| `finish[]` | 输出数组，`finish[pid]` 记录进程 `pid` 跑完的时刻。 |
+
+看懂上面的变量后，再逐行读这段循环：
 
 ```c
 // 离线事件模拟版（仅当题目直接给 arrival[]/burst[] 让你写完整主循环时使用）
-while (pending < n || head < tail) {
-    if (head == tail && now < arrival[pending]) now = arrival[pending]; // 快进 idle 空白期
-    while (pending < n && arrival[pending] <= now) ready[tail++ % n] = pending++;
-    int pid = ready[head++ % n];
+// 初值：pending = 0（还没任何进程到达）, head = tail = 0（队列空）, now = 0, CAP = 1024
+while (pending < n || head < tail) {       // 只要“还有未来未到达的进程”或“就绪队列非空”，就不能停
+    // ① 队空但还有未来进程没到：直接把时钟快进到下一个待到达进程 arrival[pending] 的到达时刻
+    if (head == tail && now < arrival[pending])
+        now = arrival[pending];
+
+    // ② 把所有在当前时刻 now 及之前到达的进程依次入队，并把 pending 往后移
+    while (pending < n && arrival[pending] <= now)
+        ready[tail++ % CAP] = pending++;
+
+    // ③ 弹出队首进程 pid，实际运行 run = min(剩余时间, 时间片)，推进时钟并扣减剩余时间
+    int pid = ready[head++ % CAP];
     int run = remaining[pid] < quantum ? remaining[pid] : quantum;
     now += run;
     remaining[pid] -= run;
+
+    // ④ 放回旧进程前，先把“时间片中途到达(arrival < now)”的进程入队；
+    //    若规则为新到先入队(new_first == true)，把“同刻到达(arrival == now)”也一并先入队
     while (pending < n && (arrival[pending] < now || (new_first && arrival[pending] == now)))
-        ready[tail++ % n] = pending++;
-    if (remaining[pid] > 0) ready[tail++ % n] = pid;
-    else finish[pid] = now;
+        ready[tail++ % CAP] = pending++;
+
+    // ⑤ 旧进程没跑完就退回队尾；跑完了就登记完成时刻 finish[pid]
+    if (remaining[pid] > 0)
+        ready[tail++ % CAP] = pid;
+    else
+        finish[pid] = now;
 }
 ```
 
@@ -358,19 +419,67 @@ while (pending < n || head < tail) {
 - **SJF / SRTF（Shortest Job First / Shortest Remaining Time First，短作业优先 / 最短剩余时间优先）**：非抢占 SJF 只在当前进程结束后挑 `burst` 最小的；抢占式 SRTF 在每拍/新进程到达时都挑当前 **`remaining` 最小** 的（理论平均等待时间最短）。
 - **Priority Scheduling（优先级调度）**：挑优先级最高者（有非抢占和抢占两种）。固定优先级可能导致低优先级进程 **Starvation（饥饿）**，常用 **Aging（老化，随等待时间递增逐步提高优先级）** 解决。
 
-如果题干要求选剩余时间最短或优先级最高（张老师 12-22 提到“如果需要排序会给你现成排序函数”），核心比较逻辑只有 5 行：
+**外层总调度循环怎么驱动它们？（FCFS / SJF / SRTF / Priority 共用同一套 20 行外层）**
+
+与 RR 用 FIFO 队列不同，FCFS / 非抢占 SJF / 抢占 SRTF / 优先级调度在逐拍模拟时可以**完全共用同一个外层总循环**——区别仅仅在于中间调用的 8 行选人函数 `pick_next(cur, tasks, n)`：
 
 ```c
-// 在当前已就绪的进程数组中选出“剩余时间最短”的进程（内核回调式，队空返回 idle）
-// 若改为抢占式优先级调度，把 remaining 比较换成 priority 比较即可（注意数小优先还是数大优先！）
-struct task_struct *pick_srtf(struct task_struct *tasks[], int n) {
-    struct task_struct *best = NULL;
-    for (int i = 0; i < n; ++i) {
-        if (tasks[i]->state != TASK_READY && tasks[i]->state != TASK_RUNNING) continue;
-        if (best == NULL || tasks[i]->remaining < best->remaining) {
-            best = tasks[i];
+/* 通用外层总循环：把 pick_next 换成 pick_fcfs / pick_sjf / pick_srtf / pick_priority 即可切换算法
+ * 参数：raw[] 进程结构体数组，n 进程总数，pick_next 当前选用的“8 行选人函数” */
+void run_array_scheduler(struct task_struct raw[], int n,
+                         struct task_struct *(*pick_next)(struct task_struct *, struct task_struct *[], int)) {
+    struct task_struct *tasks[64]; // 指向每个进程结构体的指针数组（供 pick_next 统一遍历）
+    for (int i = 0; i < n; ++i) tasks[i] = &raw[i];
+    struct task_struct *cur = idle; // 当前正在 CPU 上运行的进程指针（空闲时为 idle）
+    int done = 0;                   // 已彻底结束的进程计数
+
+    for (uint64_t now = 0; done < n; ++now) { // now 为当前物理时钟拍数
+        // ① [框架] 把本拍新到达的进程从 TASK_NEW 置为就绪态 TASK_READY
+        for (int i = 0; i < n; ++i)
+            if (raw[i].state == TASK_NEW && raw[i].arrival == now)
+                raw[i].state = TASK_READY;
+
+        // ② [考题核心 8 行] 调用选人函数，决定这一拍谁上 CPU（是否抢占完全由 pick_next 决定）
+        struct task_struct *next = pick_next(cur, tasks, n);
+        if (cur != next) { // 发生切换：把被换下的旧进程改回就绪态，把新进程改为运行态
+            if (cur != idle && cur->state == TASK_RUNNING) cur->state = TASK_READY;
+            if (next != idle) next->state = TASK_RUNNING;
+            cur = next;
+        }
+        // ③ [框架] 让选中的进程跑完这一拍（now ~ now+1），若总剩余时间归 0 则登记完成时刻
+        if (cur != idle) {
+            cur->remaining--;
+            if (cur->remaining == 0) {
+                cur->state = TASK_TERMINATED;
+                cur->finish = now + 1;
+                cur = idle;
+                done++;
+            }
         }
     }
+}
+```
+
+其中各算法对应的 5~8 行选人函数只改比较逻辑（参数 `cur` 是当前运行进程，`tasks[0..n-1]` 是全部进程指针数组，`best` 是目前扫到的最优候选）：
+
+```c
+// 1. 抢占式 SRTF（以未完成的 cur 为初始 best，仅当候选 remaining 严格更小时才抢占）
+struct task_struct *pick_srtf(struct task_struct *cur, struct task_struct *tasks[], int n) {
+    struct task_struct *best =
+        (cur != NULL && cur != idle && cur->state == TASK_RUNNING && cur->remaining > 0) ? cur : NULL;
+    for (int i = 0; i < n; ++i)
+        if (tasks[i]->state == TASK_READY && (best == NULL || tasks[i]->remaining < best->remaining))
+            best = tasks[i];
+    return best != NULL ? best : idle;
+}
+
+// 2. 抢占式 Priority（数小优先；若改为数大优先只需把 < 换成 >；若改为非抢占则开头未完直接 return cur）
+struct task_struct *pick_priority(struct task_struct *cur, struct task_struct *tasks[], int n) {
+    struct task_struct *best =
+        (cur != NULL && cur != idle && cur->state == TASK_RUNNING && cur->remaining > 0) ? cur : NULL;
+    for (int i = 0; i < n; ++i)
+        if (tasks[i]->state == TASK_READY && (best == NULL || tasks[i]->priority < best->priority))
+            best = tasks[i];
     return best != NULL ? best : idle;
 }
 ```
@@ -391,19 +500,35 @@ struct task_struct *pick_srtf(struct task_struct *tasks[], int n) {
 - **降级规则**：若进程把当前队列 `level` 的整个时间片用满仍未完成，说明偏向长计算，将其降级到下一层 `if (level + 1 < MAX_LEVEL) level++` 再入队；若在时间片用满前就因 I/O 阻塞或提前结束，则**不降级**。
 
 ```c
-// MLFQ 选人 + 降级核心片段（复用 counter 表示本层剩余时间片，level 表示队列层级）
-if (cur->counter == 0 && cur->remaining > 0) {
-    if (cur->level + 1 < MAX_LEVEL) cur->level++; // 用满本层时间片才降级
-    q_push(cur->level, cur);
-}
-for (int lv = 0; lv < MAX_LEVEL; ++lv) {          // 从最高优先级队列往下找首个非空队列
-    if (!q_empty(lv)) {
-        struct task_struct *next = q_pop(lv);
-        next->counter = quantum[lv];              // 分配该层级对应的时间片
-        return next;
+// MLFQ 按拍回调完整逻辑
+// 已知：MAX_LEVEL 为总队列层数（如 3 层即 0/1/2），quantum[lv] 为第 lv 层的时间片长度
+// 框架封装：q_push(lv, p) 压入第 lv 队尾，q_pop(lv) 弹第 lv 队首，q_empty(lv) 判第 lv 队是否空
+// 外层总循环与 RR 相同，只把新到达进程一律设为 level = 0 并调用 q_push(0, p) 入最高级队列
+struct task_struct *mlfq_on_tick(struct task_struct *cur) {
+    if (cur != NULL && cur != idle) {
+        if (cur->remaining > 0) cur->remaining--;
+        if (cur->counter > 0) cur->counter--;
+        if (cur->remaining == 0) {
+            cur->state = TASK_TERMINATED;
+            cur = NULL;
+        } else if (cur->counter == 0) {
+            if (cur->level + 1 < MAX_LEVEL) cur->level++; // 用满本层时间片才降到下一层（不越界）
+            cur->state = TASK_READY;
+            q_push(cur->level, cur);
+            cur = NULL;
+        }
     }
+    if (cur != NULL && cur != idle) return cur;
+    for (int lv = 0; lv < MAX_LEVEL; ++lv) {              // lv 为队列层号，从 0（最高优）往下找首个非空队列
+        if (!q_empty(lv)) {
+            struct task_struct *next = q_pop(lv);
+            next->state = TASK_RUNNING;
+            next->counter = quantum[lv];                  // 按该队列层级分配对应时间片
+            return next;
+        }
+    }
+    return idle;
 }
-return idle;
 ```
 
 ::: danger 易错点
