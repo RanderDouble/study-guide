@@ -1,5 +1,7 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { defineConfig } from "vitepress";
 import texmath from "markdown-it-texmath";
@@ -60,7 +62,7 @@ function buildUnifiedSidebar(courses: CourseMeta[]) {
     }));
     const items = [{ text: "课程概览", link: base }, ...chapterItems];
     if (fs.existsSync(path.join(COURSES_DIR, c.slug, "practice.md"))) {
-      items.push({ text: "本专题刷题与错题", link: `${base}practice` });
+      items.push({ text: "专题刷题与错题星标", link: `${base}practice` });
     }
     return {
       text: c.title,
@@ -68,6 +70,16 @@ function buildUnifiedSidebar(courses: CourseMeta[]) {
       items,
     };
   });
+}
+
+function loadTestMeta(dir: string): Record<string, string[]> {
+  const raw = readJsonSafe<Record<string, { cases?: string[] }>>(path.join(dir, "c-tests.json"));
+  if (!raw) return {};
+  const meta: Record<string, string[]> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (v && Array.isArray(v.cases)) meta[k] = v.cases;
+  }
+  return meta;
 }
 
 function attachApiMiddleware(middlewares: any) {
@@ -110,7 +122,106 @@ function attachApiMiddleware(middlewares: any) {
         practice: readJsonSafe<any>(path.join(dir, "practice.json")) || { groups: [], items: [] },
         mock: readJsonSafe<any>(path.join(dir, "mock.json")) || { groups: [], items: [] },
         short: readJsonSafe<any>(path.join(dir, "short.json")) || { groups: [], items: [] },
+        testMeta: loadTestMeta(dir),
       });
+    }
+
+    const runCMatch = rawUrl.match(/^\/api\/run-c\/([^/]+)$/);
+    if (req.method === "POST" && runCMatch) {
+      const slug = decodeURIComponent(runCMatch[1]);
+      if (!SAFE_SLUG.test(slug)) return sendJson(400, { error: "invalid slug" });
+      const dir = path.join(COURSES_DIR, slug);
+      const tests = readJsonSafe<Record<string, { cases?: string[]; harness?: string }>>(path.join(dir, "c-tests.json"));
+      if (!tests) return sendJson(404, { error: "未配置本地 C 测试套件" });
+
+      let raw = "";
+      let tooLarge = false;
+      req.on("data", (chunk: Buffer) => {
+        raw += chunk.toString("utf-8");
+        if (raw.length > 64 * 1024) tooLarge = true;
+      });
+      req.on("end", () => {
+        if (tooLarge) return sendJson(413, { error: "代码过长" });
+        let payload: any;
+        try {
+          payload = JSON.parse(raw);
+        } catch {
+          return sendJson(400, { error: "无效请求体" });
+        }
+        const key = `${payload?.id || ""}:${payload?.step ?? ""}`;
+        const code = typeof payload?.code === "string" ? payload.code : "";
+        const spec = tests[key];
+        if (!spec || !spec.harness) return sendJson(404, { error: `该步骤暂无测试点（${key}）` });
+
+        const tag = `sg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const srcFile = path.join(os.tmpdir(), `${tag}.c`);
+        const binFile = path.join(os.tmpdir(), `${tag}.out`);
+        const fullSrc = spec.harness.replace("/*__USER_CODE__*/", code);
+
+        try {
+          fs.writeFileSync(srcFile, fullSrc, "utf-8");
+          const comp = spawnSync("gcc", ["-std=c11", "-Wall", "-Wextra", srcFile, "-o", binFile], {
+            timeout: 5000,
+            encoding: "utf-8",
+          });
+          const compilerOut = String(comp.stderr || comp.stdout || "")
+            .replaceAll(srcFile, "solution.c")
+            .trim();
+          if (comp.status !== 0) {
+            return sendJson(200, {
+              ok: false,
+              phase: "compile",
+              compiler: compilerOut || "编译失败",
+              results: [],
+            });
+          }
+
+          const run = spawnSync(binFile, [], {
+            timeout: 2000,
+            encoding: "utf-8",
+            maxBuffer: 256 * 1024,
+          });
+          if (run.error || run.signal || run.status !== 0) {
+            const killed = run.signal === "SIGTERM" || (run.error as any)?.code === "ETIMEDOUT";
+            const msg = killed
+              ? "运行超时（可能出现死循环或无限递归）"
+              : `运行时异常退出（信号 ${run.signal || run.status || "unknown"}，可能空指针、越界或栈溢出）`;
+            return sendJson(200, {
+              ok: false,
+              phase: "runtime",
+              error: msg,
+              compiler: compilerOut,
+              results: [],
+            });
+          }
+
+          const results: { name: string; pass: boolean; detail: string }[] = [];
+          for (const line of String(run.stdout || "").split(/\r?\n/)) {
+            if (!line.trim()) continue;
+            const parts = line.split("\t");
+            if (parts[0] === "PASS" || parts[0] === "FAIL") {
+              results.push({
+                name: parts[1] || "测试点",
+                pass: parts[0] === "PASS",
+                detail: parts.slice(2).join(" "),
+              });
+            }
+          }
+          const passed = results.filter((r) => r.pass).length;
+          return sendJson(200, {
+            ok: results.length > 0 && passed === results.length,
+            phase: "done",
+            passed,
+            total: results.length,
+            compiler: compilerOut,
+            results,
+          });
+        } finally {
+          try { if (fs.existsSync(srcFile)) fs.unlinkSync(srcFile); } catch {}
+          try { if (fs.existsSync(binFile)) fs.unlinkSync(binFile); } catch {}
+        }
+      });
+      return;
     }
 
     const progMatch = rawUrl.match(/^\/api\/progress\/([^/]+)$/);
@@ -211,6 +322,7 @@ export default defineConfig({
         practice: readJsonSafe<any>(path.join(dir, "practice.json")) || { groups: [], items: [] },
         mock: readJsonSafe<any>(path.join(dir, "mock.json")) || { groups: [], items: [] },
         short: readJsonSafe<any>(path.join(dir, "short.json")) || { groups: [], items: [] },
+        testMeta: loadTestMeta(dir),
       };
       fs.writeFileSync(path.join(outDir, `${c.slug}.json`), JSON.stringify(bundle), "utf-8");
     }

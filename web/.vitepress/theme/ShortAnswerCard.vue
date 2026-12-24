@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive } from "vue";
 import CodeEditor from "./CodeEditor.vue";
+import ReadonlyCode from "./ReadonlyCode.vue";
 import { formatCCode } from "./formatC";
 import {
   LETTERS,
@@ -19,7 +20,19 @@ const props = defineProps<{
   num: number;
 }>();
 
+interface TestRunResult {
+  running?: boolean;
+  ok?: boolean;
+  phase?: "compile" | "runtime" | "done" | "static" | "error";
+  passed?: number;
+  total?: number;
+  compiler?: string;
+  error?: string;
+  results?: { name: string; pass: boolean; detail: string }[];
+}
+
 const fillInputs = reactive<Record<number, string>>({});
+const testRuns = reactive<Record<number, TestRunResult>>({});
 
 const starred = computed(() => !!props.bundle.state.practice.stars[props.item.id]);
 const saMap = computed(() => props.bundle.state.practice.sa[props.item.id] || {});
@@ -51,6 +64,7 @@ function onCodeSave(i: number) {
 function resetCode(step: ShortStep, i: number) {
   if (step.starter == null) return;
   patchStep(i, { code: step.starter, savedAt: new Date().toISOString() }, true);
+  delete testRuns[i];
 }
 
 function formatCode(step: ShortStep, i: number) {
@@ -61,20 +75,89 @@ function formatCode(step: ShortStep, i: number) {
   }
 }
 
+function extractSolCode(htmlStr: string): string {
+  const m = String(htmlStr || "").match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
+  const raw = m ? m[1] : String(htmlStr || "");
+  return raw
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .trim();
+}
+
+function testCasesOf(i: number): string[] {
+  const key = `${props.item.id}:${i}`;
+  return props.bundle.testMeta?.[key] || [];
+}
+
+async function runTests(step: ShortStep, i: number) {
+  const code = getCodeVal(step, i);
+  onCodeSave(i);
+  testRuns[i] = { running: true };
+  try {
+    const res = await fetch(`/api/run-c/${encodeURIComponent(props.bundle.slug)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: props.item.id, step: i, code }),
+    });
+    const ct = res.headers.get("content-type") || "";
+    if (!res.ok || !ct.includes("json")) {
+      testRuns[i] = {
+        running: false,
+        ok: false,
+        phase: "static",
+        error: "当前为纯静态页面（无本地 gcc 服务）。在本地启动 http://127.0.0.1:8770/ 可一键实跑以下测试点：",
+      };
+      return;
+    }
+    const data = await res.json();
+    testRuns[i] = { running: false, ...data };
+    if (data.phase === "done") {
+      patchStep(i, { ok: !!data.ok }, true);
+      // 未全通过时自动加入错题与星标
+      if (!data.ok) {
+        props.bundle.state.practice.stars[props.item.id] = 1;
+        saveState(props.bundle, "practice");
+      }
+    }
+  } catch {
+    testRuns[i] = {
+      running: false,
+      ok: false,
+      phase: "static",
+      error: "未检测到本地 gcc 评测接口。在本地打开复习站可一键编译运行以下测试点：",
+    };
+  }
+}
+
 function checkFillStep(step: ShortStep, i: number) {
   const val = (fillInputs[i] ?? stepRec(i).v ?? "").trim();
   if (!val) return;
   const chk = fillCheck(step.accept, val);
   if (chk === true) patchStep(i, { v: val, ok: true, shown: true });
-  else patchStep(i, { v: val, tries: (stepRec(i).tries || 0) + 1 });
+  else {
+    patchStep(i, { v: val, tries: (stepRec(i).tries || 0) + 1 });
+    props.bundle.state.practice.stars[props.item.id] = 1;
+    saveState(props.bundle, "practice");
+  }
 }
 
 function pickOptStep(step: ShortStep, i: number, j: number) {
   const r = stepRec(i);
   const tried: number[] = Array.isArray(r.tried) ? [...r.tried] : [];
   if (!tried.includes(j)) tried.push(j);
-  if (!r.shown) patchStep(i, { v: j, ok: j === step.ans, shown: true, tried });
-  else patchStep(i, { tried });
+  if (!r.shown) {
+    const ok = j === step.ans;
+    patchStep(i, { v: j, ok, shown: true, tried });
+    if (!ok) {
+      props.bundle.state.practice.stars[props.item.id] = 1;
+      saveState(props.bundle, "practice");
+    }
+  } else {
+    patchStep(i, { tried });
+  }
 }
 </script>
 
@@ -82,7 +165,7 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
   <div class="sg-q" :class="{ starred }">
     <div class="sg-q-meta">
       <span>{{ [item.lec, item.kind].filter(Boolean).join(" · ") }}</span>
-      <span class="sg-badge brand">{{ item.steps.some((s) => s.code) ? "编程 / 分步" : "分步简答" }}</span>
+      <span class="sg-badge brand">{{ item.steps.some((s) => s.code) ? "C 编程" : "分步简答" }}</span>
       <span class="sg-q-acts">
         <button type="button" class="sg-pill" :class="{ 'star-on': starred }" @click="toggleQuestionStar(bundle, item.id)">
           {{ starred ? "⭐ 已星标" : "☆ 星标" }}
@@ -94,7 +177,7 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
 
     <div v-for="(step, i) in item.steps" :key="i" class="sg-step">
       <p class="sg-step-ask">
-        <span class="sg-badge brand" style="margin-right: 6px">步骤 {{ i + 1 }} · {{ step.pts || 1 }} 分</span>
+        <span class="sg-badge brand" style="margin-right: 6px">步骤 {{ i + 1 }}</span>
         <span v-html="step.ask" />
       </p>
 
@@ -108,6 +191,15 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
           @save="onCodeSave(i)"
         />
         <div class="sg-foot" style="justify-content: flex-end">
+          <button
+            v-if="testCasesOf(i).length"
+            type="button"
+            class="sg-btn sm"
+            :disabled="testRuns[i]?.running"
+            @click="runTests(step, i)"
+          >
+            {{ testRuns[i]?.running ? "测试中…" : `测试（${testCasesOf(i).length} 点）` }}
+          </button>
           <button
             type="button"
             class="sg-btn ghost sm"
@@ -131,9 +223,57 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
             格式化
           </button>
         </div>
+
+        <!-- 本地 gcc 实跑测试结果 -->
+        <div v-if="testRuns[i] && !testRuns[i].running" class="sg-test-box" :class="testRuns[i].ok ? 'ok' : 'bad'">
+          <div class="sg-test-head">
+            <template v-if="testRuns[i].phase === 'done'">
+              <strong>{{ testRuns[i].ok ? "✓ 全部通过" : "✗ 部分未通过" }}</strong>
+              <span>{{ testRuns[i].passed }} / {{ testRuns[i].total }} 个测试点</span>
+            </template>
+            <template v-else-if="testRuns[i].phase === 'compile'">
+              <strong>✗ 编译失败（gcc -std=c11）</strong>
+            </template>
+            <template v-else-if="testRuns[i].phase === 'runtime'">
+              <strong>✗ 运行异常</strong>
+              <span>{{ testRuns[i].error }}</span>
+            </template>
+            <template v-else>
+              <strong>测试点清单（{{ testCasesOf(i).length }} 项）</strong>
+            </template>
+          </div>
+
+          <pre v-if="testRuns[i].compiler" class="sg-test-pre">{{ testRuns[i].compiler }}</pre>
+
+          <p v-if="testRuns[i].phase === 'static'" style="font-size: 13px; margin: 6px 0">
+            {{ testRuns[i].error }}
+          </p>
+
+          <ul v-if="testRuns[i].results?.length" class="sg-test-list">
+            <li
+              v-for="(r, ri) in testRuns[i].results"
+              :key="ri"
+              class="sg-test-row"
+              :class="r.pass ? 'pass' : 'fail'"
+            >
+              <span class="sg-test-mark">{{ r.pass ? "✓" : "✗" }}</span>
+              <span class="sg-test-name">{{ r.name }}</span>
+              <span v-if="!r.pass && r.detail" class="sg-test-detail">{{ r.detail }}</span>
+            </li>
+          </ul>
+
+          <ul v-else-if="testRuns[i].phase === 'static'" class="sg-test-list">
+            <li v-for="(cname, ci) in testCasesOf(i)" :key="ci" class="sg-test-row">
+              <span class="sg-test-mark">•</span>
+              <span class="sg-test-name">{{ cname }}</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 语法高亮参考实现 -->
         <div v-if="stepRec(i).shown" class="sg-why sg-sol">
-          <b>参考实现：</b>
-          <div v-html="step.sol" />
+          <div style="font-weight: 600; margin-bottom: 8px">参考实现</div>
+          <ReadonlyCode :code="extractSolCode(step.sol)" />
         </div>
       </template>
 
@@ -181,10 +321,12 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
 
       <!-- 纯自评步 -->
       <template v-else>
-        <div v-if="!stepRec(i).shown" class="sg-foot">
-          <button type="button" class="sg-btn ghost sm" @click="patchStep(i, { shown: true, self: true })">看参考答案</button>
+        <div class="sg-foot" style="justify-content: flex-end">
+          <button type="button" class="sg-btn ghost sm" @click="patchStep(i, { shown: !stepRec(i).shown })">
+            {{ stepRec(i).shown ? "收起" : "参考" }}
+          </button>
         </div>
-        <div v-else class="sg-why sg-sol">
+        <div v-if="stepRec(i).shown" class="sg-why sg-sol">
           <b>参考答案：</b>
           <div v-html="step.sol" />
         </div>

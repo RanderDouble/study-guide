@@ -85,6 +85,7 @@ export interface CourseBundle {
   practice: { groups: QuestionGroup[]; items: QuestionItem[] };
   mock: { groups: QuestionGroup[]; items: QuestionItem[] };
   short: { groups: ShortGroup[]; items: ShortItem[] };
+  testMeta: Record<string, string[]>;
   state: {
     practice: {
       v: number;
@@ -425,6 +426,7 @@ export function getBundle(slug: string): CourseBundle {
       practice: { groups: [], items: [] },
       mock: { groups: [], items: [] },
       short: { groups: [], items: [] },
+      testMeta: {},
       state: { practice: blankPractice(), mock: blankMock() },
     }) as CourseBundle;
   }
@@ -530,6 +532,7 @@ export async function ensureCourseLoaded(slug: string, base = "/"): Promise<Cour
     b.practice = prepItems(data.practice, tfLabels);
     b.mock = prepItems(data.mock, tfLabels);
     b.short = prepShort(data.short, b.practice.groups);
+    b.testMeta = data.testMeta || {};
 
     const defMin = b.config?.mock?.defaultMinutes ?? 25;
     const mockIds = new Set(b.mock.items.map((x) => x.id));

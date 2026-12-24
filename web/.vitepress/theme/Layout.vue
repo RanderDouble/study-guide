@@ -205,14 +205,25 @@ function onScroll() {
   });
 }
 
+function onOutlineRefresh() {
+  nextTick(() => {
+    scanOutline();
+    attachOutline();
+  });
+}
+
 onMounted(() => {
   enhancePage();
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("sg-outline-refresh", onOutlineRefresh);
 });
 
 onBeforeUnmount(() => {
   outlineTarget.value = null;
-  if (typeof window !== "undefined") window.removeEventListener("scroll", onScroll);
+  if (typeof window !== "undefined") {
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("sg-outline-refresh", onOutlineRefresh);
+  }
 });
 
 watch(

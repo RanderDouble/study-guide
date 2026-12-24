@@ -70,6 +70,13 @@ function optWhy(idx: number) {
 }
 
 function commitPractice() {
+  // 练习首次答错自动加星标，并入「错题与星标」视图
+  if (!isMock.value && !isRedo.value && props.q.type !== "card") {
+    const f = firstScore(props.q, props.bundle.state.practice.ans[props.q.id]);
+    if (f != null && f < 0.999) {
+      props.bundle.state.practice.stars[props.q.id] = 1;
+    }
+  }
   saveState(props.bundle, "practice");
 }
 
@@ -218,7 +225,7 @@ function showOptWhy(origIdx: number): boolean {
       <span>{{ [q.lec, q.src].filter(Boolean).join(" · ") }}</span>
       <span v-if="qTypeLabel" class="sg-badge">{{ qTypeLabel }}</span>
       <span v-if="fScore != null" class="sg-badge" :class="fScore >= 0.999 ? 'ok' : 'bad'">
-        {{ isMock ? `得分 ${Math.round(fScore * 100) / 100}` : `首次得分 ${Math.round(fScore * 100) / 100}` }}
+        {{ fScore >= 0.999 ? "✓ 答对" : "✗ 答错" }}
       </span>
       <span class="sg-q-acts">
         <button v-if="isMock" type="button" class="sg-pill" :class="{ 'star-on': flagged }" @click="toggleMockFlag">
