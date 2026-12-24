@@ -18,8 +18,9 @@ Write standard, readable Markdown inside `courses/<course-slug>/<chapter>.md`. A
 
 | Concept type | Component | Notes |
 |---|---|---|
-| State machines, lifecycles, flows, dependencies | ` ```mermaid ` fenced block | Auto-switches between light and dark themes |
-| Exact bit layouts, memory/page-table structures, curves | `<div class="dia"><svg viewBox="0 0 560 H">...</svg></div>` | Use CSS classes `.node`, `.hl`, `.wn`, `.ghost`, `.box`, `.cell`, `.atxt`, `.wtxt`, `.axis`, `.arrow` so colors adapt to dark mode |
+| Hierarchical mind maps, chapter roadmaps, taxonomies | ` ```markmap ` fenced block | Standard Markdown headings (`#`/`##`) and `-` bullets; renders as an interactive collapsible/zoomable mind map with KaTeX math and light/dark themes. Prefer `markmap` over `flowchart` for any tree-shaped overview |
+| State machines, lifecycles, causal flows, dependencies | ` ```mermaid ` fenced block | Rendered via `beautiful-mermaid` (auto-switches light/dark, falls back cleanly to Mermaid). Keep each node label concise (1–2 short lines); use `\n` only for deliberate line breaks |
+| Exact bit layouts, memory/page-table structures, curves | `<div class="dia"><svg viewBox="0 0 560 H">...</svg></div>` | Use CSS classes `.node`, `.hl`, `.wn`, `.ghost`, `.box`, `.cell`, `.atxt`, `.wtxt`, `.axis`, `.arrow` so colors adapt to dark mode; never put blank lines inside `<svg>` |
 | Multi-step dynamic traces (RR, page walk, algorithms) | `<Walkthrough title="..." :steps="[...]">...</Walkthrough>` | Put `<div class="dia"><svg>...</svg></div>` inside with `data-show="2-"` and `data-hl="2"` attributes |
 | Side-by-side concept comparison | Standard Markdown table | Clear, scannable, mobile-friendly |
 | Code templates | Standard ` ```c ` fenced code block | Native VitePress syntax highlighting & copy button |

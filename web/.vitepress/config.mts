@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { defineConfig } from "vitepress";
 import texmath from "markdown-it-texmath";
 import katex from "katex";
+import { Transformer as MarkmapTransformer } from "markmap-lib";
 
 const require = createRequire(import.meta.url);
 const WEB_DIR = path.resolve(__dirname, "..");
@@ -252,11 +253,29 @@ export default defineConfig({
         }
       }
       const origFence = md.renderer.rules.fence!;
+      const mmTransformer = new MarkmapTransformer([]);
+      mmTransformer.md.use(texmath, {
+        engine: katex,
+        delimiters: "dollars",
+        katexOptions: { throwOnError: false, strict: false },
+      });
+      for (const name of ["math_inline", "math_inline_double"]) {
+        if (mmTransformer.md.renderer.rules[name]) {
+          mmTransformer.md.renderer.rules[name] = (tks, i) =>
+            `<span class="sg-mm-math">${renderKatex(tks[i].content, name === "math_inline_double")}</span>`;
+        }
+      }
       md.renderer.rules.fence = (tokens, idx, options, env, self) => {
         const token = tokens[idx];
-        if (token.info.trim().toLowerCase() === "mermaid") {
+        const info = token.info.trim().toLowerCase();
+        if (info === "mermaid") {
           const encoded = Buffer.from(token.content, "utf-8").toString("base64");
           return `<MermaidBlock code-b64="${encoded}" />\n`;
+        }
+        if (info === "markmap") {
+          const { root } = mmTransformer.transform(token.content);
+          const encoded = Buffer.from(JSON.stringify(root), "utf-8").toString("base64");
+          return `<MarkmapBlock root-b64="${encoded}" />\n`;
         }
         return origFence(tokens, idx, options, env, self);
       };

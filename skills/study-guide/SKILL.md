@@ -9,7 +9,7 @@ metadata:
 
 # Study guide (VitePress + CodeMirror 6)
 
-All courses live under `/home/rander/Tools/Agents/study-guide/courses/<course-slug>/`. The VitePress frontend under `/home/rander/Tools/Agents/study-guide/web/` is finished (minimal two-column layout with search, light/dark toggle, course tree, and page outline all in the left sidebar; CodeMirror 6 C/C++ editor; Mermaid + KaTeX; silent `progress.json` sync; auto-reload when `course.json` changes). **Edit only Markdown and JSON inside `courses/<course-slug>/`**; leave `web/` untouched unless the student asks to change the site UI.
+All courses live under `/home/rander/Tools/Agents/study-guide/courses/<course-slug>/`. The VitePress frontend under `/home/rander/Tools/Agents/study-guide/web/` is finished (minimal two-column layout with search, light/dark toggle, course tree, and page outline all in the left sidebar; CodeMirror 6 C/C++ editor; Markmap interactive mind maps + `beautiful-mermaid` diagrams + KaTeX; silent `progress.json` sync; auto-reload when `course.json` changes). **Edit only Markdown and JSON inside `courses/<course-slug>/`**; leave `web/` untouched unless the student asks to change the site UI.
 
 | When you are about to... | Read |
 |---|---|
