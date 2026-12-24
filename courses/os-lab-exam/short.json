@@ -65,36 +65,36 @@
     {
       "k": "sg-m1",
       "id": "sa-m1-lab2-tie",
-      "stem": "<b>Lab 2 变种 A：平局选大 PID 且仅重置非阻塞线程</b><p>从 <code>task[1 .. nr_tasks - 1]</code>（按 <code>pid</code> 升序）的 <code>state != TASK_BLOCKED</code> 线程中选 <code>counter &gt; 0</code> 且最大者；<b><code>counter</code> 相同时选 <code>pid</code> 较大者</b>。若无可选线程，仅将非阻塞线程的 <code>counter</code> 重置为 <code>priority</code>（保留阻塞线程原 <code>counter</code> 不改），再按相同规则重选；仍无则 <code>switch_to(idle)</code>。</p>",
-      "note": "坑点：平局用 >= 比较时必须额外要求 task[i]->counter > 0，否则 counter==0 的线程会因 0 >= idle->counter(0) 误覆盖 idle！",
+      "stem": "<b>变种训练 1：内核协程权重调度（值数组 + 返回下标）</b><p>调度池为值数组 <code>pool[0 .. count - 1]</code>（<b>从下标 0 开始，无 idle 哨兵</b>）。从所有非休眠（<code>status != TH_SLEEP</code>）的协程中选出剩余配额 <code>quota &gt; 0</code> 且最大者的下标返回；<b>配额相同时选下标更大者</b>。若所有非休眠协程的 <code>quota</code> 均为 0，则<b>仅将非休眠协程</b>的 <code>quota</code> 重置为各自的 <code>weight</code>（休眠协程的原 <code>quota</code> 保持不变）后再重选一次；仍无可用协程则返回 <code>-1</code>。</p>",
+      "note": "值数组从 0 开始且无 idle：用 best = -1 表示尚未找到，比较时必须保证 pool[i].quota > 0，避免 quota==0 误被选中。",
       "steps": [
         {
-          "ask": "补全变种调度函数 <code>schedule_tie_maxpid()</code>。",
+          "ask": "补全 <code>pick_next_thread</code>。",
           "pts": 10,
           "code": true,
           "lang": "c",
           "rows": 18,
-          "readonlyPrefix": "enum { TASK_RUNNING, TASK_READY, TASK_BLOCKED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t counter;\n    uint64_t priority;\n    uint64_t pid;\n};\n\nextern struct task_struct *idle, *task[];\nextern int nr_tasks;\nextern void switch_to(struct task_struct *next);",
-          "starter": "void schedule_tie_maxpid(void) {\n    \n}\n",
-          "sol": "<pre class='code'>void schedule_tie_maxpid(void) {\n    struct task_struct *next = idle;\n    for (int i = 1; i &lt; nr_tasks; ++i) {\n        if (task[i]-&gt;state != TASK_BLOCKED &amp;&amp; task[i]-&gt;counter &gt; 0 &amp;&amp;\n            task[i]-&gt;counter &gt;= next-&gt;counter)\n            next = task[i];\n    }\n    if (next == idle) {\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            if (task[i]-&gt;state != TASK_BLOCKED)\n                task[i]-&gt;counter = task[i]-&gt;priority;\n        }\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            if (task[i]-&gt;state != TASK_BLOCKED &amp;&amp; task[i]-&gt;counter &gt; 0 &amp;&amp;\n                task[i]-&gt;counter &gt;= next-&gt;counter)\n                next = task[i];\n        }\n    }\n    switch_to(next);\n}</pre>"
+          "readonlyPrefix": "enum { TH_READY = 0, TH_RUN = 1, TH_SLEEP = 2 };\n\nstruct kthread {\n    int tid;\n    int status;\n    int quota;\n    int weight;\n};",
+          "starter": "int pick_next_thread(struct kthread pool[], int count) {\n    \n}\n",
+          "sol": "<pre class='code'>int pick_next_thread(struct kthread pool[], int count) {\n    int best = -1;\n    for (int i = 0; i &lt; count; ++i) {\n        if (pool[i].status != TH_SLEEP &amp;&amp; pool[i].quota &gt; 0 &amp;&amp;\n            (best == -1 || pool[i].quota &gt;= pool[best].quota))\n            best = i;\n    }\n    if (best == -1) {\n        for (int i = 0; i &lt; count; ++i) {\n            if (pool[i].status != TH_SLEEP)\n                pool[i].quota = pool[i].weight;\n        }\n        for (int i = 0; i &lt; count; ++i) {\n            if (pool[i].status != TH_SLEEP &amp;&amp; pool[i].quota &gt; 0 &amp;&amp;\n                (best == -1 || pool[i].quota &gt;= pool[best].quota))\n                best = i;\n        }\n    }\n    return best;\n}</pre>"
         }
       ]
     },
     {
       "k": "sg-m1",
       "id": "sa-m1-lab2-aging",
-      "stem": "<b>Lab 2 变种 B：四状态过滤 + 老化加权重置（Aging）</b><p>线程有四种状态，仅 <code>TASK_RUNNING</code> 与 <code>TASK_READY</code> 可运行（跳过 <code>TASK_BLOCKED</code> 与 <code>TASK_TERMINATED</code>）。第一轮选 <code>counter</code> 最大者（平局选小 <code>pid</code>）；若全为 0，则将所有可运行线程重置为 <code>counter = min(priority + wait_rounds, MAX_COUNTER)</code> 并将其 <code>wait_rounds</code> 清零（阻塞与已终止线程保持不变），再重选一次；仍无可运行线程则切回 <code>idle</code>。</p>",
-      "note": "注意用 != TASK_BLOCKED 在四状态里会误选 TASK_TERMINATED；重置时做上限截断，同时不要误改阻塞/终止线程的 counter 与 wait_rounds。",
+      "stem": "<b>变种训练 2：批处理作业防饥饿派发（四态过滤 + 预算封顶）</b><p>作业表为指针数组 <code>jobs[0 .. total - 1]</code>，仅 <code>JOB_WAIT</code> 与 <code>JOB_ACTIVE</code> 可参与派发（<code>JOB_IO</code> 与 <code>JOB_DONE</code> 不可派发）。第一轮选 <code>budget &gt; 0</code> 且最大者（平局选先出现者）返回其指针；若可派发作业的 <code>budget</code> 全为 0，则将所有可派发作业的 <code>budget</code> 重置为 <code>min(base_prio + starved, BUDGET_CAP)</code> 并将其 <code>starved</code> 清零（<code>JOB_IO</code>/<code>JOB_DONE</code> 的字段一律不改），再重选一次；仍无可派发作业则返回 <code>NULL</code>。</p>",
+      "note": "四态环境下不能只写 != JOB_IO（否则会误选 JOB_DONE）；重置时先做 min 封顶再清零 starved。",
       "steps": [
         {
-          "ask": "补全带老化重置的 <code>schedule_aging()</code>。",
+          "ask": "补全 <code>dispatch_job</code>。",
           "pts": 10,
           "code": true,
           "lang": "c",
           "rows": 20,
-          "readonlyPrefix": "#define MAX_COUNTER 20\nenum { TASK_RUNNING, TASK_READY, TASK_BLOCKED, TASK_TERMINATED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t counter;\n    uint64_t priority;\n    uint64_t wait_rounds;\n    uint64_t pid;\n};\n\nextern struct task_struct *idle, *task[];\nextern int nr_tasks;\nextern void switch_to(struct task_struct *next);",
-          "starter": "void schedule_aging(void) {\n    \n}\n",
-          "sol": "<pre class='code'>void schedule_aging(void) {\n    struct task_struct *next = idle;\n    for (int i = 1; i &lt; nr_tasks; ++i) {\n        uint64_t st = task[i]-&gt;state;\n        if ((st == TASK_RUNNING || st == TASK_READY) &amp;&amp; task[i]-&gt;counter &gt; next-&gt;counter)\n            next = task[i];\n    }\n    if (next == idle) {\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            uint64_t st = task[i]-&gt;state;\n            if (st == TASK_RUNNING || st == TASK_READY) {\n                uint64_t c = task[i]-&gt;priority + task[i]-&gt;wait_rounds;\n                task[i]-&gt;counter = c &gt; MAX_COUNTER ? MAX_COUNTER : c;\n                task[i]-&gt;wait_rounds = 0;\n            }\n        }\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            uint64_t st = task[i]-&gt;state;\n            if ((st == TASK_RUNNING || st == TASK_READY) &amp;&amp; task[i]-&gt;counter &gt; next-&gt;counter)\n                next = task[i];\n        }\n    }\n    switch_to(next);\n}</pre>"
+          "readonlyPrefix": "#include <stddef.h>\n#include <stdint.h>\n\n#define BUDGET_CAP 20u\nenum { JOB_WAIT = 0, JOB_ACTIVE = 1, JOB_IO = 2, JOB_DONE = 3 };\n\nstruct job_desc {\n    uint32_t jid;\n    uint8_t flag;\n    uint32_t budget;\n    uint32_t base_prio;\n    uint32_t starved;\n};",
+          "starter": "struct job_desc *dispatch_job(struct job_desc *jobs[], int total) {\n    \n}\n",
+          "sol": "<pre class='code'>struct job_desc *dispatch_job(struct job_desc *jobs[], int total) {\n    struct job_desc *chosen = NULL;\n    for (int i = 0; i &lt; total; ++i) {\n        uint8_t f = jobs[i]-&gt;flag;\n        if ((f == JOB_WAIT || f == JOB_ACTIVE) &amp;&amp; jobs[i]-&gt;budget &gt; 0 &amp;&amp;\n            (chosen == NULL || jobs[i]-&gt;budget &gt; chosen-&gt;budget))\n            chosen = jobs[i];\n    }\n    if (chosen == NULL) {\n        for (int i = 0; i &lt; total; ++i) {\n            uint8_t f = jobs[i]-&gt;flag;\n            if (f == JOB_WAIT || f == JOB_ACTIVE) {\n                uint32_t next_b = jobs[i]-&gt;base_prio + jobs[i]-&gt;starved;\n                jobs[i]-&gt;budget = next_b &gt; BUDGET_CAP ? BUDGET_CAP : next_b;\n                jobs[i]-&gt;starved = 0;\n            }\n        }\n        for (int i = 0; i &lt; total; ++i) {\n            uint8_t f = jobs[i]-&gt;flag;\n            if ((f == JOB_WAIT || f == JOB_ACTIVE) &amp;&amp; jobs[i]-&gt;budget &gt; 0 &amp;&amp;\n                (chosen == NULL || jobs[i]-&gt;budget &gt; chosen-&gt;budget))\n                chosen = jobs[i];\n        }\n    }\n    return chosen;\n}</pre>"
         }
       ]
     },
@@ -119,36 +119,36 @@
     {
       "k": "sg-m1-rr",
       "id": "sa-m1-rr-order",
-      "stem": "<b>Round Robin 变种 A：同刻入队顺序可控（<code>new_first</code>）</b><p>框架把本拍刚到达的 <code>n_arrived</code> 个进程通过 <code>arrived[]</code> 传给 <code>rr_step</code>，由你亲自决定入队顺序：本拍新到达进程一律设为 <code>TASK_READY</code> 入队；当 <code>cur</code> 时间片刚耗尽且未完成时，<code>new_first == true</code> 表示<b>先将 <code>arrived[]</code> 入队、再将 <code>cur</code> 回队尾</b>，<code>new_first == false</code> 表示<b>先将 <code>cur</code> 回队尾、再将 <code>arrived[]</code> 入队</b>；若 <code>cur</code> 仍有剩余时间片则继续运行（新到达进程仍须入队）；需换人时弹队首设 <code>TASK_RUNNING</code> 与 <code>counter = quantum</code>，队空返回 <code>idle</code>。</p>",
-      "note": "同刻顺序只体现在 cur 刚用完时间片且未结束的这一拍：new_first 先 push arrived 再 push cur，反之先 push cur 再 push arrived；cur 继续跑时别忘了仍要把 arrived[] 入队！",
+      "stem": "<b>变种训练 3：分时轮转核心引擎（<code>NULL</code> 空闲 + 可控同刻入队顺序）</b><p>每经过一个时钟周期，内核传入上一周期在跑的 <code>running</code>（空闲为 <code>NULL</code>）以及本周期新提交的 <code>incoming[0 .. incoming_cnt - 1]</code>。结算 <code>running</code> 消耗 1 个周期：<code>work_left</code> 归零标 <code>PROC_EXIT</code> 离场；仅 <code>slice_left</code> 归零且未做完则置 <code>PROC_RDY</code> 退回就绪队列，此时若 <code>prefer_incoming != 0</code> 先把 <code>incoming[]</code> 置 <code>PROC_RDY</code> 入队再回 <code>running</code>，否则先回 <code>running</code> 再入 <code>incoming[]</code>；若 <code>running</code> 配额未用完则继续运行（新提交仍须入队）。需换人时取队首置 <code>PROC_RUN</code> 并赋 <code>slice_left = time_slice</code>，队空返回 <code>NULL</code>。</p>",
+      "note": "空闲约定换成 NULL 而非 idle；无论 running 是否切换，incoming[] 都要在本周期置 PROC_RDY 并入队。",
       "steps": [
         {
-          "ask": "补全支持同刻顺序切换的 <code>rr_step</code>。",
+          "ask": "补全 <code>tick_scheduler</code>。",
           "pts": 10,
           "code": true,
           "lang": "c",
           "rows": 20,
-          "readonlyPrefix": "#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\nenum { TASK_RUNNING, TASK_READY, TASK_TERMINATED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t pid;\n    uint64_t counter;\n    uint64_t remaining;\n};\n\nextern struct task_struct *idle;\nextern void q_push(struct task_struct *p);\nextern struct task_struct *q_pop(void);\nextern bool q_empty(void);",
-          "starter": "struct task_struct *rr_step(struct task_struct *cur, uint64_t quantum,\n                            struct task_struct *arrived[], int n_arrived,\n                            bool new_first) {\n    \n}\n",
-          "sol": "<pre class='code'>struct task_struct *rr_step(struct task_struct *cur, uint64_t quantum,\n                            struct task_struct *arrived[], int n_arrived,\n                            bool new_first) {\n    bool requeue_cur = false;\n    bool keep_cur = false;\n    if (cur != NULL &amp;&amp; cur != idle) {\n        if (cur-&gt;remaining &gt; 0) cur-&gt;remaining--;\n        if (cur-&gt;counter &gt; 0) cur-&gt;counter--;\n        if (cur-&gt;remaining == 0) cur-&gt;state = TASK_TERMINATED;\n        else if (cur-&gt;counter == 0) requeue_cur = true;\n        else keep_cur = true;\n    }\n    if (requeue_cur &amp;&amp; !new_first) {\n        cur-&gt;state = TASK_READY;\n        q_push(cur);\n    }\n    for (int i = 0; i &lt; n_arrived; ++i) {\n        arrived[i]-&gt;state = TASK_READY;\n        q_push(arrived[i]);\n    }\n    if (requeue_cur &amp;&amp; new_first) {\n        cur-&gt;state = TASK_READY;\n        q_push(cur);\n    }\n    if (keep_cur) return cur;\n    if (q_empty()) return idle;\n    struct task_struct *next = q_pop();\n    next-&gt;state = TASK_RUNNING;\n    next-&gt;counter = quantum;\n    return next;\n}</pre>"
+          "readonlyPrefix": "#include <stddef.h>\n\nenum { PROC_RUN = 0, PROC_RDY = 1, PROC_EXIT = 2 };\n\nstruct pcb {\n    int pid;\n    int state;\n    int slice_left;\n    int work_left;\n};\n\nextern void rq_enqueue(struct pcb *p);\nextern struct pcb *rq_dequeue(void);\nextern int rq_is_empty(void);",
+          "starter": "struct pcb *tick_scheduler(struct pcb *running, int time_slice,\n                           struct pcb *incoming[], int incoming_cnt,\n                           int prefer_incoming) {\n    \n}\n",
+          "sol": "<pre class='code'>struct pcb *tick_scheduler(struct pcb *running, int time_slice,\n                           struct pcb *incoming[], int incoming_cnt,\n                           int prefer_incoming) {\n    int need_requeue = 0;\n    int keep_running = 0;\n    if (running != NULL) {\n        if (running-&gt;work_left &gt; 0) running-&gt;work_left--;\n        if (running-&gt;slice_left &gt; 0) running-&gt;slice_left--;\n        if (running-&gt;work_left == 0) running-&gt;state = PROC_EXIT;\n        else if (running-&gt;slice_left == 0) need_requeue = 1;\n        else keep_running = 1;\n    }\n    if (need_requeue &amp;&amp; !prefer_incoming) {\n        running-&gt;state = PROC_RDY;\n        rq_enqueue(running);\n    }\n    for (int i = 0; i &lt; incoming_cnt; ++i) {\n        incoming[i]-&gt;state = PROC_RDY;\n        rq_enqueue(incoming[i]);\n    }\n    if (need_requeue &amp;&amp; prefer_incoming) {\n        running-&gt;state = PROC_RDY;\n        rq_enqueue(running);\n    }\n    if (keep_running) return running;\n    if (rq_is_empty()) return NULL;\n    struct pcb *picked = rq_dequeue();\n    picked-&gt;state = PROC_RUN;\n    picked-&gt;slice_left = time_slice;\n    return picked;\n}</pre>"
         }
       ]
     },
     {
       "k": "sg-m1-rr",
       "id": "sa-m1-rr-io",
-      "stem": "<b>Round Robin 变种 B：I/O 阻塞与唤醒回调</b><p>在 RR 调度器中新增两类事件回调：<code>rr_on_block(cur, quantum)</code> 在当前进程发起 I/O 时将其标记为 <code>TASK_BLOCKED</code>（<b>绝不压回就绪队列</b>）并立刻从就绪队列选下一个进程上场（队空返回 <code>idle</code>）；<code>rr_on_wakeup(p)</code> 在 I/O 完成时仅当 <code>p</code> 处于 <code>TASK_BLOCKED</code> 才将其置为 <code>TASK_READY</code> 并压入队尾（<b>不抢占当前运行进程</b>，不改动其 <code>counter</code>）。</p>",
-      "note": "Blocked 进程离开 CPU 绝不能 q_push；Wakeup 只是 Blocked -> Ready 入队尾，等轮到它上 CPU 时才由调度器重设 counter = quantum。",
+      "stem": "<b>变种训练 4：外设阻塞让权与中断唤醒（显式队列句柄）</b><p>就绪队列以指针 <code>rq</code> 传入。<code>yield_for_io</code> 处理当前执行进程 <code>curr</code> 发起外设读写：将 <code>curr</code> 置为 <code>ST_WAIT_IO</code>（<b>不入 <code>rq</code></b>），随即从 <code>rq</code> 队首切换下一进程上 CPU（置 <code>ST_EXEC</code> 并赋 <code>rem_slice = default_slice</code>），队空返回 <code>NULL</code>；<code>io_irq_wakeup</code> 在中断到达时仅当 <code>target</code> 非空且处于 <code>ST_WAIT_IO</code>，将其转为 <code>ST_WAIT_CPU</code> 并追加到 <code>rq</code> 队尾（不抢占、不改 <code>rem_slice</code>）。</p>",
+      "note": "接口形态换成显式队列句柄 rq + NULL 空闲；外设阻塞绝不入就绪队，中断唤醒只改状态并入队尾。",
       "steps": [
         {
-          "ask": "补全 <code>rr_on_block</code> 与 <code>rr_on_wakeup</code>。",
+          "ask": "补全 <code>yield_for_io</code> 与 <code>io_irq_wakeup</code>。",
           "pts": 10,
           "code": true,
           "lang": "c",
           "rows": 18,
-          "readonlyPrefix": "#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\nenum { TASK_RUNNING, TASK_READY, TASK_BLOCKED, TASK_TERMINATED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t pid;\n    uint64_t counter;\n    uint64_t remaining;\n};\n\nextern struct task_struct *idle;\nextern void q_push(struct task_struct *p);\nextern struct task_struct *q_pop(void);\nextern bool q_empty(void);",
-          "starter": "struct task_struct *rr_on_block(struct task_struct *cur, uint64_t quantum) {\n    \n}\n\nvoid rr_on_wakeup(struct task_struct *p) {\n    \n}\n",
-          "sol": "<pre class='code'>struct task_struct *rr_on_block(struct task_struct *cur, uint64_t quantum) {\n    if (cur != NULL &amp;&amp; cur != idle) {\n        cur-&gt;state = TASK_BLOCKED;\n    }\n    if (q_empty()) return idle;\n    struct task_struct *next = q_pop();\n    next-&gt;state = TASK_RUNNING;\n    next-&gt;counter = quantum;\n    return next;\n}\n\nvoid rr_on_wakeup(struct task_struct *p) {\n    if (p == NULL || p-&gt;state != TASK_BLOCKED) return;\n    p-&gt;state = TASK_READY;\n    q_push(p);\n}</pre>"
+          "readonlyPrefix": "#include <stdbool.h>\n#include <stddef.h>\n\nenum { ST_EXEC = 0, ST_WAIT_CPU = 1, ST_WAIT_IO = 2, ST_DEAD = 3 };\n\nstruct proc_node {\n    int id;\n    int st;\n    int rem_slice;\n    int rem_burst;\n};\n\nstruct ready_q;\nextern void push_back(struct ready_q *rq, struct proc_node *node);\nextern struct proc_node *pop_front(struct ready_q *rq);\nextern bool is_q_empty(const struct ready_q *rq);",
+          "starter": "struct proc_node *yield_for_io(struct ready_q *rq, struct proc_node *curr,\n                               int default_slice) {\n    \n}\n\nvoid io_irq_wakeup(struct ready_q *rq, struct proc_node *target) {\n    \n}\n",
+          "sol": "<pre class='code'>struct proc_node *yield_for_io(struct ready_q *rq, struct proc_node *curr,\n                               int default_slice) {\n    if (curr != NULL) {\n        curr-&gt;st = ST_WAIT_IO;\n    }\n    if (is_q_empty(rq)) return NULL;\n    struct proc_node *next = pop_front(rq);\n    next-&gt;st = ST_EXEC;\n    next-&gt;rem_slice = default_slice;\n    return next;\n}\n\nvoid io_irq_wakeup(struct ready_q *rq, struct proc_node *target) {\n    if (target == NULL || target-&gt;st != ST_WAIT_IO) return;\n    target-&gt;st = ST_WAIT_CPU;\n    push_back(rq, target);\n}</pre>"
         }
       ]
     },
