@@ -32,7 +32,9 @@ jobs:
       - name: Validate all courses strictly
         run: |
           for d in courses/*/; do
-            [ -f "$d/course.json" ] && python3 skills/study-guide/scripts/validate_course.py "$d" --strict
+            if [ -f "$d/course.json" ]; then
+              python3 skills/study-guide/scripts/validate_course.py "$d" --strict
+            fi
           done
       - name: Build VitePress site
         run: pnpm --dir web install --frozen-lockfile && pnpm --dir web build

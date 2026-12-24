@@ -51,7 +51,9 @@ jobs:
       - name: Validate all courses
         run: |
           for d in courses/*/; do
-            [ -f "$d/course.json" ] && python3 skills/study-guide/scripts/validate_course.py "$d"
+            if [ -f "$d/course.json" ]; then
+              python3 skills/study-guide/scripts/validate_course.py "$d"
+            fi
           done
       - name: Build VitePress site
         env:

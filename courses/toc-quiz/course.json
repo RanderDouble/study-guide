@@ -1,0 +1,42 @@
+{
+  "title": "计算理论小测与期末冲刺",
+  "subject": "计算理论",
+  "subtitle": "郑乾 CS3140M · 第 1–5 章全覆盖：正则语言、上下文无关语言、图灵机与不可判定性",
+  "examDate": "2026-12-29 第三次小测（纸质闭卷约 20 题）· 2027-01-12 期末闭卷",
+  "storageKey": "zju-toc-2026-quiz3-final",
+  "lectures": [
+    "集合关系与可数性",
+    "有限自动机与正则语言",
+    "上下文无关文法与下推自动机",
+    "图灵机与可计算函数",
+    "不可判定性与归约"
+  ],
+  "chapters": [
+    { "slug": "roadmap", "title": "全书脉络与零基础导图" },
+    { "slug": "exam-overview", "title": "小测与期末考情概览" },
+    { "slug": "foundations", "title": "集合关系与可数性", "sec": "foundations" },
+    { "slug": "regular", "title": "有限自动机与正则语言", "sec": "regular" },
+    { "slug": "cfl", "title": "上下文无关文法与下推自动机", "sec": "cfl" },
+    { "slug": "turing", "title": "图灵机与可计算函数", "sec": "turing" },
+    { "slug": "undecidability", "title": "不可判定性与归约", "sec": "undecidability" },
+    { "slug": "cheatsheet", "title": "考前一张纸速查表" },
+    { "slug": "traps", "title": "高频客观题陷阱清单" }
+  ],
+  "tfLabels": ["正确 (True)", "错误 (False)"],
+  "mock": {
+    "sections": [
+      { "cat": "tf", "n": 10 },
+      { "cat": "single", "n": 8 },
+      { "cat": "multi", "n": 2 }
+    ],
+    "weights": {
+      "集合关系与可数性": 1,
+      "有限自动机与正则语言": 2,
+      "上下文无关文法与下推自动机": 2,
+      "图灵机与可计算函数": 3,
+      "不可判定性与归约": 4
+    },
+    "defaultMinutes": 20,
+    "note": "按 12 月 15 日与 12 月 22 日课堂说明估算：20 题 / 20 分钟纯客观题（判断 + 选择），侧重第 4、5 章。实际各题型数量与分值分布以考场试卷为准。"
+  }
+}
