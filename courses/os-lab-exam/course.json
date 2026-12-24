@@ -1,30 +1,20 @@
 {
   "title": "操作系统上机考冲刺",
   "subject": "操作系统",
-  "subtitle": "PTA 纯 C 编程：进程调度、Sv39 三级页表、同步与互斥",
-  "examDate": "2026-12-26 10:00–12:00 · 紫金港机房",
+  "subtitle": "PTA 纯 C 编程：进程调度、内存地址翻译（Bonus）",
+  "examDate": "2026-12-26 10:00（约 90 分钟）· 紫金港机房 1-3 第三教室",
   "storageKey": "zju-os-2026-lab-exam",
   "lectures": [
     "进程调度",
-    "Sv39 页表与虚拟内存",
-    "同步与互斥"
+    "Sv39 页表与虚拟内存"
   ],
   "chapters": [
     { "slug": "exam-overview", "title": "上机考试概况" },
     { "slug": "c-prep", "title": "C 位运算速查" },
     { "slug": "sched", "title": "进程调度", "sec": "sched" },
     { "slug": "vm", "title": "Sv39 页表与虚拟内存", "sec": "vm" },
-    { "slug": "sync", "title": "同步与互斥", "sec": "sync" },
     { "slug": "cheatsheet", "title": "考前逻辑与伪代码速记" },
     { "slug": "traps", "title": "高频边界坑清单" }
   ],
-  "tfLabels": ["正确 (True)", "错误 (False)"],
-  "mock": {
-    "sections": [
-      { "cat": "tf", "n": 4 },
-      { "cat": "single", "n": 6 },
-      { "cat": "fill", "n": 3 }
-    ],
-    "defaultMinutes": 25
-  }
+  "tfLabels": ["正确 (True)", "错误 (False)"]
 }

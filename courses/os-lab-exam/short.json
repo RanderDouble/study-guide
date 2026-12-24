@@ -4,32 +4,40 @@
       "id": "sg-m1",
       "lec": "进程调度",
       "sec": "sched",
-      "kind": "调度编程",
-      "title": "Lab 2 调度与 Round Robin",
-      "desc": "写完代码点「保存代码」（或 Ctrl/Cmd+S）后告诉我，我会用本机 gcc 跑边界测试。"
+      "kind": "Lab 2 变种",
+      "title": "Lab 2 计数调度及变种",
+      "desc": "覆盖原版 Lab 2 do_timer/schedule 以及平局规则、阻塞保留、老化加权变种，全部支持本地 gcc 一键测试。"
+    },
+    {
+      "id": "sg-m1-rr",
+      "lec": "进程调度",
+      "sec": "sched",
+      "kind": "Round Robin 变种",
+      "title": "Round Robin 轮转及变种",
+      "desc": "覆盖按拍内核回调、同刻新到/旧回顺序切换、I/O 阻塞与唤醒以及离线事件模拟，全部支持本地 gcc 一键测试。"
+    },
+    {
+      "id": "sg-m1-classic",
+      "lec": "进程调度",
+      "sec": "sched",
+      "kind": "经典调度算法",
+      "title": "非抢占 SJF 与抢占式 SRTF",
+      "desc": "Ch5 5.14–5.15 原型两小题，支持本地 gcc 一键测试。"
     },
     {
       "id": "sg-m2",
       "lec": "Sv39 页表与虚拟内存",
       "sec": "vm",
-      "kind": "页表编程",
-      "title": "Sv39 页表查询与建立映射",
-      "desc": "先手算验证位运算，再在代码框补全核心函数，保存后通知我用 gcc 验证。"
-    },
-    {
-      "id": "sg-m3",
-      "lec": "同步与互斥",
-      "sec": "sync",
-      "kind": "同步编程",
-      "title": "信号量队列与依赖同步",
-      "desc": "12/26 上机考不考本章，留作 1/15 理论期末考复习。"
+      "kind": "页表与地址翻译",
+      "title": "Sv39 与通用地址翻译（Bonus）",
+      "desc": "覆盖 Sv39 walk_4k、create_mapping、单级分页/分段及 Clock 页面置换，全部支持本地 gcc 一键测试。"
     }
   ],
   "items": [
     {
       "k": "sg-m1",
       "id": "sa-m1-lab2",
-      "stem": "<b>PTA 编程题 1（优先级计数调度 · Lab 2 原型）</b><p>单核时钟每拍触发一次 <code>do_timer()</code>。调度器从普通线程 <code>task[1 .. nr_tasks - 1]</code>（跳过 <code>TASK_BLOCKED</code>）中选 <code>counter</code> 最大者上 CPU（平局选 <code>pid</code> 较小者），每拍减 1，归零重新调度；所有可运行普通线程的 <code>counter</code> 均为 0 时，将所有普通线程的 <code>counter</code> 重置为各自的 <code>priority</code> 再重选；若仍无可选线程则切回 <code>idle</code>。</p>",
+      "stem": "<b>Lab 2 原型：优先级计数调度（<code>do_timer</code> + <code>schedule</code>）</b><p>单核时钟每拍触发 <code>do_timer()</code>。调度器从普通线程 <code>task[1 .. nr_tasks - 1]</code>（跳过 <code>TASK_BLOCKED</code>）中选 <code>counter</code> 最大者上 CPU（平局选 <code>pid</code> 较小者），每拍减 1，归零重新调度；所有可运行普通线程的 <code>counter</code> 均为 0 时，将所有普通线程的 <code>counter</code> 重置为各自的 <code>priority</code> 再重选；若仍无可选线程则切回 <code>idle</code>。</p>",
       "note": "do_timer 先判 idle、非运行态与 counter==0 防 uint64_t 下溢；schedule 跳过 TASK_BLOCKED（含 RUNNING 和 READY），未找到只重置再扫一遍（不递归），统一 switch_to(next)。",
       "steps": [
         {
@@ -56,8 +64,44 @@
     },
     {
       "k": "sg-m1",
+      "id": "sa-m1-lab2-tie",
+      "stem": "<b>Lab 2 变种 A：平局选大 PID 且仅重置非阻塞线程</b><p>从 <code>task[1 .. nr_tasks - 1]</code>（按 <code>pid</code> 升序）的 <code>state != TASK_BLOCKED</code> 线程中选 <code>counter &gt; 0</code> 且最大者；<b><code>counter</code> 相同时选 <code>pid</code> 较大者</b>。若无可选线程，仅将非阻塞线程的 <code>counter</code> 重置为 <code>priority</code>（保留阻塞线程原 <code>counter</code> 不改），再按相同规则重选；仍无则 <code>switch_to(idle)</code>。</p>",
+      "note": "坑点：平局用 >= 比较时必须额外要求 task[i]->counter > 0，否则 counter==0 的线程会因 0 >= idle->counter(0) 误覆盖 idle！",
+      "steps": [
+        {
+          "ask": "补全变种调度函数 <code>schedule_tie_maxpid()</code>。",
+          "pts": 10,
+          "code": true,
+          "lang": "c",
+          "rows": 18,
+          "readonlyPrefix": "enum { TASK_RUNNING, TASK_READY, TASK_BLOCKED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t counter;\n    uint64_t priority;\n    uint64_t pid;\n};\n\nextern struct task_struct *idle, *task[];\nextern int nr_tasks;\nextern void switch_to(struct task_struct *next);",
+          "starter": "void schedule_tie_maxpid(void) {\n    \n}\n",
+          "sol": "<pre class='code'>void schedule_tie_maxpid(void) {\n    struct task_struct *next = idle;\n    for (int i = 1; i &lt; nr_tasks; ++i) {\n        if (task[i]-&gt;state != TASK_BLOCKED &amp;&amp; task[i]-&gt;counter &gt; 0 &amp;&amp;\n            task[i]-&gt;counter &gt;= next-&gt;counter)\n            next = task[i];\n    }\n    if (next == idle) {\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            if (task[i]-&gt;state != TASK_BLOCKED)\n                task[i]-&gt;counter = task[i]-&gt;priority;\n        }\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            if (task[i]-&gt;state != TASK_BLOCKED &amp;&amp; task[i]-&gt;counter &gt; 0 &amp;&amp;\n                task[i]-&gt;counter &gt;= next-&gt;counter)\n                next = task[i];\n        }\n    }\n    switch_to(next);\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m1",
+      "id": "sa-m1-lab2-aging",
+      "stem": "<b>Lab 2 变种 B：四状态过滤 + 老化加权重置（Aging）</b><p>线程有四种状态，仅 <code>TASK_RUNNING</code> 与 <code>TASK_READY</code> 可运行（跳过 <code>TASK_BLOCKED</code> 与 <code>TASK_TERMINATED</code>）。第一轮选 <code>counter</code> 最大者（平局选小 <code>pid</code>）；若全为 0，则将所有可运行线程重置为 <code>counter = min(priority + wait_rounds, MAX_COUNTER)</code> 并将其 <code>wait_rounds</code> 清零（阻塞与已终止线程保持不变），再重选一次；仍无可运行线程则切回 <code>idle</code>。</p>",
+      "note": "注意用 != TASK_BLOCKED 在四状态里会误选 TASK_TERMINATED；重置时做上限截断，同时不要误改阻塞/终止线程的 counter 与 wait_rounds。",
+      "steps": [
+        {
+          "ask": "补全带老化重置的 <code>schedule_aging()</code>。",
+          "pts": 10,
+          "code": true,
+          "lang": "c",
+          "rows": 20,
+          "readonlyPrefix": "#define MAX_COUNTER 20\nenum { TASK_RUNNING, TASK_READY, TASK_BLOCKED, TASK_TERMINATED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t counter;\n    uint64_t priority;\n    uint64_t wait_rounds;\n    uint64_t pid;\n};\n\nextern struct task_struct *idle, *task[];\nextern int nr_tasks;\nextern void switch_to(struct task_struct *next);",
+          "starter": "void schedule_aging(void) {\n    \n}\n",
+          "sol": "<pre class='code'>void schedule_aging(void) {\n    struct task_struct *next = idle;\n    for (int i = 1; i &lt; nr_tasks; ++i) {\n        uint64_t st = task[i]-&gt;state;\n        if ((st == TASK_RUNNING || st == TASK_READY) &amp;&amp; task[i]-&gt;counter &gt; next-&gt;counter)\n            next = task[i];\n    }\n    if (next == idle) {\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            uint64_t st = task[i]-&gt;state;\n            if (st == TASK_RUNNING || st == TASK_READY) {\n                uint64_t c = task[i]-&gt;priority + task[i]-&gt;wait_rounds;\n                task[i]-&gt;counter = c &gt; MAX_COUNTER ? MAX_COUNTER : c;\n                task[i]-&gt;wait_rounds = 0;\n            }\n        }\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            uint64_t st = task[i]-&gt;state;\n            if ((st == TASK_RUNNING || st == TASK_READY) &amp;&amp; task[i]-&gt;counter &gt; next-&gt;counter)\n                next = task[i];\n        }\n    }\n    switch_to(next);\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m1-rr",
       "id": "sa-m1-rr-hook",
-      "stem": "<b>PTA 编程题 2（Round Robin 时间片轮转 · 内核回调版）</b><p>框架按时钟每拍先将本拍新到达进程压入 FIFO 就绪队列（新到先入队），再调用 <code>rr_on_tick(cur, quantum)</code> 结算上一拍运行的进程并返回下一拍应运行的进程。<code>remaining</code> 为总剩余时间（归 0 结束不回队），<code>counter</code> 为本次时间片余额（上场时设为 <code>quantum</code>，归 0 未完则退回队尾），队空返回 <code>idle</code>。</p>",
+      "stem": "<b>Round Robin 原型：内核按拍回调（<code>rr_on_tick</code>）</b><p>框架按时钟每拍先将本拍新到达进程压入 FIFO 就绪队列，再调用 <code>rr_on_tick(cur, quantum)</code> 结算上一拍运行的进程并返回下一拍应运行的进程。<code>remaining</code> 为总剩余时间（归 0 结束不回队），<code>counter</code> 为本次时间片余额（上场时设为 <code>quantum</code>，归 0 未完则退回队尾），队空返回 <code>idle</code>。</p>",
       "note": "先判 >0 再扣 remaining 与 counter；先判 remaining==0（完成不回队）再判 counter==0（回队尾）；新上场进程重设 next->counter = quantum。",
       "steps": [
         {
@@ -73,9 +117,45 @@
       ]
     },
     {
-      "k": "sg-m1",
+      "k": "sg-m1-rr",
+      "id": "sa-m1-rr-order",
+      "stem": "<b>Round Robin 变种 A：同刻入队顺序可控（<code>new_first</code>）</b><p>框架把本拍刚到达的 <code>n_arrived</code> 个进程通过 <code>arrived[]</code> 传给 <code>rr_step</code>，由你亲自决定入队顺序：本拍新到达进程一律设为 <code>TASK_READY</code> 入队；当 <code>cur</code> 时间片刚耗尽且未完成时，<code>new_first == true</code> 表示<b>先将 <code>arrived[]</code> 入队、再将 <code>cur</code> 回队尾</b>，<code>new_first == false</code> 表示<b>先将 <code>cur</code> 回队尾、再将 <code>arrived[]</code> 入队</b>；若 <code>cur</code> 仍有剩余时间片则继续运行（新到达进程仍须入队）；需换人时弹队首设 <code>TASK_RUNNING</code> 与 <code>counter = quantum</code>，队空返回 <code>idle</code>。</p>",
+      "note": "同刻顺序只体现在 cur 刚用完时间片且未结束的这一拍：new_first 先 push arrived 再 push cur，反之先 push cur 再 push arrived；cur 继续跑时别忘了仍要把 arrived[] 入队！",
+      "steps": [
+        {
+          "ask": "补全支持同刻顺序切换的 <code>rr_step</code>。",
+          "pts": 10,
+          "code": true,
+          "lang": "c",
+          "rows": 20,
+          "readonlyPrefix": "#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\nenum { TASK_RUNNING, TASK_READY, TASK_TERMINATED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t pid;\n    uint64_t counter;\n    uint64_t remaining;\n};\n\nextern struct task_struct *idle;\nextern void q_push(struct task_struct *p);\nextern struct task_struct *q_pop(void);\nextern bool q_empty(void);",
+          "starter": "struct task_struct *rr_step(struct task_struct *cur, uint64_t quantum,\n                            struct task_struct *arrived[], int n_arrived,\n                            bool new_first) {\n    \n}\n",
+          "sol": "<pre class='code'>struct task_struct *rr_step(struct task_struct *cur, uint64_t quantum,\n                            struct task_struct *arrived[], int n_arrived,\n                            bool new_first) {\n    bool requeue_cur = false;\n    bool keep_cur = false;\n    if (cur != NULL &amp;&amp; cur != idle) {\n        if (cur-&gt;remaining &gt; 0) cur-&gt;remaining--;\n        if (cur-&gt;counter &gt; 0) cur-&gt;counter--;\n        if (cur-&gt;remaining == 0) cur-&gt;state = TASK_TERMINATED;\n        else if (cur-&gt;counter == 0) requeue_cur = true;\n        else keep_cur = true;\n    }\n    if (requeue_cur &amp;&amp; !new_first) {\n        cur-&gt;state = TASK_READY;\n        q_push(cur);\n    }\n    for (int i = 0; i &lt; n_arrived; ++i) {\n        arrived[i]-&gt;state = TASK_READY;\n        q_push(arrived[i]);\n    }\n    if (requeue_cur &amp;&amp; new_first) {\n        cur-&gt;state = TASK_READY;\n        q_push(cur);\n    }\n    if (keep_cur) return cur;\n    if (q_empty()) return idle;\n    struct task_struct *next = q_pop();\n    next-&gt;state = TASK_RUNNING;\n    next-&gt;counter = quantum;\n    return next;\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m1-rr",
+      "id": "sa-m1-rr-io",
+      "stem": "<b>Round Robin 变种 B：I/O 阻塞与唤醒回调</b><p>在 RR 调度器中新增两类事件回调：<code>rr_on_block(cur, quantum)</code> 在当前进程发起 I/O 时将其标记为 <code>TASK_BLOCKED</code>（<b>绝不压回就绪队列</b>）并立刻从就绪队列选下一个进程上场（队空返回 <code>idle</code>）；<code>rr_on_wakeup(p)</code> 在 I/O 完成时仅当 <code>p</code> 处于 <code>TASK_BLOCKED</code> 才将其置为 <code>TASK_READY</code> 并压入队尾（<b>不抢占当前运行进程</b>，不改动其 <code>counter</code>）。</p>",
+      "note": "Blocked 进程离开 CPU 绝不能 q_push；Wakeup 只是 Blocked -> Ready 入队尾，等轮到它上 CPU 时才由调度器重设 counter = quantum。",
+      "steps": [
+        {
+          "ask": "补全 <code>rr_on_block</code> 与 <code>rr_on_wakeup</code>。",
+          "pts": 10,
+          "code": true,
+          "lang": "c",
+          "rows": 18,
+          "readonlyPrefix": "#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\nenum { TASK_RUNNING, TASK_READY, TASK_BLOCKED, TASK_TERMINATED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t pid;\n    uint64_t counter;\n    uint64_t remaining;\n};\n\nextern struct task_struct *idle;\nextern void q_push(struct task_struct *p);\nextern struct task_struct *q_pop(void);\nextern bool q_empty(void);",
+          "starter": "struct task_struct *rr_on_block(struct task_struct *cur, uint64_t quantum) {\n    \n}\n\nvoid rr_on_wakeup(struct task_struct *p) {\n    \n}\n",
+          "sol": "<pre class='code'>struct task_struct *rr_on_block(struct task_struct *cur, uint64_t quantum) {\n    if (cur != NULL &amp;&amp; cur != idle) {\n        cur-&gt;state = TASK_BLOCKED;\n    }\n    if (q_empty()) return idle;\n    struct task_struct *next = q_pop();\n    next-&gt;state = TASK_RUNNING;\n    next-&gt;counter = quantum;\n    return next;\n}\n\nvoid rr_on_wakeup(struct task_struct *p) {\n    if (p == NULL || p-&gt;state != TASK_BLOCKED) return;\n    p-&gt;state = TASK_READY;\n    q_push(p);\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m1-rr",
       "id": "sa-m1-rr",
-      "stem": "<b>PTA 编程题 3（Round Robin 离线模拟版）</b><p>给定按到达时刻升序排列的 <code>n</code> 个进程（<code>arrival[]</code>、<code>burst[]</code>）与时间片 <code>quantum</code>，模拟完整 Round Robin 并将各进程完成时刻写入 <code>finish[]</code>。时间片中途到达的进程恒先入队；同刻到达与时间片耗尽冲突时，<code>new_first == true</code> 表示新到先入队，否则旧者先回队；队空且有未到达进程时快进时钟。</p>",
+      "stem": "<b>Round Robin 变种 C：离线输入表模拟版（<code>round_robin</code>）</b><p>给定按到达时刻升序排列的 <code>n</code> 个进程（<code>arrival[]</code>、<code>burst[]</code>）与时间片 <code>quantum</code>，模拟完整 Round Robin 并将各进程完成时刻写入 <code>finish[]</code>。时间片中途到达的进程恒先入队；同刻到达与时间片耗尽冲突时，<code>new_first == true</code> 表示新到先入队，否则旧者先回队；队空且有未到达进程时快进时钟。</p>",
       "note": "循环条件必须为 pending < n || head < tail；步长取 min(rem[pid], quantum)；区分 arrival < now（中途）与 arrival == now（同刻）。",
       "steps": [
         {
@@ -99,9 +179,9 @@
       ]
     },
     {
-      "k": "sg-m1",
+      "k": "sg-m1-classic",
       "id": "sa-m1-ppt-sjf",
-      "stem": "<b>PTA 编程题 4（非抢占 SJF 与抢占式 SRTF 两小题）</b><p>框架每拍自动将新到达进程设为 <code>TASK_READY</code>，调用你的选人函数，随后自动更新 <code>state</code> 并扣减 <code>remaining</code>。请分别实现非抢占 SJF（当前未完不打断，否则选 <code>burst</code> 最小）与抢占式 SRTF（仅当就绪进程 <code>remaining</code> 严格小于当前 <code>remaining</code> 时抢占），无可运行进程返回 <code>idle</code>。</p>",
+      "stem": "<b>非抢占 SJF 与抢占式 SRTF 两小题（Ch5 5.14–5.15 原型）</b><p>框架每拍自动将新到达进程设为 <code>TASK_READY</code>，调用你的选人函数，随后自动更新 <code>state</code> 并扣减 <code>remaining</code>。请分别实现非抢占 SJF（当前未完不打断，否则选 <code>burst</code> 最小）与抢占式 SRTF（仅当就绪进程 <code>remaining</code> 严格小于当前 <code>remaining</code> 时抢占），无可运行进程返回 <code>idle</code>。</p>",
       "note": "两小题只差开头：非抢占见未完成的 cur 直接 return cur；抢占式以 cur 为初始 best，仅严格小于 < 时替换。",
       "steps": [
         {
@@ -138,7 +218,7 @@
     {
       "k": "sg-m2",
       "id": "sa-m2-walk",
-      "stem": "<b>PTA 编程题 5（Bonus：Sv39 三级页表只读查询）</b><p>在 RISC-V Sv39（4 KiB 页、9+9+9+12 位切分、8 字节 PTE）中，物理内存由稀疏数组 <code>entries[0..length-1]</code> 给出。实现仅支持 4 KiB 三级映射的查表函数：缺项、<code>V==0</code>、<code>W==1 &amp;&amp; R==0</code>、高位保留位非零（bit 54..63）、非末级出现叶子或末级非叶子均返回 <code>false</code>，合法则写入 <code>*pa</code> 并返回 <code>true</code>。</p>",
+      "stem": "<b>Bonus：Sv39 三级页表只读查询（<code>walk_4k</code>）</b><p>在 RISC-V Sv39（4 KiB 页、9+9+9+12 位切分、8 字节 PTE）中，物理内存由稀疏数组 <code>entries[0..length-1]</code> 给出。实现仅支持 4 KiB 三级映射的查表函数：缺项、<code>V==0</code>、<code>W==1 &amp;&amp; R==0</code>、高位保留位非零（bit 54..63）、非末级出现叶子或末级非叶子均返回 <code>false</code>，合法则写入 <code>*pa</code> 并返回 <code>true</code>。</p>",
       "note": "每级先算 index = (va >> (12 + 9 * level)) & 0x1ff，查 addr = table + 8 * index；读下级基址用 (pte >> 10) << 12。",
       "steps": [
         {
@@ -165,7 +245,7 @@
     {
       "k": "sg-m2",
       "id": "sa-m2-map",
-      "stem": "<b>PTA 编程题 6（Bonus：Lab 3 <code>create_mapping</code> 建立 Sv39 映射）</b><p>在已开启内核线性映射（<code>VA = PA + PA2VA_OFFSET</code>）的环境中，为页对齐区间 <code>[va, va + sz)</code> 建立到 <code>[pa, pa + sz)</code> 的 Sv39 三级映射：中间级缺页表时调 <code>kalloc()</code> 分配清零页并仅置 <code>PTE_V</code>，末级写入权限 <code>perm</code>（已含 <code>PTE_V</code>）。</p>",
+      "stem": "<b>Bonus：Lab 3 建立 Sv39 映射（<code>create_mapping</code>）</b><p>在已开启内核线性映射（<code>VA = PA + PA2VA_OFFSET</code>）的环境中，为页对齐区间 <code>[va, va + sz)</code> 建立到 <code>[pa, pa + sz)</code> 的 Sv39 三级映射：中间级缺页表时调 <code>kalloc()</code> 分配清零页并仅置 <code>PTE_V</code>，末级写入权限 <code>perm</code>（已含 <code>PTE_V</code>）。</p>",
       "note": "中间级只置 PTE_V（R=W=X=0），写 PTE 前减 PA2VA_OFFSET，读 PTE 后加 PA2VA_OFFSET。",
       "steps": [
         {
@@ -183,7 +263,7 @@
     {
       "k": "sg-m2",
       "id": "sa-m2-ppt-trans",
-      "stem": "<b>PTA 编程题 7（Bonus 通用原型：单级分页与分段地址翻译）</b><p>分别实现单级分页（页大小 <code>2^offset_bits</code>，检查页号越界与 <code>valid</code>）和分段（检查 <code>seg &lt; stlr</code> 且 <code>offset &lt; limit</code>）两个地址翻译函数，非法返回 <code>false</code>，合法写入 <code>*pa</code> 并返回 <code>true</code>。</p>",
+      "stem": "<b>Bonus 通用原型：单级分页与分段地址翻译</b><p>分别实现单级分页（页大小 <code>2^offset_bits</code>，检查页号越界与 <code>valid</code>）和分段（检查 <code>seg &lt; stlr</code> 且 <code>offset &lt; limit</code>）两个地址翻译函数，非法返回 <code>false</code>，合法写入 <code>*pa</code> 并返回 <code>true</code>。</p>",
       "note": "单级分页必查 p >= pt_len || !pt[p].valid；分段必查 seg >= stlr || offset >= st[seg].limit（等于也越界）。",
       "steps": [
         {
@@ -219,7 +299,7 @@
     {
       "k": "sg-m2",
       "id": "sa-m2-replace",
-      "stem": "<b>PTA 编程题 8（理论考/备选：Clock 页面置换）</b><p>给定 <code>frames</code> 个初始空物理帧与访问串 <code>ref[0..n-1]</code>，实现 Clock（Second Chance）算法返回总缺页次数：命中置 <code>use[hit] = 1</code> 且不动指针 <code>hand</code>；缺页时沿 <code>hand</code> 扫描，遇 <code>use == 1</code> 清零并前进，遇 <code>0</code> 装入新页置 <code>1</code> 后 <code>hand</code> 前进一步。</p>",
+      "stem": "<b>备选：Clock 页面置换算法（<code>sim_clock</code>）</b><p>给定 <code>frames</code> 个初始空物理帧与访问串 <code>ref[0..n-1]</code>，实现 Clock（Second Chance）算法返回总缺页次数：命中置 <code>use[hit] = 1</code> 且不动指针 <code>hand</code>；缺页时沿 <code>hand</code> 扫描，遇 <code>use == 1</code> 清零并前进，遇 <code>0</code> 装入新页置 <code>1</code> 后 <code>hand</code> 前进一步。</p>",
       "note": "Clock 最常见的两个错误：命中时误把 hand 加一；装入新页后忘了把 hand 前进一步。",
       "steps": [
         {
@@ -239,76 +319,6 @@
           "readonlyPrefix": "int sim_clock(int frames, const int ref[], int n);",
           "starter": "int sim_clock(int frames, const int ref[], int n) {\n    int page[64], use[64], hand = 0, faults = 0;\n    for (int i = 0; i < frames; ++i) { page[i] = -1; use[i] = 0; }\n    \n    return faults;\n}\n",
           "sol": "<pre class='code'>int sim_clock(int frames, const int ref[], int n) {\n    int page[64], use[64], hand = 0, faults = 0;\n    for (int i = 0; i &lt; frames; ++i) { page[i] = -1; use[i] = 0; }\n    for (int t = 0; t &lt; n; ++t) {\n        int hit = -1;\n        for (int i = 0; i &lt; frames; ++i)\n            if (page[i] == ref[t]) { hit = i; break; }\n        if (hit != -1) { use[hit] = 1; continue; }\n        faults++;\n        while (use[hand] == 1) {\n            use[hand] = 0;\n            hand = (hand + 1) % frames;\n        }\n        page[hand] = ref[t];\n        use[hand] = 1;\n        hand = (hand + 1) % frames;\n    }\n    return faults;\n}</pre>"
-        }
-      ]
-    },
-    {
-      "k": "sg-m3",
-      "id": "sa-m3-sem",
-      "stem": "<b>PTA 编程题 9（理论考：非忙等信号量实现）</b><p>实现非忙等信号量的 <code>sem_wait</code>（先减 1，若 <code>&lt; 0</code> 入队并阻塞当前进程）与 <code>sem_signal</code>（先加 1，若 <code>&lt;= 0</code> 出队并唤醒队首），假定调用期间已关中断。</p>",
-      "note": "wait 减一后判 < 0 阻塞，signal 加一后判 <= 0 唤醒；先入队再 block_current()。",
-      "steps": [
-        {
-          "ask": "概念确认：若当前 <code>s-&gt;value == -1</code> 且等待队列有 1 个进程 P1，另一个进程调用 <code>sem_signal(s)</code> 后，<code>s-&gt;value</code> 变成多少？P1 是否应当被唤醒？",
-          "pts": 2,
-          "opts": [
-            "value 变为 0，应当唤醒 P1",
-            "value 变为 0，不应唤醒 P1",
-            "value 变为 1，应当唤醒 P1",
-            "value 保持 -1，应当唤醒 P1"
-          ],
-          "ans": 0,
-          "ow": {
-            "1": "漏唤醒（Lost Wakeup）！队列里还有等待者，自增后 <= 0 就必须唤醒。",
-            "2": "-1 + 1 = 0，不是 1。",
-            "3": "signal 必须先将 value 自增 1。"
-          },
-          "sol": "value 从 -1 增至 0，满足 value <= 0，出队并唤醒 P1。"
-        },
-        {
-          "ask": "补全 <code>sem_wait</code> 与 <code>sem_signal</code>。",
-          "pts": 8,
-          "code": true,
-          "lang": "c",
-          "rows": 14,
-          "readonlyPrefix": "struct semaphore {\n    int value;\n    struct queue wait_q;\n};\n\nextern struct task *current;\nextern void q_push(struct queue *q, struct task *p);\nextern struct task *q_pop(struct queue *q);\nextern void block_current(void);\nextern void wakeup(struct task *p);",
-          "starter": "void sem_wait(struct semaphore *s) {\n    \n}\n\nvoid sem_signal(struct semaphore *s) {\n    \n}\n",
-          "sol": "<pre class='code'>void sem_wait(struct semaphore *s) {\n    s-&gt;value--;\n    if (s-&gt;value &lt; 0) {\n        q_push(&amp;s-&gt;wait_q, current);\n        block_current();\n    }\n}\n\nvoid sem_signal(struct semaphore *s) {\n    s-&gt;value++;\n    if (s-&gt;value &lt;= 0) {\n        struct task *p = q_pop(&amp;s-&gt;wait_q);\n        wakeup(p);\n    }\n}</pre>"
-        }
-      ]
-    },
-    {
-      "k": "sg-m3",
-      "id": "sa-m3-classic",
-      "stem": "<b>PTA 编程题 10（理论考：第一类读者-写者问题）</b><p>实现读者优先的并发控制：允许多个读者同时调用 <code>read_data()</code>，但写者调用 <code>write_data()</code> 时必须独占（读写互斥、写写互斥）。</p>",
-      "note": "首位读者（read_count == 1）锁 rw_mutex，末位读者（read_count == 0）解 rw_mutex；read_data() 绝不能包在 mutex 内。",
-      "steps": [
-        {
-          "ask": "常见错误判断：如果在 <code>reader()</code> 中把 <code>read_data()</code> 也包在 <code>wait(mutex)</code> 和 <code>signal(mutex)</code> 里面，会发生什么？",
-          "pts": 2,
-          "opts": [
-            "多个读者无法并发读取，退化成读读也互斥",
-            "会发生死锁，连第一个读者都无法退出",
-            "写者会抢先进入与读者同时修改数据",
-            "没有任何性能或行为影响"
-          ],
-          "ans": 0,
-          "ow": {
-            "1": "不会死锁，第一个读者读完后仍会释放 mutex，但失去了读者并发能力。",
-            "2": "rw_mutex 仍由第一个读者锁住，写者进不来。",
-            "3": "把耗时的 read_data() 锁在 mutex 内会阻塞所有后续读者。"
-          },
-          "sol": "mutex 只保护 read_count 的短暂修改；把 read_data() 包进去会阻止其他读者并发读。"
-        },
-        {
-          "ask": "补全 <code>reader()</code> 与 <code>writer()</code>。",
-          "pts": 8,
-          "code": true,
-          "lang": "c",
-          "rows": 16,
-          "readonlyPrefix": "extern int read_count;\nextern sem_t mutex, rw_mutex;\nextern void wait(sem_t *s);\nextern void signal(sem_t *s);\nextern void read_data(void);\nextern void write_data(void);",
-          "starter": "void reader(void) {\n    \n}\n\nvoid writer(void) {\n    \n}\n",
-          "sol": "<pre class='code'>void reader(void) {\n    wait(&amp;mutex);\n    read_count++;\n    if (read_count == 1) wait(&amp;rw_mutex);\n    signal(&amp;mutex);\n\n    read_data();\n\n    wait(&amp;mutex);\n    read_count--;\n    if (read_count == 0) signal(&amp;rw_mutex);\n    signal(&amp;mutex);\n}\n\nvoid writer(void) {\n    wait(&amp;rw_mutex);\n    write_data();\n    signal(&amp;rw_mutex);\n}</pre>"
         }
       ]
     }
