@@ -652,8 +652,9 @@
   color: var(--vp-c-text-1);
 }
 
-.sg-sol pre {
-  margin: 8px 0 0;
+.sg-sol pre,
+.sg-q-stem pre {
+  margin: 10px 0 0;
   padding: 12px 14px;
   border-radius: 8px;
   overflow-x: hidden;
