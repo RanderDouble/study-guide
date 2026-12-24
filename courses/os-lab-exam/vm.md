@@ -125,17 +125,17 @@ $$\text{VPN}[l] = (\text{VA} \gg (12 + 9l))\ \&\ \texttt{0x1ff},\quad \text{PTE\
 
 ```mermaid
 flowchart TD
-    S["输入：根页表物理基址 root、虚拟地址 VA"] --> SPLIT["步骤 1：切分 VA（12 / 21 / 30 位）\nVPN[2]=(VA>>30)&0x1ff, VPN[1]=(VA>>21)&0x1ff\nVPN[0]=(VA>>12)&0x1ff, Offset=VA&0xfff"]
+    S["输入：根表物理基址 root、虚拟地址 VA"] --> SPLIT["1. 拆 VA：VPN[2..0] 与 Offset\n右移 30/21/12 位再 & 0x1ff；Offset = VA & 0xfff"]
     SPLIT --> INIT["初始化：table_base = root，level = 2"]
-    INIT --> ADDR["步骤 2：算本级格子物理地址\nPTE_addr = table_base + 8 * VPN[level]"]
-    ADDR --> READ{"步骤 3：去内存读出 PTE_addr 处的 64 位值 pte\n（查不到该地址则直接失败）"}
-    READ -- "查不到" --> FAIL["返回 false（翻译失败 / Page Fault）"]
-    READ -- "读到 pte" --> CHK{"步骤 4：合法性与角色校验\n1. V==1  2. 非(W=1且R=0)  3. 高10位==0\n4. level=2,1 为非叶子，level=0 为叶子"}
-    CHK -- "任一项不满足" --> FAIL
-    CHK -- "全部通过" --> DECODE["步骤 5：对读出的 pte 解出下一级物理基址\ntable_base = (pte >> 10) << 12"]
-    DECODE --> LOOP{"level > 0 ？"}
-    LOOP -- "是：level-- 进入下一级表" --> ADDR
-    LOOP -- "否：已走完 level = 0" --> OUT["步骤 6：拼回原样页内偏移\nPA = table_base | (VA & 0xfff)，返回 true"]
+    INIT --> ADDR["2. 算格子物理地址\nPTE_addr = table_base + 8 * VPN[level]"]
+    ADDR --> READ{"3. 读取 PTE_addr 处的 64 位值 pte"}
+    READ -- "查不到" --> FAIL["返回 false（失败）"]
+    READ -- "读到 pte" --> CHK{"4. 校验 V / 权限 / 保留位 / 叶子层级"}
+    CHK -- "不合法" --> FAIL
+    CHK -- "合法" --> DECODE["5. 对读出的 pte 解出下级基址\ntable_base = (pte >> 10) << 12"]
+    DECODE --> LOOP{"level > 0 ?"}
+    LOOP -- "是：level-- 查下级表" --> ADDR
+    LOOP -- "否：走完 3 级" --> OUT["6. 拼页内偏移：PA = table_base | (VA & 0xfff)\n返回 true"]
 ```
 
 **一整套完整流程直接对照 C 代码（`walk_4k` 逐行对应上面 6 步）**：
