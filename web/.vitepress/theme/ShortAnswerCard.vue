@@ -33,6 +33,7 @@ interface TestRunResult {
 
 const fillInputs = reactive<Record<number, string>>({});
 const testRuns = reactive<Record<number, TestRunResult>>({});
+const showTestHints = reactive<Record<number, boolean>>({});
 
 const starred = computed(() => !!props.bundle.state.practice.stars[props.item.id]);
 const saMap = computed(() => props.bundle.state.practice.sa[props.item.id] || {});
@@ -90,6 +91,12 @@ function extractSolCode(htmlStr: string): string {
 function testCasesOf(i: number): string[] {
   const key = `${props.item.id}:${i}`;
   return props.bundle.testMeta?.[key] || [];
+}
+
+function testHintOf(i: number, idx: number): string {
+  const hint = testCasesOf(i)[idx] || "";
+  if (!hint || /^测试点\s*\d+$/.test(hint.trim())) return "";
+  return hint;
 }
 
 async function runTests(step: ShortStep, i: number) {
@@ -229,7 +236,18 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
           <div class="sg-test-head">
             <template v-if="testRuns[i].phase === 'done'">
               <strong>{{ testRuns[i].ok ? "✓ 全部通过" : "✗ 部分未通过" }}</strong>
-              <span>{{ testRuns[i].passed }} / {{ testRuns[i].total }} 个测试点</span>
+              <span class="sg-test-head-right">
+                <span>{{ testRuns[i].passed }} / {{ testRuns[i].total }} 个测试点</span>
+                <button
+                  v-if="testCasesOf(i).some((_, idx) => !!testHintOf(i, idx))"
+                  type="button"
+                  class="sg-hint-toggle"
+                  :class="{ active: !!showTestHints[i] }"
+                  @click="showTestHints[i] = !showTestHints[i]"
+                >
+                  {{ showTestHints[i] ? "盲测" : "小提示" }}
+                </button>
+              </span>
             </template>
             <template v-else-if="testRuns[i].phase === 'compile'">
               <strong>✗ 编译失败（gcc -std=c11）</strong>
@@ -240,6 +258,15 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
             </template>
             <template v-else>
               <strong>测试点清单（{{ testCasesOf(i).length }} 项）</strong>
+              <button
+                v-if="testCasesOf(i).some((_, idx) => !!testHintOf(i, idx))"
+                type="button"
+                class="sg-hint-toggle"
+                :class="{ active: !!showTestHints[i] }"
+                @click="showTestHints[i] = !showTestHints[i]"
+              >
+                {{ showTestHints[i] ? "盲测" : "小提示" }}
+              </button>
             </template>
           </div>
 
@@ -258,6 +285,7 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
             >
               <span class="sg-test-mark">{{ r.pass ? "✓" : "✗" }}</span>
               <span class="sg-test-name">测试点 {{ ri + 1 }}</span>
+              <span v-if="showTestHints[i] && testHintOf(i, ri)" class="sg-test-hint">{{ testHintOf(i, ri) }}</span>
               <span class="sg-test-status">{{ r.pass ? "通过" : "答案错误" }}</span>
             </li>
           </ul>
@@ -266,6 +294,7 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
             <li v-for="(_, ci) in testCasesOf(i)" :key="ci" class="sg-test-row">
               <span class="sg-test-mark">•</span>
               <span class="sg-test-name">测试点 {{ ci + 1 }}</span>
+              <span v-if="showTestHints[i] && testHintOf(i, ci)" class="sg-test-hint">{{ testHintOf(i, ci) }}</span>
             </li>
           </ul>
         </div>
