@@ -243,68 +243,81 @@ $$\text{Turnaround} = T_{\text{completion}} - T_{\text{arrival}},\quad \text{Wai
 
 ## 二、Bonus 题：内存地址翻译逻辑与伪代码
 
-### 模板 6：RISC-V Sv39 三级页表只读查询（`walk_4k`）
+### 模板 6：RISC-V Sv39 查页表（真实内核指针版 + 稀疏数组版）
 
 **必背 4 条位运算公式**：
-- 取第 `level` 级下标（`level = 2, 1, 0`）：`vpn = (va >> (12 + 9 * level)) & 0x1ff`
-- 算该条 8 字节 PTE 的物理字节地址：`addr = table + 8 * vpn`
-- 从 PTE 解出下级页表或目标物理页基址：`next_pa = (pte >> 10) << 12`
-- 末级拼回低 12 位页内偏移：`pa = next_pa | (va & 0xfff)`
+- 拆下标：`vpn[0] = (va >> 12) & 0x1ff`、`vpn[1] = (va >> 21) & 0x1ff`、`vpn[2] = (va >> 30) & 0x1ff`
+- 算格子地址（仅稀疏数组需要；指针版直接 `cur_table[idx]`）：`addr = table + 8 * vpn`
+- 从 PTE 解出下级页表或目标物理页基址：`next_ppn = pte >> 10; next_pa = next_ppn << 12`
+- 末级拼回低 12 位页内偏移：`pa = target_pa_base | (va & 0xfff)`
 
-**必检 5 条失败条件（任何一条命中立刻 `return false`）**：
-1. 在稀疏内存表里查不到 `addr`；
-2. 有效位 `V == 0`：`!(pte & 1)`；
-3. 非法保留权限 `W == 1 && R == 0`：`(pte & 4) && !(pte & 2)`；
-4. 高 10 位保留位非零：`(pte >> 54) != 0`；
-5. 叶子身份与层级不匹配：`bool leaf = (pte & 0xa) != 0; if (leaf != (level == 0)) return false;`（若题目允许 1 GiB / 2 MiB 大页，则在 `level > 0 && leaf` 时直接把低 `12 + 9 * level` 位作偏移返回）。
+**必检失败条件（命中任意一条立刻 `return false`）**：
+1. 有效位 `V == 0`：`(pte & PTE_V) == 0`（稀疏数组查不到表项同样失败）；
+2. 非法保留权限 `W == 1 && R == 0`：`((pte & PTE_W) != 0) && ((pte & PTE_R) == 0)`；
+3. 高 10 位保留位非零：`(pte >> 54) != 0`；
+4. 叶子身份与层级不匹配：`is_leaf = ((pte & PTE_R) != 0) || ((pte & PTE_X) != 0)`，4 KiB 映射下 `level > 0` 必须 `!is_leaf`、`level == 0` 必须 `is_leaf`。
 
 ```c
-/* root: 根页表物理基址；va: 待翻译虚拟地址；entries[0..len-1]: 稀疏物理内存表{address, value}；*pa: 输出物理地址 */
-bool walk_4k(uint64_t root, uint64_t va,
-             const struct entry entries[], size_t len, uint64_t *pa) {
-    uint64_t table = root; // 当前这一级页表的物理基址，从根页表逐级向下跳转
-    for (int level = 2; level >= 0; --level) {
-        uint64_t vpn = (va >> (12 + 9 * level)) & 0x1ff; // 取出本级 9 位页表下标
-        uint64_t addr = table + 8 * vpn;                 // 该条 8 字节 PTE 所在的物理地址
-        size_t pos = 0;                                  // 在 entries[] 中线性查找 addr 的下标
-        while (pos < len && entries[pos].address != addr) ++pos;
-        if (pos == len) return false;                    // 查不到记录 -> 未映射失败
-        uint64_t pte = entries[pos].value;
-        if (!(pte & 1) || ((pte & 4) && !(pte & 2)) || (pte >> 54)) return false;
-        bool leaf = (pte & 0xa) != 0;                    // R(0x2) 或 X(0x8) 为 1 即叶子表项
-        if (leaf != (level == 0)) return false;          // 仅 level 0 允许为叶子
-        table = (pte >> 10) << 12;                       // 解出下级页表（或目标物理页）基址
+/* 真实内核指针版（多中间变量清晰版；若题面未定义 PA2VA_OFFSET 则去掉 + PA2VA_OFFSET） */
+bool translate_va_to_pa(uint64_t *root_pgtbl, uint64_t va, uint64_t *pa_out) {
+    uint64_t vpn[3] = {(va >> 12) & 0x1ff, (va >> 21) & 0x1ff, (va >> 30) & 0x1ff};
+    uint64_t offset = va & 0xfff;
+    uint64_t *cur_table = root_pgtbl;
+    for (int level = 2; level >= 0; level--) {
+        uint64_t pte = cur_table[vpn[level]];
+        bool valid    = (pte & PTE_V) != 0;
+        bool bad_rw   = ((pte & PTE_W) != 0) && ((pte & PTE_R) == 0);
+        bool bad_high = (pte >> 54) != 0;
+        if (!valid || bad_rw || bad_high) return false;
+
+        bool is_leaf = ((pte & PTE_R) != 0) || ((pte & PTE_X) != 0);
+        if (level > 0) {
+            if (is_leaf) return false;
+            uint64_t next_pa = (pte >> 10) << 12;
+            cur_table = (uint64_t *)(next_pa + PA2VA_OFFSET);
+        } else {
+            if (!is_leaf) return false;
+            uint64_t target_pa_base = (pte >> 10) << 12;
+            *pa_out = target_pa_base | offset;
+            return true;
+        }
     }
-    *pa = table | (va & 0xfff);                          // 拼回低 12 位页内偏移
-    return true;
+    return false;
 }
 ```
 
-> **防挂红线**：读 PTE 是 `(pte >> 10) << 12`（不是 `pte & ~0xfff`）；只查不改，遇空表项直接返回 `false`，绝不分配页。
+> **防挂红线**：读 PTE 是 `(pte >> 10) << 12`（不是 `pte & ~0xfff` 也不是 `pte << 2`）；只查不改，遇空表项直接返回 `false`，绝不分配页；是否加 `PA2VA_OFFSET` 以题面顶部有无该宏为准。
 
 ---
 
-### 模板 7：Lab 3 建立三级映射（`create_mapping`）
+### 模板 7：Lab 3 建立三级映射（`create_mapping`，多中间变量版）
 
-**2 条 `PA2VA_OFFSET` 铁律**（仅内核已开启线性映射时需要；PTA 纯物理数组模拟**不加减**）：
+**2 条 `PA2VA_OFFSET` 铁律**（仅题面给出 `PA2VA_OFFSET` 时需要；无该宏时不加减）：
 - `kalloc()` 返回内核虚拟地址 → **写进 PTE 前要减 `PA2VA_OFFSET`**；
-- 从 PTE 解出物理基址 → **用 C 指针 `cur[vpn]` 访问前要加 `PA2VA_OFFSET`**。
+- 从 PTE 解出物理基址 → **用 C 指针 `cur_table[idx]` 访问前要加 `PA2VA_OFFSET`**。
 
 ```c
-/* pgtbl: 根页表内核虚拟地址；va/pa: 起始虚实地址；sz: 映射总字节数；perm: 末级权限掩码；PGSIZE: 单页大小 4096 */
-void create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa, uint64_t sz, uint64_t perm) {
-    for (uint64_t end = va + sz; va < end; va += PGSIZE, pa += PGSIZE) {
+void create_mapping(uint64_t *root_pgtbl, uint64_t va, uint64_t pa,
+                    uint64_t sz, uint64_t perm) {
+    uint64_t end_va = va + sz;
+    for (; va < end_va; va += PGSIZE, pa += PGSIZE) {
         uint64_t vpn[3] = {(va >> 12) & 0x1ff, (va >> 21) & 0x1ff, (va >> 30) & 0x1ff};
-        uint64_t *cur = pgtbl; // 当前层级页表的内核虚拟地址指针
-        for (int level = 2; level > 0; --level) {
-            uint64_t *pte = &cur[vpn[level]];
-            if (!(*pte & PTE_V)) { // 中间级目录项无效时，分配清零新页并写回其物理页号
-                uint64_t *page = (uint64_t *)kalloc();
-                *pte = ((((uint64_t)page - PA2VA_OFFSET) >> 12) << 10) | PTE_V;
+        uint64_t *cur_table = root_pgtbl;
+        for (int level = 2; level > 0; level--) {
+            uint64_t idx = vpn[level];
+            uint64_t pte = cur_table[idx];
+            if ((pte & PTE_V) == 0) {
+                uint64_t new_page_va = (uint64_t)kalloc();
+                uint64_t new_page_pa = new_page_va - PA2VA_OFFSET;
+                uint64_t new_ppn     = new_page_pa >> 12;
+                pte = (new_ppn << 10) | PTE_V;
+                cur_table[idx] = pte;
             }
-            cur = (uint64_t *)((((*pte) >> 10) << 12) + PA2VA_OFFSET); // 解出物理基址后转回内核虚址继续查
+            uint64_t next_pa = (pte >> 10) << 12;
+            cur_table = (uint64_t *)(next_pa + PA2VA_OFFSET);
         }
-        cur[vpn[0]] = ((pa >> 12) << 10) | perm; // 末级叶子项写入物理页号与权限
+        uint64_t target_ppn = pa >> 12;
+        cur_table[vpn[0]] = (target_ppn << 10) | perm;
     }
 }
 ```

@@ -137,39 +137,81 @@ flowchart TD
     DECODE -- "level == 0（走完3级）" --> OUT["6. 拼页内偏移：PA = table_base | (VA & 0xfff)，返回 true"]
 ```
 
-**一整套完整流程直接对照 C 代码（`walk_4k` 逐行对应上面 6 步）**：
+**真实内核指针版查页表（多中间变量清晰版，与 Lab 3 / Lab 5 内核完全一致）**：
+
+> **考场 3 秒判断**：① 宏 `PTE_V/R/W/X` 题面顶部给了就直接用，没给用 `0x1/0x2/0x4/0x8`；② 代码框顶部给了 `PA2VA_OFFSET` 才加减它，普通 PTA 模拟题没给就**不要**加减。
+
+```c
+bool translate_va_to_pa(uint64_t *root_pgtbl, uint64_t va, uint64_t *pa_out) {
+    // 1. 拆虚拟地址：三级下标 + 低 12 位页内偏移
+    uint64_t vpn[3];
+    vpn[0] = (va >> 12) & 0x1ff;
+    vpn[1] = (va >> 21) & 0x1ff;
+    vpn[2] = (va >> 30) & 0x1ff;
+    uint64_t offset = va & 0xfff;
+
+    uint64_t *cur_table = root_pgtbl;
+
+    // 2. 逐级查第 2 级 → 第 1 级 → 第 0 级
+    for (int level = 2; level >= 0; level--) {
+        uint64_t idx = vpn[level];
+        uint64_t pte = cur_table[idx]; // 指针下标直接读出该格 64 位表项内容
+
+        // 3. 校验合法性（有效位 / 禁止 W=1 且 R=0 / 高 10 位必须为 0）
+        bool valid    = (pte & PTE_V) != 0;
+        bool bad_rw   = ((pte & PTE_W) != 0) && ((pte & PTE_R) == 0);
+        bool bad_high = (pte >> 54) != 0;
+        if (!valid || bad_rw || bad_high) {
+            return false;
+        }
+
+        // 判断是不是叶子项：R(0x2) 或 X(0x8) 至少一位为 1
+        bool is_leaf = ((pte & PTE_R) != 0) || ((pte & PTE_X) != 0);
+
+        if (level > 0) {
+            if (is_leaf) return false; // 4 KiB 映射下，中间级不能提前出现叶子
+            uint64_t next_ppn = pte >> 10;
+            uint64_t next_pa  = next_ppn << 12;
+            uint64_t next_va  = next_pa + PA2VA_OFFSET; // 题面无 PA2VA_OFFSET 时不加
+            cur_table = (uint64_t *)next_va;
+        } else {
+            if (!is_leaf) return false; // 末级必须是叶子
+            uint64_t target_ppn     = pte >> 10;
+            uint64_t target_pa_base = target_ppn << 12;
+            *pa_out = target_pa_base | offset;
+            return true;
+        }
+    }
+    return false;
+}
+```
+
+**PTA 稀疏数组模拟版（无指针解引用、通过 `entries[]` 按字节地址查表）**：
 
 ```c
 bool walk_4k(uint64_t root, uint64_t va,
              const struct entry entries[], size_t length, uint64_t *pa) {
-    // 1. 先按 12 / 21 / 30 切出三级下标（等价于循环里写 (va >> (12 + 9 * level)) & 0x1ff）
     uint64_t vpn[3] = {
-        (va >> 12) & 0x1ff,  // level 0 格子下标（0..511）
-        (va >> 21) & 0x1ff,  // level 1 格子下标（0..511）
-        (va >> 30) & 0x1ff,  // level 2 格子下标（0..511）
+        (va >> 12) & 0x1ff,
+        (va >> 21) & 0x1ff,
+        (va >> 30) & 0x1ff,
     };
-    uint64_t table_base = root;  // 当前正在查的那张表的起始物理地址（从根表开始）
+    uint64_t table_base = root;
 
     for (int level = 2; level >= 0; --level) {
-        // 2. 算本级格子所在的字节地址（每格 8 字节）
         uint64_t pte_addr = table_base + 8 * vpn[level];
-
-        // 3. 去物理内存表 entries[] 里读出 pte_addr 存放的 64 位数值 pte
         size_t pos = 0;
         while (pos < length && entries[pos].address != pte_addr) ++pos;
-        if (pos == length) return false;       // 找不到这条表项 -> 未映射
-        uint64_t pte = entries[pos].value;     // 拿到格子里的内容 pte
+        if (pos == length) return false;
+        uint64_t pte = entries[pos].value;
 
-        // 4. 校验合法性（V==0 / 保留组合 W=1,R=0 / 高10位非零）与叶子层级匹配
         if (!(pte & 1) || ((pte & 4) && !(pte & 2)) || (pte >> 54)) return false;
-        bool is_leaf = (pte & 0xa) != 0;       // R(0x2) 或 X(0x8) 任一为 1 即叶子
+        bool is_leaf = (pte & 2) || (pte & 8);
         if (is_leaf != (level == 0)) return false;
 
-        // 5. 对读出来的 pte（不是 pte_addr）解出下一张表（或最终物理页）基址
         table_base = (pte >> 10) << 12;
     }
 
-    // 6. 三层走完，table_base 就是目标物理页基址，按位或拼回原封不动的低 12 位偏移
     *pa = table_base | (va & 0xfff);
     return true;
 }
@@ -256,22 +298,42 @@ bool walk_4k(uint64_t root, uint64_t va,
 | 是否加减 `PA2VA_OFFSET` | PTA 纯物理数组模拟中**不加** | Lab 3 已开分页内核中**要加减** |
 
 ```c
-// Lab 3 create_mapping：按 PGSIZE (4 KiB = 0x1000) 逐页建立三级映射
-// 参数：pgtbl 根页表内核虚拟地址；va/pa 起始虚实地址；sz 映射总字节数；perm 末级权限掩码
-void create_mapping(uint64_t *pgtbl, uint64_t va, uint64_t pa, uint64_t sz, uint64_t perm) {
-    uint64_t end = va + sz; // 映射区间的结束虚拟地址（左闭右开）
-    for (; va < end; va += PGSIZE, pa += PGSIZE) {
-        uint64_t vpn[3] = {(va >> 12) & 0x1ff, (va >> 21) & 0x1ff, (va >> 30) & 0x1ff};
-        uint64_t *cur = pgtbl; // 当前层级页表的内核虚拟地址指针
+// Lab 3 create_mapping（多中间变量清晰版）：按 PGSIZE (4 KiB = 0x1000) 逐页建立三级映射
+void create_mapping(uint64_t *root_pgtbl, uint64_t va, uint64_t pa,
+                    uint64_t sz, uint64_t perm) {
+    uint64_t end_va = va + sz;
+
+    for (; va < end_va; va += PGSIZE, pa += PGSIZE) {
+        // 1. 拆出三级下标
+        uint64_t vpn[3];
+        vpn[0] = (va >> 12) & 0x1ff;
+        vpn[1] = (va >> 21) & 0x1ff;
+        vpn[2] = (va >> 30) & 0x1ff;
+
+        uint64_t *cur_table = root_pgtbl;
+
+        // 2. 走第 2 级、第 1 级：缺中间页表就分配并填目录项
         for (int level = 2; level > 0; level--) {
-            uint64_t *pte = &cur[vpn[level]]; // 指向当前页表项的指针
-            if (!(*pte & PTE_V)) {            // 中间级页表不存在时，分配一页新的清零页表
-                uint64_t *page = (uint64_t *)kalloc(); // 返回新页的内核虚拟地址
-                *pte = ((((uint64_t)page - PA2VA_OFFSET) >> 12) << 10) | PTE_V; // 转物理地址再编码进 PTE
+            uint64_t idx = vpn[level];
+            uint64_t pte = cur_table[idx];
+
+            if ((pte & PTE_V) == 0) {
+                uint64_t new_page_va = (uint64_t)kalloc();       // 分配清零新页（内核虚址）
+                uint64_t new_page_pa = new_page_va - PA2VA_OFFSET; // 题面无 PA2VA_OFFSET 时不减
+                uint64_t new_ppn     = new_page_pa >> 12;
+                pte = (new_ppn << 10) | PTE_V;                   // 中间目录项仅置 V，R/W/X=0
+                cur_table[idx] = pte;
             }
-            cur = (uint64_t *)((((*pte) >> 10) << 12) + PA2VA_OFFSET); // 解出物理基址，加偏移转成内核虚址
+
+            uint64_t next_ppn = pte >> 10;
+            uint64_t next_pa  = next_ppn << 12;
+            uint64_t next_va  = next_pa + PA2VA_OFFSET;          // 题面无 PA2VA_OFFSET 时不加
+            cur_table = (uint64_t *)next_va;
         }
-        cur[vpn[0]] = ((pa >> 12) << 10) | perm; // 末级叶子项写入物理页号与权限
+
+        // 3. 第 0 级：pa 本身已是物理地址，直接编码写入叶子项与权限 perm
+        uint64_t target_ppn = pa >> 12;
+        cur_table[vpn[0]] = (target_ppn << 10) | perm;
     }
 }
 ```
