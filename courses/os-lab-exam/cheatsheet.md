@@ -79,7 +79,7 @@ flowchart TD
 ### 边界条件
 
 - **上一拍 CPU 处于空闲状态（冷启动）**：没有正在执行的普通进程需要结算扣减，直接跳过结算步骤去就绪队列取新进程上场（判定：`cur != NULL && cur != idle`）。
-- **扣减前防止无符号数下溢**：总剩余时间和本次时间片都可能是无符号整数，先确认大于 0 再执行减 1（判定：`if (cur->remaining > 0) cur->remaining--;` 与 `if (cur->counter > 0) cur->counter--;`）。
+- **扣减前防止无符号数下溢且避免错扣**：只有当本次时间片和总剩余时间**同时大于 0** 时才一起各减 1，既防止无符号数下溢，又避免在时间片本就为 0 时多扣工作量（判定：`if (cur->counter > 0 && cur->remaining > 0) { cur->counter--; cur->remaining--; }`）。
 - **最后一拍刚好做完，同时本次时间片也恰好耗尽**：进程已经彻底结束了，绝不能再把它放回就绪队列；必须先判断是否做完，再判断是否用完时间片（判定：先写 `if (cur->remaining == 0)`，再写 `else if (cur->counter == 0)`）。
 - **就绪队列里没有任何等待进程**：此时不能执行出队操作，应安全返回空闲状态（判定：`if (q_empty()) return idle;`；若题目用空指针表示空闲则返回 `NULL`）。
 - **新进程刚出队上 CPU 时的状态重置**：切到新进程时必须把它改成运行态并装满一个新的完整时间片，不能沿用上次剩下的值（判定：`next->state = TASK_RUNNING; next->counter = quantum;`）。
@@ -90,8 +90,10 @@ flowchart TD
 ```c
 struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {
     if (cur != NULL && cur != idle) {
-        if (cur->remaining > 0) cur->remaining--;
-        if (cur->counter > 0) cur->counter--;
+        if (cur->counter > 0 && cur->remaining > 0) {
+            cur->counter--;
+            cur->remaining--;
+        }
         if (cur->remaining == 0) {
             cur->state = TASK_TERMINATED;
         } else if (cur->counter == 0) {

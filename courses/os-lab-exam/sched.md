@@ -172,8 +172,10 @@ struct task_struct {
 struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {
     // 1. 当前有普通进程在跑：扣 1 拍，按“结束 / 到期 / 继续”三选一
     if (cur != NULL && cur != idle) {
-        if (cur->remaining > 0) cur->remaining--; // 先判 >0 再自减，防 uint64_t 下溢
-        if (cur->counter > 0) cur->counter--;
+        if (cur->counter > 0 && cur->remaining > 0) { // 同时 >0 再自减，防下溢且不误扣
+            cur->counter--;
+            cur->remaining--;
+        }
         if (cur->remaining == 0) {
             cur->state = TASK_TERMINATED;     // 跑完：不回队，往下换新人
         } else if (cur->counter == 0) {
@@ -507,8 +509,10 @@ struct task_struct *pick_priority(struct task_struct *cur, struct task_struct *t
 // 外层总循环与 RR 相同，只把新到达进程一律设为 level = 0 并调用 q_push(0, p) 入最高级队列
 struct task_struct *mlfq_on_tick(struct task_struct *cur) {
     if (cur != NULL && cur != idle) {
-        if (cur->remaining > 0) cur->remaining--;
-        if (cur->counter > 0) cur->counter--;
+        if (cur->counter > 0 && cur->remaining > 0) {
+            cur->counter--;
+            cur->remaining--;
+        }
         if (cur->remaining == 0) {
             cur->state = TASK_TERMINATED;
         } else if (cur->counter == 0) {
