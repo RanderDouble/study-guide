@@ -32,6 +32,7 @@ export interface QuestionGroup {
 
 export interface ShortStep {
   ask: string;
+  askEn?: string;
   pts?: number;
   sol: string;
   accept?: (string | number)[];
@@ -52,6 +53,7 @@ export interface ShortItem {
   sec?: string;
   kind?: string;
   stem: string;
+  stemEn?: string;
   note?: string;
   opt?: string;
   steps: ShortStep[];

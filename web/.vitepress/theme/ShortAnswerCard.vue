@@ -18,7 +18,14 @@ const props = defineProps<{
   bundle: CourseBundle;
   item: ShortItem;
   num: number;
+  stemLang?: "zh" | "en";
 }>();
+
+const useEn = computed(() => props.stemLang === "en" && !!props.item.stemEn);
+const displayStem = computed(() => (useEn.value && props.item.stemEn ? props.item.stemEn : props.item.stem));
+function displayAsk(step: ShortStep): string {
+  return props.stemLang === "en" && step.askEn ? step.askEn : step.ask;
+}
 
 interface TestRunResult {
   running?: boolean;
@@ -180,12 +187,12 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
       </span>
     </div>
 
-    <div class="sg-q-stem" v-html="`${num}. ${item.stem}`" />
+    <div class="sg-q-stem" v-html="`${num}. ${displayStem}`" />
 
     <div v-for="(step, i) in item.steps" :key="i" class="sg-step">
       <p class="sg-step-ask">
-        <span class="sg-badge brand" style="margin-right: 6px">步骤 {{ i + 1 }}</span>
-        <span v-html="step.ask" />
+        <span class="sg-badge brand" style="margin-right: 6px">{{ useEn ? `Step ${i + 1}` : `步骤 ${i + 1}` }}</span>
+        <span v-html="displayAsk(step)" />
       </p>
 
       <!-- 代码作答步（CodeMirror 6） -->

@@ -27,8 +27,11 @@ const bundle = computed(() => getBundle(slug.value));
 const selectedLec = ref("all");
 const selectedKind = ref<"all" | "other" | "code">("all");
 const onlyStarred = ref(false);
+const stemLang = ref<"zh" | "en">("zh");
 const clearArmed = ref(false);
 const filterReady = ref(false);
+
+const hasEnStem = computed(() => bundle.value.short.items.some((s) => !!s.stemEn));
 
 const QTYPE_ORDER: { key: "single" | "multi" | "tf" | "fill"; label: string }[] = [
   { key: "single", label: "单选题" },
@@ -69,6 +72,9 @@ function restoreFilters() {
     if (typeof saved.star === "boolean") {
       onlyStarred.value = saved.star;
     }
+    if (saved.lang === "zh" || saved.lang === "en") {
+      stemLang.value = saved.lang;
+    }
   } catch {}
 }
 
@@ -81,6 +87,7 @@ function persistFilters() {
         lec: selectedLec.value,
         kind: selectedKind.value,
         star: onlyStarred.value,
+        lang: stemLang.value,
       })
     );
   } catch {}
@@ -252,6 +259,7 @@ async function initCourse(s: string) {
   selectedLec.value = "all";
   selectedKind.value = "all";
   onlyStarred.value = false;
+  stemLang.value = "zh";
   await ensureCourseLoaded(s, site.value.base);
   // 将历史已做错但尚未星标的练习题自动同步加入星标
   const ps = bundle.value.state.practice;
@@ -288,7 +296,7 @@ watch(slug, (next, prev) => {
   if (next && next !== prev) initCourse(next);
 });
 
-watch([selectedLec, selectedKind, onlyStarred], () => {
+watch([selectedLec, selectedKind, onlyStarred, stemLang], () => {
   persistFilters();
   if (typeof window !== "undefined") {
     nextTick(() => window.dispatchEvent(new Event("sg-outline-refresh")));
@@ -410,6 +418,17 @@ function goTopic(path: string, id: string) {
       </button>
 
       <button
+        v-if="hasEnStem"
+        type="button"
+        class="sg-lang-toggle"
+        :class="{ active: stemLang === 'en' }"
+        :title="stemLang === 'en' ? '切换为中文题干' : '切换为英文考场题干'"
+        @click="stemLang = stemLang === 'en' ? 'zh' : 'en'"
+      >
+        {{ stemLang === "en" ? "EN" : "中" }}
+      </button>
+
+      <button
         type="button"
         class="sg-btn sm sg-clear-btn"
         :class="clearArmed ? 'warn' : 'subtle'"
@@ -482,6 +501,7 @@ function goTopic(path: string, id: string) {
             :bundle="bundle"
             :item="s"
             :num="si + 1"
+            :stem-lang="stemLang"
           />
         </template>
       </template>
