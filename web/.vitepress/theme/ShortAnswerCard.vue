@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import CodeEditor from "./CodeEditor.vue";
 import ReadonlyCode from "./ReadonlyCode.vue";
 import { formatCCode } from "./formatC";
@@ -21,10 +21,19 @@ const props = defineProps<{
   stemLang?: "zh" | "en";
 }>();
 
-const useEn = computed(() => props.stemLang === "en" && !!props.item.stemEn);
+const localLang = ref<"zh" | "en" | null>(null);
+watch(() => props.stemLang, () => {
+  localLang.value = null;
+});
+
+const hasEn = computed(() => !!props.item.stemEn || props.item.steps.some((s) => !!s.askEn));
+const useEn = computed(() => (localLang.value ?? props.stemLang ?? "zh") === "en" && hasEn.value);
 const displayStem = computed(() => (useEn.value && props.item.stemEn ? props.item.stemEn : props.item.stem));
 function displayAsk(step: ShortStep): string {
-  return props.stemLang === "en" && step.askEn ? step.askEn : step.ask;
+  return useEn.value && step.askEn ? step.askEn : step.ask;
+}
+function toggleCardLang() {
+  localLang.value = useEn.value ? "zh" : "en";
 }
 
 interface TestRunResult {
@@ -181,6 +190,16 @@ function pickOptStep(step: ShortStep, i: number, j: number) {
       <span>{{ [item.lec, item.kind].filter(Boolean).join(" · ") }}</span>
       <span class="sg-badge brand">{{ item.steps.some((s) => s.code) ? "C 编程" : "分步简答" }}</span>
       <span class="sg-q-acts">
+        <button
+          v-if="hasEn"
+          type="button"
+          class="sg-pill sg-pill-lang"
+          :class="{ active: useEn }"
+          :title="useEn ? '切换为中文题干' : '切换为英文题干'"
+          @click="toggleCardLang"
+        >
+          {{ useEn ? "EN" : "中" }}
+        </button>
         <button type="button" class="sg-pill" :class="{ 'star-on': starred }" @click="toggleQuestionStar(bundle, item.id)">
           {{ starred ? "⭐ 已星标" : "☆ 星标" }}
         </button>

@@ -326,6 +326,19 @@
   font-weight: 600;
 }
 
+.sg-pill-lang {
+  font-family: var(--vp-font-family-mono);
+  font-weight: 600;
+  min-width: 34px;
+  justify-content: center;
+}
+
+.sg-pill-lang.active {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
 .sg-pill.copied {
   border-color: var(--vp-c-brand-3);
   background: var(--vp-c-brand-3);
