@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useData, useRoute } from "vitepress";
 import DefaultTheme from "vitepress/theme";
 import { ensureCourseLoaded, extractCourseSlug, plainText, stripBase, toggleTopicStar } from "./store";
@@ -11,12 +11,19 @@ const route = useRoute();
 interface OutlineHeading {
   id: string;
   text: string;
-  level: number;
 }
 
-const headings = ref<OutlineHeading[]>([]);
+interface OutlineGroup extends OutlineHeading {
+  children: OutlineHeading[];
+  collapsed: boolean;
+}
+
+const groups = ref<OutlineGroup[]>([]);
+const headings = computed(() => groups.value.flatMap((group) => [group, ...group.children]));
 const activeId = ref("");
 const outlineTarget = ref<HTMLElement | null>(null);
+const outlineRow = computed(() => outlineTarget.value?.querySelector(":scope > .item"));
+const outlineExpanded = ref(true);
 
 function normPath(raw: string): string {
   const clean = raw.split("#")[0].split("?")[0];
@@ -113,18 +120,27 @@ function scanOutline() {
   if (typeof document === "undefined") return;
   const doc = document.querySelector(".vp-doc");
   if (!doc) {
-    headings.value = [];
+    groups.value = [];
     return;
   }
-  const list: OutlineHeading[] = [];
+  const list: OutlineGroup[] = [];
+  let parent: OutlineGroup | undefined;
   doc.querySelectorAll("h2[id], h3[id]").forEach((node) => {
     const el = node as HTMLElement;
     // 跳过刷题卡片内部标题
     if (el.closest(".sg-q, .sg-sec-prac")) return;
     const text = headingLabel(el);
-    if (text) list.push({ id: el.id, text, level: el.tagName === "H2" ? 2 : 3 });
+    if (!text) return;
+    const heading = { id: el.id, text };
+    if (el.tagName === "H3" && parent) {
+      parent.children.push(heading);
+    } else {
+      const group = { ...heading, children: [], collapsed: false };
+      list.push(group);
+      if (el.tagName === "H2") parent = group;
+    }
   });
-  headings.value = list;
+  groups.value = list;
   updateActiveHeading();
 }
 
@@ -230,7 +246,8 @@ watch(
   () => route.path,
   () => {
     outlineTarget.value = null;
-    headings.value = [];
+    groups.value = [];
+    outlineExpanded.value = true;
     nextTick(enhancePage);
   }
 );
@@ -271,16 +288,50 @@ watch(
     <!-- 左侧栏底部不单独堆叠目录；本页目录通过下方 Teleport 直接展开到当前激活页面项的下一级缩进 -->
   </Layout>
 
-  <Teleport v-if="outlineTarget && headings.length" :to="outlineTarget">
-    <ul class="sg-nested-outline vp-raw" aria-label="本页目录">
-      <li v-for="h in headings" :key="h.id" :class="{ sub: h.level === 3 }">
-        <a
-          :href="`#${h.id}`"
-          :class="{ active: activeId === h.id }"
-          @click.prevent="scrollToHeading(h.id)"
-        >
-          {{ h.text }}
-        </a>
+  <Teleport v-if="outlineRow && groups.length" :to="outlineRow">
+    <button
+      type="button"
+      class="sg-outline-toggle"
+      aria-label="本页目录"
+      :aria-expanded="outlineExpanded"
+      @click.stop="outlineExpanded = !outlineExpanded"
+    >
+      <span class="vpi-chevron-right" aria-hidden="true" />
+    </button>
+  </Teleport>
+  <Teleport v-if="outlineTarget && groups.length" :to="outlineTarget">
+    <ul v-show="outlineExpanded" class="sg-nested-outline vp-raw" aria-label="本页目录">
+      <li v-for="group in groups" :key="group.id">
+        <div class="sg-outline-row">
+          <a
+            :href="`#${group.id}`"
+            :class="{ active: activeId === group.id }"
+            @click.prevent="scrollToHeading(group.id)"
+          >
+            {{ group.text }}
+          </a>
+          <button
+            v-if="group.children.length"
+            type="button"
+            class="sg-outline-toggle"
+            :aria-label="group.text"
+            :aria-expanded="!group.collapsed"
+            @click.stop="group.collapsed = !group.collapsed"
+          >
+            <span class="vpi-chevron-right" aria-hidden="true" />
+          </button>
+        </div>
+        <ul v-if="group.children.length" v-show="!group.collapsed">
+          <li v-for="h in group.children" :key="h.id" class="sub">
+            <a
+              :href="`#${h.id}`"
+              :class="{ active: activeId === h.id }"
+              @click.prevent="scrollToHeading(h.id)"
+            >
+              {{ h.text }}
+            </a>
+          </li>
+        </ul>
       </li>
     </ul>
   </Teleport>

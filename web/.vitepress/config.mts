@@ -52,20 +52,64 @@ function discoverCourses(): CourseMeta[] {
   return list.sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
+const sidebarLabels: Record<string, { title: string; chapters: Record<string, string> }> = {
+  "computer-network": {
+    title: "CN",
+    chapters: {
+      roadmap: "导图", "exam-overview": "考情", intro: "引言", physical: "物理层",
+      datalink: "链路层", "mac-lan": "MAC/LAN", network: "网络层", transport: "传输层",
+      application: "应用与安全", cheatsheet: "速查", traps: "陷阱",
+    },
+  },
+  maogai: {
+    title: "毛概",
+    chapters: {
+      roadmap: "导图", "exam-status": "考情", "mao-thought": "毛思想",
+      "revolution-transform": "新民主/改造", "preliminary-exploration": "初步探索",
+      "deng-theory": "邓理论", "jiang-hu": "三代/科发",
+      "timeline-cheatsheet": "时间速查", "essay-playbook": "大题骨架",
+    },
+  },
+  "os-lab-exam": {
+    title: "OS 机考",
+    chapters: {
+      "exam-overview": "考情", "c-prep": "位运算", sched: "调度",
+      vm: "页表内存", cheatsheet: "考前速记", traps: "边界坑",
+    },
+  },
+  "os-theory": {
+    title: "OS 理论",
+    chapters: {
+      overview: "概述", "process-thread": "进程线程", scheduling: "调度", sync: "同步互斥",
+      deadlock: "死锁", memory: "主存", vm: "虚存", filesystem: "文件系统",
+      storage: "存储磁盘", cheatsheet: "速记",
+    },
+  },
+  "toc-quiz": {
+    title: "ToC",
+    chapters: {
+      roadmap: "导图", "exam-overview": "考情", foundations: "基础与可数",
+      regular: "正则语言", cfl: "CFL/PDA", turing: "图灵机",
+      undecidability: "不可判定", cheatsheet: "速查", traps: "陷阱",
+    },
+  },
+};
+
 // 所有专题直接作为统一左侧边栏的可折叠分组，无需单独的总入口页面
 function buildUnifiedSidebar(courses: CourseMeta[]) {
-  return courses.map((c, idx) => {
+  return courses.map((c) => {
+    const labels = sidebarLabels[c.slug];
     const base = `/${c.slug}/`;
     const chapterItems = (c.chapters || []).map((ch) => ({
-      text: ch.title,
+      text: labels?.chapters[ch.slug] ?? ch.title,
       link: ch.slug === "index" ? base : `${base}${ch.slug}`,
     }));
-    const items = [{ text: "课程概览", link: base }, ...chapterItems];
+    const items = [{ text: "概览", link: base }, ...chapterItems];
     if (fs.existsSync(path.join(COURSES_DIR, c.slug, "practice.md"))) {
-      items.push({ text: "专题刷题与错题星标", link: `${base}practice` });
+      items.push({ text: "刷题", link: `${base}practice` });
     }
     return {
-      text: c.title,
+      text: labels?.title ?? c.title,
       collapsed: courses.length > 1,
       items,
     };

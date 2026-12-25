@@ -69,6 +69,49 @@
   }
 }
 
+@property --sg-scroll-thumb {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+.VPSidebar {
+  --sg-scroll-thumb: color-mix(in srgb, var(--vp-c-text-1) 7%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: var(--sg-scroll-thumb) transparent;
+}
+
+@media (min-width: 960px) {
+  .Layout .VPSidebar {
+    transition: --sg-scroll-thumb 0.2s ease;
+  }
+}
+
+.VPSidebar:hover {
+  --sg-scroll-thumb: color-mix(in srgb, var(--vp-c-text-1) 28%, transparent);
+}
+
+/* Chromium 的标准滚动条属性会覆盖伪元素设定的宽度和圆角 */
+@supports selector(::-webkit-scrollbar) {
+  .VPSidebar {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  .VPSidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .VPSidebar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .VPSidebar::-webkit-scrollbar-thumb {
+    background: var(--sg-scroll-thumb);
+    border-radius: 6px;
+  }
+}
+
 /* 左侧栏顶部工具区（站点名 + 深浅主题 + 搜索） */
 .sg-side-tools {
   display: flex;
@@ -146,6 +189,41 @@
   font-weight: 600;
 }
 
+.sg-outline-row {
+  display: flex;
+  align-items: center;
+}
+
+.sg-outline-row a {
+  flex: 1;
+}
+
+.sg-outline-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 28px;
+  margin-right: -7px;
+  align-self: center;
+  color: var(--vp-c-text-3);
+  transition: color 0.25s;
+}
+
+.sg-outline-toggle:hover,
+.sg-outline-toggle:focus-visible {
+  color: var(--vp-c-text-1);
+}
+
+.sg-outline-toggle span {
+  font-size: 16px;
+  transition: transform 0.25s;
+}
+
+.sg-outline-toggle[aria-expanded="true"] span {
+  transform: rotate(90deg);
+}
+
 .sg-nested-outline {
   list-style: none;
   margin: 2px 0 8px 4px;
@@ -156,7 +234,9 @@
   gap: 1px;
 }
 
+.sg-nested-outline ul,
 .sg-nested-outline li {
+  list-style: none;
   margin: 0;
   padding: 0;
 }
@@ -164,6 +244,7 @@
 .sg-nested-outline a {
   display: block;
   position: relative;
+  overflow-wrap: anywhere;
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 12.5px;
@@ -176,7 +257,6 @@
 .sg-nested-outline li.sub a {
   padding-left: 18px;
   font-size: 12px;
-  color: var(--vp-c-text-3);
 }
 
 .sg-nested-outline a:hover {
@@ -614,15 +694,15 @@
   border-bottom: 1px solid var(--vp-c-divider);
 }
 
+:is(.sg-cm-prefix, .sg-cm-host, .sg-ro-code) .cm-editor .cm-scroller {
+  height: auto;
+  overflow: visible;
+}
+
 .sg-cm-prefix .cm-editor {
   font-size: 13px;
   font-family: var(--vp-font-family-mono);
-  max-height: 280px;
   opacity: 0.88;
-}
-
-.sg-cm-prefix .cm-scroller {
-  overflow: auto;
 }
 
 .sg-cm-prefix .cm-cursor,
@@ -633,12 +713,10 @@
 .sg-cm-host .cm-editor {
   font-size: 13.5px;
   font-family: var(--vp-font-family-mono);
-  min-height: 180px;
-  max-height: 460px;
 }
 
 .sg-cm-host .cm-scroller {
-  overflow: auto;
+  min-height: 180px;
 }
 
 .sg-cm-host .cm-editor.cm-focused {
