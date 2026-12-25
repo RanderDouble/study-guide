@@ -151,8 +151,8 @@ bool translate_va_to_pa(uint64_t *root_pgtbl, uint64_t va, uint64_t *pa_out) {
     vpn[2] = (va >> 30) & 0x1ff;
 
     uint64_t *baseaddr = root_pgtbl;
-    for (int i = 2; i >= 0; i--) {
-        uint64_t pte = baseaddr[vpn[i]];
+    for (int level = 2; level >= 0; level--) {
+        uint64_t pte = baseaddr[vpn[level]];
         uint64_t ppn = (pte >> 10) << 12;
         uint64_t v = pte & PTE_V;
         uint64_t r = pte & PTE_R;
@@ -163,7 +163,7 @@ bool translate_va_to_pa(uint64_t *root_pgtbl, uint64_t va, uint64_t *pa_out) {
 
         if (high != 0 || v == 0 || (w != 0 && r == 0)) return false;
 
-        if (i != 0) {
+        if (level != 0) {
             if (leaf) return false;
             baseaddr = (uint64_t *)(ppn + PA2VA_OFFSET);
             continue;
@@ -212,15 +212,15 @@ void create_mapping(uint64_t *root_pgtbl, uint64_t va, uint64_t pa,
         vpn[2] = (va >> 30) & 0x1ff;
 
         uint64_t *baseaddr = root_pgtbl;
-        for (int i = 2; i >= 0; i--) {
-            if (i != 0) {
-                uint64_t pte = baseaddr[vpn[i]];
+        for (int level = 2; level >= 0; level--) {
+            if (level != 0) {
+                uint64_t pte = baseaddr[vpn[level]];
                 uint64_t v = pte & PTE_V;
                 if (v == 0) {
                     uint64_t page_va = (uint64_t)kalloc();
                     uint64_t page_pa = page_va - PA2VA_OFFSET;
                     pte = ((page_pa >> 12) << 10) | PTE_V;
-                    baseaddr[vpn[i]] = pte;
+                    baseaddr[vpn[level]] = pte;
                 }
                 uint64_t ppn = (pte >> 10) << 12;
                 baseaddr = (uint64_t *)(ppn + PA2VA_OFFSET);
