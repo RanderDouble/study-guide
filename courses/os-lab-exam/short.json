@@ -96,7 +96,8 @@
           "rows": 10,
           "readonlyPrefix": "enum { TASK_RUNNING, TASK_READY, TASK_BLOCKED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t counter;\n    uint64_t priority;\n    uint64_t pid;\n};\n\nextern struct task_struct *idle, *current;\nvoid schedule(void);",
           "starter": "void do_timer(void) {\n    \n}\n",
-          "sol": "<pre class='code'>void do_timer(void) {\n    if (current == idle || current-&gt;state != TASK_RUNNING || current-&gt;counter == 0) {\n        schedule();\n        return;\n    }\n    current-&gt;counter--;\n    if (current-&gt;counter == 0) {\n        schedule();\n    }\n}</pre>"
+          "sol": "<pre class='code'>void do_timer(void) {\n    if (current == idle || current-&gt;state != TASK_RUNNING || current-&gt;counter == 0) {\n        schedule();\n        return;\n    }\n    current-&gt;counter--;\n    if (current-&gt;counter == 0) {\n        schedule();\n    }\n}</pre>",
+          "askEn": "Implement <code>do_timer()</code>."
         },
         {
           "ask": "补全 <code>schedule()</code>：跳过 <code>TASK_BLOCKED</code>，选 <code>counter</code> 最大的普通线程调 <code>switch_to(next)</code>；全为 0 时重置为 <code>priority</code> 再扫一轮；仍无可运行线程则 <code>switch_to(idle)</code>。",
@@ -106,9 +107,11 @@
           "rows": 16,
           "readonlyPrefix": "enum { TASK_RUNNING, TASK_READY, TASK_BLOCKED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t counter;\n    uint64_t priority;\n    uint64_t pid;\n};\n\nextern struct task_struct *idle, *task[];\nextern int nr_tasks;\nextern void switch_to(struct task_struct *next);",
           "starter": "void schedule(void) {\n    \n}\n",
-          "sol": "<pre class='code'>void schedule(void) {\n    struct task_struct *next = idle;\n    for (int i = 1; i &lt; nr_tasks; ++i) {\n        if (task[i]-&gt;state != TASK_BLOCKED &amp;&amp; task[i]-&gt;counter &gt; next-&gt;counter)\n            next = task[i];\n    }\n    if (next == idle) {\n        for (int i = 1; i &lt; nr_tasks; ++i)\n            task[i]-&gt;counter = task[i]-&gt;priority;\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            if (task[i]-&gt;state != TASK_BLOCKED &amp;&amp; task[i]-&gt;counter &gt; next-&gt;counter)\n                next = task[i];\n        }\n    }\n    switch_to(next);\n}</pre>"
+          "sol": "<pre class='code'>void schedule(void) {\n    struct task_struct *next = idle;\n    for (int i = 1; i &lt; nr_tasks; ++i) {\n        if (task[i]-&gt;state != TASK_BLOCKED &amp;&amp; task[i]-&gt;counter &gt; next-&gt;counter)\n            next = task[i];\n    }\n    if (next == idle) {\n        for (int i = 1; i &lt; nr_tasks; ++i)\n            task[i]-&gt;counter = task[i]-&gt;priority;\n        for (int i = 1; i &lt; nr_tasks; ++i) {\n            if (task[i]-&gt;state != TASK_BLOCKED &amp;&amp; task[i]-&gt;counter &gt; next-&gt;counter)\n                next = task[i];\n        }\n    }\n    switch_to(next);\n}</pre>",
+          "askEn": "Implement <code>schedule()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Priority Counter Scheduler (Lab 2)</b><p>A timer interrupt invokes <code>do_timer()</code> on each tick. Ordinary threads live in <code>task[1 .. nr_tasks - 1]</code>, with <code>task[0]</code> as <code>idle</code>. Pick the runnable thread with the largest <code>counter</code> (break ties by smaller <code>pid</code>); when all runnable counters reach 0, refill all ordinary threads from <code>priority</code> and retry once, or switch to <code>idle</code>.</p>"
     },
     {
       "k": "sg-m1-lab2-var",
@@ -124,9 +127,11 @@
           "rows": 18,
           "readonlyPrefix": "enum { TH_READY = 0, TH_RUN = 1, TH_SLEEP = 2 };\n\nstruct kthread {\n    int tid;\n    int status;\n    int quota;\n    int weight;\n};",
           "starter": "int pick_next_thread(struct kthread pool[], int count) {\n    \n}\n",
-          "sol": "<pre class='code'>int pick_next_thread(struct kthread pool[], int count) {\n    int best = -1;\n    for (int i = 0; i &lt; count; ++i) {\n        if (pool[i].status != TH_SLEEP &amp;&amp; pool[i].quota &gt; 0 &amp;&amp;\n            (best == -1 || pool[i].quota &gt;= pool[best].quota))\n            best = i;\n    }\n    if (best == -1) {\n        for (int i = 0; i &lt; count; ++i) {\n            if (pool[i].status != TH_SLEEP)\n                pool[i].quota = pool[i].weight;\n        }\n        for (int i = 0; i &lt; count; ++i) {\n            if (pool[i].status != TH_SLEEP &amp;&amp; pool[i].quota &gt; 0 &amp;&amp;\n                (best == -1 || pool[i].quota &gt;= pool[best].quota))\n                best = i;\n        }\n    }\n    return best;\n}</pre>"
+          "sol": "<pre class='code'>int pick_next_thread(struct kthread pool[], int count) {\n    int best = -1;\n    for (int i = 0; i &lt; count; ++i) {\n        if (pool[i].status != TH_SLEEP &amp;&amp; pool[i].quota &gt; 0 &amp;&amp;\n            (best == -1 || pool[i].quota &gt;= pool[best].quota))\n            best = i;\n    }\n    if (best == -1) {\n        for (int i = 0; i &lt; count; ++i) {\n            if (pool[i].status != TH_SLEEP)\n                pool[i].quota = pool[i].weight;\n        }\n        for (int i = 0; i &lt; count; ++i) {\n            if (pool[i].status != TH_SLEEP &amp;&amp; pool[i].quota &gt; 0 &amp;&amp;\n                (best == -1 || pool[i].quota &gt;= pool[best].quota))\n                best = i;\n        }\n    }\n    return best;\n}</pre>",
+          "askEn": "Implement <code>pick_next_thread()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Coroutine Weight Scheduler</b><p>Select the index of the non-sleeping coroutine in <code>pool[0 .. count - 1]</code> with the largest positive <code>quota</code> (break ties by larger index). If none has positive quota, refill only non-sleeping coroutines from <code>weight</code> and retry once; return <code>-1</code> if none is runnable.</p>"
     },
     {
       "k": "sg-m1-lab2-var",
@@ -142,9 +147,11 @@
           "rows": 20,
           "readonlyPrefix": "#include <stddef.h>\n#include <stdint.h>\n\n#define BUDGET_CAP 20u\nenum { JOB_WAIT = 0, JOB_ACTIVE = 1, JOB_IO = 2, JOB_DONE = 3 };\n\nstruct job_desc {\n    uint32_t jid;\n    uint8_t flag;\n    uint32_t budget;\n    uint32_t base_prio;\n    uint32_t starved;\n};",
           "starter": "struct job_desc *dispatch_job(struct job_desc *jobs[], int total) {\n    \n}\n",
-          "sol": "<pre class='code'>struct job_desc *dispatch_job(struct job_desc *jobs[], int total) {\n    struct job_desc *chosen = NULL;\n    for (int i = 0; i &lt; total; ++i) {\n        uint8_t f = jobs[i]-&gt;flag;\n        if ((f == JOB_WAIT || f == JOB_ACTIVE) &amp;&amp; jobs[i]-&gt;budget &gt; 0 &amp;&amp;\n            (chosen == NULL || jobs[i]-&gt;budget &gt; chosen-&gt;budget))\n            chosen = jobs[i];\n    }\n    if (chosen == NULL) {\n        for (int i = 0; i &lt; total; ++i) {\n            uint8_t f = jobs[i]-&gt;flag;\n            if (f == JOB_WAIT || f == JOB_ACTIVE) {\n                uint32_t next_b = jobs[i]-&gt;base_prio + jobs[i]-&gt;starved;\n                jobs[i]-&gt;budget = next_b &gt; BUDGET_CAP ? BUDGET_CAP : next_b;\n                jobs[i]-&gt;starved = 0;\n            }\n        }\n        for (int i = 0; i &lt; total; ++i) {\n            uint8_t f = jobs[i]-&gt;flag;\n            if ((f == JOB_WAIT || f == JOB_ACTIVE) &amp;&amp; jobs[i]-&gt;budget &gt; 0 &amp;&amp;\n                (chosen == NULL || jobs[i]-&gt;budget &gt; chosen-&gt;budget))\n                chosen = jobs[i];\n        }\n    }\n    return chosen;\n}</pre>"
+          "sol": "<pre class='code'>struct job_desc *dispatch_job(struct job_desc *jobs[], int total) {\n    struct job_desc *chosen = NULL;\n    for (int i = 0; i &lt; total; ++i) {\n        uint8_t f = jobs[i]-&gt;flag;\n        if ((f == JOB_WAIT || f == JOB_ACTIVE) &amp;&amp; jobs[i]-&gt;budget &gt; 0 &amp;&amp;\n            (chosen == NULL || jobs[i]-&gt;budget &gt; chosen-&gt;budget))\n            chosen = jobs[i];\n    }\n    if (chosen == NULL) {\n        for (int i = 0; i &lt; total; ++i) {\n            uint8_t f = jobs[i]-&gt;flag;\n            if (f == JOB_WAIT || f == JOB_ACTIVE) {\n                uint32_t next_b = jobs[i]-&gt;base_prio + jobs[i]-&gt;starved;\n                jobs[i]-&gt;budget = next_b &gt; BUDGET_CAP ? BUDGET_CAP : next_b;\n                jobs[i]-&gt;starved = 0;\n            }\n        }\n        for (int i = 0; i &lt; total; ++i) {\n            uint8_t f = jobs[i]-&gt;flag;\n            if ((f == JOB_WAIT || f == JOB_ACTIVE) &amp;&amp; jobs[i]-&gt;budget &gt; 0 &amp;&amp;\n                (chosen == NULL || jobs[i]-&gt;budget &gt; chosen-&gt;budget))\n                chosen = jobs[i];\n        }\n    }\n    return chosen;\n}</pre>",
+          "askEn": "Implement <code>dispatch_job()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Aging Batch Dispatcher</b><p>From <code>jobs[0 .. total - 1]</code>, pick the dispatchable job (<code>JOB_WAIT</code> or <code>JOB_ACTIVE</code>) with the largest positive <code>budget</code> (ties broken by earlier index). If all dispatchable budgets are 0, refill each to <code>min(base_prio + starved, BUDGET_CAP)</code>, reset its <code>starved</code> to 0, and retry once; return <code>NULL</code> if none is dispatchable.</p>"
     },
     {
       "k": "sg-m1-rr-base",
@@ -160,9 +167,11 @@
           "rows": 16,
           "readonlyPrefix": "enum { TASK_RUNNING, TASK_READY, TASK_TERMINATED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t pid;\n    uint64_t counter;\n    uint64_t remaining;\n};\n\nextern struct task_struct *idle;\nextern void q_push(struct task_struct *p);\nextern struct task_struct *q_pop(void);\nextern bool q_empty(void);",
           "starter": "struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {\n    \n}\n",
-          "sol": "<pre class='code'>struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {\n    if (cur != NULL &amp;&amp; cur != idle) {\n        if (cur-&gt;counter &gt; 0 &amp;&amp; cur-&gt;remaining &gt; 0) {\n            cur-&gt;counter--;\n            cur-&gt;remaining--;\n        }\n        if (cur-&gt;remaining == 0) {\n            cur-&gt;state = TASK_TERMINATED;\n        } else if (cur-&gt;counter == 0) {\n            cur-&gt;state = TASK_READY;\n            q_push(cur);\n        } else {\n            return cur;\n        }\n    }\n    if (q_empty()) return idle;\n    struct task_struct *next = q_pop();\n    next-&gt;state = TASK_RUNNING;\n    next-&gt;counter = quantum;\n    return next;\n}</pre>"
+          "sol": "<pre class='code'>struct task_struct *rr_on_tick(struct task_struct *cur, uint64_t quantum) {\n    if (cur != NULL &amp;&amp; cur != idle) {\n        if (cur-&gt;counter &gt; 0 &amp;&amp; cur-&gt;remaining &gt; 0) {\n            cur-&gt;counter--;\n            cur-&gt;remaining--;\n        }\n        if (cur-&gt;remaining == 0) {\n            cur-&gt;state = TASK_TERMINATED;\n        } else if (cur-&gt;counter == 0) {\n            cur-&gt;state = TASK_READY;\n            q_push(cur);\n        } else {\n            return cur;\n        }\n    }\n    if (q_empty()) return idle;\n    struct task_struct *next = q_pop();\n    next-&gt;state = TASK_RUNNING;\n    next-&gt;counter = quantum;\n    return next;\n}</pre>",
+          "askEn": "Implement <code>rr_on_tick()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Round-Robin Tick Callback</b><p>Newly arrived processes at the current tick are already enqueued before <code>rr_on_tick(cur, quantum)</code> runs. Account for one executed tick of <code>cur</code> and return the process to run next (or <code>idle</code> if the ready queue is empty).</p>"
     },
     {
       "k": "sg-m1-rr-var",
@@ -178,9 +187,11 @@
           "rows": 20,
           "readonlyPrefix": "#include <stddef.h>\n\nenum { PROC_RUN = 0, PROC_RDY = 1, PROC_EXIT = 2 };\n\nstruct pcb {\n    int pid;\n    int state;\n    int slice_left;\n    int work_left;\n};\n\nextern void rq_enqueue(struct pcb *p);\nextern struct pcb *rq_dequeue(void);\nextern int rq_is_empty(void);",
           "starter": "struct pcb *tick_scheduler(struct pcb *running, int time_slice,\n                           struct pcb *incoming[], int incoming_cnt,\n                           int prefer_incoming) {\n    \n}\n",
-          "sol": "<pre class='code'>struct pcb *tick_scheduler(struct pcb *running, int time_slice,\n                           struct pcb *incoming[], int incoming_cnt,\n                           int prefer_incoming) {\n    int need_requeue = 0;\n    int keep_running = 0;\n    if (running != NULL) {\n        if (running-&gt;slice_left &gt; 0 &amp;&amp; running-&gt;work_left &gt; 0) {\n            running-&gt;slice_left--;\n            running-&gt;work_left--;\n        }\n        if (running-&gt;work_left == 0) running-&gt;state = PROC_EXIT;\n        else if (running-&gt;slice_left == 0) need_requeue = 1;\n        else keep_running = 1;\n    }\n    if (need_requeue &amp;&amp; !prefer_incoming) {\n        running-&gt;state = PROC_RDY;\n        rq_enqueue(running);\n    }\n    for (int i = 0; i &lt; incoming_cnt; ++i) {\n        incoming[i]-&gt;state = PROC_RDY;\n        rq_enqueue(incoming[i]);\n    }\n    if (need_requeue &amp;&amp; prefer_incoming) {\n        running-&gt;state = PROC_RDY;\n        rq_enqueue(running);\n    }\n    if (keep_running) return running;\n    if (rq_is_empty()) return NULL;\n    struct pcb *picked = rq_dequeue();\n    picked-&gt;state = PROC_RUN;\n    picked-&gt;slice_left = time_slice;\n    return picked;\n}</pre>"
+          "sol": "<pre class='code'>struct pcb *tick_scheduler(struct pcb *running, int time_slice,\n                           struct pcb *incoming[], int incoming_cnt,\n                           int prefer_incoming) {\n    int need_requeue = 0;\n    int keep_running = 0;\n    if (running != NULL) {\n        if (running-&gt;slice_left &gt; 0 &amp;&amp; running-&gt;work_left &gt; 0) {\n            running-&gt;slice_left--;\n            running-&gt;work_left--;\n        }\n        if (running-&gt;work_left == 0) running-&gt;state = PROC_EXIT;\n        else if (running-&gt;slice_left == 0) need_requeue = 1;\n        else keep_running = 1;\n    }\n    if (need_requeue &amp;&amp; !prefer_incoming) {\n        running-&gt;state = PROC_RDY;\n        rq_enqueue(running);\n    }\n    for (int i = 0; i &lt; incoming_cnt; ++i) {\n        incoming[i]-&gt;state = PROC_RDY;\n        rq_enqueue(incoming[i]);\n    }\n    if (need_requeue &amp;&amp; prefer_incoming) {\n        running-&gt;state = PROC_RDY;\n        rq_enqueue(running);\n    }\n    if (keep_running) return running;\n    if (rq_is_empty()) return NULL;\n    struct pcb *picked = rq_dequeue();\n    picked-&gt;state = PROC_RUN;\n    picked-&gt;slice_left = time_slice;\n    return picked;\n}</pre>",
+          "askEn": "Implement <code>tick_scheduler()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Round-Robin Step with Configurable Tie-Breaking</b><p>On each tick, account for <code>running</code> (or <code>NULL</code> if idle) and enqueue <code>incoming[0 .. incoming_cnt - 1]</code>. When quantum expiration coincides with new arrivals, <code>prefer_incoming != 0</code> enqueues arrivals before the preempted process; otherwise re-enqueue the preempted process first. Return the next running process or <code>NULL</code>.</p>"
     },
     {
       "k": "sg-m1-rr-var",
@@ -196,9 +207,11 @@
           "rows": 18,
           "readonlyPrefix": "#include <stdbool.h>\n#include <stddef.h>\n\nenum { ST_EXEC = 0, ST_WAIT_CPU = 1, ST_WAIT_IO = 2, ST_DEAD = 3 };\n\nstruct proc_node {\n    int id;\n    int st;\n    int rem_slice;\n    int rem_burst;\n};\n\nstruct ready_q;\nextern void push_back(struct ready_q *rq, struct proc_node *node);\nextern struct proc_node *pop_front(struct ready_q *rq);\nextern bool is_q_empty(const struct ready_q *rq);",
           "starter": "struct proc_node *yield_for_io(struct ready_q *rq, struct proc_node *curr,\n                               int default_slice) {\n    \n}\n\nvoid io_irq_wakeup(struct ready_q *rq, struct proc_node *target) {\n    \n}\n",
-          "sol": "<pre class='code'>struct proc_node *yield_for_io(struct ready_q *rq, struct proc_node *curr,\n                               int default_slice) {\n    if (curr != NULL) {\n        curr-&gt;st = ST_WAIT_IO;\n    }\n    if (is_q_empty(rq)) return NULL;\n    struct proc_node *next = pop_front(rq);\n    next-&gt;st = ST_EXEC;\n    next-&gt;rem_slice = default_slice;\n    return next;\n}\n\nvoid io_irq_wakeup(struct ready_q *rq, struct proc_node *target) {\n    if (target == NULL || target-&gt;st != ST_WAIT_IO) return;\n    target-&gt;st = ST_WAIT_CPU;\n    push_back(rq, target);\n}</pre>"
+          "sol": "<pre class='code'>struct proc_node *yield_for_io(struct ready_q *rq, struct proc_node *curr,\n                               int default_slice) {\n    if (curr != NULL) {\n        curr-&gt;st = ST_WAIT_IO;\n    }\n    if (is_q_empty(rq)) return NULL;\n    struct proc_node *next = pop_front(rq);\n    next-&gt;st = ST_EXEC;\n    next-&gt;rem_slice = default_slice;\n    return next;\n}\n\nvoid io_irq_wakeup(struct ready_q *rq, struct proc_node *target) {\n    if (target == NULL || target-&gt;st != ST_WAIT_IO) return;\n    target-&gt;st = ST_WAIT_CPU;\n    push_back(rq, target);\n}</pre>",
+          "askEn": "Implement <code>yield_for_io()</code> and <code>io_irq_wakeup()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>I/O Blocking and Interrupt Wakeup</b><p>Implement <code>yield_for_io()</code> to block <code>curr</code> for I/O (not re-enqueued) and dispatch the next ready process from <code>rq</code> (or <code>NULL</code>), and <code>io_irq_wakeup()</code> to move a blocked <code>target</code> to the tail of <code>rq</code> without preemption or modifying its <code>rem_slice</code>.</p>"
     },
     {
       "k": "sg-m1-other",
@@ -212,7 +225,8 @@
           "accept": [
             "19"
           ],
-          "sol": "19。t=2 时 P0 先回队成 [P0, P1]，P0 紧接着连跑 2~4，最终完成时刻依次为 19, 11, 20, 18。"
+          "sol": "19。t=2 时 P0 先回队成 [P0, P1]，P0 紧接着连跑 2~4，最终完成时刻依次为 19, 11, 20, 18。",
+          "askEn": "Warm-up: for <code>P0(0,9), P1(2,3), P2(4,5), P3(6,3)</code> with <code>quantum = 2</code> and <code>new_first = false</code>, what is <code>finish[0]</code>?"
         },
         {
           "ask": "补全 <code>round_robin</code>。",
@@ -222,9 +236,11 @@
           "rows": 18,
           "readonlyPrefix": "#include <stdbool.h>\n\nvoid round_robin(int n, const int arrival[], const int burst[],\n                 int quantum, bool new_first, int finish[]);",
           "starter": "void round_robin(int n, const int arrival[], const int burst[],\n                 int quantum, bool new_first, int finish[]) {\n    int rem[1024], ready[1024];\n    for (int i = 0; i < n; ++i) rem[i] = burst[i];\n    int head = 0, tail = 0, pending = 0, now = 0;\n    \n}\n",
-          "sol": "<pre class='code'>void round_robin(int n, const int arrival[], const int burst[],\n                 int quantum, bool new_first, int finish[]) {\n    int rem[1024], ready[1024];\n    for (int i = 0; i &lt; n; ++i) rem[i] = burst[i];\n    int head = 0, tail = 0, pending = 0, now = 0;\n    while (pending &lt; n || head &lt; tail) {\n        if (head == tail &amp;&amp; now &lt; arrival[pending])\n            now = arrival[pending];\n        while (pending &lt; n &amp;&amp; arrival[pending] &lt;= now)\n            ready[tail++ % 1024] = pending++;\n        int pid = ready[head++ % 1024];\n        int run = rem[pid] &lt; quantum ? rem[pid] : quantum;\n        now += run;\n        rem[pid] -= run;\n        while (pending &lt; n &amp;&amp; (arrival[pending] &lt; now ||\n               (new_first &amp;&amp; arrival[pending] == now)))\n            ready[tail++ % 1024] = pending++;\n        if (rem[pid] &gt; 0)\n            ready[tail++ % 1024] = pid;\n        else\n            finish[pid] = now;\n    }\n}</pre>"
+          "sol": "<pre class='code'>void round_robin(int n, const int arrival[], const int burst[],\n                 int quantum, bool new_first, int finish[]) {\n    int rem[1024], ready[1024];\n    for (int i = 0; i &lt; n; ++i) rem[i] = burst[i];\n    int head = 0, tail = 0, pending = 0, now = 0;\n    while (pending &lt; n || head &lt; tail) {\n        if (head == tail &amp;&amp; now &lt; arrival[pending])\n            now = arrival[pending];\n        while (pending &lt; n &amp;&amp; arrival[pending] &lt;= now)\n            ready[tail++ % 1024] = pending++;\n        int pid = ready[head++ % 1024];\n        int run = rem[pid] &lt; quantum ? rem[pid] : quantum;\n        now += run;\n        rem[pid] -= run;\n        while (pending &lt; n &amp;&amp; (arrival[pending] &lt; now ||\n               (new_first &amp;&amp; arrival[pending] == now)))\n            ready[tail++ % 1024] = pending++;\n        if (rem[pid] &gt; 0)\n            ready[tail++ % 1024] = pid;\n        else\n            finish[pid] = now;\n    }\n}</pre>",
+          "askEn": "Implement <code>round_robin()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Offline Round-Robin Simulator</b><p>Given <code>n</code> processes sorted by non-decreasing <code>arrival[]</code> with CPU demands <code>burst[]</code> and time slice <code>quantum</code>, compute each process's completion time in <code>finish[]</code>. Mid-slice arrivals always precede re-enqueued processes; simultaneous ties follow <code>new_first</code>.</p>"
     },
     {
       "k": "sg-m1-other",
@@ -239,7 +255,8 @@
             "P2",
             "p2"
           ],
-          "sol": "P2。0~2 跑 P1(剩5)，2~4 跑 P2(剩2)，4~5 跑完 P3。t=5 时就绪池剩余时间：P2=2、P4=4、P1=5，最小的是 P2。"
+          "sol": "P2。0~2 跑 P1(剩5)，2~4 跑 P2(剩2)，4~5 跑完 P3。t=5 时就绪池剩余时间：P2=2、P4=4、P1=5，最小的是 P2。",
+          "askEn": "Warm-up (Ch5 5.15): for <code>P1(0,7), P2(2,4), P3(4,1), P4(5,4)</code> under SRTF, which process runs at <code>t = 5</code>?"
         },
         {
           "ask": "小题 A：补全非抢占 SJF 选人函数 <code>pick_nonpreempt_sjf</code>（平局选下标较小者）。",
@@ -249,7 +266,8 @@
           "rows": 12,
           "readonlyPrefix": "enum { TASK_RUNNING, TASK_READY, TASK_TERMINATED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t pid;\n    uint64_t burst;\n    uint64_t remaining;\n};\n\nextern struct task_struct *idle;",
           "starter": "struct task_struct *pick_nonpreempt_sjf(struct task_struct *cur,\n                                        struct task_struct *tasks[], int n) {\n    \n}\n",
-          "sol": "<pre class='code'>struct task_struct *pick_nonpreempt_sjf(struct task_struct *cur,\n                                        struct task_struct *tasks[], int n) {\n    if (cur != NULL &amp;&amp; cur != idle &amp;&amp; cur-&gt;state == TASK_RUNNING &amp;&amp; cur-&gt;remaining &gt; 0)\n        return cur;\n    struct task_struct *best = NULL;\n    for (int i = 0; i &lt; n; ++i) {\n        if (tasks[i]-&gt;state != TASK_READY) continue;\n        if (best == NULL || tasks[i]-&gt;burst &lt; best-&gt;burst)\n            best = tasks[i];\n    }\n    return best != NULL ? best : idle;\n}</pre>"
+          "sol": "<pre class='code'>struct task_struct *pick_nonpreempt_sjf(struct task_struct *cur,\n                                        struct task_struct *tasks[], int n) {\n    if (cur != NULL &amp;&amp; cur != idle &amp;&amp; cur-&gt;state == TASK_RUNNING &amp;&amp; cur-&gt;remaining &gt; 0)\n        return cur;\n    struct task_struct *best = NULL;\n    for (int i = 0; i &lt; n; ++i) {\n        if (tasks[i]-&gt;state != TASK_READY) continue;\n        if (best == NULL || tasks[i]-&gt;burst &lt; best-&gt;burst)\n            best = tasks[i];\n    }\n    return best != NULL ? best : idle;\n}</pre>",
+          "askEn": "Part A: implement <code>pick_nonpreempt_sjf()</code>."
         },
         {
           "ask": "小题 B：补全抢占式 SRTF 选人函数 <code>pick_preempt_srtf</code>（相等不抢占）。",
@@ -259,9 +277,11 @@
           "rows": 12,
           "readonlyPrefix": "enum { TASK_RUNNING, TASK_READY, TASK_TERMINATED };\n\nstruct task_struct {\n    uint64_t state;\n    uint64_t pid;\n    uint64_t burst;\n    uint64_t remaining;\n};\n\nextern struct task_struct *idle;",
           "starter": "struct task_struct *pick_preempt_srtf(struct task_struct *cur,\n                                      struct task_struct *tasks[], int n) {\n    \n}\n",
-          "sol": "<pre class='code'>struct task_struct *pick_preempt_srtf(struct task_struct *cur,\n                                      struct task_struct *tasks[], int n) {\n    struct task_struct *best =\n        (cur != NULL &amp;&amp; cur != idle &amp;&amp; cur-&gt;state == TASK_RUNNING &amp;&amp; cur-&gt;remaining &gt; 0)\n            ? cur : NULL;\n    for (int i = 0; i &lt; n; ++i) {\n        if (tasks[i]-&gt;state != TASK_READY) continue;\n        if (best == NULL || tasks[i]-&gt;remaining &lt; best-&gt;remaining)\n            best = tasks[i];\n    }\n    return best != NULL ? best : idle;\n}</pre>"
+          "sol": "<pre class='code'>struct task_struct *pick_preempt_srtf(struct task_struct *cur,\n                                      struct task_struct *tasks[], int n) {\n    struct task_struct *best =\n        (cur != NULL &amp;&amp; cur != idle &amp;&amp; cur-&gt;state == TASK_RUNNING &amp;&amp; cur-&gt;remaining &gt; 0)\n            ? cur : NULL;\n    for (int i = 0; i &lt; n; ++i) {\n        if (tasks[i]-&gt;state != TASK_READY) continue;\n        if (best == NULL || tasks[i]-&gt;remaining &lt; best-&gt;remaining)\n            best = tasks[i];\n    }\n    return best != NULL ? best : idle;\n}</pre>",
+          "askEn": "Part B: implement <code>pick_preempt_srtf()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Non-Preemptive SJF &amp; Preemptive SRTF</b><p>The driver marks arriving processes <code>TASK_READY</code> and updates execution each tick. Implement non-preemptive SJF (minimum <code>burst</code>, ties by smaller index) and preemptive SRTF (preempt only on strictly smaller <code>remaining</code>), returning <code>idle</code> if none is runnable.</p>"
     },
     {
       "k": "sg-m2-walk-base",
@@ -277,9 +297,11 @@
           "rows": 22,
           "readonlyPrefix": "#include <stdbool.h>\n#include <stdint.h>\n\n#define PTE_V 0x1\n#define PTE_R 0x2\n#define PTE_W 0x4\n#define PTE_X 0x8\n\nextern const uint64_t PA2VA_OFFSET;",
           "starter": "bool translate_va_to_pa(uint64_t *root_pgtbl, uint64_t va, uint64_t *pa_out) {\n    \n}\n",
-          "sol": "<pre class='code'>bool translate_va_to_pa(uint64_t *root_pgtbl, uint64_t va, uint64_t *pa_out) {\n    uint64_t vpn[3];\n    vpn[0] = (va &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (va &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (va &gt;&gt; 30) &amp; 0x1ff;\n\n    uint64_t *baseaddr = root_pgtbl;\n    for (int i = 2; i &gt;= 0; i--) {\n        uint64_t pte = baseaddr[vpn[i]];\n        uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n        uint64_t v = pte &amp; PTE_V;\n        uint64_t r = pte &amp; PTE_R;\n        uint64_t w = pte &amp; PTE_W;\n        uint64_t x = pte &amp; PTE_X;\n        uint64_t high = pte &gt;&gt; 54;\n        uint64_t leaf = r | x;\n\n        if (high != 0 || v == 0 || (w != 0 &amp;&amp; r == 0)) return false;\n\n        if (i != 0) {\n            if (leaf) return false;\n            baseaddr = (uint64_t *)(ppn + PA2VA_OFFSET);\n            continue;\n        }\n        if (!leaf) return false;\n\n        *pa_out = ppn | (va &amp; 0xfff);\n    }\n    return true;\n}</pre>"
+          "sol": "<pre class='code'>bool translate_va_to_pa(uint64_t *root_pgtbl, uint64_t va, uint64_t *pa_out) {\n    uint64_t vpn[3];\n    vpn[0] = (va &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (va &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (va &gt;&gt; 30) &amp; 0x1ff;\n\n    uint64_t *baseaddr = root_pgtbl;\n    for (int i = 2; i &gt;= 0; i--) {\n        uint64_t pte = baseaddr[vpn[i]];\n        uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n        uint64_t v = pte &amp; PTE_V;\n        uint64_t r = pte &amp; PTE_R;\n        uint64_t w = pte &amp; PTE_W;\n        uint64_t x = pte &amp; PTE_X;\n        uint64_t high = pte &gt;&gt; 54;\n        uint64_t leaf = r | x;\n\n        if (high != 0 || v == 0 || (w != 0 &amp;&amp; r == 0)) return false;\n\n        if (i != 0) {\n            if (leaf) return false;\n            baseaddr = (uint64_t *)(ppn + PA2VA_OFFSET);\n            continue;\n        }\n        if (!leaf) return false;\n\n        *pa_out = ppn | (va &amp; 0xfff);\n    }\n    return true;\n}</pre>",
+          "askEn": "Implement <code>translate_va_to_pa()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Sv39 Read-Only Page Table Walk</b><p>Under RISC-V Sv39 (4 KiB pages only) with kernel linear mapping (<code>VA = PA + PA2VA_OFFSET</code>), translate <code>va</code> via <code>root_pgtbl</code> into <code>*pa_out</code> without modifying the page table. Return <code>false</code> on any invalid, reserved, or misplaced leaf/non-leaf PTE.</p>"
     },
     {
       "k": "sg-m2-map-base",
@@ -295,9 +317,11 @@
           "rows": 20,
           "readonlyPrefix": "#include <stdint.h>\n\n#define PGSIZE 0x1000\n#define PTE_V  0x1\n\nextern const uint64_t PA2VA_OFFSET;\nextern void *kalloc(void);",
           "starter": "void create_mapping(uint64_t *root_pgtbl, uint64_t va, uint64_t pa,\n                    uint64_t sz, uint64_t perm) {\n    \n}\n",
-          "sol": "<pre class='code'>void create_mapping(uint64_t *root_pgtbl, uint64_t va, uint64_t pa,\n                    uint64_t sz, uint64_t perm) {\n    for (uint64_t end = va + sz; va &lt; end; va += PGSIZE, pa += PGSIZE) {\n        uint64_t vpn[3];\n        vpn[0] = (va &gt;&gt; 12) &amp; 0x1ff;\n        vpn[1] = (va &gt;&gt; 21) &amp; 0x1ff;\n        vpn[2] = (va &gt;&gt; 30) &amp; 0x1ff;\n\n        uint64_t *baseaddr = root_pgtbl;\n        for (int i = 2; i &gt;= 0; i--) {\n            if (i != 0) {\n                uint64_t pte = baseaddr[vpn[i]];\n                uint64_t v = pte &amp; PTE_V;\n                if (v == 0) {\n                    uint64_t page_va = (uint64_t)kalloc();\n                    uint64_t page_pa = page_va - PA2VA_OFFSET;\n                    pte = ((page_pa &gt;&gt; 12) &lt;&lt; 10) | PTE_V;\n                    baseaddr[vpn[i]] = pte;\n                }\n                uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n                baseaddr = (uint64_t *)(ppn + PA2VA_OFFSET);\n                continue;\n            }\n            baseaddr[vpn[0]] = ((pa &gt;&gt; 12) &lt;&lt; 10) | perm;\n        }\n    }\n}</pre>"
+          "sol": "<pre class='code'>void create_mapping(uint64_t *root_pgtbl, uint64_t va, uint64_t pa,\n                    uint64_t sz, uint64_t perm) {\n    for (uint64_t end = va + sz; va &lt; end; va += PGSIZE, pa += PGSIZE) {\n        uint64_t vpn[3];\n        vpn[0] = (va &gt;&gt; 12) &amp; 0x1ff;\n        vpn[1] = (va &gt;&gt; 21) &amp; 0x1ff;\n        vpn[2] = (va &gt;&gt; 30) &amp; 0x1ff;\n\n        uint64_t *baseaddr = root_pgtbl;\n        for (int i = 2; i &gt;= 0; i--) {\n            if (i != 0) {\n                uint64_t pte = baseaddr[vpn[i]];\n                uint64_t v = pte &amp; PTE_V;\n                if (v == 0) {\n                    uint64_t page_va = (uint64_t)kalloc();\n                    uint64_t page_pa = page_va - PA2VA_OFFSET;\n                    pte = ((page_pa &gt;&gt; 12) &lt;&lt; 10) | PTE_V;\n                    baseaddr[vpn[i]] = pte;\n                }\n                uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n                baseaddr = (uint64_t *)(ppn + PA2VA_OFFSET);\n                continue;\n            }\n            baseaddr[vpn[0]] = ((pa &gt;&gt; 12) &lt;&lt; 10) | perm;\n        }\n    }\n}</pre>",
+          "askEn": "Implement <code>create_mapping()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Sv39 Three-Level Mapping (Lab 3)</b><p>Under RISC-V Sv39 with kernel linear mapping (<code>VA = PA + PA2VA_OFFSET</code>), map the page-aligned range <code>[va, va + sz)</code> to <code>[pa, pa + sz)</code> with leaf permission <code>perm</code>, allocating missing intermediate tables via <code>kalloc()</code>.</p>"
     },
     {
       "k": "sg-m2-walk-var",
@@ -313,9 +337,11 @@
           "rows": 22,
           "readonlyPrefix": "#include <stdbool.h>\n#include <stdint.h>\n\n#define FLAG_VALID (1ULL << 0)\n#define FLAG_READ  (1ULL << 1)\n#define FLAG_WRITE (1ULL << 2)\n#define FLAG_EXEC  (1ULL << 3)\n#define FLAG_USER  (1ULL << 4)\n\nenum { ACCESS_READ = 1, ACCESS_WRITE = 2, ACCESS_EXEC = 3 };\n\nextern const uint64_t *phys_to_ptr(uint64_t paddr);",
           "starter": "int mmu_lookup(uint64_t root_pa, uint64_t vaddr, int access_type,\n               bool is_user_mode, uint64_t *out_pa) {\n    \n}\n",
-          "sol": "<pre class='code'>int mmu_lookup(uint64_t root_pa, uint64_t vaddr, int access_type,\n               bool is_user_mode, uint64_t *out_pa) {\n    uint64_t vpn[3];\n    vpn[0] = (vaddr &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (vaddr &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (vaddr &gt;&gt; 30) &amp; 0x1ff;\n\n    uint64_t table_pa = root_pa;\n    for (int i = 2; i &gt;= 0; i--) {\n        const uint64_t *tbl = phys_to_ptr(table_pa);\n        uint64_t pte = tbl[vpn[i]];\n        uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n        uint64_t v = pte &amp; FLAG_VALID;\n        uint64_t r = pte &amp; FLAG_READ;\n        uint64_t w = pte &amp; FLAG_WRITE;\n        uint64_t x = pte &amp; FLAG_EXEC;\n        uint64_t u = pte &amp; FLAG_USER;\n        uint64_t high = pte &gt;&gt; 54;\n        uint64_t leaf = r | x;\n\n        if (high != 0 || v == 0 || (w != 0 &amp;&amp; r == 0)) return -1;\n        if (i != 0) {\n            if (leaf) return -1;\n            table_pa = ppn;\n            continue;\n        }\n        if (!leaf) return -1;\n        if (is_user_mode &amp;&amp; u == 0) return -1;\n        if (access_type == ACCESS_READ &amp;&amp; r == 0) return -1;\n        if (access_type == ACCESS_WRITE &amp;&amp; w == 0) return -1;\n        if (access_type == ACCESS_EXEC &amp;&amp; x == 0) return -1;\n\n        *out_pa = ppn | (vaddr &amp; 0xfff);\n    }\n    return 0;\n}</pre>"
+          "sol": "<pre class='code'>int mmu_lookup(uint64_t root_pa, uint64_t vaddr, int access_type,\n               bool is_user_mode, uint64_t *out_pa) {\n    uint64_t vpn[3];\n    vpn[0] = (vaddr &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (vaddr &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (vaddr &gt;&gt; 30) &amp; 0x1ff;\n\n    uint64_t table_pa = root_pa;\n    for (int i = 2; i &gt;= 0; i--) {\n        const uint64_t *tbl = phys_to_ptr(table_pa);\n        uint64_t pte = tbl[vpn[i]];\n        uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n        uint64_t v = pte &amp; FLAG_VALID;\n        uint64_t r = pte &amp; FLAG_READ;\n        uint64_t w = pte &amp; FLAG_WRITE;\n        uint64_t x = pte &amp; FLAG_EXEC;\n        uint64_t u = pte &amp; FLAG_USER;\n        uint64_t high = pte &gt;&gt; 54;\n        uint64_t leaf = r | x;\n\n        if (high != 0 || v == 0 || (w != 0 &amp;&amp; r == 0)) return -1;\n        if (i != 0) {\n            if (leaf) return -1;\n            table_pa = ppn;\n            continue;\n        }\n        if (!leaf) return -1;\n        if (is_user_mode &amp;&amp; u == 0) return -1;\n        if (access_type == ACCESS_READ &amp;&amp; r == 0) return -1;\n        if (access_type == ACCESS_WRITE &amp;&amp; w == 0) return -1;\n        if (access_type == ACCESS_EXEC &amp;&amp; x == 0) return -1;\n\n        *out_pa = ppn | (vaddr &amp; 0xfff);\n    }\n    return 0;\n}</pre>",
+          "askEn": "Implement <code>mmu_lookup()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Sv39 Translation with Permission Check</b><p>Using <code>phys_to_ptr(paddr)</code>, perform a 4 KiB Sv39 walk from <code>root_pa</code> for <code>vaddr</code>, checking PTE validity, privilege (<code>is_user_mode</code>), and <code>access_type</code> (read/write/exec). Write <code>*out_pa</code> and return <code>0</code> on success, or <code>-1</code> on fault.</p>"
     },
     {
       "k": "sg-m2-walk-var",
@@ -331,9 +357,11 @@
           "rows": 22,
           "readonlyPrefix": "#include <stdbool.h>\n#include <stdint.h>\n\n#define BIT_V 0x1ULL\n#define BIT_R 0x2ULL\n#define BIT_W 0x4ULL\n#define BIT_X 0x8ULL\n\nstruct trans_res {\n    uint64_t pa;\n    uint64_t page_size;\n};\n\nextern const uint64_t *pa_to_va(uint64_t paddr);",
           "starter": "bool sv39_resolve(const uint64_t *pgd, uint64_t vaddr, struct trans_res *res) {\n    \n}\n",
-          "sol": "<pre class='code'>bool sv39_resolve(const uint64_t *pgd, uint64_t vaddr, struct trans_res *res) {\n    uint64_t vpn[3];\n    vpn[0] = (vaddr &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (vaddr &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (vaddr &gt;&gt; 30) &amp; 0x1ff;\n\n    const uint64_t *baseaddr = pgd;\n    for (int i = 2; i &gt;= 0; i--) {\n        uint64_t pte = baseaddr[vpn[i]];\n        uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n        uint64_t v = pte &amp; BIT_V;\n        uint64_t r = pte &amp; BIT_R;\n        uint64_t w = pte &amp; BIT_W;\n        uint64_t x = pte &amp; BIT_X;\n        uint64_t high = pte &gt;&gt; 54;\n        uint64_t leaf = r | x;\n\n        if (high != 0 || v == 0 || (w != 0 &amp;&amp; r == 0)) return false;\n\n        if (i == 2) {\n            if (leaf) return false;\n            baseaddr = pa_to_va(ppn);\n            continue;\n        }\n        if (i == 1) {\n            if (leaf) {\n                if (((pte &gt;&gt; 10) &amp; 0x1ff) != 0) return false;\n                res-&gt;pa = ppn | (vaddr &amp; 0x1fffffULL);\n                res-&gt;page_size = 0x200000ULL;\n                return true;\n            }\n            baseaddr = pa_to_va(ppn);\n            continue;\n        }\n        if (!leaf) return false;\n        res-&gt;pa = ppn | (vaddr &amp; 0xfffULL);\n        res-&gt;page_size = 0x1000ULL;\n        return true;\n    }\n    return false;\n}</pre>"
+          "sol": "<pre class='code'>bool sv39_resolve(const uint64_t *pgd, uint64_t vaddr, struct trans_res *res) {\n    uint64_t vpn[3];\n    vpn[0] = (vaddr &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (vaddr &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (vaddr &gt;&gt; 30) &amp; 0x1ff;\n\n    const uint64_t *baseaddr = pgd;\n    for (int i = 2; i &gt;= 0; i--) {\n        uint64_t pte = baseaddr[vpn[i]];\n        uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n        uint64_t v = pte &amp; BIT_V;\n        uint64_t r = pte &amp; BIT_R;\n        uint64_t w = pte &amp; BIT_W;\n        uint64_t x = pte &amp; BIT_X;\n        uint64_t high = pte &gt;&gt; 54;\n        uint64_t leaf = r | x;\n\n        if (high != 0 || v == 0 || (w != 0 &amp;&amp; r == 0)) return false;\n\n        if (i == 2) {\n            if (leaf) return false;\n            baseaddr = pa_to_va(ppn);\n            continue;\n        }\n        if (i == 1) {\n            if (leaf) {\n                if (((pte &gt;&gt; 10) &amp; 0x1ff) != 0) return false;\n                res-&gt;pa = ppn | (vaddr &amp; 0x1fffffULL);\n                res-&gt;page_size = 0x200000ULL;\n                return true;\n            }\n            baseaddr = pa_to_va(ppn);\n            continue;\n        }\n        if (!leaf) return false;\n        res-&gt;pa = ppn | (vaddr &amp; 0xfffULL);\n        res-&gt;page_size = 0x1000ULL;\n        return true;\n    }\n    return false;\n}</pre>",
+          "askEn": "Implement <code>sv39_resolve()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Sv39 Translation with 2 MiB Superpages</b><p>Using <code>pa_to_va(paddr)</code>, translate <code>vaddr</code> from <code>pgd</code> supporting both 2 MiB leaf PTEs at level 1 (aligned <code>PPN[0] == 0</code>) and 4 KiB leaf PTEs at level 0 (1 GiB gigapages unsupported). Fill <code>res-&gt;pa</code> and <code>res-&gt;page_size</code> and return <code>true</code> on success, else <code>false</code>.</p>"
     },
     {
       "k": "sg-m2-map-var",
@@ -349,9 +377,11 @@
           "rows": 24,
           "readonlyPrefix": "#include <stdint.h>\n\n#define PT_V 0x1ULL\n\nextern uint64_t *alloc_pt(void);\nextern uint64_t to_phys(const void *ptr);\nextern uint64_t *to_virt(uint64_t pa);",
           "starter": "int map_single_page(uint64_t *pgd, uint64_t va, uint64_t pa, uint64_t flags) {\n    \n}\n\nint unmap_single_page(uint64_t *pgd, uint64_t va) {\n    \n}\n",
-          "sol": "<pre class='code'>int map_single_page(uint64_t *pgd, uint64_t va, uint64_t pa, uint64_t flags) {\n    uint64_t vpn[3];\n    vpn[0] = (va &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (va &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (va &gt;&gt; 30) &amp; 0x1ff;\n\n    uint64_t *baseaddr = pgd;\n    for (int i = 2; i &gt;= 0; i--) {\n        if (i != 0) {\n            uint64_t pte = baseaddr[vpn[i]];\n            if ((pte &amp; PT_V) == 0) {\n                uint64_t *page = alloc_pt();\n                uint64_t page_pa = to_phys(page);\n                pte = ((page_pa &gt;&gt; 12) &lt;&lt; 10) | PT_V;\n                baseaddr[vpn[i]] = pte;\n            }\n            uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n            baseaddr = to_virt(ppn);\n            continue;\n        }\n        if ((baseaddr[vpn[0]] &amp; PT_V) != 0) return -1;\n        baseaddr[vpn[0]] = ((pa &gt;&gt; 12) &lt;&lt; 10) | flags | PT_V;\n    }\n    return 0;\n}\n\nint unmap_single_page(uint64_t *pgd, uint64_t va) {\n    uint64_t vpn[3];\n    vpn[0] = (va &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (va &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (va &gt;&gt; 30) &amp; 0x1ff;\n\n    uint64_t *baseaddr = pgd;\n    for (int i = 2; i &gt;= 0; i--) {\n        uint64_t pte = baseaddr[vpn[i]];\n        if ((pte &amp; PT_V) == 0) return -1;\n        if (i != 0) {\n            uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n            baseaddr = to_virt(ppn);\n            continue;\n        }\n        baseaddr[vpn[0]] = 0;\n    }\n    return 0;\n}</pre>"
+          "sol": "<pre class='code'>int map_single_page(uint64_t *pgd, uint64_t va, uint64_t pa, uint64_t flags) {\n    uint64_t vpn[3];\n    vpn[0] = (va &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (va &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (va &gt;&gt; 30) &amp; 0x1ff;\n\n    uint64_t *baseaddr = pgd;\n    for (int i = 2; i &gt;= 0; i--) {\n        if (i != 0) {\n            uint64_t pte = baseaddr[vpn[i]];\n            if ((pte &amp; PT_V) == 0) {\n                uint64_t *page = alloc_pt();\n                uint64_t page_pa = to_phys(page);\n                pte = ((page_pa &gt;&gt; 12) &lt;&lt; 10) | PT_V;\n                baseaddr[vpn[i]] = pte;\n            }\n            uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n            baseaddr = to_virt(ppn);\n            continue;\n        }\n        if ((baseaddr[vpn[0]] &amp; PT_V) != 0) return -1;\n        baseaddr[vpn[0]] = ((pa &gt;&gt; 12) &lt;&lt; 10) | flags | PT_V;\n    }\n    return 0;\n}\n\nint unmap_single_page(uint64_t *pgd, uint64_t va) {\n    uint64_t vpn[3];\n    vpn[0] = (va &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (va &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (va &gt;&gt; 30) &amp; 0x1ff;\n\n    uint64_t *baseaddr = pgd;\n    for (int i = 2; i &gt;= 0; i--) {\n        uint64_t pte = baseaddr[vpn[i]];\n        if ((pte &amp; PT_V) == 0) return -1;\n        if (i != 0) {\n            uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n            baseaddr = to_virt(ppn);\n            continue;\n        }\n        baseaddr[vpn[0]] = 0;\n    }\n    return 0;\n}</pre>",
+          "askEn": "Implement <code>map_single_page()</code> and <code>unmap_single_page()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Single-Page Map &amp; Unmap</b><p>Using <code>alloc_pt()</code>, <code>to_phys()</code>, and <code>to_virt()</code>, implement <code>map_single_page()</code> (allocate intermediate tables as needed; fail with <code>-1</code> if already mapped) and <code>unmap_single_page()</code> (clear the leaf PTE without allocating; return <code>-1</code> if unmapped).</p>"
     },
     {
       "k": "sg-m2-other",
@@ -366,7 +396,8 @@
             "0x1010",
             "1010"
           ],
-          "sol": "0x1010。VPN[2] = (0x80000abc >> 30) & 0x1ff = 2，地址 = 0x1000 + 8 * 2 = 0x1010。"
+          "sol": "0x1010。VPN[2] = (0x80000abc >> 30) & 0x1ff = 2，地址 = 0x1000 + 8 * 2 = 0x1010。",
+          "askEn": "Warm-up: given <code>root = 0x1000</code> and <code>va = 0x80000abc</code>, what is the physical byte address of the level-2 PTE? (hex)"
         },
         {
           "ask": "补全 <code>walk_4k</code>。",
@@ -376,9 +407,11 @@
           "rows": 16,
           "readonlyPrefix": "#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\nstruct entry {\n    uint64_t address;\n    uint64_t value;\n};",
           "starter": "bool walk_4k(uint64_t root, uint64_t va,\n             const struct entry entries[], size_t length, uint64_t *pa) {\n    uint64_t table = root;\n    \n    return true;\n}\n",
-          "sol": "<pre class='code'>bool walk_4k(uint64_t root, uint64_t va,\n             const struct entry entries[], size_t length, uint64_t *pa) {\n    uint64_t table = root;\n    for (int level = 2; level &gt;= 0; --level) {\n        uint64_t index = (va &gt;&gt; (12 + 9 * level)) &amp; 0x1ff;\n        uint64_t addr = table + 8 * index;\n        size_t pos = 0;\n        while (pos &lt; length &amp;&amp; entries[pos].address != addr) ++pos;\n        if (pos == length) return false;\n        uint64_t pte = entries[pos].value;\n        if (!(pte &amp; 1) || ((pte &amp; 4) &amp;&amp; !(pte &amp; 2)) || (pte &gt;&gt; 54)) return false;\n        bool leaf = (pte &amp; 2) || (pte &amp; 8);\n        if (leaf != (level == 0)) return false;\n        table = (pte &gt;&gt; 10) &lt;&lt; 12;\n    }\n    *pa = table | (va &amp; 0xfff);\n    return true;\n}</pre>"
+          "sol": "<pre class='code'>bool walk_4k(uint64_t root, uint64_t va,\n             const struct entry entries[], size_t length, uint64_t *pa) {\n    uint64_t table = root;\n    for (int level = 2; level &gt;= 0; --level) {\n        uint64_t index = (va &gt;&gt; (12 + 9 * level)) &amp; 0x1ff;\n        uint64_t addr = table + 8 * index;\n        size_t pos = 0;\n        while (pos &lt; length &amp;&amp; entries[pos].address != addr) ++pos;\n        if (pos == length) return false;\n        uint64_t pte = entries[pos].value;\n        if (!(pte &amp; 1) || ((pte &amp; 4) &amp;&amp; !(pte &amp; 2)) || (pte &gt;&gt; 54)) return false;\n        bool leaf = (pte &amp; 2) || (pte &amp; 8);\n        if (leaf != (level == 0)) return false;\n        table = (pte &gt;&gt; 10) &lt;&lt; 12;\n    }\n    *pa = table | (va &amp; 0xfff);\n    return true;\n}</pre>",
+          "askEn": "Implement <code>walk_4k()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Sv39 Walk over Sparse Physical Memory</b><p>Physical memory is given as a sparse array <code>entries[0 .. length - 1]</code> of 8-byte words. Perform a read-only 4 KiB Sv39 walk from <code>root</code> for <code>va</code>, writing <code>*pa</code> and returning <code>true</code> if valid, or <code>false</code> on any missing or invalid PTE.</p>"
     },
     {
       "k": "sg-m2-other",
@@ -392,7 +425,8 @@
           "accept": [
             "6"
           ],
-          "sol": "6。页号 p = 10 >> 2 = 2，页内偏移 d = 10 & 3 = 2；查页表得物理帧 f = pt[2] = 1；物理地址 PA = (1 << 2) | 2 = 6。"
+          "sol": "6。页号 p = 10 >> 2 = 2，页内偏移 d = 10 & 3 = 2；查页表得物理帧 f = pt[2] = 1；物理地址 PA = (1 << 2) | 2 = 6。",
+          "askEn": "Warm-up (Ch8 8.31): with 4 B pages (<code>offset_bits = 2</code>) and page table <code>[5, 6, 1, 2]</code>, what physical address corresponds to <code>LA = 10</code>?"
         },
         {
           "ask": "补全单级分页翻译函数 <code>translate_page</code>。",
@@ -402,7 +436,8 @@
           "rows": 10,
           "readonlyPrefix": "#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\nstruct pte {\n    uint32_t frame;\n    bool valid;\n};",
           "starter": "bool translate_page(uint32_t la, uint32_t offset_bits,\n                    const struct pte pt[], size_t pt_len, uint32_t *pa) {\n    \n}\n",
-          "sol": "<pre class='code'>bool translate_page(uint32_t la, uint32_t offset_bits,\n                    const struct pte pt[], size_t pt_len, uint32_t *pa) {\n    uint32_t p = la &gt;&gt; offset_bits;\n    uint32_t d = la &amp; ((1u &lt;&lt; offset_bits) - 1u);\n    if (p &gt;= pt_len || !pt[p].valid) return false;\n    *pa = (pt[p].frame &lt;&lt; offset_bits) | d;\n    return true;\n}</pre>"
+          "sol": "<pre class='code'>bool translate_page(uint32_t la, uint32_t offset_bits,\n                    const struct pte pt[], size_t pt_len, uint32_t *pa) {\n    uint32_t p = la &gt;&gt; offset_bits;\n    uint32_t d = la &amp; ((1u &lt;&lt; offset_bits) - 1u);\n    if (p &gt;= pt_len || !pt[p].valid) return false;\n    *pa = (pt[p].frame &lt;&lt; offset_bits) | d;\n    return true;\n}</pre>",
+          "askEn": "Implement <code>translate_page()</code>."
         },
         {
           "ask": "补全分段地址翻译函数 <code>translate_seg</code>。",
@@ -412,9 +447,11 @@
           "rows": 10,
           "readonlyPrefix": "#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\nstruct seg_desc {\n    uint32_t limit;\n    uint32_t base;\n};",
           "starter": "bool translate_seg(uint32_t seg, uint32_t offset,\n                   const struct seg_desc st[], size_t stlr, uint32_t *pa) {\n    \n}\n",
-          "sol": "<pre class='code'>bool translate_seg(uint32_t seg, uint32_t offset,\n                   const struct seg_desc st[], size_t stlr, uint32_t *pa) {\n    if (seg &gt;= stlr || offset &gt;= st[seg].limit) return false;\n    *pa = st[seg].base + offset;\n    return true;\n}</pre>"
+          "sol": "<pre class='code'>bool translate_seg(uint32_t seg, uint32_t offset,\n                   const struct seg_desc st[], size_t stlr, uint32_t *pa) {\n    if (seg &gt;= stlr || offset &gt;= st[seg].limit) return false;\n    *pa = st[seg].base + offset;\n    return true;\n}</pre>",
+          "askEn": "Implement <code>translate_seg()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Single-Level Paging &amp; Segmentation</b><p>Implement single-level paging (page size <code>2^offset_bits</code>, bounds and valid check) and segmentation (segment bounds and <code>offset &lt; limit</code>), storing the physical address in <code>*pa</code> and returning <code>true</code> if valid, else <code>false</code>.</p>"
     },
     {
       "k": "sg-m2-other",
@@ -428,7 +465,8 @@
           "accept": [
             "4"
           ],
-          "sol": "4 次。前 3 步缺页装入 [1, 2, 3]（use 全 1，hand = 0）；第 4 步访问 1 命中（hand 仍为 0）；第 5 步访问 4 缺页，顺时针将 0、1、2 号帧 use 清零后在 0 号帧替换页 1，帧变为 [4, 2, 3]（hand = 1）；第 6 步访问 2 命中，共 4 次缺页。"
+          "sol": "4 次。前 3 步缺页装入 [1, 2, 3]（use 全 1，hand = 0）；第 4 步访问 1 命中（hand 仍为 0）；第 5 步访问 4 缺页，顺时针将 0、1、2 号帧 use 清零后在 0 号帧替换页 1，帧变为 [4, 2, 3]（hand = 1）；第 6 步访问 2 命中，共 4 次缺页。",
+          "askEn": "Warm-up: with 3 empty frames and reference string <code>1, 2, 3, 1, 4, 2</code>, how many page faults occur under Clock?"
         },
         {
           "ask": "补全 <code>sim_clock</code>。",
@@ -438,9 +476,11 @@
           "rows": 15,
           "readonlyPrefix": "int sim_clock(int frames, const int ref[], int n);",
           "starter": "int sim_clock(int frames, const int ref[], int n) {\n    int page[64], use[64], hand = 0, faults = 0;\n    for (int i = 0; i < frames; ++i) { page[i] = -1; use[i] = 0; }\n    \n    return faults;\n}\n",
-          "sol": "<pre class='code'>int sim_clock(int frames, const int ref[], int n) {\n    int page[64], use[64], hand = 0, faults = 0;\n    for (int i = 0; i &lt; frames; ++i) { page[i] = -1; use[i] = 0; }\n    for (int t = 0; t &lt; n; ++t) {\n        int hit = -1;\n        for (int i = 0; i &lt; frames; ++i)\n            if (page[i] == ref[t]) { hit = i; break; }\n        if (hit != -1) { use[hit] = 1; continue; }\n        faults++;\n        while (use[hand] == 1) {\n            use[hand] = 0;\n            hand = (hand + 1) % frames;\n        }\n        page[hand] = ref[t];\n        use[hand] = 1;\n        hand = (hand + 1) % frames;\n    }\n    return faults;\n}</pre>"
+          "sol": "<pre class='code'>int sim_clock(int frames, const int ref[], int n) {\n    int page[64], use[64], hand = 0, faults = 0;\n    for (int i = 0; i &lt; frames; ++i) { page[i] = -1; use[i] = 0; }\n    for (int t = 0; t &lt; n; ++t) {\n        int hit = -1;\n        for (int i = 0; i &lt; frames; ++i)\n            if (page[i] == ref[t]) { hit = i; break; }\n        if (hit != -1) { use[hit] = 1; continue; }\n        faults++;\n        while (use[hand] == 1) {\n            use[hand] = 0;\n            hand = (hand + 1) % frames;\n        }\n        page[hand] = ref[t];\n        use[hand] = 1;\n        hand = (hand + 1) % frames;\n    }\n    return faults;\n}</pre>",
+          "askEn": "Implement <code>sim_clock()</code>."
         }
-      ]
+      ],
+      "stemEn": "<b>Clock (Second-Chance) Page Replacement</b><p>Given <code>frames</code> initially empty frames and reference string <code>ref[0 .. n - 1]</code>, simulate the Clock algorithm and return the total number of page faults.</p>"
     }
   ]
 }
