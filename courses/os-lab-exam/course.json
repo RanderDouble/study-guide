@@ -2,7 +2,7 @@
   "title": "操作系统上机考冲刺",
   "subject": "操作系统",
   "subtitle": "PTA 纯 C 编程：进程调度、内存地址翻译（Bonus）",
-  "examDate": "2026-12-26 10:00（约 90 分钟）· 紫金港机房 1-3 第三教室",
+  "examDate": "2026-12-26 10:00–11:30（90 分钟闭卷）· 紫金港计算中心（PTA OMS）",
   "storageKey": "zju-os-2026-lab-exam",
   "lectures": [
     "进程调度",
