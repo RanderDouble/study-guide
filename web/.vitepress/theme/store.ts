@@ -495,12 +495,6 @@ export function extractCourseSlug(routePath: string, base = "/"): string {
   return rel.split("/").filter(Boolean)[0] || "";
 }
 
-function isLocalServer(): boolean {
-  if (typeof window === "undefined") return false;
-  const h = window.location.hostname;
-  return h === "127.0.0.1" || h === "localhost" || h === "::1";
-}
-
 export async function ensureCourseLoaded(slug: string, base = "/"): Promise<CourseBundle> {
   const b = getBundle(slug);
   if (b.loaded || b.loading || typeof window === "undefined") return b;
@@ -524,7 +518,7 @@ export async function ensureCourseLoaded(slug: string, base = "/"): Promise<Cour
     if (isDev) {
       data = (await tryFetchJson(apiUrl)) || (await tryFetchJson(staticUrl));
     } else {
-      data = (await tryFetchJson(staticUrl)) || (isLocalServer() ? await tryFetchJson(apiUrl) : null);
+      data = (await tryFetchJson(staticUrl)) || (await tryFetchJson(apiUrl));
     }
     if (!data) throw new Error(`无法加载课程数据：${slug}`);
     b.config = data.config || {};
@@ -550,42 +544,40 @@ export async function ensureCourseLoaded(slug: string, base = "/"): Promise<Cour
 
     b.loaded = true;
 
-    // 仅在本地服务环境下与硬盘 progress.json 同步，GitHub Pages 纯静态环境下静默使用 localStorage
-    if (isLocalServer()) {
-      try {
-        const pr = await fetch(`/api/progress/${encodeURIComponent(slug)}`, { cache: "no-store" });
-        const ct = pr.headers.get("content-type") || "";
-        if (pr.ok && ct.includes("json")) {
-          const pd = await pr.json();
-          b.syncStatus = "on";
-          let needPush = false;
-          if (pd.exists && pd.state) {
-            const rp = fixPractice(pd.state.practice);
-            const rm = fixMock(pd.state.mock, mockIds, defMin);
-            if (!hasAnyData("practice", b.state.practice) || (rp.updatedAt && rp.updatedAt > (b.state.practice.updatedAt || ""))) {
-              if (hasAnyData("practice", rp)) {
-                b.state.practice = rp;
-                localStorage.setItem(lsKey(b, "practice"), JSON.stringify(rp));
-              }
-            } else if (hasAnyData("practice", b.state.practice) && JSON.stringify(rp) !== JSON.stringify(b.state.practice)) {
-              needPush = true;
+    // 直接探测后端 /api/progress 接口；支持 JSON 则自动开启硬盘同步，纯静态部署（404/非 JSON）静默使用 localStorage
+    try {
+      const pr = await fetch(`/api/progress/${encodeURIComponent(slug)}`, { cache: "no-store" });
+      const ct = pr.headers.get("content-type") || "";
+      if (pr.ok && ct.includes("json")) {
+        const pd = await pr.json();
+        b.syncStatus = "on";
+        let needPush = false;
+        if (pd.exists && pd.state) {
+          const rp = fixPractice(pd.state.practice);
+          const rm = fixMock(pd.state.mock, mockIds, defMin);
+          if (!hasAnyData("practice", b.state.practice) || (rp.updatedAt && rp.updatedAt > (b.state.practice.updatedAt || ""))) {
+            if (hasAnyData("practice", rp)) {
+              b.state.practice = rp;
+              localStorage.setItem(lsKey(b, "practice"), JSON.stringify(rp));
             }
-            if (!hasAnyData("mock", b.state.mock) || (rm.updatedAt && rm.updatedAt > (b.state.mock.updatedAt || ""))) {
-              if (hasAnyData("mock", rm)) {
-                b.state.mock = rm;
-                localStorage.setItem(lsKey(b, "mock"), JSON.stringify(rm));
-              }
-            } else if (hasAnyData("mock", b.state.mock) && JSON.stringify(rm) !== JSON.stringify(b.state.mock)) {
-              needPush = true;
-            }
-          } else if (hasAnyData("practice", b.state.practice) || hasAnyData("mock", b.state.mock)) {
+          } else if (hasAnyData("practice", b.state.practice) && JSON.stringify(rp) !== JSON.stringify(b.state.practice)) {
             needPush = true;
           }
-          if (needPush) pushProgress(b);
+          if (!hasAnyData("mock", b.state.mock) || (rm.updatedAt && rm.updatedAt > (b.state.mock.updatedAt || ""))) {
+            if (hasAnyData("mock", rm)) {
+              b.state.mock = rm;
+              localStorage.setItem(lsKey(b, "mock"), JSON.stringify(rm));
+            }
+          } else if (hasAnyData("mock", b.state.mock) && JSON.stringify(rm) !== JSON.stringify(b.state.mock)) {
+            needPush = true;
+          }
+        } else if (hasAnyData("practice", b.state.practice) || hasAnyData("mock", b.state.mock)) {
+          needPush = true;
         }
-      } catch {
-        b.syncStatus = "idle";
+        if (needPush) pushProgress(b);
       }
+    } catch {
+      b.syncStatus = "idle";
     }
   } catch (err: any) {
     b.error = String(err?.message || err);

@@ -28,6 +28,43 @@ const selectedLec = ref("all");
 const selectedKind = ref<"all" | "code" | "other">("all");
 const onlyStarred = ref(false);
 const clearArmed = ref(false);
+const filterReady = ref(false);
+
+function filterStorageKey(): string {
+  return `sg-prac-filter:${slug.value || "default"}`;
+}
+
+function restoreFilters() {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = localStorage.getItem(filterStorageKey());
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (typeof saved.lec === "string" && (saved.lec === "all" || lectures.value.includes(saved.lec))) {
+      selectedLec.value = saved.lec;
+    }
+    if (saved.kind === "all" || saved.kind === "code" || saved.kind === "other") {
+      selectedKind.value = saved.kind;
+    }
+    if (typeof saved.star === "boolean") {
+      onlyStarred.value = saved.star;
+    }
+  } catch {}
+}
+
+function persistFilters() {
+  if (typeof window === "undefined" || !filterReady.value) return;
+  try {
+    localStorage.setItem(
+      filterStorageKey(),
+      JSON.stringify({
+        lec: selectedLec.value,
+        kind: selectedKind.value,
+        star: onlyStarred.value,
+      })
+    );
+  } catch {}
+}
 
 const QTYPE_ORDER: { key: "single" | "multi" | "tf" | "fill"; label: string }[] = [
   { key: "single", label: "单选题" },
@@ -54,24 +91,37 @@ function notifyOutline() {
   nextTick(() => window.dispatchEvent(new Event("sg-outline-refresh")));
 }
 
-onMounted(async () => {
-  if (slug.value) {
-    await ensureCourseLoaded(slug.value, site.value.base);
-    // 将历史已做错但尚未星标的练习题自动同步加入星标
-    const ps = bundle.value.state.practice;
-    let changed = false;
-    for (const q of bundle.value.practice.items) {
-      if (q.type === "card") continue;
-      const f = firstScore(q, ps.ans[q.id]);
-      if (f != null && f < 0.999 && !ps.stars[q.id] && firstScore(q, ps.redo[q.id]) == null) {
-        ps.stars[q.id] = 1;
-        changed = true;
-      }
+async function initCourse(s: string) {
+  if (!s) return;
+  filterReady.value = false;
+  selectedLec.value = "all";
+  selectedKind.value = "all";
+  onlyStarred.value = false;
+  await ensureCourseLoaded(s, site.value.base);
+  // 将历史已做错但尚未星标的练习题自动同步加入星标
+  const ps = bundle.value.state.practice;
+  let changed = false;
+  for (const q of bundle.value.practice.items) {
+    if (q.type === "card") continue;
+    const f = firstScore(q, ps.ans[q.id]);
+    if (f != null && f < 0.999 && !ps.stars[q.id] && firstScore(q, ps.redo[q.id]) == null) {
+      ps.stars[q.id] = 1;
+      changed = true;
     }
-    if (changed) saveState(bundle.value, "practice");
-    notifyOutline();
   }
+  if (changed) saveState(bundle.value, "practice");
+  restoreFilters();
+  filterReady.value = true;
+  notifyOutline();
+}
+
+onMounted(() => initCourse(slug.value));
+
+watch(slug, (next, prev) => {
+  if (next && next !== prev) initCourse(next);
 });
+
+watch([selectedLec, selectedKind, onlyStarred], persistFilters);
 
 watch(
   [() => bundle.value.loaded, selectedLec, selectedKind, onlyStarred],
