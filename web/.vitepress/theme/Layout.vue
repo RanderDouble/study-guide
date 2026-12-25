@@ -19,6 +19,7 @@ interface OutlineGroup extends OutlineHeading {
 }
 
 const groups = ref<OutlineGroup[]>([]);
+const customOutline = ref<OutlineGroup[] | null>(null);
 const headings = computed(() => groups.value.flatMap((group) => [group, ...group.children]));
 const activeId = ref("");
 const outlineTarget = ref<HTMLElement | null>(null);
@@ -98,7 +99,16 @@ function toggleTheme() {
 
 function scrollToHeading(id: string) {
   const target = document.getElementById(id);
-  if (!target) return;
+  if (!target) {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("sg-outline-jump", { detail: { id } }));
+      activeId.value = id;
+      if (window.innerWidth < 960) {
+        (document.querySelector(".VPBackdrop") as HTMLElement | null)?.click();
+      }
+    }
+    return;
+  }
   const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 24);
   window.scrollTo({ top, behavior: "smooth" });
   activeId.value = id;
@@ -118,6 +128,11 @@ function headingLabel(el: HTMLElement): string {
 
 function scanOutline() {
   if (typeof document === "undefined") return;
+  if (customOutline.value) {
+    groups.value = customOutline.value;
+    updateActiveHeading();
+    return;
+  }
   const doc = document.querySelector(".vp-doc");
   if (!doc) {
     groups.value = [];
@@ -146,12 +161,15 @@ function scanOutline() {
 
 function updateActiveHeading() {
   if (typeof document === "undefined" || !headings.value.length) return;
-  let cur = headings.value[0].id;
+  let firstVisible = "";
+  let cur = "";
   for (const h of headings.value) {
     const el = document.getElementById(h.id);
-    if (el && el.getBoundingClientRect().top <= 110) cur = h.id;
+    if (!el) continue;
+    if (!firstVisible) firstVisible = h.id;
+    if (el.getBoundingClientRect().top <= 110) cur = h.id;
   }
-  activeId.value = cur;
+  if (cur || firstVisible) activeId.value = cur || firstVisible;
 }
 
 async function enhancePage() {
@@ -228,17 +246,45 @@ function onOutlineRefresh() {
   });
 }
 
+function onOutlineOverride(e: Event) {
+  const incoming = (e as CustomEvent).detail as { id: string; text: string; children: OutlineHeading[] }[] | null;
+  if (!incoming || !incoming.length) {
+    customOutline.value = null;
+    nextTick(() => {
+      scanOutline();
+      attachOutline();
+    });
+    return;
+  }
+  const prevCollapsed = new Map(groups.value.map((g) => [g.id, g.collapsed]));
+  const nextGroups: OutlineGroup[] = incoming.map((g) => ({
+    id: g.id,
+    text: g.text,
+    children: g.children || [],
+    collapsed: prevCollapsed.get(g.id) ?? false,
+  }));
+  customOutline.value = nextGroups;
+  groups.value = nextGroups;
+  nextTick(() => {
+    attachOutline();
+    updateActiveHeading();
+  });
+}
+
 onMounted(() => {
   enhancePage();
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("sg-outline-refresh", onOutlineRefresh);
+  window.addEventListener("sg-outline-override", onOutlineOverride);
 });
 
 onBeforeUnmount(() => {
   outlineTarget.value = null;
+  customOutline.value = null;
   if (typeof window !== "undefined") {
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("sg-outline-refresh", onOutlineRefresh);
+    window.removeEventListener("sg-outline-override", onOutlineOverride);
   }
 });
 
@@ -246,6 +292,7 @@ watch(
   () => route.path,
   () => {
     outlineTarget.value = null;
+    customOutline.value = null;
     groups.value = [];
     outlineExpanded.value = true;
     nextTick(enhancePage);

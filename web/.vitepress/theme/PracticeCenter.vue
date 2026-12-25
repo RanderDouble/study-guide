@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useData, useRoute, useRouter, withBase } from "vitepress";
 import QuestionCard from "./QuestionCard.vue";
 import ShortAnswerCard from "./ShortAnswerCard.vue";
@@ -25,10 +25,30 @@ const slug = computed(() => props.course || extractCourseSlug(route.path, site.v
 const bundle = computed(() => getBundle(slug.value));
 
 const selectedLec = ref("all");
-const selectedKind = ref<"all" | "code" | "other">("all");
+const selectedKind = ref<"all" | "other" | "code">("all");
 const onlyStarred = ref(false);
 const clearArmed = ref(false);
 const filterReady = ref(false);
+
+const QTYPE_ORDER: { key: "single" | "multi" | "tf" | "fill"; label: string }[] = [
+  { key: "single", label: "单选题" },
+  { key: "multi", label: "多选题" },
+  { key: "tf", label: "判断题" },
+  { key: "fill", label: "填空题" },
+];
+
+const SHORT_LEC_MAP: Record<string, string> = {
+  进程调度: "调度",
+  "Sv39 页表与虚拟内存": "内存",
+};
+
+function shortLec(lec: string): string {
+  if (SHORT_LEC_MAP[lec]) return SHORT_LEC_MAP[lec];
+  return lec.length <= 2 ? lec : lec.slice(0, 2);
+}
+
+const showOther = computed(() => selectedKind.value === "all" || selectedKind.value === "other");
+const showCode = computed(() => selectedKind.value === "all" || selectedKind.value === "code");
 
 function filterStorageKey(): string {
   return `sg-prac-filter:${slug.value || "default"}`;
@@ -66,68 +86,6 @@ function persistFilters() {
   } catch {}
 }
 
-const QTYPE_ORDER: { key: "single" | "multi" | "tf" | "fill"; label: string }[] = [
-  { key: "single", label: "单选题" },
-  { key: "multi", label: "多选题" },
-  { key: "tf", label: "判断题" },
-  { key: "fill", label: "填空题" },
-];
-
-const SHORT_LEC_MAP: Record<string, string> = {
-  进程调度: "调度",
-  "Sv39 页表与虚拟内存": "内存",
-};
-
-function shortLec(lec: string): string {
-  if (SHORT_LEC_MAP[lec]) return SHORT_LEC_MAP[lec];
-  return lec.length <= 2 ? lec : lec.slice(0, 2);
-}
-
-const showOther = computed(() => selectedKind.value === "all" || selectedKind.value === "other");
-const showCode = computed(() => selectedKind.value === "all" || selectedKind.value === "code");
-
-function notifyOutline() {
-  if (typeof window === "undefined") return;
-  nextTick(() => window.dispatchEvent(new Event("sg-outline-refresh")));
-}
-
-async function initCourse(s: string) {
-  if (!s) return;
-  filterReady.value = false;
-  selectedLec.value = "all";
-  selectedKind.value = "all";
-  onlyStarred.value = false;
-  await ensureCourseLoaded(s, site.value.base);
-  // 将历史已做错但尚未星标的练习题自动同步加入星标
-  const ps = bundle.value.state.practice;
-  let changed = false;
-  for (const q of bundle.value.practice.items) {
-    if (q.type === "card") continue;
-    const f = firstScore(q, ps.ans[q.id]);
-    if (f != null && f < 0.999 && !ps.stars[q.id] && firstScore(q, ps.redo[q.id]) == null) {
-      ps.stars[q.id] = 1;
-      changed = true;
-    }
-  }
-  if (changed) saveState(bundle.value, "practice");
-  restoreFilters();
-  filterReady.value = true;
-  notifyOutline();
-}
-
-onMounted(() => initCourse(slug.value));
-
-watch(slug, (next, prev) => {
-  if (next && next !== prev) initCourse(next);
-});
-
-watch([selectedLec, selectedKind, onlyStarred], persistFilters);
-
-watch(
-  [() => bundle.value.loaded, selectedLec, selectedKind, onlyStarred],
-  notifyOutline
-);
-
 const key = computed(() => bundle.value.config?.storageKey || bundle.value.slug);
 
 const lectures = computed(() => {
@@ -137,9 +95,20 @@ const lectures = computed(() => {
   return Array.from(set);
 });
 
+function lecIndex(lec: string): number {
+  const idx = lectures.value.indexOf(lec);
+  return idx >= 0 ? idx : 0;
+}
+
 const visibleLectures = computed(() =>
   selectedLec.value === "all" ? lectures.value : lectures.value.filter((l) => l === selectedLec.value)
 );
+
+const shortGroupOrder = computed(() => {
+  const order = new Map<string, number>();
+  (bundle.value.short.groups || []).forEach((g, idx) => order.set(g.id, idx));
+  return order;
+});
 
 const shortGroupMap = computed(() => {
   const m = new Map<string, string>();
@@ -164,19 +133,30 @@ function isStarOrWrongQ(q: QuestionItem): boolean {
   return !!bundle.value.state.practice.stars[q.id] || isWrongQ(q);
 }
 
+function allPracticeByLec(lec: string) {
+  return bundle.value.practice.items.filter((q) => q.lec === lec);
+}
+
 function practiceByLec(lec: string) {
   return bundle.value.practice.items.filter(
     (q) => q.lec === lec && (!onlyStarred.value || isStarOrWrongQ(q))
   );
 }
 
-function practiceTypeGroups(lec: string) {
-  const list = practiceByLec(lec);
+function groupPracticeByType(list: QuestionItem[]) {
   return QTYPE_ORDER.map((t) => ({
     key: t.key,
     label: t.label,
     items: list.filter((q) => (q.type || "single") === t.key),
   })).filter((g) => g.items.length > 0);
+}
+
+function practiceTypeGroups(lec: string) {
+  return groupPracticeByType(practiceByLec(lec));
+}
+
+function allShortByLec(lec: string) {
+  return bundle.value.short.items.filter((s) => s.lec === lec);
 }
 
 function shortByLec(lec: string) {
@@ -186,8 +166,7 @@ function shortByLec(lec: string) {
   );
 }
 
-function shortSubGroups(lec: string) {
-  const list = shortByLec(lec);
+function groupShortSubGroups(list: ShortItem[]) {
   const map = new Map<string, { id: string; title: string; items: ShortItem[] }>();
   for (const s of list) {
     const gid = s.k || "default";
@@ -195,8 +174,127 @@ function shortSubGroups(lec: string) {
     if (!map.has(gid)) map.set(gid, { id: gid, title, items: [] });
     map.get(gid)!.items.push(s);
   }
-  return Array.from(map.values());
+  return Array.from(map.values()).sort((a, b) => {
+    const oa = shortGroupOrder.value.get(a.id) ?? 9999;
+    const ob = shortGroupOrder.value.get(b.id) ?? 9999;
+    return oa - ob;
+  });
 }
+
+function shortSubGroups(lec: string) {
+  return groupShortSubGroups(shortByLec(lec));
+}
+
+// 固定全量左侧目录（始终按「专题 · 其他」→「专题 · 编程」展示，不随顶部筛选变化）
+function publishStaticOutline() {
+  if (typeof window === "undefined" || !bundle.value.loaded) return;
+  const out: { id: string; text: string; children: { id: string; text: string }[] }[] = [];
+  lectures.value.forEach((lec, li) => {
+    const allQ = allPracticeByLec(lec);
+    if (allQ.length) {
+      out.push({
+        id: `prac-lec-${li}-other`,
+        text: `${shortLec(lec)} · 其他`,
+        children: groupPracticeByType(allQ).map((tg) => ({
+          id: `prac-lec-${li}-other-${tg.key}`,
+          text: `${tg.label}（${tg.items.length}）`,
+        })),
+      });
+    }
+    const allC = allShortByLec(lec);
+    if (allC.length) {
+      out.push({
+        id: `prac-lec-${li}-code`,
+        text: `${shortLec(lec)} · 编程`,
+        children: groupShortSubGroups(allC).map((sg) => ({
+          id: `prac-lec-${li}-code-${sg.id}`,
+          text: `${sg.title}（${sg.items.length}）`,
+        })),
+      });
+    }
+  });
+  nextTick(() => {
+    window.dispatchEvent(new CustomEvent("sg-outline-override", { detail: out }));
+  });
+}
+
+// 点击左侧固定目录中当前被筛选隐藏的项时，自动放宽筛选并平滑跳到目标标题
+function onOutlineJump(e: Event) {
+  const id = (e as CustomEvent)?.detail?.id as string | undefined;
+  if (!id) return;
+  const m = id.match(/^prac-lec-(\d+)-(other|code)(?:-.+)?$/);
+  if (m) {
+    const li = Number(m[1]);
+    const kind = m[2] as "other" | "code";
+    const targetLec = lectures.value[li];
+    if (targetLec && selectedLec.value !== "all" && selectedLec.value !== targetLec) {
+      selectedLec.value = targetLec;
+    }
+    if (selectedKind.value !== "all" && selectedKind.value !== kind) {
+      selectedKind.value = kind;
+    }
+    if (onlyStarred.value) {
+      onlyStarred.value = false;
+    }
+  }
+  nextTick(() => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 24);
+    window.scrollTo({ top, behavior: "smooth" });
+    if (typeof history !== "undefined") history.replaceState(null, "", `#${id}`);
+  });
+}
+
+async function initCourse(s: string) {
+  if (!s) return;
+  filterReady.value = false;
+  selectedLec.value = "all";
+  selectedKind.value = "all";
+  onlyStarred.value = false;
+  await ensureCourseLoaded(s, site.value.base);
+  // 将历史已做错但尚未星标的练习题自动同步加入星标
+  const ps = bundle.value.state.practice;
+  let changed = false;
+  for (const q of bundle.value.practice.items) {
+    if (q.type === "card") continue;
+    const f = firstScore(q, ps.ans[q.id]);
+    if (f != null && f < 0.999 && !ps.stars[q.id] && firstScore(q, ps.redo[q.id]) == null) {
+      ps.stars[q.id] = 1;
+      changed = true;
+    }
+  }
+  if (changed) saveState(bundle.value, "practice");
+  restoreFilters();
+  filterReady.value = true;
+  publishStaticOutline();
+}
+
+onMounted(() => {
+  initCourse(slug.value);
+  if (typeof window !== "undefined") {
+    window.addEventListener("sg-outline-jump", onOutlineJump);
+  }
+});
+
+onBeforeUnmount(() => {
+  if (typeof window !== "undefined") {
+    window.removeEventListener("sg-outline-jump", onOutlineJump);
+    window.dispatchEvent(new CustomEvent("sg-outline-override", { detail: null }));
+  }
+});
+
+watch(slug, (next, prev) => {
+  if (next && next !== prev) initCourse(next);
+});
+
+watch([selectedLec, selectedKind, onlyStarred], () => {
+  persistFilters();
+  if (typeof window !== "undefined") {
+    nextTick(() => window.dispatchEvent(new Event("sg-outline-refresh")));
+  }
+});
+watch(() => bundle.value.loaded, (ok) => { if (ok) publishStaticOutline(); });
 
 const starredTopics = computed(() => {
   const all = Object.values(bundle.value.state.practice.topicStars || {});
@@ -224,18 +322,18 @@ const lecOptions = computed<DropdownOption[]>(() => {
   return [{ value: "all", label: "全部", count: allN }, ...opts];
 });
 
-// 题型下拉框选项与实时计数（随当前专题联动）
+// 题型下拉框选项与实时计数（随当前专题联动，顺序与页面一致：其他在前、编程在后）
 const kindOptions = computed<DropdownOption[]>(() => {
-  let codeN = 0;
   let otherN = 0;
+  let codeN = 0;
   for (const lec of visibleLectures.value) {
-    codeN += shortByLec(lec).length;
     otherN += practiceByLec(lec).length;
+    codeN += shortByLec(lec).length;
   }
   return [
-    { value: "all", label: "全部", count: codeN + otherN },
-    { value: "code", label: "编程", count: codeN },
+    { value: "all", label: "全部", count: otherN + codeN },
     { value: "other", label: "其他", count: otherN },
+    { value: "code", label: "编程", count: codeN },
   ];
 });
 
@@ -346,30 +444,13 @@ function goTopic(path: string, id: string) {
       </div>
     </template>
 
-    <!-- 按「专题 × 编程 / 其他」两两配对渲染，并同步挂入左侧目录 -->
-    <template v-for="(lec, li) in visibleLectures" :key="lec">
-      <!-- 专题 · 编程 -->
-      <template v-if="showCode && shortByLec(lec).length">
-        <h2 :id="`prac-lec-${li}-code`" class="sg-prac-h2">{{ shortLec(lec) }} · 编程</h2>
-        <template v-for="sg in shortSubGroups(lec)" :key="sg.id">
-          <h3 :id="`prac-lec-${li}-code-${sg.id}`" class="sg-prac-h3">
-            {{ sg.title }}（{{ sg.items.length }}）
-          </h3>
-          <ShortAnswerCard
-            v-for="(s, si) in sg.items"
-            :key="s.id"
-            :bundle="bundle"
-            :item="s"
-            :num="si + 1"
-          />
-        </template>
-      </template>
-
+    <!-- 按「专题 · 其他 → 专题 · 编程」顺序渲染（其他题在前、编程题在后） -->
+    <template v-for="lec in visibleLectures" :key="lec">
       <!-- 专题 · 其他 -->
       <template v-if="showOther && practiceByLec(lec).length">
-        <h2 :id="`prac-lec-${li}-other`" class="sg-prac-h2">{{ shortLec(lec) }} · 其他</h2>
+        <h2 :id="`prac-lec-${lecIndex(lec)}-other`" class="sg-prac-h2">{{ shortLec(lec) }} · 其他</h2>
         <template v-for="tg in practiceTypeGroups(lec)" :key="tg.key">
-          <h3 :id="`prac-lec-${li}-other-${tg.key}`" class="sg-prac-h3">
+          <h3 :id="`prac-lec-${lecIndex(lec)}-other-${tg.key}`" class="sg-prac-h3">
             {{ tg.label }}（{{ tg.items.length }}）
           </h3>
           <div v-for="(q, qi) in tg.items" :key="q.id">
@@ -385,6 +466,23 @@ function goTopic(path: string, id: string) {
               :mode="onlyStarred && isWrongQ(q) ? 'redo' : 'practice'"
             />
           </div>
+        </template>
+      </template>
+
+      <!-- 专题 · 编程 -->
+      <template v-if="showCode && shortByLec(lec).length">
+        <h2 :id="`prac-lec-${lecIndex(lec)}-code`" class="sg-prac-h2">{{ shortLec(lec) }} · 编程</h2>
+        <template v-for="sg in shortSubGroups(lec)" :key="sg.id">
+          <h3 :id="`prac-lec-${lecIndex(lec)}-code-${sg.id}`" class="sg-prac-h3">
+            {{ sg.title }}（{{ sg.items.length }}）
+          </h3>
+          <ShortAnswerCard
+            v-for="(s, si) in sg.items"
+            :key="s.id"
+            :bundle="bundle"
+            :item="s"
+            :num="si + 1"
+          />
         </template>
       </template>
     </template>
