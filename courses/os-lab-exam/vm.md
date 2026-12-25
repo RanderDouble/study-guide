@@ -143,46 +143,34 @@ flowchart TD
 
 ```c
 bool translate_va_to_pa(uint64_t *root_pgtbl, uint64_t va, uint64_t *pa_out) {
-    // 1. 拆虚拟地址：三级下标 + 低 12 位页内偏移
     uint64_t vpn[3];
     vpn[0] = (va >> 12) & 0x1ff;
     vpn[1] = (va >> 21) & 0x1ff;
     vpn[2] = (va >> 30) & 0x1ff;
-    uint64_t offset = va & 0xfff;
 
-    uint64_t *cur_table = root_pgtbl;
+    uint64_t *baseaddr = root_pgtbl;
+    for (int i = 2; i >= 0; i--) {
+        uint64_t pte = baseaddr[vpn[i]];
+        uint64_t ppn = (pte >> 10) << 12;
+        uint64_t v = pte & PTE_V;
+        uint64_t r = pte & PTE_R;
+        uint64_t w = pte & PTE_W;
+        uint64_t x = pte & PTE_X;
+        uint64_t high = pte >> 54;
+        uint64_t leaf = r | x;
 
-    // 2. 逐级查第 2 级 → 第 1 级 → 第 0 级
-    for (int level = 2; level >= 0; level--) {
-        uint64_t idx = vpn[level];
-        uint64_t pte = cur_table[idx]; // 指针下标直接读出该格 64 位表项内容
+        if (high != 0 || v == 0 || (w != 0 && r == 0)) return false;
 
-        // 3. 校验合法性（有效位 / 禁止 W=1 且 R=0 / 高 10 位必须为 0）
-        bool valid    = (pte & PTE_V) != 0;
-        bool bad_rw   = ((pte & PTE_W) != 0) && ((pte & PTE_R) == 0);
-        bool bad_high = (pte >> 54) != 0;
-        if (!valid || bad_rw || bad_high) {
-            return false;
+        if (i != 0) {
+            if (leaf) return false;
+            baseaddr = (uint64_t *)(ppn + PA2VA_OFFSET); // 题面无 PA2VA_OFFSET 时不加
+            continue;
         }
+        if (!leaf) return false;
 
-        // 判断是不是叶子项：R(0x2) 或 X(0x8) 至少一位为 1
-        bool is_leaf = ((pte & PTE_R) != 0) || ((pte & PTE_X) != 0);
-
-        if (level > 0) {
-            if (is_leaf) return false; // 4 KiB 映射下，中间级不能提前出现叶子
-            uint64_t next_ppn = pte >> 10;
-            uint64_t next_pa  = next_ppn << 12;
-            uint64_t next_va  = next_pa + PA2VA_OFFSET; // 题面无 PA2VA_OFFSET 时不加
-            cur_table = (uint64_t *)next_va;
-        } else {
-            if (!is_leaf) return false; // 末级必须是叶子
-            uint64_t target_ppn     = pte >> 10;
-            uint64_t target_pa_base = target_ppn << 12;
-            *pa_out = target_pa_base | offset;
-            return true;
-        }
+        *pa_out = ppn | (va & 0xfff);
     }
-    return false;
+    return true;
 }
 ```
 
@@ -298,42 +286,32 @@ bool walk_4k(uint64_t root, uint64_t va,
 | 是否加减 `PA2VA_OFFSET` | PTA 纯物理数组模拟中**不加** | Lab 3 已开分页内核中**要加减** |
 
 ```c
-// Lab 3 create_mapping（多中间变量清晰版）：按 PGSIZE (4 KiB = 0x1000) 逐页建立三级映射
+// Lab 3 create_mapping（与查页表同风格）：按 PGSIZE (4 KiB = 0x1000) 逐页建立三级映射
 void create_mapping(uint64_t *root_pgtbl, uint64_t va, uint64_t pa,
                     uint64_t sz, uint64_t perm) {
-    uint64_t end_va = va + sz;
-
-    for (; va < end_va; va += PGSIZE, pa += PGSIZE) {
-        // 1. 拆出三级下标
+    for (uint64_t end = va + sz; va < end; va += PGSIZE, pa += PGSIZE) {
         uint64_t vpn[3];
         vpn[0] = (va >> 12) & 0x1ff;
         vpn[1] = (va >> 21) & 0x1ff;
         vpn[2] = (va >> 30) & 0x1ff;
 
-        uint64_t *cur_table = root_pgtbl;
-
-        // 2. 走第 2 级、第 1 级：缺中间页表就分配并填目录项
-        for (int level = 2; level > 0; level--) {
-            uint64_t idx = vpn[level];
-            uint64_t pte = cur_table[idx];
-
-            if ((pte & PTE_V) == 0) {
-                uint64_t new_page_va = (uint64_t)kalloc();       // 分配清零新页（内核虚址）
-                uint64_t new_page_pa = new_page_va - PA2VA_OFFSET; // 题面无 PA2VA_OFFSET 时不减
-                uint64_t new_ppn     = new_page_pa >> 12;
-                pte = (new_ppn << 10) | PTE_V;                   // 中间目录项仅置 V，R/W/X=0
-                cur_table[idx] = pte;
+        uint64_t *baseaddr = root_pgtbl;
+        for (int i = 2; i >= 0; i--) {
+            if (i != 0) {
+                uint64_t pte = baseaddr[vpn[i]];
+                uint64_t v = pte & PTE_V;
+                if (v == 0) {
+                    uint64_t page_va = (uint64_t)kalloc();
+                    uint64_t page_pa = page_va - PA2VA_OFFSET; // 题面无 PA2VA_OFFSET 时不减
+                    pte = ((page_pa >> 12) << 10) | PTE_V;
+                    baseaddr[vpn[i]] = pte;
+                }
+                uint64_t ppn = (pte >> 10) << 12;
+                baseaddr = (uint64_t *)(ppn + PA2VA_OFFSET);   // 题面无 PA2VA_OFFSET 时不加
+                continue;
             }
-
-            uint64_t next_ppn = pte >> 10;
-            uint64_t next_pa  = next_ppn << 12;
-            uint64_t next_va  = next_pa + PA2VA_OFFSET;          // 题面无 PA2VA_OFFSET 时不加
-            cur_table = (uint64_t *)next_va;
+            baseaddr[vpn[0]] = ((pa >> 12) << 10) | perm;
         }
-
-        // 3. 第 0 级：pa 本身已是物理地址，直接编码写入叶子项与权限 perm
-        uint64_t target_ppn = pa >> 12;
-        cur_table[vpn[0]] = (target_ppn << 10) | perm;
     }
 }
 ```

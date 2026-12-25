@@ -142,36 +142,30 @@ bool translate_va_to_pa(uint64_t *root_pgtbl, uint64_t va, uint64_t *pa_out) {
     vpn[0] = (va >> 12) & 0x1ff;
     vpn[1] = (va >> 21) & 0x1ff;
     vpn[2] = (va >> 30) & 0x1ff;
-    uint64_t offset = va & 0xfff;
 
-    uint64_t *cur_table = root_pgtbl;
-    for (int level = 2; level >= 0; level--) {
-        uint64_t idx = vpn[level];
-        uint64_t pte = cur_table[idx];
+    uint64_t *baseaddr = root_pgtbl;
+    for (int i = 2; i >= 0; i--) {
+        uint64_t pte = baseaddr[vpn[i]];
+        uint64_t ppn = (pte >> 10) << 12;
+        uint64_t v = pte & PTE_V;
+        uint64_t r = pte & PTE_R;
+        uint64_t w = pte & PTE_W;
+        uint64_t x = pte & PTE_X;
+        uint64_t high = pte >> 54;
+        uint64_t leaf = r | x;
 
-        bool valid    = (pte & PTE_V) != 0;
-        bool bad_rw   = ((pte & PTE_W) != 0) && ((pte & PTE_R) == 0);
-        bool bad_high = (pte >> 54) != 0;
-        if (!valid || bad_rw || bad_high) {
-            return false;
+        if (high != 0 || v == 0 || (w != 0 && r == 0)) return false;
+
+        if (i != 0) {
+            if (leaf) return false;
+            baseaddr = (uint64_t *)(ppn + PA2VA_OFFSET);
+            continue;
         }
+        if (!leaf) return false;
 
-        bool is_leaf = ((pte & PTE_R) != 0) || ((pte & PTE_X) != 0);
-        if (level > 0) {
-            if (is_leaf) return false;
-            uint64_t next_ppn = pte >> 10;
-            uint64_t next_pa  = next_ppn << 12;
-            uint64_t next_va  = next_pa + PA2VA_OFFSET;
-            cur_table = (uint64_t *)next_va;
-        } else {
-            if (!is_leaf) return false;
-            uint64_t target_ppn     = pte >> 10;
-            uint64_t target_pa_base = target_ppn << 12;
-            *pa_out = target_pa_base | offset;
-            return true;
-        }
+        *pa_out = ppn | (va & 0xfff);
     }
-    return false;
+    return true;
 }
 ```
 
@@ -204,32 +198,29 @@ flowchart TD
 ```c
 void create_mapping(uint64_t *root_pgtbl, uint64_t va, uint64_t pa,
                     uint64_t sz, uint64_t perm) {
-    uint64_t end_va = va + sz;
-    for (; va < end_va; va += PGSIZE, pa += PGSIZE) {
+    for (uint64_t end = va + sz; va < end; va += PGSIZE, pa += PGSIZE) {
         uint64_t vpn[3];
         vpn[0] = (va >> 12) & 0x1ff;
         vpn[1] = (va >> 21) & 0x1ff;
         vpn[2] = (va >> 30) & 0x1ff;
 
-        uint64_t *cur_table = root_pgtbl;
-        for (int level = 2; level > 0; level--) {
-            uint64_t idx = vpn[level];
-            uint64_t pte = cur_table[idx];
-            if ((pte & PTE_V) == 0) {
-                uint64_t new_page_va = (uint64_t)kalloc();
-                uint64_t new_page_pa = new_page_va - PA2VA_OFFSET;
-                uint64_t new_ppn     = new_page_pa >> 12;
-                pte = (new_ppn << 10) | PTE_V;
-                cur_table[idx] = pte;
+        uint64_t *baseaddr = root_pgtbl;
+        for (int i = 2; i >= 0; i--) {
+            if (i != 0) {
+                uint64_t pte = baseaddr[vpn[i]];
+                uint64_t v = pte & PTE_V;
+                if (v == 0) {
+                    uint64_t page_va = (uint64_t)kalloc();
+                    uint64_t page_pa = page_va - PA2VA_OFFSET;
+                    pte = ((page_pa >> 12) << 10) | PTE_V;
+                    baseaddr[vpn[i]] = pte;
+                }
+                uint64_t ppn = (pte >> 10) << 12;
+                baseaddr = (uint64_t *)(ppn + PA2VA_OFFSET);
+                continue;
             }
-            uint64_t next_ppn = pte >> 10;
-            uint64_t next_pa  = next_ppn << 12;
-            uint64_t next_va  = next_pa + PA2VA_OFFSET;
-            cur_table = (uint64_t *)next_va;
+            baseaddr[vpn[0]] = ((pa >> 12) << 10) | perm;
         }
-
-        uint64_t target_ppn = pa >> 12;
-        cur_table[vpn[0]] = (target_ppn << 10) | perm;
     }
 }
 ```
