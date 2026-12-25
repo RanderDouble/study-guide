@@ -36,8 +36,8 @@ Create `/home/rander/Tools/Agents/study-guide/courses/<course-slug>/` with:
 1. `course.json`: metadata + ordered `chapters: [{ "slug": "sched", "title": "进程调度", "sec": "sched" }]`.
 2. `index.md`: concise exam info table + chapter links.
 3. `<chapter-slug>.md`: one standard Markdown file per chapter in slide order. Every `##` heading gets a **☆ 星标** button automatically; end chapters that have practice items with `<SectionPractice section="<sec>" />`.
-4. `practice.md`: frontmatter `aside: false` + `# 本专题刷题与错题` + `<PracticeCenter />` (each course owns its own five-tab practice view: 练习题, 编程与分步, 模拟考试, 错题本, ⭐ 星标).
-5. `practice.json`, plus optional `mock.json` (independent pool) and `short.json` (step-by-step or `"code": true` CodeMirror 6 coding tasks).
+4. `practice.md`: frontmatter `aside: false` + `# 专题刷题与错题星标` + `<PracticeCenter />` (minimal single-row filter bar with custom dropdowns for topic and type `全部 / 其他 / 编程`, merged wrong+starred toggle with auto-star on mistakes, persisted filter state, and a fixed full left-sidebar outline).
+5. `practice.json`, plus optional `short.json` (step-by-step or `"code": true` CodeMirror 6 coding tasks with auto-growing height), `c-tests.json` (local `gcc` test suites with blind/hint toggle), and `mock.json` if needed.
 
 When the VitePress dev server is already running, saving `course.json` automatically reloads the unified left sidebar—no manual restart required.
 
@@ -65,7 +65,9 @@ Always run the fast validator after any course edit:
 python3 <skill-dir>/scripts/validate_course.py /home/rander/Tools/Agents/study-guide/courses/<course-slug> --strict
 ```
 
-Local preview runs as a persistent `systemd --user` service (`study-guide.service`) on `http://127.0.0.1:8770/`. Check or restart it with `systemctl --user status study-guide.service` / `systemctl --user restart study-guide.service` instead of spawning a duplicate server. If not installed on another machine, start manually with:
+Local preview runs permanently as an independent `systemd --user` service (`study-guide.service`) on **`http://127.0.0.1:8770/`** (independent of Orca or any chat host).
+- **Always give the student the fixed URL `http://127.0.0.1:8770/<course-slug>/...`** (for example `http://127.0.0.1:8770/<course-slug>/practice`); never hand out ephemeral Orca proxy URLs (`workspace.orca.localhost:<random-port>`) that break after Orca restarts.
+- Check or restart the service with `systemctl --user status study-guide.service` / `systemctl --user restart study-guide.service` instead of spawning a duplicate server. If not installed on another machine, start manually with:
 
 ```bash
 pnpm --dir /home/rander/Tools/Agents/study-guide/web dev
@@ -75,6 +77,6 @@ pnpm --dir /home/rander/Tools/Agents/study-guide/web dev
 
 The repository ships a GitHub Actions workflow (`.github/workflows/pages.yml`) that builds `web/.vitepress/dist` (bundling static `course-data/<slug>.json` and auto-detecting `VITEPRESS_BASE`) and deploys to `https://randerdouble.github.io/study-guide/` whenever `courses/**` or `web/**` is pushed to `main`.
 
-- **Default behavior (authorized by student):** after every completed course/site edit that passes `validate_course.py --strict`, directly run `git add`, `git commit`, and `git push origin main` without asking for per-push confirmation, then verify the Pages deploy workflow succeeds.
+- **Default behavior (authorized by student):** after every completed course/site edit that passes `validate_course.py --strict`, directly run `git add`, `git commit`, and `git push origin main` without asking for per-push confirmation, keeping commits cleanly separated across `web/`, `skills/`, and `courses/<slug>/`.
 - Guardrail: before pushing, confirm `git remote -v` points to the student's own repository (`RanderDouble/study-guide`) and never commit `courses/*/progress.json` or credentials.
-- On GitHub Pages (pure static hosting), answers/stars/code persist in browser `localStorage`; local `pnpm dev` continues to auto-sync `courses/<slug>/progress.json` for AI review.
+- On GitHub Pages (pure static hosting), answers/stars/code persist in browser `localStorage`; any backend-served instance (including `http://127.0.0.1:8770/`) automatically detects `/api/progress/:slug` and syncs `courses/<slug>/progress.json` for AI review.
