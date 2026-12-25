@@ -119,8 +119,8 @@ void schedule(void) {
     // 1. 直接扫一遍，找 counter 最大的非阻塞线程（idle->counter == 0，天然作初值）
     struct task_struct *next = idle;
     for (int i = 1; i < nr_tasks; ++i) {
-        if (task[i]->state != TASK_BLOCKED && task[i]->counter > next->counter)
-            next = task[i];
+        if (task[i]->state == TASK_BLOCKED) continue;
+        if (task[i]->counter > next->counter) next = task[i];
     }
 
     // 2. 全为 0 没找到时，集体重置后再扫一遍（不递归，彻底防全阻塞栈溢出）
@@ -128,8 +128,8 @@ void schedule(void) {
         for (int i = 1; i < nr_tasks; ++i)
             task[i]->counter = task[i]->priority;
         for (int i = 1; i < nr_tasks; ++i) {
-            if (task[i]->state != TASK_BLOCKED && task[i]->counter > next->counter)
-                next = task[i];
+            if (task[i]->state == TASK_BLOCKED) continue;
+            if (task[i]->counter > next->counter) next = task[i];
         }
     }
 
