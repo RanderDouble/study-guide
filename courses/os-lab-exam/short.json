@@ -253,6 +253,60 @@
     },
     {
       "k": "sg-m2",
+      "id": "sa-m2-var-perm",
+      "stem": "<b>页表变种 1：带访问权限与用户态校验的地址翻译（<code>mmu_lookup</code>）</b><p>框架通过 <code>phys_to_ptr(paddr)</code> 将物理页基址转为可读取的 <code>uint64_t *</code>（无 <code>PA2VA_OFFSET</code> 宏）。实现仅支持 4 KiB 三级映射的查表函数，成功写入 <code>*out_pa</code> 返回 <code>0</code>，失败返回 <code>-1</code>：除常规合法性（<code>FLAG_VALID</code>、禁止 <code>W=1&amp;&amp;R=0</code>、高 10 位全 0、前两级非叶子、末级为叶子）外，末级还须检查：① <code>is_user_mode</code> 为真时必须开启 <code>FLAG_USER</code>；② 按 <code>access_type</code> 检查 <code>FLAG_READ</code> / <code>FLAG_WRITE</code> / <code>FLAG_EXEC</code> 对应权限。</p>",
+      "note": "注意返回值约定是 0 成功 / -1 失败；访问权限（R/W/X 与 U 位）只在末级叶子表项检查，中间目录项的 R/W/X 始终为 0。",
+      "steps": [
+        {
+          "ask": "补全 <code>mmu_lookup</code>。",
+          "pts": 10,
+          "code": true,
+          "lang": "c",
+          "rows": 22,
+          "readonlyPrefix": "#include <stdbool.h>\n#include <stdint.h>\n\n#define FLAG_VALID (1ULL << 0)\n#define FLAG_READ  (1ULL << 1)\n#define FLAG_WRITE (1ULL << 2)\n#define FLAG_EXEC  (1ULL << 3)\n#define FLAG_USER  (1ULL << 4)\n\nenum { ACCESS_READ = 1, ACCESS_WRITE = 2, ACCESS_EXEC = 3 };\n\nextern const uint64_t *phys_to_ptr(uint64_t paddr);",
+          "starter": "int mmu_lookup(uint64_t root_pa, uint64_t vaddr, int access_type,\n               bool is_user_mode, uint64_t *out_pa) {\n    \n}\n",
+          "sol": "<pre class='code'>int mmu_lookup(uint64_t root_pa, uint64_t vaddr, int access_type,\n               bool is_user_mode, uint64_t *out_pa) {\n    uint64_t vpn[3];\n    vpn[0] = (vaddr &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (vaddr &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (vaddr &gt;&gt; 30) &amp; 0x1ff;\n\n    uint64_t table_pa = root_pa;\n    for (int i = 2; i &gt;= 0; i--) {\n        const uint64_t *tbl = phys_to_ptr(table_pa);\n        uint64_t pte = tbl[vpn[i]];\n        uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n        uint64_t v = pte &amp; FLAG_VALID;\n        uint64_t r = pte &amp; FLAG_READ;\n        uint64_t w = pte &amp; FLAG_WRITE;\n        uint64_t x = pte &amp; FLAG_EXEC;\n        uint64_t u = pte &amp; FLAG_USER;\n        uint64_t high = pte &gt;&gt; 54;\n        uint64_t leaf = r | x;\n\n        if (high != 0 || v == 0 || (w != 0 &amp;&amp; r == 0)) return -1;\n        if (i != 0) {\n            if (leaf) return -1;\n            table_pa = ppn;\n            continue;\n        }\n        if (!leaf) return -1;\n        if (is_user_mode &amp;&amp; u == 0) return -1;\n        if (access_type == ACCESS_READ &amp;&amp; r == 0) return -1;\n        if (access_type == ACCESS_WRITE &amp;&amp; w == 0) return -1;\n        if (access_type == ACCESS_EXEC &amp;&amp; x == 0) return -1;\n\n        *out_pa = ppn | (vaddr &amp; 0xfff);\n    }\n    return 0;\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m2",
+      "id": "sa-m2-var-superpage",
+      "stem": "<b>页表变种 2：支持 2 MiB 大页与 4 KiB 小页混合翻译（<code>sv39_resolve</code>）</b><p>框架提供 <code>pa_to_va(paddr)</code> 将物理基址转为可读指针。实现支持 <b>Level 1 出现 2 MiB 大页叶子</b>和 <b>Level 0 出现 4 KiB 小页叶子</b>的翻译函数（不支持 Level 2 的 1 GiB 巨页，遇到返回 <code>false</code>）：若 Level 1 为合法叶子，须校验 <code>PPN[0]</code>（即 <code>(pte &gt;&gt; 10) &amp; 0x1ff</code>）为 0，随后拼回 <code>vaddr</code> 低 21 位偏移（<code>0x1fffff</code>）并将 <code>res-&gt;page_size</code> 设为 <code>0x200000</code> 立即返回 <code>true</code>；Level 0 为合法叶子则拼低 12 位偏移并将 <code>res-&gt;page_size</code> 设为 <code>0x1000</code>。</p>",
+      "note": "2 MiB 大页在 Level 1 直接提前结束：必须校验 (pte >> 10) & 0x1ff == 0（大页物理基址 2 MiB 对齐），页内偏移是低 21 位 (vaddr & 0x1fffff)。",
+      "steps": [
+        {
+          "ask": "补全 <code>sv39_resolve</code>。",
+          "pts": 10,
+          "code": true,
+          "lang": "c",
+          "rows": 22,
+          "readonlyPrefix": "#include <stdbool.h>\n#include <stdint.h>\n\n#define BIT_V 0x1ULL\n#define BIT_R 0x2ULL\n#define BIT_W 0x4ULL\n#define BIT_X 0x8ULL\n\nstruct trans_res {\n    uint64_t pa;\n    uint64_t page_size;\n};\n\nextern const uint64_t *pa_to_va(uint64_t paddr);",
+          "starter": "bool sv39_resolve(const uint64_t *pgd, uint64_t vaddr, struct trans_res *res) {\n    \n}\n",
+          "sol": "<pre class='code'>bool sv39_resolve(const uint64_t *pgd, uint64_t vaddr, struct trans_res *res) {\n    uint64_t vpn[3];\n    vpn[0] = (vaddr &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (vaddr &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (vaddr &gt;&gt; 30) &amp; 0x1ff;\n\n    const uint64_t *baseaddr = pgd;\n    for (int i = 2; i &gt;= 0; i--) {\n        uint64_t pte = baseaddr[vpn[i]];\n        uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n        uint64_t v = pte &amp; BIT_V;\n        uint64_t r = pte &amp; BIT_R;\n        uint64_t w = pte &amp; BIT_W;\n        uint64_t x = pte &amp; BIT_X;\n        uint64_t high = pte &gt;&gt; 54;\n        uint64_t leaf = r | x;\n\n        if (high != 0 || v == 0 || (w != 0 &amp;&amp; r == 0)) return false;\n\n        if (i == 2) {\n            if (leaf) return false;\n            baseaddr = pa_to_va(ppn);\n            continue;\n        }\n        if (i == 1) {\n            if (leaf) {\n                if (((pte &gt;&gt; 10) &amp; 0x1ff) != 0) return false;\n                res-&gt;pa = ppn | (vaddr &amp; 0x1fffffULL);\n                res-&gt;page_size = 0x200000ULL;\n                return true;\n            }\n            baseaddr = pa_to_va(ppn);\n            continue;\n        }\n        if (!leaf) return false;\n        res-&gt;pa = ppn | (vaddr &amp; 0xfffULL);\n        res-&gt;page_size = 0x1000ULL;\n        return true;\n    }\n    return false;\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m2",
+      "id": "sa-m2-var-map-unmap",
+      "stem": "<b>页表变种 3：单页建表（防覆盖）与解除映射（<code>map_single_page</code> + <code>unmap_single_page</code>）</b><p>框架提供 <code>alloc_pt()</code>（分配清零页表）、<code>to_phys(ptr)</code> 与 <code>to_virt(pa)</code>。<code>map_single_page</code> 为单页 <code>va → pa</code> 建立三级映射：中间级缺页表时分配并仅置 <code>PT_V</code>；若末级已存在有效映射则返回 <code>-1</code>（不得覆盖），否则写入 <code>((pa &gt;&gt; 12) &lt;&lt; 10) | flags | PT_V</code> 返回 <code>0</code>。<code>unmap_single_page</code> 只读查找（绝不分配新表），若目标页未映射返回 <code>-1</code>，否则将末级表项清零返回 <code>0</code>。</p>",
+      "note": "单页操作无需外层 sz 循环；map 必须先判末级是否已有效防重复覆盖；unmap 绝不能调 alloc_pt()，只需把末级表项置 0。",
+      "steps": [
+        {
+          "ask": "补全 <code>map_single_page</code> 与 <code>unmap_single_page</code>。",
+          "pts": 10,
+          "code": true,
+          "lang": "c",
+          "rows": 24,
+          "readonlyPrefix": "#include <stdint.h>\n\n#define PT_V 0x1ULL\n\nextern uint64_t *alloc_pt(void);\nextern uint64_t to_phys(const void *ptr);\nextern uint64_t *to_virt(uint64_t pa);",
+          "starter": "int map_single_page(uint64_t *pgd, uint64_t va, uint64_t pa, uint64_t flags) {\n    \n}\n\nint unmap_single_page(uint64_t *pgd, uint64_t va) {\n    \n}\n",
+          "sol": "<pre class='code'>int map_single_page(uint64_t *pgd, uint64_t va, uint64_t pa, uint64_t flags) {\n    uint64_t vpn[3];\n    vpn[0] = (va &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (va &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (va &gt;&gt; 30) &amp; 0x1ff;\n\n    uint64_t *baseaddr = pgd;\n    for (int i = 2; i &gt;= 0; i--) {\n        if (i != 0) {\n            uint64_t pte = baseaddr[vpn[i]];\n            if ((pte &amp; PT_V) == 0) {\n                uint64_t *page = alloc_pt();\n                uint64_t page_pa = to_phys(page);\n                pte = ((page_pa &gt;&gt; 12) &lt;&lt; 10) | PT_V;\n                baseaddr[vpn[i]] = pte;\n            }\n            uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n            baseaddr = to_virt(ppn);\n            continue;\n        }\n        if ((baseaddr[vpn[0]] &amp; PT_V) != 0) return -1;\n        baseaddr[vpn[0]] = ((pa &gt;&gt; 12) &lt;&lt; 10) | flags | PT_V;\n    }\n    return 0;\n}\n\nint unmap_single_page(uint64_t *pgd, uint64_t va) {\n    uint64_t vpn[3];\n    vpn[0] = (va &gt;&gt; 12) &amp; 0x1ff;\n    vpn[1] = (va &gt;&gt; 21) &amp; 0x1ff;\n    vpn[2] = (va &gt;&gt; 30) &amp; 0x1ff;\n\n    uint64_t *baseaddr = pgd;\n    for (int i = 2; i &gt;= 0; i--) {\n        uint64_t pte = baseaddr[vpn[i]];\n        if ((pte &amp; PT_V) == 0) return -1;\n        if (i != 0) {\n            uint64_t ppn = (pte &gt;&gt; 10) &lt;&lt; 12;\n            baseaddr = to_virt(ppn);\n            continue;\n        }\n        baseaddr[vpn[0]] = 0;\n    }\n    return 0;\n}</pre>"
+        }
+      ]
+    },
+    {
+      "k": "sg-m2",
       "id": "sa-m2-walk",
       "stem": "<b>PTA 模拟版查页表：稀疏数组 Sv39 只读查询（<code>walk_4k</code>）</b><p>在无线性映射偏移的纯物理模拟环境中，内存由稀疏数组 <code>entries[0..length-1]</code> 给出（按字节地址 <code>table + 8 * index</code> 查找）。实现仅支持 4 KiB 三级映射的查表函数：缺项、<code>V==0</code>、<code>W==1 &amp;&amp; R==0</code>、高位保留位非零（bit 54..63）、非末级出现叶子或末级非叶子均返回 <code>false</code>，合法则写入 <code>*pa</code> 并返回 <code>true</code>。</p>",
       "note": "每级先算 index = (va >> (12 + 9 * level)) & 0x1ff，查 addr = table + 8 * index；读下级基址用 (pte >> 10) << 12（不加 PA2VA_OFFSET）。",
