@@ -1,0 +1,2545 @@
+{
+  "groups": [
+    {
+      "id": "p-intro",
+      "lec": "概述与网络体系结构",
+      "sec": "intro",
+      "title": "网络体系结构与引言随堂练",
+      "desc": "覆盖分层模型、PDU、交换方式、Socket 与时延/开销计算（全英文考场风格）。"
+    },
+    {
+      "id": "p-physical",
+      "lec": "物理层与信号传输",
+      "sec": "physical",
+      "title": "物理层与复用技术随堂练",
+      "desc": "覆盖 Nyquist/Shannon 双极限、4B/5B 与曼彻斯特编码、介质与 FDM/TDM/CDMA。"
+    },
+    {
+      "id": "p-datalink",
+      "lec": "数据链路层与可靠传输",
+      "sec": "datalink",
+      "title": "数据链路层与滑动窗口随堂练",
+      "desc": "覆盖位填充、海明距离与海明码、CRC、停等/GBN/SR 窗口与利用率、PPP。"
+    },
+    {
+      "id": "p-mac",
+      "lec": "介质访问控制、局域网与广域网",
+      "sec": "mac-lan",
+      "title": "介质访问控制与局域网随堂练",
+      "desc": "覆盖 ALOHA、CSMA/CD、二进制指数退避、以太网帧、交换机/STP/VLAN 与 802.11 Wi-Fi。"
+    },
+    {
+      "id": "p-network",
+      "lec": "网络层与路由协议",
+      "sec": "network",
+      "title": "网络层与路由协议随堂练",
+      "desc": "覆盖 IPv4 首部、MTU 分片、CIDR/LPM、ARP/DHCP/NAT/ICMP、OSPF/RIP/BGP、MPLS 与 IPv6。"
+    },
+    {
+      "id": "p-transport",
+      "lec": "传输层与拥塞控制",
+      "sec": "transport",
+      "title": "传输层与拥塞控制随堂练",
+      "desc": "覆盖 UDP/TCP 首部、三次握手与四次挥手、Jacobson RTT、流控、Tahoe/Reno 与 BBR/DCTCP/QUIC。"
+    },
+    {
+      "id": "p-app",
+      "lec": "应用层与网页访问全链路",
+      "sec": "application",
+      "title": "应用层与网络安全基础随堂练",
+      "desc": "覆盖 DNS、SMTP/MIME/Base64、HTTP/Web/Cookie、FTP 与历年统考高频安全考点。"
+    },
+    {
+      "id": "p-sec",
+      "lec": "网络安全基础",
+      "sec": "security",
+      "title": "网络安全基础随堂练",
+      "desc": "覆盖朋辈前瞻第 7 模块与近两年计院统考高频安全题（公钥、RSA、MD、CA、SSL/TLS、DH 与攻击辨析）。"
+    }
+  ],
+  "items": [
+    {
+      "g": "p-intro",
+      "id": "cn-p1-1",
+      "type": "single",
+      "src": "ch1 PPT & 24-25/25-26回忆",
+      "stem": "Which of the following descriptions about the OSI layers is INCORRECT?",
+      "opts": [
+        {
+          "t": "The physical layer is concerned with transmitting raw bits over a communication channel.",
+          "why": "正确描述了物理层职责。"
+        },
+        {
+          "t": "The data link layer is a true end-to-end layer, all the way from source to destination.",
+          "why": "正确选出错误项！数据链路层只负责相邻一跳，真正的端到端层是传输层（Transport Layer）。"
+        },
+        {
+          "t": "The network layer controls subnet operation and routes packets from source to destination.",
+          "why": "正确描述了网络层的路由与转发职责。"
+        },
+        {
+          "t": "The application layer contains a variety of protocols commonly needed by users.",
+          "why": "正确描述了应用层的职责。"
+        }
+      ],
+      "ans": 1,
+      "why": "传输层（Transport Layer）才是真正的端到端层；数据链路层仅处理相邻节点之间的一跳传输。"
+    },
+    {
+      "g": "p-intro",
+      "id": "cn-p1-2",
+      "type": "single",
+      "src": "ch1 PPT & 24-25回忆",
+      "stem": "As a data packet moves from the lower layers to the upper layers at the receiver, protocol headers are ( ).",
+      "opts": [
+        {
+          "t": "subtracted",
+          "why": "正确！接收端自底向上逐层解封装（Decapsulation），每层剥离对应首部。"
+        },
+        {
+          "t": "added",
+          "why": "这是发送端自顶向下封装（Encapsulation）时的方向。"
+        },
+        {
+          "t": "duplicated",
+          "why": "各层不会复制下层首部。"
+        },
+        {
+          "t": "rearranged",
+          "why": "解封装直接剥离而非重排首部。"
+        }
+      ],
+      "ans": 0,
+      "why": "发送端自顶向下加首部（added），接收端自底向上剥首部（subtracted）。"
+    },
+    {
+      "g": "p-intro",
+      "id": "cn-p1-3",
+      "type": "single",
+      "src": "HW1 #1",
+      "stem": "What is the standard name of the Protocol Data Unit (PDU) at the network layer?",
+      "opts": [
+        {
+          "t": "Message",
+          "why": "Message 是应用层的 PDU。"
+        },
+        {
+          "t": "Segment",
+          "why": "Segment 是传输层的 PDU。"
+        },
+        {
+          "t": "Packet",
+          "why": "正确！网络层 PDU 称为 Packet（分组）或 Datagram（数据报）。"
+        },
+        {
+          "t": "Frame",
+          "why": "Frame 是数据链路层的 PDU。"
+        }
+      ],
+      "ans": 2,
+      "why": "五层 PDU 从上到下依次为 Message → Segment → Packet → Frame → Bit。"
+    },
+    {
+      "g": "p-intro",
+      "id": "cn-p1-4",
+      "type": "single",
+      "src": "HW1 #2 & 24-25回忆",
+      "stem": "Which of the following is a connection-oriented network service?",
+      "opts": [
+        {
+          "t": "Virtual circuit service",
+          "why": "正确！虚电路服务先建立逻辑连接、按序沿固定路径转发、通信完释放连接。"
+        },
+        {
+          "t": "Datagram service",
+          "why": "数据报服务是典型的无连接服务。"
+        },
+        {
+          "t": "Acknowledged datagram service",
+          "why": "带确认的数据报虽然有 ACK，但仍是无连接服务（没有建连/拆连阶段）。"
+        },
+        {
+          "t": "Unacknowledged request-reply",
+          "why": "无确认请求-应答属于无连接交互模式。"
+        }
+      ],
+      "ans": 0,
+      "why": "不要把“带确认”误当成“面向连接”；Virtual circuit service 才是面向连接服务。"
+    },
+    {
+      "g": "p-intro",
+      "id": "cn-p1-5",
+      "type": "single",
+      "src": "ch1 PPT & 24-25回忆",
+      "stem": "In a layered network architecture, the ( ) defines which primitive operations and services the lower layer makes available to the upper one.",
+      "opts": [
+        {
+          "t": "protocol",
+          "why": "协议是同一层对等实体之间的水平通信规则。"
+        },
+        {
+          "t": "interface",
+          "why": "正确！相邻两层之间的边界称为接口（Interface），规定下层向上层暴露的原语和服务。"
+        },
+        {
+          "t": "encapsulation",
+          "why": "封装指给上层载荷添加本层首部的过程。"
+        },
+        {
+          "t": "architecture",
+          "why": "体系结构是层与协议的完整集合，不含具体实现细节。"
+        }
+      ],
+      "ans": 1,
+      "why": "牢记口诀：协议水平（peer-to-peer）、服务与接口垂直（lower-to-upper）。"
+    },
+    {
+      "g": "p-intro",
+      "id": "cn-p1-6",
+      "type": "single",
+      "src": "ch1 PPT (Socket API)",
+      "stem": "On a TCP server written with Berkeley Sockets, which system call puts a bound socket into the passive LISTEN state to accept incoming connections?",
+      "opts": [
+        {
+          "t": "connect()",
+          "why": "connect() 由 TCP 客户端调用，用于主动发起三次握手。"
+        },
+        {
+          "t": "recvfrom()",
+          "why": "recvfrom() 通常用于无连接的 UDP 套接字接收数据。"
+        },
+        {
+          "t": "listen()",
+          "why": "正确！TCP 服务器依次调用 socket() → bind() → listen() 进入 LISTEN 状态，再用 accept() 取出已建连套接字。"
+        },
+        {
+          "t": "bind()",
+          "why": "bind() 只负责将套接字与本地 IP/端口绑定，尚未进入监听状态。"
+        }
+      ],
+      "ans": 2,
+      "why": "TCP 服务端经典序列：socket() → bind() → listen() → accept()；UDP 服务端无需 listen() 与 accept()。"
+    },
+    {
+      "g": "p-intro",
+      "id": "cn-p1-7",
+      "type": "fill",
+      "src": "HW1 #4",
+      "stem": "A 7-layer protocol hierarchy adds a 20-byte header at every layer to an application message of 1000 bytes. What percentage of the transmitted bytes are headers? (Give a number with 1 decimal place, e.g. 12.3)",
+      "accept": [
+        "12.3",
+        "12.3%",
+        "140/1140*100"
+      ],
+      "answer": "12.3% (140 / 1140)",
+      "why": "总首部 = 7 × 20 = 140 B，总帧长 = 1000 + 140 = 1140 B，占比 140 / 1140 ≈ 12.3%。"
+    },
+    {
+      "g": "p-intro",
+      "id": "cn-p1-8",
+      "type": "fill",
+      "src": "HW1 #5",
+      "stem": "In classical 10 Mbps Ethernet over coax with propagation speed 2/3 of the speed of light (2.0 × 10^8 m/s), what is the physical length of a single bit on the cable in meters?",
+      "accept": [
+        "20",
+        "20.0",
+        "20m",
+        "20 m"
+      ],
+      "answer": "20 m",
+      "why": "1 bit 持续时间 t = 1 / 10^7 = 10^-7 s，空间长度 l = v × t = 2×10^8 × 10^-7 = 20 m。"
+    },
+    {
+      "g": "p-intro",
+      "id": "cn-p1-9",
+      "type": "tf",
+      "src": "ch1 PPT",
+      "stem": "In packet switching, multiple packets from different flows can share the same link dynamically via statistical multiplexing, enabling pipelining across routers.",
+      "opts": [
+        {
+          "t": "True (正确)",
+          "why": "正确！分组交换通过按需统计复用共享链路，并在多跳路由器间形成流水线传输。"
+        },
+        {
+          "t": "False (错误)",
+          "why": "分组交换的核心优势正是统计复用与流水线，无需像电路交换那样预先独占链路。"
+        }
+      ],
+      "ans": 0,
+      "why": "分组交换不独占电路，多流共享链路，且切分后可在相邻链路间流水线并行发送。"
+    },
+    {
+      "g": "p-intro",
+      "id": "cn-p1-10",
+      "type": "tf",
+      "src": "ch1 PPT & 24-25回忆",
+      "stem": "The application layer is responsible for strengthening the delivery guarantees of the network layer and providing reliable end-to-end byte streams.",
+      "opts": [
+        {
+          "t": "True (正确)",
+          "why": "这是经典偷换层次的陷阱！把网络层尽力而为增强为可靠端到端传输是传输层（如 TCP）的职责。"
+        },
+        {
+          "t": "False (错误)",
+          "why": "正确识别错误！增强网络层交付保证、提供可靠端到端流服务的是传输层（Transport Layer），不是应用层。"
+        }
+      ],
+      "ans": 1,
+      "why": "24–25 回忆卷真题陷阱：增强网络层交付保证是传输层职责，应用层只关心具体应用协议。"
+    },
+    {
+      "g": "p-physical",
+      "id": "cn-p2-1",
+      "type": "single",
+      "src": "HW2 #2 & 25-26回忆",
+      "stem": "A binary signal is transmitted over an 8 kHz channel whose signal-to-noise ratio (SNR) is 20 dB. What is the maximum achievable data rate?",
+      "opts": [
+        {
+          "t": "8 kbps",
+          "why": "漏乘了 Nyquist 公式中的系数 2。"
+        },
+        {
+          "t": "16 kbps",
+          "why": "正确！Shannon 上限为 8k × log2(101) ≈ 53.3 kbps，但二进制信号 V=2 的 Nyquist 上限为 2 × 8k × log2(2) = 16 kbps，两者取小得 16 kbps！"
+        },
+        {
+          "t": "53.3 kbps",
+          "why": "只算了 Shannon 上限，忽略了题干给的 binary signal（V=2）受 Nyquist 限制。"
+        },
+        {
+          "t": "160 kbps",
+          "why": "误把 20 dB 直接乘带宽，未按对数公式计算。"
+        }
+      ],
+      "ans": 1,
+      "why": "同时给出离散电平数（binary ⇒ V=2）与信噪比（dB）时，必须同时计算 Nyquist 与 Shannon 并取最小值。"
+    },
+    {
+      "g": "p-physical",
+      "id": "cn-p2-2",
+      "type": "single",
+      "src": "24-25回忆 #7",
+      "stem": "A noiseless 2 kHz channel is sampled every 1 msec (no restriction on the number of signal levels). What is the maximum data rate?",
+      "opts": [
+        {
+          "t": "1000 bps",
+          "why": "这是假定 V=2 且每秒 1000 样本时的速率，忽略了无噪条件下电平数无限制。"
+        },
+        {
+          "t": "2000 bps",
+          "why": "误把带宽直接当最大比特率。"
+        },
+        {
+          "t": "4000 bps",
+          "why": "这是 V=2 时的 Nyquist 速率 2B，但题干未限制信号电平数 V。"
+        },
+        {
+          "t": "Can be infinite",
+          "why": "正确！无噪声且不限制信号电平数 V 时，每个样本可编码任意多比特（V → ∞），理论最大速率无限大。"
+        }
+      ],
+      "ans": 3,
+      "why": "24–25 经典陷阱：无噪信道只有在信号电平数 V 受限时，Nyquist 才给出有限速率 2B log2(V)。"
+    },
+    {
+      "g": "p-physical",
+      "id": "cn-p2-3",
+      "type": "single",
+      "src": "24-25回忆 #8",
+      "stem": "For a noisy channel with 8 MHz bandwidth and S/N = 4095, what is the maximum data rate according to Shannon's theorem?",
+      "opts": [
+        {
+          "t": "48 Mbps",
+          "why": "误将 log2(4096) 算成 6。"
+        },
+        {
+          "t": "96 Mbps",
+          "why": "正确！C = B log2(1 + S/N) = 8 MHz × log2(4096) = 8 × 12 = 96 Mbps。"
+        },
+        {
+          "t": "192 Mbps",
+          "why": "误在 Shannon 公式前多乘了系数 2（混淆了 Nyquist）。"
+        },
+        {
+          "t": "8 Mbps",
+          "why": "忽略了 log2(1 + S/N) 因子。"
+        }
+      ],
+      "ans": 1,
+      "why": "1 + 4095 = 4096 = 2^12，故 C = 8 × 12 = 96 Mbps。"
+    },
+    {
+      "g": "p-physical",
+      "id": "cn-p2-4",
+      "type": "single",
+      "src": "24-25回忆 #11",
+      "stem": "What is the symbol rate (baud rate) required to achieve 100 Mbps baseband transmission using 4B/5B encoding?",
+      "opts": [
+        {
+          "t": "100 Mbaud",
+          "why": "这是无编码冗余时的码元率，未计入 4B/5B 的 5/4 开销。"
+        },
+        {
+          "t": "125 Mbaud",
+          "why": "正确！4B/5B 每 4 bit 数据编成 5 个码元，因此符号率 = 100 × (5/4) = 125 Mbaud。"
+        },
+        {
+          "t": "200 Mbaud",
+          "why": "这是曼彻斯特编码（2 倍码元率）的结果，不是 4B/5B。"
+        },
+        {
+          "t": "80 Mbaud",
+          "why": "把 5/4 乘反成了 4/5。"
+        }
+      ],
+      "ans": 1,
+      "why": "4B/5B 效率为 80%，符号率 = 1.25 × 比特率；曼彻斯特编码效率 50%，符号率 = 2 × 比特率。"
+    },
+    {
+      "g": "p-physical",
+      "id": "cn-p2-5",
+      "type": "single",
+      "src": "24-25回忆 #12",
+      "stem": "In the ( ) multiplexing system, users take turns, each one periodically getting the entire channel bandwidth for a short burst of time.",
+      "opts": [
+        {
+          "t": "FDM",
+          "why": "FDM 是按频段划分，所有用户同时占用各自子频段。"
+        },
+        {
+          "t": "TDM",
+          "why": "正确！时分复用（TDM）让各用户轮流在分配的时隙内独占全部信道带宽。"
+        },
+        {
+          "t": "WDM",
+          "why": "WDM 是光纤上的频分复用（不同波长）。"
+        },
+        {
+          "t": "CDM",
+          "why": "CDM/CDMA 让所有用户同时占用全部带宽，靠正交码片区分。"
+        }
+      ],
+      "ans": 1,
+      "why": "关键词 take turns + entire bandwidth + burst of time 对应 TDM。"
+    },
+    {
+      "g": "p-physical",
+      "id": "cn-p2-6",
+      "type": "single",
+      "src": "HW4 #10 & 24-25回忆 #6",
+      "stem": "What kind of transmission medium is used by a 1000Base-F Ethernet network?",
+      "opts": [
+        {
+          "t": "Twisted pairs",
+          "why": "双绞线对应 1000Base-T。"
+        },
+        {
+          "t": "Coaxial cable",
+          "why": "同轴电缆对应早期 10Base5 / 10Base2。"
+        },
+        {
+          "t": "Fiber optics",
+          "why": "正确！后缀 -F 代表 Fiber（光纤），1000Base-F 使用光纤介质。"
+        },
+        {
+          "t": "Power lines",
+          "why": "电力线通信不是 1000Base-F 标准。"
+        }
+      ],
+      "ans": 2,
+      "why": "记住后缀：-T = Twisted Pair（双绞线），-F / -SX / -LX = Fiber（光纤）。"
+    },
+    {
+      "g": "p-physical",
+      "id": "cn-p2-7",
+      "type": "single",
+      "src": "ch2 PPT & 24-25回忆",
+      "stem": "What is the primary purpose of twisting the two copper wires together in a twisted-pair cable?",
+      "opts": [
+        {
+          "t": "To reduce electromagnetic interference (EMI) and crosstalk.",
+          "why": "正确！两根导线均匀绞合使相邻半圈感应到的外部电磁干扰极性相反、互相抵消。"
+        },
+        {
+          "t": "To increase the mechanical tensile strength of the cable.",
+          "why": "抗拉强度靠护套与拉绳，不是绞合的电学目的。"
+        },
+        {
+          "t": "To double the propagation speed of electrical signals.",
+          "why": "电磁波在铜线中的传播速度由介电常数决定，绞合不会加速。"
+        },
+        {
+          "t": "To simplify crimping into RJ-45 connectors.",
+          "why": "压接水晶头时反而需要先解开绞合排列线序。"
+        }
+      ],
+      "ans": 0,
+      "why": "双绞线绞合的核心物理目的是减小电磁干扰（EMI）与邻线串扰。"
+    },
+    {
+      "g": "p-physical",
+      "id": "cn-p2-8",
+      "type": "single",
+      "src": "HW2 #5 & 24-25回忆 #25",
+      "stem": "A CDMA station B has binary chip sequence 00101110. A receiver detects the combined chip vector (-1, +1, -3, +1, -1, -3, +1, +1). Which bit did station B transmit?",
+      "opts": [
+        {
+          "t": "Bit 1",
+          "why": "发 1 时规格化内积应为 +1，而非 -1。"
+        },
+        {
+          "t": "Bit 0",
+          "why": "正确！B 双极性向量为 (-1,-1,+1,-1,+1,+1,+1,-1)，与接收向量内积为 (+1-1-3-1-1-3+1-1)/8 = -8/8 = -1 ⇒ 发送 bit 0。"
+        },
+        {
+          "t": "Silence",
+          "why": "沉默时内积应为 0。"
+        },
+        {
+          "t": "Cannot be determined",
+          "why": "码片两两正交，内积可唯一确定发送状态。"
+        }
+      ],
+      "ans": 1,
+      "why": "0 变 -1、1 变 +1，计算 (R·B)/8 = -1，对应发送了 bit 0。"
+    },
+    {
+      "g": "p-physical",
+      "id": "cn-p2-9",
+      "type": "fill",
+      "src": "HW2 #3 & 24-25回忆 #10",
+      "stem": "13 signals, each requiring 2000 Hz, are multiplexed onto a single channel using FDM with 300 Hz guard bands between adjacent channels. What is the minimum total bandwidth required (in Hz)?",
+      "accept": [
+        "29600",
+        "29600Hz",
+        "29600 Hz",
+        "29.6kHz"
+      ],
+      "answer": "29600 Hz",
+      "why": "13 路信号之间共有 12 个保护带，总带宽 = 13 × 2000 + 12 × 300 = 26000 + 3600 = 29600 Hz。"
+    },
+    {
+      "g": "p-physical",
+      "id": "cn-p2-10",
+      "type": "fill",
+      "src": "HW2 #8",
+      "stem": "A standard telephone voice channel is band-limited to 4000 Hz. What is the PCM sampling period in microseconds (μs)?",
+      "accept": [
+        "125",
+        "125us",
+        "125 μs"
+      ],
+      "answer": "125 μs",
+      "why": "根据奈奎斯特采样定理需每秒采样 2 × 4000 = 8000 次，采样周期 = 1 / 8000 s = 125 μs。"
+    },
+    {
+      "g": "p-physical",
+      "id": "cn-p2-11",
+      "type": "tf",
+      "src": "ch2 PPT & 24-25回忆",
+      "stem": "One of the main functions of the physical layer is dividing the transmitted bit stream into frames.",
+      "opts": [
+        {
+          "t": "True (正确)",
+          "why": "成帧（Framing）是数据链路层的职责，物理层只管比特流的电/光信号传输。"
+        },
+        {
+          "t": "False (错误)",
+          "why": "正确识别错误！把比特流划分成帧（Framing）属于数据链路层（Data Link Layer）。"
+        }
+      ],
+      "ans": 1,
+      "why": "24–25 判断题第 1 题原题：成帧是数据链路层功能，不是物理层功能。"
+    },
+    {
+      "g": "p-datalink",
+      "id": "cn-p3-1",
+      "type": "single",
+      "src": "HW3 #1 & 24-25回忆 #13",
+      "stem": "What is the output bit string after bit stuffing the data 0111101111101111110 with flag 0x7E (01111110)?",
+      "opts": [
+        {
+          "t": "01111011111011111010",
+          "why": "漏掉了中间连续 5 个 1（11111）后面的补 0。"
+        },
+        {
+          "t": "011110111110011111010",
+          "why": "正确！只要数据中出现连续 5 个 1 就立刻补 0：中段 11111→111110，末段 111111→1111101。"
+        },
+        {
+          "t": "0111100111110011111010",
+          "why": "前段只有 4 个连续的 1（1111），不需要插 0。"
+        },
+        {
+          "t": "01111011111001111110",
+          "why": "漏掉了末段连续 6 个 1 中的第 5 个 1 后插 0。"
+        }
+      ],
+      "ans": 1,
+      "why": "位填充铁律：发送端每见 5 个连续 1 必插 1 个 0，不论后面原位是 0 还是 1。"
+    },
+    {
+      "g": "p-datalink",
+      "id": "cn-p3-2",
+      "type": "single",
+      "src": "25-26回忆 #3",
+      "stem": "A coding scheme has a minimum Hamming distance of d = 8. At most how many single-bit errors can it guarantee to CORRECT?",
+      "opts": [
+        {
+          "t": "3",
+          "why": "正确！纠错上限 t = floor((d - 1) / 2) = floor(7 / 2) = 3。"
+        },
+        {
+          "t": "4",
+          "why": "纠 4 位错需要 d ≥ 2×4 + 1 = 9，d = 8 不够。"
+        },
+        {
+          "t": "7",
+          "why": "d - 1 = 7 是最大检错（detect）位数，不是纠错（correct）位数。"
+        },
+        {
+          "t": "8",
+          "why": "最小距离 8 甚至无法检测出全部 8 位翻转。"
+        }
+      ],
+      "ans": 0,
+      "why": "最小海明距离 d：检错上限 d-1，纠错上限 floor((d-1)/2)。"
+    },
+    {
+      "g": "p-datalink",
+      "id": "cn-p3-3",
+      "type": "single",
+      "src": "24-25回忆 #15",
+      "stem": "A Hamming code designed to correct at most 1-bit error can detect at most how many bit errors if used solely for error detection?",
+      "opts": [
+        {
+          "t": "1",
+          "why": "检错所需距离比纠错小得多，不会只有 1 位。"
+        },
+        {
+          "t": "2",
+          "why": "正确！能纠 1 位错意味着最小距离 d = 3；全部用于检错时可检 d - 1 = 2 位错。"
+        },
+        {
+          "t": "3",
+          "why": "检 3 位错需要 d = 4。"
+        },
+        {
+          "t": "4",
+          "why": "检 4 位错需要 d = 5。"
+        }
+      ],
+      "ans": 1,
+      "why": "纠 1 错 ⇒ d = 3 ⇒ 检错上限 d - 1 = 2。"
+    },
+    {
+      "g": "p-datalink",
+      "id": "cn-p3-4",
+      "type": "single",
+      "src": "25-26回忆 #15",
+      "stem": "Using odd parity with the parity bit placed at the Most Significant Bit (MSB), what is the encoded result for the 7-bit data 1100110?",
+      "opts": [
+        {
+          "t": "01100110",
+          "why": "这样总共有 4 个 1，是偶校验而非奇校验。"
+        },
+        {
+          "t": "11100110",
+          "why": "正确！原串 1100110 含 4 个 1（偶数），为了使总 1 数为奇数，最高位（最左侧）补 1 得 11100110。"
+        },
+        {
+          "t": "11001101",
+          "why": "把校验位放到了最低有效位（LSB），题干要求放在 MSB（最左侧）。"
+        },
+        {
+          "t": "11001100",
+          "why": "位置放到了 LSB 且总 1 数为偶数。"
+        }
+      ],
+      "ans": 1,
+      "why": "奇校验（Odd Parity）要求码字中 1 的总个数为奇数；MSB 在最左边。"
+    },
+    {
+      "g": "p-datalink",
+      "id": "cn-p3-5",
+      "type": "single",
+      "src": "HW3 #3",
+      "stem": "Why do data link protocols almost always place the CRC checksum in the frame trailer rather than the frame header?",
+      "opts": [
+        {
+          "t": "Because the trailer can be encrypted separately from the header.",
+          "why": "CRC 是检错码，不负责加密。"
+        },
+        {
+          "t": "So the sender can compute the CRC on the fly while transmitting bits without buffering the whole frame.",
+          "why": "正确！放帧尾允许硬件边发比特边移位算 CRC，收端也能在末位抵达时立刻验完。"
+        },
+        {
+          "t": "Because trailers are protected by physical layer error correction.",
+          "why": "物理层并不单独保护帧尾。"
+        },
+        {
+          "t": "So intermediate routers can update the CRC after decrementing TTL.",
+          "why": "CRC 属于数据链路层，且路由器是重算整个新帧的 FCS，这不是 CRC 放帧尾的根本原因。"
+        }
+      ],
+      "ans": 1,
+      "why": "HW3 第 3 题核心：边发边算、无需整帧缓存等待。"
+    },
+    {
+      "g": "p-datalink",
+      "id": "cn-p3-6",
+      "type": "single",
+      "src": "25-26回忆 #11",
+      "stem": "In a Go-Back-N protocol, the sender transmits frames 0 through 7. Before timeout expires, it receives ACKs for frames 0, 2, and 3 only. How many frames must the sender retransmit?",
+      "opts": [
+        {
+          "t": "1",
+          "why": "只重传 1 帧是选择重传（SR）的思想，且帧 4..7 均未确认。"
+        },
+        {
+          "t": "4",
+          "why": "正确！GBN 使用累计确认，收到 ACK 3 即确认了 0, 1, 2, 3 全部按序到达（ACK 1 只是返程丢失），故只需重传 4, 5, 6, 7 共 4 帧！"
+        },
+        {
+          "t": "5",
+          "why": "漏解了累计确认，误把帧 1 也算进重传。"
+        },
+        {
+          "t": "7",
+          "why": "误以为只要丢一个 ACK 就从帧 1 全重传。"
+        }
+      ],
+      "ans": 1,
+      "why": "GBN 的 ACK 是累计确认：ACK 3 覆盖 0–3，因此最早未确认帧为 4，重传 4,5,6,7 共 4 帧。"
+    },
+    {
+      "g": "p-datalink",
+      "id": "cn-p3-7",
+      "type": "single",
+      "src": "24-25回忆 #22",
+      "stem": "With 4-bit sequence numbers, what are the maximum sending window sizes for Go-Back-N (GBN) and Selective Repeat (SR), respectively?",
+      "opts": [
+        {
+          "t": "15 and 8",
+          "why": "正确！n = 4 时序号空间为 2^4 = 16：GBN 最大发送窗口为 2^n - 1 = 15，SR 最大发送窗口为 2^(n-1) = 8。"
+        },
+        {
+          "t": "16 and 8",
+          "why": "GBN 发送窗口不能达到 2^n，否则全 ACK 丢失时会把重传旧 0 帧误当新 0 帧。"
+        },
+        {
+          "t": "15 and 15",
+          "why": "SR 必须满足 Wt + Wr ≤ 2^n，不能超过 8。"
+        },
+        {
+          "t": "8 and 8",
+          "why": "GBN 接收窗口仅为 1，因此发送窗口可达 2^n - 1 = 15。"
+        }
+      ],
+      "ans": 0,
+      "why": "n 位序号上限速背：GBN 发送窗口 2^n - 1（接收 1）；SR 收发各 2^(n-1)。"
+    },
+    {
+      "g": "p-datalink",
+      "id": "cn-p3-8",
+      "type": "single",
+      "src": "HW3 #7",
+      "stem": "Bob receives an 11-bit even-parity Hamming codeword 00100101001 (bits numbered 1..11 from left to right, parity bits at positions 1, 2, 4, 8). Which bit is in error?",
+      "opts": [
+        {
+          "t": "No error",
+          "why": "校验子不全为 0，存在 1 位错误。"
+        },
+        {
+          "t": "Bit 3",
+          "why": "位 3 对应校验子 0011，但实际 s1 = 0。"
+        },
+        {
+          "t": "Bit 6",
+          "why": "正确！s1=0, s2=1, s4=1, s8=0 ⇒ (0110)2 = 6，第 6 位出错。"
+        },
+        {
+          "t": "Bit 10",
+          "why": "位 10 对应 s8=1, s2=1，但实际 s8 = 0, s4 = 1。"
+        }
+      ],
+      "ans": 2,
+      "why": "按偶校验分别异或四组：{1,3,5,7,9,11}→0，{2,3,6,7,10,11}→1，{4,5,6,7}→1，{8,9,10,11}→0，得 0110 = 6。"
+    },
+    {
+      "g": "p-datalink",
+      "id": "cn-p3-9",
+      "type": "fill",
+      "src": "HW3 #2",
+      "stem": "What is the 3-bit CRC remainder (in binary) obtained by dividing x^7 + x^5 + 1 (10100001) by generator polynomial x^3 + 1 (1001)?",
+      "accept": [
+        "111",
+        "x^2+x+1"
+      ],
+      "answer": "111 (x^2 + x + 1)",
+      "why": "模 2 多项式除法：(x^7+x^5+1) = (x^3+1)(x^4+x^2+x) + (x^2+x+1)，余数 111。"
+    },
+    {
+      "g": "p-datalink",
+      "id": "cn-p3-10",
+      "type": "fill",
+      "src": "HW3 #6",
+      "stem": "A 4 kbps channel has a one-way propagation delay of 20 msec. What is the minimum frame size (in bits) required for Stop-and-Wait to achieve at least 50% efficiency?",
+      "accept": [
+        "160",
+        "160 bits",
+        "160bits"
+      ],
+      "answer": "160 bits",
+      "why": "效率 Tf / (Tf + 2Tp) ≥ 0.5 ⇔ Tf ≥ 2Tp = 40 ms，故 L ≥ 4000 × 0.04 = 160 bits。"
+    },
+    {
+      "g": "p-datalink",
+      "id": "cn-p3-11",
+      "type": "tf",
+      "src": "ch3 PPT (PPP)",
+      "stem": "PPP (Point-to-Point Protocol) provides framing, error detection via FCS, and LCP/NCP negotiation, but does NOT implement reliable retransmission or flow control.",
+      "opts": [
+        {
+          "t": "True (正确)",
+          "why": "正确！PPP 故意保持简洁，只做检错丢弃与链路/网络层协商，把可靠重传留给上层 TCP。"
+        },
+        {
+          "t": "False (错误)",
+          "why": "PPP 并不提供可靠重传与滑动窗口流量控制（只检测错误并直接丢弃坏帧）。"
+        }
+      ],
+      "ans": 0,
+      "why": "PPP 三大件：成帧 + LCP + NCP；不做可靠交付与流量控制。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-1",
+      "type": "single",
+      "src": "24-25回忆 #17",
+      "stem": "Which of the following MAC protocols is completely collision-free?",
+      "opts": [
+        {
+          "t": "Slotted ALOHA",
+          "why": "时隙 ALOHA 只是把冲突脆弱期减半，仍会发生碰撞。"
+        },
+        {
+          "t": "1-persistent CSMA",
+          "why": "由于传播时延，侦听空闲后仍可能碰撞。"
+        },
+        {
+          "t": "MACA",
+          "why": "MACA 中多个站同时发 RTS 仍会发生碰撞。"
+        },
+        {
+          "t": "Token Ring",
+          "why": "正确！令牌环属于受控访问协议，只有持有唯一令牌的站才能发送，完全无碰撞。"
+        }
+      ],
+      "ans": 3,
+      "why": "无冲突受控协议：位图协议（Bit-Map）、令牌环（Token Ring）、二进制倒计数（Binary Countdown）。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-2",
+      "type": "single",
+      "src": "24-25回忆 #18",
+      "stem": "In CSMA/CD, if the maximum one-way propagation delay of the cable is 100 ms, the transmission time of a frame must be at least ( ).",
+      "opts": [
+        {
+          "t": "50 ms",
+          "why": "半个单程时延远远不够碰撞信号传回。"
+        },
+        {
+          "t": "100 ms",
+          "why": "只算了单程传播时延 τ，忘了碰撞信号还要传回发送端。"
+        },
+        {
+          "t": "200 ms",
+          "why": "正确！最坏情况下需要往返传播时延 2τ = 200 ms 才能保证发完前检测到碰撞。"
+        },
+        {
+          "t": "400 ms",
+          "why": "争用期是 2τ 而非 4τ。"
+        }
+      ],
+      "ans": 2,
+      "why": "CSMA/CD 铁律：帧发送时延 Tf ≥ 2τ（争用期）。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-3",
+      "type": "single",
+      "src": "24-25回忆 #28",
+      "stem": "Using Ethernet's binary exponential backoff algorithm, immediately after the 3rd collision, a station picks a random number of slots between 0 and ( ).",
+      "opts": [
+        {
+          "t": "3",
+          "why": "这是 2 次冲突后的上限 2^2 - 1 = 3。"
+        },
+        {
+          "t": "7",
+          "why": "正确！第 c 次冲突上限为 2^min(c,10) - 1；c = 3 时为 2^3 - 1 = 7。"
+        },
+        {
+          "t": "8",
+          "why": "退避区间是 [0, 2^k - 1]，包含 0 所以上限是 7 不是 8。"
+        },
+        {
+          "t": "15",
+          "why": "这是第 4 次冲突后的上限。"
+        }
+      ],
+      "ans": 1,
+      "why": "第 c 次冲突随机选 [0, 2^min(c,10)-1]；c=3 ⇒ [0, 7]；最大封顶 [0, 1023]。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-4",
+      "type": "single",
+      "src": "24-25回忆 #29",
+      "stem": "From which field does an Ethernet receiver explicitly recognize the exact beginning of a frame?",
+      "opts": [
+        {
+          "t": "Preamble",
+          "why": "7 字节前导码（10101010）用于同步收发时钟，本身不标示结束边界。"
+        },
+        {
+          "t": "Start of Frame Delimiter (SFD)",
+          "why": "正确！SFD（10101011）末两位的连续 11 标志着以太网帧首部正式开始。"
+        },
+        {
+          "t": "Destination Address",
+          "why": "目的 MAC 已经在帧内容内部，必须先由 SFD 定位它从哪一位开始。"
+        },
+        {
+          "t": "Type / Length",
+          "why": "位于两个 6 字节 MAC 地址之后。"
+        }
+      ],
+      "ans": 1,
+      "why": "24–25 真题第 29 题：Preamble 同步时钟，SFD 定界帧起点。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-5",
+      "type": "single",
+      "src": "25-26回忆 #6",
+      "stem": "Hosts A and B connect to Hub 1; hosts C and D connect to Hub 2; Hub 1 and Hub 2 are connected through a Bridge. How many collision domains exist in this network?",
+      "opts": [
+        {
+          "t": "1",
+          "why": "如果中间是 Hub 才是 1 个，但网桥（Bridge）能隔离冲突域。"
+        },
+        {
+          "t": "2",
+          "why": "正确！Hub1 侧合并为 1 个冲突域，Hub2 侧合并为 1 个冲突域，网桥将两者隔离 ⇒ 共 2 个冲突域（1 个广播域）。"
+        },
+        {
+          "t": "4",
+          "why": "只有把 Hub1/Hub2 都换成 Switch 时才会有 4 个冲突域。"
+        },
+        {
+          "t": "Cannot be determined",
+          "why": "设备层次明确，冲突域数量唯一确定。"
+        }
+      ],
+      "ans": 1,
+      "why": "Hub 不隔冲突域，Bridge/Switch 隔冲突域不隔广播域，Router 两者都隔。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-6",
+      "type": "single",
+      "src": "HW4 #9",
+      "stem": "Which of the following is NOT an important function provided by a transparent bridge (without VLANs)?",
+      "opts": [
+        {
+          "t": "Reducing the size of collision domains",
+          "why": "网桥每个端口独立成冲突域，显著缩小冲突域。"
+        },
+        {
+          "t": "Increasing the aggregate network throughput",
+          "why": "不同网段间可并行通信，提高总吞吐。"
+        },
+        {
+          "t": "Extending the physical span of a LAN",
+          "why": "网桥可连接多个独立网段扩展覆盖距离。"
+        },
+        {
+          "t": "Reducing the broadcast domain",
+          "why": "正确！普通网桥/二层交换机会泛洪所有二层广播帧，无法缩小广播域（需靠 VLAN 或路由器）。"
+        }
+      ],
+      "ans": 3,
+      "why": "HW4 第 9 题原题：网桥隔离冲突域，但不隔离广播域。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-7",
+      "type": "single",
+      "src": "24-25回忆 #27",
+      "stem": "All stations configured in the same VLAN belong to the same ( ) domain.",
+      "opts": [
+        {
+          "t": "collision",
+          "why": "交换机端口本身已经隔离了冲突域，同 VLAN 不同端口不在同一冲突域。"
+        },
+        {
+          "t": "broadcast",
+          "why": "正确！VLAN 的本质就是将一个物理局域网逻辑划分为多个独立的广播域。"
+        },
+        {
+          "t": "contention",
+          "why": "全双工交换式以太网不存在共享介质争用域。"
+        },
+        {
+          "t": "physical",
+          "why": "同一 VLAN 可以跨多台交换机经 Trunk 链路分布在不同物理位置。"
+        }
+      ],
+      "ans": 1,
+      "why": "同 VLAN = 同广播域；不同 VLAN 间必须经路由器或三层交换机通信。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-8",
+      "type": "single",
+      "src": "24-25回忆 #24",
+      "stem": "Regarding MACA (RTS/CTS) for wireless LANs, which statement about a third-party station X is INCORRECT?",
+      "opts": [
+        {
+          "t": "If X hears A's RTS, X remains silent briefly so A can receive B's CTS.",
+          "why": "正确规则：先避让一小段时间让 CTS 返回。"
+        },
+        {
+          "t": "If X hears A's RTS but does NOT hear B's CTS, X must remain silent for the entire data transmission.",
+          "why": "正确选出错误项！听不到 B 的 CTS 说明 X 不在接收方 B 的干扰范围内，短等之后可以发送（缓解暴露终端问题）！"
+        },
+        {
+          "t": "If X hears B's CTS (even without hearing A's RTS), X must defer transmitting.",
+          "why": "正确规则：听到 CTS 说明在接收方 B 附近，必须静默避免隐藏终端冲突。"
+        },
+        {
+          "t": "If X hears both RTS and CTS, X must defer transmitting.",
+          "why": "正确规则：同时听到两者说明在双方覆盖区内，必须静默。"
+        }
+      ],
+      "ans": 1,
+      "why": "24–25 真题第 24 题：听到 RTS 未听到 CTS 可发送（救暴露终端），只要听到 CTS 必须静默（防隐藏终端）。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-9",
+      "type": "fill",
+      "src": "HW4 #1",
+      "stem": "N stations share a 56 kbps pure ALOHA channel. Each station generates one 1000-bit frame every 100 seconds on average. What is the maximum integer value of N?",
+      "accept": [
+        "1030"
+      ],
+      "answer": "1030",
+      "why": "纯 ALOHA 最大有效吞吐 = 56000 / (2e) ≈ 10300.62 bps；每站平均 10 bps ⇒ N_max = floor(10300.62 / 10) = 1030。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-10",
+      "type": "fill",
+      "src": "HW4 #3",
+      "stem": "A 1 Gbps CSMA/CD network runs over a 1 km cable (signal speed 200,000 km/s). What is the minimum frame size in bytes?",
+      "accept": [
+        "1250",
+        "1250 bytes",
+        "1250B"
+      ],
+      "answer": "1250 bytes",
+      "why": "2τ = 2 × (1 / 200000) = 10^-5 s；L_min = 10^9 × 10^-5 = 10000 bits = 1250 bytes。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-11",
+      "type": "tf",
+      "src": "ch4 PPT (802.11)",
+      "stem": "IEEE 802.11 Wi-Fi uses CSMA/CD to detect collisions while transmitting and aborts the frame immediately upon collision.",
+      "opts": [
+        {
+          "t": "True (正确)",
+          "why": "无线信号随距离衰减极快，发端自身信号远强于远处干扰，无法边发边听，因此 802.11 用 CSMA/CA + ACK 而非 CSMA/CD。"
+        },
+        {
+          "t": "False (错误)",
+          "why": "正确识别错误！Wi-Fi 无法进行冲突检测，必须采用冲突避免（CSMA/CA）并显式返回 ACK。"
+        }
+      ],
+      "ans": 1,
+      "why": "有线以太网用 CSMA/CD，无线 802.11 用 CSMA/CA。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-1",
+      "type": "single",
+      "src": "24-25回忆 #31",
+      "stem": "Which of the following is NOT a field in the IPv4 packet header?",
+      "opts": [
+        {
+          "t": "Protocol",
+          "why": "第 9 字节，指示上层载荷协议（6=TCP, 17=UDP, 1=ICMP）。"
+        },
+        {
+          "t": "Port number",
+          "why": "正确！源/目的端口号位于传输层（TCP/UDP）首部，不在 IP 首部中。"
+        },
+        {
+          "t": "TTL (Time to Live)",
+          "why": "第 8 字节，防止分组在环路中无限转发。"
+        },
+        {
+          "t": "Total Length",
+          "why": "第 2–3 字节，给出整个 IP 数据报的总字节数。"
+        }
+      ],
+      "ans": 1,
+      "why": "IP 只管主机到主机（用 IP 地址），端口号属于传输层管进程到进程。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-2",
+      "type": "single",
+      "src": "HW5 #3",
+      "stem": "A router table has entries 135.46.56.0/22 → R1, 135.46.60.0/22 → R2, and default 0.0.0.0/0 → R3. Where is a packet destined to 135.46.63.10 forwarded?",
+      "opts": [
+        {
+          "t": "R1",
+          "why": "135.46.56.0/22 覆盖第三字节 56..59，不含 63。"
+        },
+        {
+          "t": "R2",
+          "why": "正确！135.46.60.0/22 第三字节前 6 位为 001111，覆盖 60..63，命中 63 且掩码 /22 长于默认路由 /0！"
+        },
+        {
+          "t": "R3",
+          "why": "默认路由仅在无更长前缀匹配时兜底使用。"
+        },
+        {
+          "t": "Dropped",
+          "why": "存在明确匹配且还有默认路由，不会丢弃。"
+        }
+      ],
+      "ans": 1,
+      "why": "60 = 00111100，63 = 00111111，前 6 位一致，命中 135.46.60.0/22（最长前缀匹配）。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-3",
+      "type": "single",
+      "src": "HW5 #4",
+      "stem": "A subnet has the mask 255.255.240.0. What is the maximum number of usable host IP addresses in this subnet?",
+      "opts": [
+        {
+          "t": "4096",
+          "why": "忘记扣除全 0 网络地址和全 1 广播地址。"
+        },
+        {
+          "t": "4094",
+          "why": "正确！255.255.240.0 为 /20，主机位 12 位，可用主机数 = 2^12 - 2 = 4094。"
+        },
+        {
+          "t": "2046",
+          "why": "240 占 4 位网络位（11110000），剩余主机位是 12 位而非 11 位。"
+        },
+        {
+          "t": "65534",
+          "why": "这是 /16（255.255.0.0）的主机数。"
+        }
+      ],
+      "ans": 1,
+      "why": "240 = 11110000_2 ⇒ 掩码 /20 ⇒ 主机位 12 ⇒ 2^12 - 2 = 4094。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-4",
+      "type": "single",
+      "src": "HW5 #7",
+      "stem": "Which of the following IPv4 addresses is a loopback address?",
+      "opts": [
+        {
+          "t": "192.168.0.1",
+          "why": "这是 RFC 1918 C 类私有地址，用于局域网。"
+        },
+        {
+          "t": "127.0.0.1",
+          "why": "正确！127.0.0.0/8 保留为环回地址，发往该地址的包直接回到本机协议栈。"
+        },
+        {
+          "t": "172.16.0.1",
+          "why": "这是 RFC 1918 B 类私有地址。"
+        },
+        {
+          "t": "10.0.0.1",
+          "why": "这是 RFC 1918 A 类私有地址。"
+        }
+      ],
+      "ans": 1,
+      "why": "环回地址 127.0.0.1；三大私网段：10/8、172.16/12、192.168/16。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-5",
+      "type": "single",
+      "src": "25-26回忆 #5",
+      "stem": "Which of the following routing protocols is an inter-AS (exterior) routing protocol?",
+      "opts": [
+        {
+          "t": "RIP",
+          "why": "RIP 是 AS 内部（intra-AS）距离矢量协议。"
+        },
+        {
+          "t": "OSPF",
+          "why": "OSPF 是 AS 内部（intra-AS）链路状态协议。"
+        },
+        {
+          "t": "IS-IS",
+          "why": "IS-IS 是 AS 内部（intra-AS）链路状态协议。"
+        },
+        {
+          "t": "BGP",
+          "why": "正确！BGP（Border Gateway Protocol）是互联网中唯一的 AS 间（inter-AS）路由协议。"
+        }
+      ],
+      "ans": 3,
+      "why": "记住：RIP、OSPF、IS-IS 全是 IGP（AS 内部），只有 BGP 是 EGP（AS 之间）。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-6",
+      "type": "single",
+      "src": "25-26回忆 #14",
+      "stem": "Under which type of routing algorithm does EVERY router maintain a complete map of the entire network topology?",
+      "opts": [
+        {
+          "t": "Distance Vector (e.g., RIP)",
+          "why": "距离矢量路由器只知道直接邻居通告的距离向量，不知道全局拓扑。"
+        },
+        {
+          "t": "Link State (e.g., OSPF)",
+          "why": "正确！链路状态协议通过向全区洪泛 LSA，让每台路由器拥有完整拓扑图再独立运行 Dijkstra。"
+        },
+        {
+          "t": "Path Vector (e.g., BGP)",
+          "why": "BGP 只交换可达前缀及 AS-PATH，不交换各 AS 内部拓扑。"
+        },
+        {
+          "t": "Reverse Path Forwarding (RPF)",
+          "why": "RPF 是广播/组播防环转发规则，非维护全局拓扑的路由协议。"
+        }
+      ],
+      "ans": 1,
+      "why": "Link State（OSPF）= 全局视野 + Dijkstra；Distance Vector（RIP）= 邻居视野 + Bellman-Ford。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-7",
+      "type": "single",
+      "src": "24-25回忆 & ch5 PPT",
+      "stem": "Which protocol stack (from upper layer to lower layer) is INVALID on the Internet?",
+      "opts": [
+        {
+          "t": "ICMP → IP → Ethernet",
+          "why": "合法：ICMP 直接封装在 IP 数据报中（Protocol = 1）。"
+        },
+        {
+          "t": "OSPF → IP → Ethernet",
+          "why": "合法：OSPF 直接封装在 IP 数据报中（Protocol = 89）。"
+        },
+        {
+          "t": "ARP → IP → Ethernet",
+          "why": "正确选出非法栈！ARP 直接封装在以太网帧里（ARP → Ethernet），绝不经过 IP 层！"
+        },
+        {
+          "t": "BGP → TCP → IP → Ethernet",
+          "why": "合法：BGP 运行在 TCP 179 端口之上。"
+        }
+      ],
+      "ans": 2,
+      "why": "24–25 判断/选择双高频考点：ARP 直接跑在以太网上，不经 IP；DNS 需经 UDP/TCP，也不直接跑在 IP 上。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-8",
+      "type": "single",
+      "src": "ch5 PPT & 24-25大题",
+      "stem": "Host A sends an HTTP request to Server B across two routers R1 and R2 (no NAT). When Server B's reply frame finally arrives at Host A, what are the source MAC and source IP of that frame?",
+      "opts": [
+        {
+          "t": "Source MAC = Server B, Source IP = Server B",
+          "why": "MAC 地址只在单跳局域网内有效，出路由器会被重写。"
+        },
+        {
+          "t": "Source MAC = R1's interface facing A, Source IP = Server B",
+          "why": "正确！跨网无 NAT 时，源 IP 全程保持 Server B 不变，但末跳帧的源 MAC 是 A 所在网段网关 R1 的接口 MAC。"
+        },
+        {
+          "t": "Source MAC = R1's interface facing A, Source IP = R1",
+          "why": "无 NAT 时路由器绝不修改分组的源 IP 地址。"
+        },
+        {
+          "t": "Source MAC = R2, Source IP = Server B",
+          "why": "R2 不在 A 所在局域网内，不能作为末跳帧的源 MAC。"
+        }
+      ],
+      "ans": 1,
+      "why": "逐跳转发铁律（无 NAT）：IP 端到端不变，MAC 逐跳重填，TTL 每经一台路由器减 1。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-9",
+      "type": "single",
+      "src": "ch5 PPT (IPv6)",
+      "stem": "Which of the following is a major design change introduced in the IPv6 fixed base header compared to IPv4?",
+      "opts": [
+        {
+          "t": "Routers fragment packets more efficiently using a larger Offset field.",
+          "why": "相反，IPv6 中间路由器彻底禁止分片！"
+        },
+        {
+          "t": "The header checksum is removed and fixed header length is 40 bytes.",
+          "why": "正确！IPv6 采用固定 40B 首部、取消首部校验和以加速逐跳转发，并将分片移到扩展头由源端完成。"
+        },
+        {
+          "t": "Header length varies from 20 to 60 bytes depending on options.",
+          "why": "这是 IPv4 首部的特性，IPv6 基本首部固定 40 字节。"
+        },
+        {
+          "t": "Broadcast addresses are expanded to 128 bits.",
+          "why": "IPv6 取消了广播，改用组播和任播（Anycast）。"
+        }
+      ],
+      "ans": 1,
+      "why": "11/23 课堂重点强调：IPv6 固定 40B 首部、无首部校验和、中间路由器不分片。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-10",
+      "type": "fill",
+      "src": "HW5 #5",
+      "stem": "An IPv4 packet with 920 bytes of IP payload (total length 940 B) must cross a link with maximum IP MTU of 504 bytes. What is the Fragment Offset value of the SECOND fragment?",
+      "accept": [
+        "60"
+      ],
+      "answer": "60",
+      "why": "每片最大载荷 = floor((504-20)/8)*8 = 480 B；第 2 片载荷从第 480 字节起，片偏移 = 480 / 8 = 60。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-11",
+      "type": "fill",
+      "src": "HW5 #2",
+      "stem": "Convert the hexadecimal IPv4 address C22F1582 into standard dotted-decimal notation.",
+      "accept": [
+        "194.47.21.130"
+      ],
+      "answer": "194.47.21.130",
+      "why": "C2 = 194，2F = 47，15 = 21，82 = 130 ⇒ 194.47.21.130。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-12",
+      "type": "tf",
+      "src": "24-25判断 #4",
+      "stem": "The core concept of MPLS is attaching a short fixed-length label to each packet and forwarding based on the label rather than performing longest-prefix IP lookup.",
+      "opts": [
+        {
+          "t": "True (正确)",
+          "why": "正确！MPLS（2.5 层）靠标签查表快速转发，支持流量工程和 VPN。"
+        },
+        {
+          "t": "False (错误)",
+          "why": "这正是 MPLS 标签交换的核心思想，24–25 判断题第 4 题为 True。"
+        }
+      ],
+      "ans": 0,
+      "why": "MPLS = 标签转发（Label Switching），不依赖逐跳最长前缀 IP 查表。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-13",
+      "type": "tf",
+      "src": "24-25判断 #5",
+      "stem": "::10.0.1.4 is a valid IPv6 address notation.",
+      "opts": [
+        {
+          "t": "True (正确)",
+          "why": "正确！:: 压缩前 96 位全 0，后 32 位用点分十进制写出 IPv4 兼容形式，属于合法 IPv6 记法。"
+        },
+        {
+          "t": "False (错误)",
+          "why": "IPv6 允许使用 :: 压缩连续全 0 并在末尾嵌入点分十进制 IPv4，因此合法。"
+        }
+      ],
+      "ans": 0,
+      "why": "24–25 判断题第 5 题原题：::10.0.1.4 合法（True）。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-1",
+      "type": "single",
+      "src": "HW6 #10",
+      "stem": "Which type of transport service does TCP provide to applications?",
+      "opts": [
+        {
+          "t": "Unreliable datagram service",
+          "why": "这是 UDP 提供的服务。"
+        },
+        {
+          "t": "Reliable message-boundary stream",
+          "why": "TCP 不保留应用层消息边界，发送端两次 write 可能被接收端一次 read 读出。"
+        },
+        {
+          "t": "Reliable byte stream",
+          "why": "正确！TCP 提供面向连接的、按序无差错的可靠字节流（Reliable Byte Stream）。"
+        },
+        {
+          "t": "Acknowledged request-reply",
+          "why": "TCP 是全双工字节流，并非单一请求-应答事务。"
+        }
+      ],
+      "ans": 2,
+      "why": "HW6 第 10 题原题：TCP = Reliable Byte Stream；UDP = Unreliable Datagram（保留报文边界）。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-2",
+      "type": "single",
+      "src": "HW6 #9",
+      "stem": "What mechanism is used at the transport layer to prevent a fast sender from overflowing a receiving host's buffer?",
+      "opts": [
+        {
+          "t": "Congestion control",
+          "why": "拥塞控制防止压垮网络中的中间路由器队列，而非接收主机缓存。"
+        },
+        {
+          "t": "Flow control",
+          "why": "正确！流量控制（Flow Control）通过接收方通告 rwnd 防止发端撑爆收端缓存。"
+        },
+        {
+          "t": "Multiplexing",
+          "why": "复用/分用靠端口号把数据交给不同进程。"
+        },
+        {
+          "t": "Segmentation",
+          "why": "分段只是把大字节流按 MSS 切成报文段。"
+        }
+      ],
+      "ans": 1,
+      "why": "区分两个核心概念：防撑爆接收端缓存 = 流量控制（rwnd）；防打爆网络路由器 = 拥塞控制（cwnd）。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-3",
+      "type": "single",
+      "src": "24-25回忆 #32",
+      "stem": "During TCP's three-way handshake, what are the values of the SYN and ACK flags in the THIRD segment sent by the client?",
+      "opts": [
+        {
+          "t": "SYN = 1, ACK = 0",
+          "why": "这是第一次握手（客户端发起建连）。"
+        },
+        {
+          "t": "SYN = 1, ACK = 1",
+          "why": "这是第二次握手（服务器同意建连并同步序号）。"
+        },
+        {
+          "t": "SYN = 0, ACK = 1",
+          "why": "正确！第三次握手仅确认服务器 SYN，不再置 SYN 位，且可以携带应用数据。"
+        },
+        {
+          "t": "SYN = 0, ACK = 0",
+          "why": "建连后的正常确认段必须置 ACK = 1。"
+        }
+      ],
+      "ans": 2,
+      "why": "三次握手标志位依次为：(SYN=1, ACK=0) → (SYN=1, ACK=1) → (SYN=0, ACK=1)。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-4",
+      "type": "single",
+      "src": "24-25回忆 (Persistence timer)",
+      "stem": "What is the purpose of the persistence timer in a TCP connection?",
+      "opts": [
+        {
+          "t": "To trigger fast retransmit after three duplicate ACKs.",
+          "why": "快速重传由 3 个冗余 ACK 触发，无需等计时器。"
+        },
+        {
+          "t": "To send zero-window probes and prevent deadlock if a window update is lost.",
+          "why": "正确！收到 rwnd=0 后若后续非零窗口通告丢失会死锁，坚持计时器定时发送探测包打破僵局。"
+        },
+        {
+          "t": "To keep the connection in TIME-WAIT for 2MSL after closing.",
+          "why": "那是 2MSL（TIME-WAIT）计时器。"
+        },
+        {
+          "t": "To estimate SRTT without ambiguity on retransmitted segments.",
+          "why": "那是 Karn 算法和重传计时器的职责。"
+        }
+      ],
+      "ans": 1,
+      "why": "坚持计时器（Persistence Timer）专门化解“零窗口更新报文丢失”引起的双向死锁。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-5",
+      "type": "single",
+      "src": "ch6 PPT (Silly Window)",
+      "stem": "Which pair of mechanisms solves Silly Window Syndrome at the sender side and the receiver side, respectively?",
+      "opts": [
+        {
+          "t": "Nagle's algorithm (sender) and Clark's solution (receiver)",
+          "why": "正确！发送端 Nagle 算法攒够 MSS 或等 ACK 再发，接收端 Clark 方案等空闲缓存达 min(一半, MSS) 再通告。"
+        },
+        {
+          "t": "Clark's solution (sender) and Nagle's algorithm (receiver)",
+          "why": "把发送端和接收端写反了！"
+        },
+        {
+          "t": "Karn's algorithm (sender) and Jacobson's algorithm (receiver)",
+          "why": "这两个算法用于 RTT 采样与 RTO 超时估计。"
+        },
+        {
+          "t": "Slow start (sender) and RED (receiver)",
+          "why": "这是发送端与路由器的拥塞控制机制。"
+        }
+      ],
+      "ans": 0,
+      "why": "糊涂窗口综合症双侧治理：发端 Nagle，收端 Clark。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-6",
+      "type": "single",
+      "src": "HW6 #3",
+      "stem": "In TCP Tahoe, cwnd is currently 128 KB (MSS = 1 KB) when a timeout occurs. What will cwnd be after the next 10 transmission bursts all succeed?",
+      "opts": [
+        {
+          "t": "64 KB",
+          "why": "前 6 轮慢启动就已到 64 KB，忘了后面还有 4 轮拥塞避免线性增长。"
+        },
+        {
+          "t": "68 KB",
+          "why": "正确！超时后 ssthresh = 64 KB, cwnd = 1 KB；前 6 轮慢启动 1→2→4→8→16→32→64 KB，后 4 轮每轮 +1 KB 得 68 KB！"
+        },
+        {
+          "t": "74 KB",
+          "why": "多算了慢启动轮数。"
+        },
+        {
+          "t": "1024 KB",
+          "why": "到达 ssthresh = 64 KB 后必须切换为线性增长，不能继续翻倍。"
+        }
+      ],
+      "ans": 1,
+      "why": "HW6 第 3 题原题：6 轮翻倍到 64 KB + 4 轮线性加 1 = 68 KB。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-7",
+      "type": "single",
+      "src": "24-25回忆 #33",
+      "stem": "A TCP Reno connection has MSS = 1 KB, ssthresh = 6 KB, and cwnd = 8 KB at t0. The sender sends 8 segments and receives all ACKs without loss at t1. What is cwnd after t1?",
+      "opts": [
+        {
+          "t": "9 KB",
+          "why": "正确！此时 cwnd (8 KB) ≥ ssthresh (6 KB)，处于拥塞避免阶段，完整一轮 RTT 全部确认后线性加 1 MSS ⇒ 9 KB。"
+        },
+        {
+          "t": "16 KB",
+          "why": "cwnd 已经超过 ssthresh，不能再按慢启动翻倍！"
+        },
+        {
+          "t": "8 KB",
+          "why": "全部确认后拥塞窗口会继续探测增长。"
+        },
+        {
+          "t": "12 KB",
+          "why": "拥塞避免每 RTT 只增 1 MSS，不是乘 1.5。"
+        }
+      ],
+      "ans": 0,
+      "why": "24–25 真题第 33 题：cwnd ≥ ssthresh ⇒ 拥塞避免 ⇒ 每轮 +1 MSS。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-8",
+      "type": "single",
+      "src": "ch6 PPT (12/21 第14次课)",
+      "stem": "Unlike classic loss-based TCP Reno, how does Google's BBR congestion control determine its sending rate?",
+      "opts": [
+        {
+          "t": "By halving cwnd whenever three duplicate ACKs arrive.",
+          "why": "这是基于丢包的 TCP Reno 逻辑。"
+        },
+        {
+          "t": "By measuring Bottleneck Bandwidth (BtlBw) and minimum RTT (RTprop) to operate near the BDP point.",
+          "why": "正确！BBR 通过周期探测瓶颈带宽与最小传播时延，把在途数据控制在 BDP 附近，避免填满队列造成高时延。"
+        },
+        {
+          "t": "By requiring routers to mark ECN bits whenever queue length exceeds a threshold.",
+          "why": "这是 DCTCP（数据中心 TCP）的核心机制。"
+        },
+        {
+          "t": "By using a cubic function of time elapsed since the last packet loss.",
+          "why": "这是 TCP CUBIC 的核心机制。"
+        }
+      ],
+      "ans": 1,
+      "why": "12/21 课堂重点：CUBIC 看丢包后时间三次函数，BBR 测 BtlBw 与 RTprop，DCTCP 看 ECN 标记比例。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-9",
+      "type": "single",
+      "src": "ch6 PPT (QUIC)",
+      "stem": "Which transport protocol runs over UDP in user space, integrates TLS 1.3 for fast handshake, and eliminates head-of-line (HOL) blocking across multiplexed streams?",
+      "opts": [
+        {
+          "t": "MPTCP",
+          "why": "MPTCP 是在内核中将单条 TCP 拆成多路径子流，底层仍是 TCP。"
+        },
+        {
+          "t": "DCTCP",
+          "why": "DCTCP 是面向数据中心的 ECN 改进型 TCP。"
+        },
+        {
+          "t": "QUIC",
+          "why": "正确！QUIC 构建于 UDP 之上（HTTP/3 底层），支持独立多流无队头阻塞、快速加密建连和基于 Connection ID 的连接迁移。"
+        },
+        {
+          "t": "DCCP",
+          "why": "DCCP 提供带拥塞控制的不可靠数据报，不提供可靠多流复用。"
+        }
+      ],
+      "ans": 2,
+      "why": "QUIC = UDP + 用户态可靠传输 + TLS 1.3 + 无队头阻塞多流 + 连接迁移。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-10",
+      "type": "fill",
+      "src": "HW6 #1 (本班公式约定)",
+      "stem": "Using the class Jacobson formula SRTT = α·SRTT + (1 - α)·R with α = 0.9, if SRTT is currently 30 ms and three ACKs arrive after 26, 32, and 24 ms, what is the new SRTT (in ms, 3 decimal places)?",
+      "accept": [
+        "29.256",
+        "29.26"
+      ],
+      "answer": "29.256 ms",
+      "why": "30 → 0.9×30+0.1×26 = 29.6 → 0.9×29.6+0.1×32 = 29.84 → 0.9×29.84+0.1×24 = 29.256 ms。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-11",
+      "type": "fill",
+      "src": "HW6 #7",
+      "stem": "What is the maximum payload size (in bytes) of a TCP segment encapsulated inside an IPv4 datagram without options?",
+      "accept": [
+        "65495",
+        "65,495"
+      ],
+      "answer": "65495 bytes",
+      "why": "IPv4 Total Length 最大 65535 B，减去最小 20 B IP 首部和 20 B TCP 首部得 65495 B。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-12",
+      "type": "fill",
+      "src": "HW6 #8",
+      "stem": "If the advertised receive window (rwnd) in an incoming TCP ACK is 100 KB and the sender's congestion window (cwnd) is 50 KB, how many KB can the sender have in flight at most?",
+      "accept": [
+        "50",
+        "50KB",
+        "50 KB"
+      ],
+      "answer": "50 KB",
+      "why": "有效发送窗口 = min(cwnd, rwnd) = min(50, 100) = 50 KB。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-13",
+      "type": "tf",
+      "src": "ch6 PPT (Karn)",
+      "stem": "According to Karn's algorithm, RTT samples measured from retransmitted TCP segments must NOT be used to update SRTT.",
+      "opts": [
+        {
+          "t": "True (正确)",
+          "why": "正确！重传段收到 ACK 时无法判断确认的是原段还是重传段，直接拿来算 RTT 会严重污染估计值。"
+        },
+        {
+          "t": "False (错误)",
+          "why": "Karn 算法的核心正是放弃重传段的 RTT 样本并对 RTO 做指数退避。"
+        }
+      ],
+      "ans": 0,
+      "why": "重传确认二义性 ⇒ Karn 算法不采重传段样本，同时 RTO 加倍。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-1",
+      "type": "single",
+      "src": "25-26回忆 #7 & 24-25回忆 #37",
+      "stem": "Which type of DNS server is configured on a host's static IP settings and most likely performs recursive queries on behalf of the host?",
+      "opts": [
+        {
+          "t": "Root name server",
+          "why": "根服务器全球仅 13 组逻辑地址，只做迭代指路，绝不代做递归查询。"
+        },
+        {
+          "t": "Top-level domain (TLD) server",
+          "why": "TLD 服务器负责 .com/.edu 等顶级域指路，同样默认迭代。"
+        },
+        {
+          "t": "Local name server",
+          "why": "正确！主机静态配置里填的 DNS 以及替主机跑完整个查询链的都是本地 DNS 服务器（Local Name Server）。"
+        },
+        {
+          "t": "Authoritative name server",
+          "why": "权威服务器只保存自己管辖域的权威记录，不替外部客户递归查其他域。"
+        }
+      ],
+      "ans": 2,
+      "why": "主机 → Local Name Server（递归）；Local → Root / TLD / Authoritative（迭代）。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-2",
+      "type": "single",
+      "src": "24-25回忆 #35",
+      "stem": "Which DNS resource record type maps a domain name to the hostname of its mail server?",
+      "opts": [
+        {
+          "t": "NS",
+          "why": "NS 指向该域的权威域名服务器。"
+        },
+        {
+          "t": "MX",
+          "why": "正确！MX（Mail Exchanger）记录专门用于定位域对应的邮件服务器。"
+        },
+        {
+          "t": "CNAME",
+          "why": "CNAME 将主机别名映射到规范主机名。"
+        },
+        {
+          "t": "SOA",
+          "why": "SOA 给出该区（Zone）的起始授权机构与刷新参数。"
+        }
+      ],
+      "ans": 1,
+      "why": "常见 DNS 记录：A(IPv4)、AAAA(IPv6)、NS(域名服务器)、MX(邮件服务器)、CNAME(别名)。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-3",
+      "type": "single",
+      "src": "25-26回忆 #4",
+      "stem": "Which of the following content types can be sent directly through basic SMTP without MIME/Base64 encoding conversion?",
+      "opts": [
+        {
+          "t": "JPEG image",
+          "why": "二进制图片文件必须经 MIME 与 Base64 转换。"
+        },
+        {
+          "t": "MPEG video",
+          "why": "二进制视频流必须转换。"
+        },
+        {
+          "t": "Executable (.exe) file",
+          "why": "二进制可执行文件含非 7-bit ASCII 字节，必须转换。"
+        },
+        {
+          "t": "7-bit ASCII text",
+          "why": "正确！传统 SMTP 要求所有邮件体均为纯 7-bit ASCII 文本。"
+        }
+      ],
+      "ans": 3,
+      "why": "25–26 真题第 4 题：只有纯 ASCII text 不需转换即可直接走 SMTP。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-4",
+      "type": "single",
+      "src": "24-25回忆 #36",
+      "stem": "What is the standard MIME content type for PDF documents?",
+      "opts": [
+        {
+          "t": "Text/pdf",
+          "why": "PDF 是复杂二进制文档格式，不是纯文本 Text 类型。"
+        },
+        {
+          "t": "Message/pdf",
+          "why": "Message 类型用于封装整封邮件等消息结构。"
+        },
+        {
+          "t": "Application/pdf",
+          "why": "正确！PDF 属于应用程序特定二进制格式，标准 MIME 类型为 Application/pdf。"
+        },
+        {
+          "t": "MIME/pdf",
+          "why": "不存在 MIME 作为顶级媒体类型。"
+        }
+      ],
+      "ans": 2,
+      "why": "24–25 真题第 36 题原题：Application/pdf。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-5",
+      "type": "single",
+      "src": "24-25回忆 #38",
+      "stem": "What HTTP status code does a server return when it fails to fulfill a request due to an unexpected internal server fault?",
+      "opts": [
+        {
+          "t": "201",
+          "why": "2xx 表示成功（201 Created）。"
+        },
+        {
+          "t": "403",
+          "why": "403 Forbidden 表示服务器拒绝授权访问（客户端权限错）。"
+        },
+        {
+          "t": "404",
+          "why": "404 Not Found 表示请求的资源不存在。"
+        },
+        {
+          "t": "500",
+          "why": "正确！5xx 类别表示服务器端差错，500 为 Internal Server Error。"
+        }
+      ],
+      "ans": 3,
+      "why": "HTTP 状态码大类：2xx 成功，3xx 重定向，4xx 客户端错，5xx 服务器错（500）。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-6",
+      "type": "single",
+      "src": "24-25 #39 & 25-26 #13",
+      "stem": "Which language executes on the user's browser (client side) to render dynamic webpage content?",
+      "opts": [
+        {
+          "t": "PHP",
+          "why": "PHP 在 Web 服务器端执行并生成 HTML。"
+        },
+        {
+          "t": "CGI",
+          "why": "CGI 是服务器端通用网关接口。"
+        },
+        {
+          "t": "JavaScript",
+          "why": "正确！JavaScript 运行在用户浏览器端，直接操作 DOM 动态渲染页面。"
+        },
+        {
+          "t": "ASP.NET",
+          "why": "ASP.NET 运行在服务器端。"
+        }
+      ],
+      "ans": 2,
+      "why": "24–25 与 25–26 连续两年必考：客户端动态网页选 JavaScript，服务器端为 CGI/PHP/ASP/JSP。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-7",
+      "type": "single",
+      "src": "24-25回忆 (端口号)",
+      "stem": "Which of the following protocol-to-well-known-port mappings is INCORRECT?",
+      "opts": [
+        {
+          "t": "HTTP — TCP 80",
+          "why": "正确，HTTP 默认端口为 80。"
+        },
+        {
+          "t": "SMTP — TCP 25",
+          "why": "正确，SMTP 默认端口为 25。"
+        },
+        {
+          "t": "SSH — TCP 21",
+          "why": "正确选出错误项！SSH 默认端口是 22，端口 21 是 FTP 控制连接端口！"
+        },
+        {
+          "t": "DNS — UDP 53",
+          "why": "正确，DNS 默认使用 UDP 53。"
+        }
+      ],
+      "ans": 2,
+      "why": "24–25 真题考点：FTP 控制 = 21（数据 = 20），SSH = 22，Telnet = 23。"
+    },
+    {
+      "g": "p-sec",
+      "id": "cn-p7-8",
+      "type": "single",
+      "src": "25-26回忆 #8 (安全补丁)",
+      "stem": "Alice wants to send a confidential message to Bob using public-key cryptography. What should Alice do first?",
+      "opts": [
+        {
+          "t": "Encrypt the message with Alice's public key.",
+          "why": "这样连 Bob 也没有 Alice 私钥，根本解不开。"
+        },
+        {
+          "t": "Encrypt the message with Alice's private key.",
+          "why": "发方私钥加密用于数字签名（任何人都能用 Alice 公钥解开），不保密。"
+        },
+        {
+          "t": "Encrypt the message with Bob's public key.",
+          "why": "正确！保密通信必须用接收方 Bob 的公钥加密，只有持有私钥的 Bob 能解密。"
+        },
+        {
+          "t": "Encrypt the message with Bob's private key.",
+          "why": "Alice 根本不可能也不应该拥有 Bob 的私钥。"
+        }
+      ],
+      "ans": 2,
+      "why": "口诀：保密用收方公钥加密（收方私钥解）；签名用发方私钥签（发方公钥验）。"
+    },
+    {
+      "g": "p-sec",
+      "id": "cn-p7-9",
+      "type": "single",
+      "src": "24-25回忆 #45 (安全补丁)",
+      "stem": "Which cryptographic key does a web browser use to verify the authenticity of a server's digital certificate?",
+      "opts": [
+        {
+          "t": "The public key of the Certificate Authority (CA)",
+          "why": "正确！证书由 CA 用 CA 私钥签名，浏览器用内置受信任的 CA 公钥解密验证。"
+        },
+        {
+          "t": "The private key of the CA",
+          "why": "CA 私钥严格保密，浏览器绝不可能拥有。"
+        },
+        {
+          "t": "The public key of the browser",
+          "why": "验证服务器证书无需浏览器自身公私钥。"
+        },
+        {
+          "t": "The private key of the web server",
+          "why": "服务器私钥严格保存在服务器端。"
+        }
+      ],
+      "ans": 0,
+      "why": "CA 私钥签发证书，浏览器用 CA 公钥验签！"
+    },
+    {
+      "g": "p-sec",
+      "id": "cn-p7-10",
+      "type": "single",
+      "src": "24-25回忆 #40 (SSL握手)",
+      "stem": "In a typical SSL/TLS handshake between client A and server B (with B's public key E_B and negotiated session key K_S), which keys are used to send the pre-master secret and then encrypt subsequent application data?",
+      "opts": [
+        {
+          "t": "E_B for the handshake secret; K_S for application data",
+          "why": "正确！先用服务器公钥 E_B 安全传送会话密钥材料，随后双方改用高速对称会话密钥 K_S 加密全部业务数据。"
+        },
+        {
+          "t": "K_S for the handshake secret; E_B for application data",
+          "why": "顺序颠倒：对称密钥 K_S 还没送到之前无法用来传它自己，且非对称加密太慢不适合传大数据。"
+        },
+        {
+          "t": "D_B for the handshake secret; K_S for application data",
+          "why": "客户端没有服务器私钥 D_B。"
+        },
+        {
+          "t": "E_B for both handshake and all application data",
+          "why": "非对称算法开销极大，不会用来直接加密全部后续数据流。"
+        }
+      ],
+      "ans": 0,
+      "why": "混合加密黄金套路：非对称（E_B）换对称密钥（K_S），对称（K_S）加密正文。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-11",
+      "type": "fill",
+      "src": "24-25回忆 #43",
+      "stem": "A binary file of 3120 bytes is encoded in Base64, with CR+LF (2 bytes) added after every 70 encoded characters and at the very end. What is the total encoded length in bytes?",
+      "accept": [
+        "4280",
+        "4280 bytes"
+      ],
+      "answer": "4280 bytes",
+      "why": "纯 Base64 字符数 = 3120 / 3 × 4 = 4160；4160 = 59 × 70 + 30，共 59 个行尾 + 1 个末尾 = 60 处 CR+LF（120 B），总计 4160 + 120 = 4280 B。"
+    },
+    {
+      "g": "p-sec",
+      "id": "cn-p7-12",
+      "type": "fill",
+      "src": "24-25回忆 #41",
+      "stem": "In RSA with primes p = 5 and q = 13, what is the value of Euler's totient z = (p - 1)(q - 1)?",
+      "accept": [
+        "48"
+      ],
+      "answer": "48 (n = 65, z = 48)",
+      "why": "n = 5 × 13 = 65，z = (5 - 1)(13 - 1) = 4 × 12 = 48。"
+    },
+    {
+      "g": "p-intro",
+      "id": "cn-p1-11",
+      "type": "single",
+      "src": "朋辈课程前瞻 & 25-26回忆",
+      "stem": "According to the course classification of Internet components, which of the following is NOT a host (end system)?",
+      "opts": [
+        {
+          "t": "Smart Phone",
+          "why": "智能手机运行网络应用，属于边缘主机。"
+        },
+        {
+          "t": "Network Printer",
+          "why": "联网打印机运行打印服务进程，属于边缘主机。"
+        },
+        {
+          "t": "Internet-connected Toaster",
+          "why": "课件专门举例联网智能烤面包机等 IoT 终端也属于运行应用的主机。"
+        },
+        {
+          "t": "Router",
+          "why": "正确！路由器属于网络核心的分组转发设备，不是端系统主机。"
+        }
+      ],
+      "ans": 3,
+      "why": "朋辈首课原题：联网运行应用的终端（含智能家电）都是 Host，路由器负责转发分组不属于 Host。"
+    },
+    {
+      "g": "p-intro",
+      "id": "cn-p1-12",
+      "type": "single",
+      "src": "朋辈第1部分 P10 & LKJ100",
+      "stem": "In the OSI model, which layer deals specifically with the syntax and semantics of the information transmitted (such as encoding, compression, and encryption)?",
+      "opts": [
+        {
+          "t": "Session layer",
+          "why": "会话层负责 dialogue control、token 管理与同步检查点。"
+        },
+        {
+          "t": "Presentation layer",
+          "why": "正确！表示层负责信息表示的语法与语义（编码转换、压缩、加解密）。"
+        },
+        {
+          "t": "Transport layer",
+          "why": "传输层负责进程到进程的端到端可靠交付。"
+        },
+        {
+          "t": "Network layer",
+          "why": "网络层负责路由选择与逻辑寻址。"
+        }
+      ],
+      "ans": 1,
+      "why": "见到 syntax and semantics of the information 立刻锁定表示层（Presentation Layer）。"
+    },
+    {
+      "g": "p-intro",
+      "id": "cn-p1-13",
+      "type": "single",
+      "src": "朋辈第1部分 P43 (2013统考)",
+      "stem": "Host A sends an 8 Mb message to Host B through 1 router over two 10 Mbps links (ignoring propagation delay and headers). What are the total delays for message switching vs. packet switching with 10 kb packets?",
+      "opts": [
+        {
+          "t": "800 ms and 1600 ms",
+          "why": "把报文交换与分组交换结果写反了，且分组交换首组需过两跳。"
+        },
+        {
+          "t": "1600 ms and 800 ms",
+          "why": "漏算了分组交换第 1 个分组多走的那 1 跳（1 ms）。"
+        },
+        {
+          "t": "1600 ms and 801 ms",
+          "why": "正确！报文交换 = 2×800 = 1600 ms；分组交换 800 组每组 1 ms，流水线耗时 (2 + 800 - 1)×1 = 801 ms！"
+        },
+        {
+          "t": "801 ms and 1600 ms",
+          "why": "分组交换因流水线并行必然比报文交换快得多。"
+        }
+      ],
+      "ans": 2,
+      "why": "报文交换 k×(M/R) = 1600 ms；分组交换 (k + N - 1)×tp = (2 + 799)×1 = 801 ms。"
+    },
+    {
+      "g": "p-physical",
+      "id": "cn-p2-12",
+      "type": "single",
+      "src": "朋辈第2部分 P4 (统考真题)",
+      "stem": "Which physical-layer interface characteristic specifies the sequence of events and handshaking steps for different signal functions?",
+      "opts": [
+        {
+          "t": "Mechanical",
+          "why": "机械特性规定接口形状、尺寸与引脚排列。"
+        },
+        {
+          "t": "Electrical",
+          "why": "电气特性规定电压范围、传输速率与距离限制。"
+        },
+        {
+          "t": "Functional",
+          "why": "功能特性规定某电平的含义及各信号线用途。"
+        },
+        {
+          "t": "Procedural",
+          "why": "正确！过程/规程特性（Procedural）规定各类事件发生的先后顺序。"
+        }
+      ],
+      "ans": 3,
+      "why": "物理层四大接口特性速记：机械(形状)、电气(电压)、功能(含义)、过程(先后顺序)。"
+    },
+    {
+      "g": "p-datalink",
+      "id": "cn-p3-12",
+      "type": "single",
+      "src": "朋辈 3.1 P63 (计入 ACK 时间)",
+      "stem": "A GBN link runs at 16 kbps in both directions with one-way propagation delay 250 ms. Both data frames and ACKs are 128 bytes (no errors, immediate ACK). What is the minimum sequence-number bit width needed for 100% link utilization?",
+      "opts": [
+        {
+          "t": "3 bits",
+          "why": "3 位序号 GBN 最大窗口仅为 7，而周期 T = 64+500+64 = 628 ms 需要至少 10 帧。"
+        },
+        {
+          "t": "4 bits",
+          "why": "正确！TD = TA = 1024/16000 = 64 ms，周期 T = 64+500+64 = 628 ms，需 W ≥ ⌈628/64⌉ = 10；GBN 要求 2^n - 1 ≥ 10 ⇒ n = 4 bits！"
+        },
+        {
+          "t": "5 bits",
+          "why": "4 位已可提供最大窗口 15 ≥ 10，不必用 5 位。"
+        },
+        {
+          "t": "6 bits",
+          "why": "远超最小所需序号位数。"
+        }
+      ],
+      "ans": 1,
+      "why": "朋辈例题 18：计入 ACK 发送时间后 T = TD + 2τ + TA = 628 ms，W ≥ 10，2^n - 1 ≥ 10 得 n = 4。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-12",
+      "type": "single",
+      "src": "朋辈 3.2 P52 (2013统考)",
+      "stem": "A 100 Mbps cut-through Ethernet switch begins forwarding immediately after reading the 6-byte Destination MAC address (ignoring preamble and queuing). What is its minimum forwarding latency?",
+      "opts": [
+        {
+          "t": "0.48 μs",
+          "why": "正确！直通交换只需收完前 6 B（48 bit）目的 MAC，时延 = 48 / 10^8 = 0.48 μs。"
+        },
+        {
+          "t": "0.96 μs",
+          "why": "这是读完源+目的 12 B MAC 的时间，直通交换只需目的 MAC。"
+        },
+        {
+          "t": "5.12 μs",
+          "why": "这是收完整个最短 64 B 帧（存储转发）的时间。"
+        },
+        {
+          "t": "1.12 μs",
+          "why": "这是读完 14 B 以太网帧头的时间。"
+        }
+      ],
+      "ans": 0,
+      "why": "直通交换（Cut-Through）读完帧头前 6 字节目的 MAC 即刻转发：6×8 / 100 Mbps = 0.48 μs。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-13",
+      "type": "single",
+      "src": "朋辈 3.2 P65 (2017统考)",
+      "stem": "In an IEEE 802.11 infrastructure data frame sent FROM a wireless station TO its AP (To DS = 1, From DS = 0) destined for a wired server, what are Address 1, Address 2, and Address 3?",
+      "opts": [
+        {
+          "t": "AP (BSSID), Wireless Station, Final Destination",
+          "why": "正确！上行方向（ToDS=1, FromDS=0）：地址 1 = 本跳收方 AP，地址 2 = 本跳发方无线站，地址 3 = 最终目的站！"
+        },
+        {
+          "t": "Final Destination, Wireless Station, AP (BSSID)",
+          "why": "无线跳接收方永远在 Address 1，必须是 AP 而非有线侧最终目的站。"
+        },
+        {
+          "t": "Wireless Station, AP (BSSID), Final Destination",
+          "why": "把本跳收发方向（Address 1 与 2）写反了。"
+        },
+        {
+          "t": "AP (BSSID), Final Destination, Wireless Station",
+          "why": "Address 2 必须是本跳无线发送方（Wireless Station）。"
+        }
+      ],
+      "ans": 0,
+      "why": "802.11 记忆口诀：地址 1 = 当前无线跳接收者，地址 2 = 当前无线跳发送者，地址 3 = 有线侧端点或 BSSID。"
+    },
+    {
+      "g": "p-mac",
+      "id": "cn-p4-14",
+      "type": "fill",
+      "src": "朋辈 3.2 P86 (2016统考)",
+      "stem": "Two hosts share a 100 Mbps Ethernet collision domain through a Hub whose one-way regeneration delay is 1.535 μs (minimum frame = 64 bytes, v = 200 m/μs). What is the maximum allowed cable distance between the two hosts (in meters)?",
+      "accept": [
+        "205",
+        "205m",
+        "205 m"
+      ],
+      "answer": "205 m",
+      "why": "64B 帧发送时延 5.12 μs ⇒ 单程总预算 2.56 μs；扣除 Hub 时延 1.535 μs 剩 1.025 μs ⇒ 200 × 1.025 = 205 m。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-14",
+      "type": "single",
+      "src": "朋辈第4部分 P32 (18-19真题)",
+      "stem": "An IPv4 packet of total length 1536 bytes arrives at a router whose outgoing link has MTU = 800 bytes. Its 16-bit Flags+Offset field in hex is 0x4000. What must the router do?",
+      "opts": [
+        {
+          "t": "Fragment it into two packets of 796 bytes and 760 bytes.",
+          "why": "忽略了 0x4000 中 DF = 1（禁止分片标志）！"
+        },
+        {
+          "t": "Drop the packet and send an ICMP error message to the source.",
+          "why": "正确！0x4000 二进制首位为 010 ⇒ DF = 1（Do Not Fragment），超 MTU 时路由器严禁分片，必须丢弃并回发 ICMP 差错。"
+        },
+        {
+          "t": "Fragment it into two equal 768-byte packets.",
+          "why": "既违反了 DF = 1，也漏加了每片 20 B 首部。"
+        },
+        {
+          "t": "Forward it unchanged and let the Ethernet NIC fragment it.",
+          "why": "以太网网卡不会替 IP 做三层分片。"
+        }
+      ],
+      "ans": 1,
+      "why": "朋辈例题 4：读十六进制首部一定先查 Flags！0x4000 表示 DF=1，超 MTU 直接丢包回 ICMP。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-15",
+      "type": "single",
+      "src": "朋辈第4部分 P58 (路由聚合)",
+      "stem": "What is the single smallest CIDR route prefix that aggregates the four networks 172.18.129.0/24, 172.18.130.0/24, 172.18.132.0/24, and 172.18.133.0/24?",
+      "opts": [
+        {
+          "t": "172.18.128.0/22",
+          "why": "/22 仅覆盖 .128–.131，漏掉了 .132 和 .133。"
+        },
+        {
+          "t": "172.18.128.0/21",
+          "why": "正确！第三字节 129..133 二进制为 10000001..10000101，前 5 位一致 ⇒ 16+5 = /21，基址 172.18.128.0/21。"
+        },
+        {
+          "t": "172.18.128.0/20",
+          "why": "/20 也能覆盖但不是最小单个覆盖块。"
+        },
+        {
+          "t": "172.18.129.0/21",
+          "why": "/21 掩码的主机位必须全 0，基址只能是 128 而非 129。"
+        }
+      ],
+      "ans": 1,
+      "why": "朋辈例题 10：找四条前缀的最长公共二进制前缀（16 + 5 = 21 位）并将后缀清零。"
+    },
+    {
+      "g": "p-network",
+      "id": "cn-p5-16",
+      "type": "single",
+      "src": "朋辈第4部分 P107 (RIP更新)",
+      "stem": "Router B currently reaches network N2 via next-hop C with distance 4 hops. C now sends a RIP update advertising N2 at distance 6 hops. How should B update its table entry for N2?",
+      "opts": [
+        {
+          "t": "Keep the old distance 4 because 7 is larger than 4.",
+          "why": "错！只有旧下一跳是别的邻居时才择短保留；原路径本来就经过 C，C 变差必须无条件同步更新！"
+        },
+        {
+          "t": "Update N2's distance to 7 hops via next-hop C.",
+          "why": "正确！邻居报告先加 1 得候选距离 7；因原下一跳就是报告者 C，即使距离变大也必须采用新距离 7！"
+        },
+        {
+          "t": "Update N2's distance to 6 hops via next-hop C.",
+          "why": "忘了把邻居通告的距离加 1（经过 B→C 这一跳）。"
+        },
+        {
+          "t": "Immediately mark N2 unreachable (16 hops).",
+          "why": "7 < 16 仍然可达，不会标为不可达。"
+        }
+      ],
+      "ans": 1,
+      "why": "朋辈 RIP 更新口诀：邻居报告先加 1；原来就靠这个邻居，变坏也得更新！"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-14",
+      "type": "single",
+      "src": "朋辈传输层 P33 (2015统考)",
+      "stem": "A TCP connection starts slow start with MSS = 1 KB, initial cwnd = 1 KB, and receiver buffer = 16 KB. Suppose the receiving application NEVER reads any data from its buffer. What is the sender's effective window after 4 RTTs?",
+      "opts": [
+        {
+          "t": "1 KB",
+          "why": "正确！前 4 轮共发出 1+2+4+8 = 15 KB 全部滞留在接收缓存，导致 rwnd 跌至 16 - 15 = 1 KB；此时 min(cwnd=16, rwnd=1) = 1 KB！"
+        },
+        {
+          "t": "8 KB",
+          "why": "既不是第 4 轮后的 cwnd (16 KB)，也没扣接收缓存占用。"
+        },
+        {
+          "t": "16 KB",
+          "why": "只看了 cwnd 翻倍到 16 KB，忘了接收应用不读导致 rwnd 已缩成 1 KB！"
+        },
+        {
+          "t": "0 KB",
+          "why": "4 轮后共存入 15 KB，缓存还剩 1 KB 空间，尚未归零。"
+        }
+      ],
+      "ans": 0,
+      "why": "2015 统考经典坑（朋辈 P33–34）：有效发送窗口 = min(rwnd, cwnd)，务必同步扣减接收缓存剩余量！"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-15",
+      "type": "single",
+      "src": "朋辈传输层 P36 (ECN)",
+      "stem": "In TCP with Explicit Congestion Notification (ECN), what is the exact signal path from a congested router back to the TCP sender?",
+      "opts": [
+        {
+          "t": "Router marks IP CE → Receiver sets TCP ECE → Sender reduces cwnd and sets TCP CWR",
+          "why": "正确！IP 首部 CE 标记通知收端，收端用 TCP ECE 回报发端，发端降窗并用 CWR 确认已响应。"
+        },
+        {
+          "t": "Router drops the packet → Receiver sends TCP RST → Sender halves cwnd",
+          "why": "ECN 的核心优势正是无需丢包就能提前预警拥塞，且绝不用 RST。"
+        },
+        {
+          "t": "Router sets TCP CWR → Receiver sends ICMP Source Quench → Sender sets ECE",
+          "why": "路由器不改 TCP 首部，而是置 IP 层 CE 位。"
+        },
+        {
+          "t": "Router sets IP DF → Receiver returns TCP SACK → Sender resets cwnd to 1 MSS",
+          "why": "DF 控制 IP 分片，SACK 用于选择确认丢包区间，均与 ECN 信号链无关。"
+        }
+      ],
+      "ans": 0,
+      "why": "ECN 三标志闭环：路由器打 IP CE → 接收端回 TCP ECE → 发送端降窗回 TCP CWR。"
+    },
+    {
+      "g": "p-transport",
+      "id": "cn-p6-16",
+      "type": "tf",
+      "src": "朋辈传输层 P10 备注",
+      "stem": "When computing an IPv4 UDP checksum, if the final complemented result is all zeros (0x0000), the sender transmits all ones (0xFFFF) so the receiver does not mistake it for 'checksum omitted'.",
+      "opts": [
+        {
+          "t": "True (正确)",
+          "why": "正确！IPv4 规定 UDP 校验和全 0 代表省略校验，因此真实算得全 0 时改填 0xFFFF（反码中等价于 0）发出。"
+        },
+        {
+          "t": "False (错误)",
+          "why": "这正是 RFC 768 与朋辈传输层 PPTX 第 10 页备注专门强调的 UDP 校验和规则。"
+        }
+      ],
+      "ans": 0,
+      "why": "IPv4 UDP 检验和：全 0 表示省略检验，真实结果为 0 时发全 1（0xFFFF）。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-13",
+      "type": "single",
+      "src": "朋辈应用层 P40–42 (2024统考变式)",
+      "stem": "An HTML document references 7 small images on the same server (ignoring transmission time, 1 RTT for TCP handshake + 1 RTT per HTTP request). What are the total delays for (i) persistent non-pipelined HTTP/1.1 vs. (ii) persistent pipelined HTTP/1.1?",
+      "opts": [
+        {
+          "t": "16 RTT and 3 RTT",
+          "why": "16 RTT 是非持久串行（HTTP/1.0）的结果，不是持久非流水线。"
+        },
+        {
+          "t": "9 RTT and 3 RTT",
+          "why": "正确！拿 HTML 共 2 RTT；持久非流水线逐个取 7 图需 +7 RTT = 9 RTT；持久流水线连发 7 请求仅需 +1 RTT = 3 RTT！"
+        },
+        {
+          "t": "8 RTT and 3 RTT",
+          "why": "8 RTT 是最多 3 条并发的非持久连接结果（2 + 3×2 = 8）。"
+        },
+        {
+          "t": "9 RTT and 2 RTT",
+          "why": "必须先收齐 HTML (2 RTT) 才知道 7 张图的 URL，之后再花 1 RTT 取图，共 3 RTT。"
+        }
+      ],
+      "ans": 1,
+      "why": "朋辈应用层例题 11：非持久串行 16 RTT、3 并发非持久 8 RTT、持久非流水 9 RTT、持久流水线 3 RTT。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-14",
+      "type": "single",
+      "src": "朋辈应用层 P20 (2016统考)",
+      "stem": "Assuming all DNS servers use iterative queries, when a host resolves www.abc.xyz.com, what are the MINIMUM and MAXIMUM number of DNS queries the local DNS server may send?",
+      "opts": [
+        {
+          "t": "1 and 3",
+          "why": "本地 DNS 缓存直接命中时发出 0 次查询，不是 1 次。"
+        },
+        {
+          "t": "0 and 3",
+          "why": "若域名共 4 级权威（根 → .com → xyz.com → abc.xyz.com）最多可发 4 次。"
+        },
+        {
+          "t": "0 and 4",
+          "why": "正确！本地 DNS 缓存命中发 0 次；全未命中时依次查根、.com、xyz.com、abc.xyz.com 最多发 4 次！"
+        },
+        {
+          "t": "1 and 4",
+          "why": "忽略了本地 DNS 缓存直接命中的 0 次情形。"
+        }
+      ],
+      "ans": 2,
+      "why": "2016 统考原题（朋辈例题 4）：缓存命中最少 0 次，四级迭代最多 4 次。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-15",
+      "type": "single",
+      "src": "朋辈应用层 P54 (18-19期末真题)",
+      "stem": "To capture only TCP packets exchanged with an SMTP server on port 25 using a Wireshark Capture Filter, which expression is correct?",
+      "opts": [
+        {
+          "t": "tcp.port == 25",
+          "why": "这是显示过滤器（Display Filter）语法，不是捕获过滤器。"
+        },
+        {
+          "t": "tcp port 25",
+          "why": "正确！Wireshark 捕获过滤器采用 BPF 语法，应写作 tcp port 25。"
+        },
+        {
+          "t": "smtp == 25",
+          "why": "捕获过滤器不支持按应用层协议名加双等号。"
+        },
+        {
+          "t": "ip host 25",
+          "why": "host 用于指定主机 IP 或域名，指定端口必须用 port。"
+        }
+      ],
+      "ans": 1,
+      "why": "18–19 期末真题（朋辈例题 16）：捕获过滤器用 tcp port 25，显示过滤器才用 tcp.port == 25。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-16",
+      "type": "single",
+      "src": "朋辈应用层 P66–68 (FTP模式)",
+      "stem": "What is the key difference between Active Mode and Passive Mode in FTP when a client downloads a file?",
+      "opts": [
+        {
+          "t": "Active mode uses UDP 21, while passive mode uses TCP 21.",
+          "why": "FTP 控制与数据连接均使用 TCP。"
+        },
+        {
+          "t": "In active mode the server initiates the data connection (from port 20); in passive mode the client initiates it.",
+          "why": "正确！两种模式都由客户端连 TCP 21 建控制连接且文件都从服务器传向客户端，区别仅在谁主动发起数据连接！"
+        },
+        {
+          "t": "Active mode sends commands and files over one connection; passive mode uses two.",
+          "why": "两种模式都是带外双连接（控制 + 数据）。"
+        },
+        {
+          "t": "Active mode uploads files while passive mode downloads files.",
+          "why": "与文件传输方向无关。"
+        }
+      ],
+      "ans": 1,
+      "why": "朋辈例题 20：FTP 主动模式由服务器（端口 20）连客户端，被动模式由客户端连服务器临时端口。"
+    },
+    {
+      "g": "p-app",
+      "id": "cn-p7-17",
+      "type": "single",
+      "src": "朋辈应用层 P71–72 (空缓存全链路)",
+      "stem": "A host, its local DNS server, and its default gateway are in the same Ethernet subnet (all caches empty). When the host finally transmits its HTTP GET request to a remote Web server, whose MAC address is in the Ethernet Destination MAC field?",
+      "opts": [
+        {
+          "t": "The remote Web server's MAC address",
+          "why": "Web 服务器在异子网，其 MAC 绝不会出现在本局域网以太网帧头中。"
+        },
+        {
+          "t": "The local DNS server's MAC address",
+          "why": "本地 DNS 的 MAC 只在前面发 DNS 查询帧时使用。"
+        },
+        {
+          "t": "The default gateway router's MAC address",
+          "why": "正确！发 HTTP 请求时，目的 IP 填远端 Web 服务器，目的 MAC 填本子网默认网关（经 ARP 解析得到）！"
+        },
+        {
+          "t": "FF-FF-FF-FF-FF-FF",
+          "why": "HTTP/TCP 请求是单播帧，不是二层广播帧。"
+        }
+      ],
+      "ans": 2,
+      "why": "朋辈应用层例题 22：空缓存先 ARP 本地 DNS → DNS 查 IP → ARP 默认网关 → HTTP 帧填网关 MAC + Web IP。"
+    },
+    {
+      "g": "p-sec",
+      "id": "cn-p8-1",
+      "type": "single",
+      "src": "24-25回忆 #42 (安全专章)",
+      "stem": "A one-way hash function that takes an arbitrarily long message and produces a fixed-length bit string for integrity/authentication (without secrecy) is called a ( ).",
+      "opts": [
+        {
+          "t": "Message Digest (MD)",
+          "why": "正确！消息摘要（MD）是单向哈希输出，用于防篡改与认证。"
+        },
+        {
+          "t": "Session Key",
+          "why": "会话密钥是用于对称加解密正文的共享密钥。"
+        },
+        {
+          "t": "Digital Certificate",
+          "why": "数字证书由 CA 签发，用于绑定主体身份与公钥。"
+        },
+        {
+          "t": "Virtual Circuit",
+          "why": "虚电路是网络层面向连接转发机制。"
+        }
+      ],
+      "ans": 0,
+      "why": "24–25 真题第 42 题原考点：单向哈希输出 = Message Digest (MD)。"
+    },
+    {
+      "g": "p-sec",
+      "id": "cn-p8-2",
+      "type": "single",
+      "src": "24-25回忆 #46 (安全专章)",
+      "stem": "An attack that authenticates to a target by tricking the target itself into computing the response to its own challenge is called a ( ).",
+      "opts": [
+        {
+          "t": "Replay attack",
+          "why": "重放攻击只是重发截获的旧合法报文，而非诱骗目标自答挑战！"
+        },
+        {
+          "t": "Reflection attack",
+          "why": "正确！把目标的挑战反手发回去诱骗目标亲自解答，称为反射攻击（Reflection Attack）。"
+        },
+        {
+          "t": "Packet sniffing",
+          "why": "嗅探是在共享介质上被动窃听流量。"
+        },
+        {
+          "t": "SYN flood",
+          "why": "SYN 洪泛是耗尽服务器半连接队列的拒绝服务攻击。"
+        }
+      ],
+      "ans": 1,
+      "why": "24–25 真题 #46 经典陷阱：诱骗目标解答自己挑战的是反射攻击（Reflection Attack），不是重放攻击！"
+    },
+    {
+      "g": "p-sec",
+      "id": "cn-p8-3",
+      "type": "tf",
+      "src": "24-25回忆 #44 & #46",
+      "stem": "Diffie-Hellman key exchange allows two strangers to establish a shared secret over an open channel, but without authentication it is vulnerable to a Man-in-the-Middle attack.",
+      "opts": [
+        {
+          "t": "True (正确)",
+          "why": "正确！DH 协商本身不验证对方身份，中间人可分别与双方协商两把密钥窃听篡改。"
+        },
+        {
+          "t": "False (错误)",
+          "why": "这正是 Diffie-Hellman 必须配合数字证书/签名做身份认证的根本原因。"
+        }
+      ],
+      "ans": 0,
+      "why": "DH 无身份认证 ⇒ 易受中间人攻击（Man-in-the-Middle Attack）。"
+    }
+  ]
+}

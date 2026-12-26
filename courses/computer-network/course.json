@@ -1,0 +1,51 @@
+{
+  "title": "计算机网络期末总复习",
+  "subject": "计算机网络",
+  "subtitle": "2026秋冬朋辈辅学脉络为主线 · 融合韩劲松班课件/HW1–HW6与计院统考补充",
+  "examDate": "2027-01-11（周一）10:30–12:30（全英文闭卷）",
+  "storageKey": "zju-cn-2026-final",
+  "lectures": [
+    "概述与网络体系结构",
+    "物理层与信号传输",
+    "数据链路层与可靠传输",
+    "介质访问控制、局域网与广域网",
+    "网络层与路由协议",
+    "传输层与拥塞控制",
+    "应用层与网页访问全链路",
+    "网络安全基础"
+  ],
+  "chapters": [
+    { "slug": "roadmap", "title": "全书脉络与朋辈辅学导图" },
+    { "slug": "exam-overview", "title": "考情定位与辅学使用说明" },
+    { "slug": "intro", "title": "概述与网络体系结构", "sec": "intro" },
+    { "slug": "physical", "title": "物理层与信号传输", "sec": "physical" },
+    { "slug": "datalink", "title": "数据链路层与可靠传输", "sec": "datalink" },
+    { "slug": "mac-lan", "title": "介质访问控制、局域网与广域网", "sec": "mac-lan" },
+    { "slug": "network", "title": "网络层与路由协议", "sec": "network" },
+    { "slug": "transport", "title": "传输层与拥塞控制", "sec": "transport" },
+    { "slug": "application", "title": "应用层与网页访问全链路", "sec": "application" },
+    { "slug": "security", "title": "网络安全基础", "sec": "security" },
+    { "slug": "cheatsheet", "title": "考前一张纸速查表" },
+    { "slug": "traps", "title": "全英文与朋辈高频陷阱清单" }
+  ],
+  "tfLabels": ["True (正确)", "False (错误)"],
+  "mock": {
+    "sections": [
+      { "cat": "tf", "n": 8 },
+      { "cat": "single", "n": 24 },
+      { "cat": "fill", "n": 4 }
+    ],
+    "weights": {
+      "概述与网络体系结构": 1,
+      "物理层与信号传输": 2,
+      "数据链路层与可靠传输": 2,
+      "介质访问控制、局域网与广域网": 3,
+      "网络层与路由协议": 4,
+      "传输层与拥塞控制": 4,
+      "应用层与网页访问全链路": 3,
+      "网络安全基础": 1
+    },
+    "defaultMinutes": 45,
+    "note": "全英文 36 题 / 45 分钟模拟卷，覆盖朋辈辅学全部主线与本班/历年统考高频题型；综合计算与十六进制读包/分片/拥塞大题请在「编程与分步」标签逐问演练。朋辈辅学材料仅作复习脉络参考，不代表官方考纲，具体题量与范围以本学期考场试卷及末次课通知为准。"
+  }
+}
