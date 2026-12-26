@@ -76,13 +76,23 @@
 - **前缀封闭语言集合为何不可数（Quiz 1 第 1 题）**：若 $L \subseteq \{0,1\}^*$ 对每个长度 $n\ge 0$ 恰含一个串且前缀封闭，那么 $L$ 其实就是一条无限长的 0/1 路径（从 $e$ 开始每步追加一个 `0` 或 `1`），与 $\{0,1\}^\omega$（即 $2^{\mathbb{N}}$）一一对应，因此**不可数**！
 :::
 
-```mermaid
-flowchart TD
-  A["判断集合 S 的可数性"] --> B{"元素能否用有限长字符串唯一编码？"}
-  B -- "能（如 Σ*、DFA、CFG、TM、R.E.语言、递归函数）" --> C["可数（Countable）"]
-  B -- "否：对应无限序列或无限集的幂集？" --> D["不可数（Uncountable）"]
-  D --> E["典型例：2^(Σ*) (|Σ|≥1)、所有数值函数 ℕ→ℕ、实数 ℝ、前缀封闭单链语言族"]
-```
+<div class="dia"><svg viewBox="0 0 680 176" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-fd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="12" y="58" width="166" height="60" rx="10" class="node hl"/>
+  <text x="95" y="84" text-anchor="middle" font-size="12.5" font-weight="bold">判断集合 S 可数性</text>
+  <text x="95" y="103" text-anchor="middle" font-size="11">能否有限串唯一编码？</text>
+  <path d="M178,74 C210,74 210,42 242,42" class="arrow" marker-end="url(#arr-fd)"/>
+  <text x="208" y="42" text-anchor="middle" font-size="11" class="atxt">能</text>
+  <path d="M178,102 C210,102 210,132 242,132" class="arrow" marker-end="url(#arr-fd)"/>
+  <text x="208" y="138" text-anchor="middle" font-size="11" class="wtxt">否</text>
+  <rect x="244" y="14" width="422" height="58" rx="8" class="node"/>
+  <text x="260" y="38" font-size="12.5" font-weight="bold">可数（Countable）</text>
+  <text x="260" y="58" font-size="11" class="small">Σ* · DFA / CFG / TM · RL / CFL / REC / R.E. 语言 · 原始递归与 μ-递归函数</text>
+  <rect x="244" y="96" width="422" height="66" rx="8" class="node wn"/>
+  <text x="260" y="120" font-size="12.5" font-weight="bold">不可数（Uncountable）— 等价于无限序列或无穷集幂集</text>
+  <text x="260" y="140" font-size="11">2^(Σ*) (|Σ|≥1) · 所有数值函数 ℕ→ℕ · 实数 ℝ · 前缀封闭单链语言族</text>
+  <text x="260" y="155" font-size="10.5" class="small">以及“不可数减去可数”：所有非正则 / 非 CFL / 非 REC / 非 R.E. 语言集合</text>
+</svg></div>
 
 ::: danger 高频陷阱：$|\Sigma|=1$ 时的语言集合也是不可数的！
 很多同学误以为“只有 $|\Sigma|\ge 2$ 时所有语言才不可数”。其实只要 $|\Sigma|\ge 1$（例如 $\Sigma=\{a\}$），$\Sigma^* = \{e, a, aa, aaa, \dots\}$ 就已经是**可数无穷集**，于是其幂集 $2^{\Sigma^*}$ 与 $2^{\mathbb{N}}$ 等势，依然是**不可数**的！只有当 $\Sigma=\emptyset$ 时，$\Sigma^*=\{e\}$ 是有限集，语言集合才只有 2 个元素（有限）。

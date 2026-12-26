@@ -1,45 +1,43 @@
-# 上下文无关文法与下推自动机
+# 上下文无关语言与下推自动机
 
-::: info 本章核心清单
-1. 熟练读写 **CFG（上下文无关文法）**，掌握由语言写 CFG、由 CFG 翻译回自然语言、判断**二义性（Ambiguity）**的技巧。
-2. 理解**语法树（Parse Tree）**、**最左/最右推导**、`precedes` 偏序与 `similarity` 等价关系的一一对应。
-3. 牢记本课 **PDA（下推自动机）**的接受条件（**终态 + 空栈**）以及 CFG ↔ PDA（含 Simple PDA）互转思路。
-4. 掌握 CFL 的**封闭性与非封闭性**（对 $\cup, \cdot, *$ 以及**与正则语言求交**封闭；对 $\cap$、补、$R-L$ **不封闭**）与 **CFL 泵引理**。
+::: info 本章核心清单（朋辈第 2 讲主线 + 课堂补充）
+1. 熟练读写 **CFG（上下文无关文法）** 与 **CNF（乔姆斯基范式）**，掌握解析树、最左/最右推导、**歧义性（Ambiguity）** 及课堂 `precedes` / `similarity` 关系。
+2. 牢记本课 **PDA（下推自动机）** 的定义与**终态 + 空栈**接受条件，看懂 **NPDA 强于 DPDA**、**双栈 PDA = 图灵机** 以及 **CFG ↔ Simple PDA 互转构造**。
+3. 熟记 CFL 闭包性质（含同态/逆同态、**交正则封闭**、**交与补不封闭**），记住 $\overline{\{a^n b^n c^n\}}$ 反而是 CFL！
+4. 辨析 **CFL 泵引理的强版（$|vxy|\le p$）与课本弱版（为何弱版证不了 $ww$）**，掌握朋辈 3 大经典判定题与 Quiz 2 运算律。
 :::
 
-## CFG、语法树、推导偏序与二义性
+::: tip 本章回听定位（2026-11-14 朋辈辅学 · 54:07）
+- `03:16` CFG 与解析树 · `08:08` **PDA** · `10:29` **构造与 CFG/PDA 等价证明** · `22:13` **CFL 性质和泵引理** · `33:49` 判断语言是否为 CFL（另见 `2026-10-24` 前瞻 `18:41` CFG 和 PDA）。
+:::
 
-> **一句话记住**：一棵语法树恰好唯一对应一个最左推导和一个最右推导；如果同一个字符串能画出**两棵不同形状的语法树**（或两个不同最左推导），这个文法就是**二义（Ambiguous）**的。
+## 1. 上下文无关文法（CFG）、CNF 与歧义性 {#cfg、语法树、推导偏序与二义性}
 
-为什么有限自动机搞不定 $\{a^n b^n\}$ 和嵌套括号？因为它们需要记住任意深度的配对关系。**上下文无关文法（Context-Free Grammar, CFG）**用四元组 $G = (V, \Sigma, R, S)$ 解决这个问题：
-- $V$：总符号表；$\Sigma \subseteq V$：终结符（Terminal，最终出现在句子里的字符）；$V - \Sigma$：非终结符（Nonterminal，待展开的变量）；$S \in V - \Sigma$：起始符。
-- 规则集 $R \subseteq (V - \Sigma) \times V^*$：**每条规则左侧只能是单个非终结符**（这就是“上下文无关”的含义——不管左右邻居是谁，这个非终结符都能独立替换）。
+> **一句话记住**：CFG 每条规则左边只能是**单个非终结符**；同一棵解析树唯一对应一个最左推导和一个最右推导；若同一串有**两棵不同解析树**，文法就有歧义。
 
-### 推导间的 `precedes` 与 `similarity`（11 月 3 日、11 月 10 日课堂重点）
+- **CFG 四元组** $G = (V, \Sigma, R, S)$：$V$ 为总符号集，$\Sigma \subseteq V$ 为终结符，$S \in V-\Sigma$ 为起始符，$R \subseteq (V-\Sigma) \times V^*$ 为有限产生式集。
+- **Chomsky Normal Form（CNF，乔姆斯基范式）**：每条产生式都规范成 $A \to BC$（两个非终结符）或 $A \to a$（单个终结符）或 $S \to e$。任何不含（或处理掉）空串的 CFG 都能转为等价 CNF，它是证明 **CFL 泵引理强版**与 **CYK 成员判定算法** 的关键脚手架！
+- **解析树（Parse Tree）与歧义性（Ambiguity）**：
+  - **朋辈经典例**：$E \to E + E \mid E * E \mid a$ 生成 $a + a * a$ 时存在两棵不同解析树——分别对应 $a + (a * a)$ 和 $(a + a) * a$，因此该文法是**歧义文法**。
+  - **Quiz 2 第 4 题**：$S \to aSb \mid aSbb \mid e$ 最短具有两棵不同解析树的串是 **`aabbb`**（长度 5）。
+- **【课堂补充】推导偏序 `precedes` 与等价关系 `similarity`**：
+  - 若推导 $D$ 与 $D'$ 只在相邻两步交换了两个互不干扰非终结符的展开顺序，且 $D$ 先展开更靠左的那个，则 $D\ \text{precedes}\ D'$。其自反传递闭包是**偏序**：同一解析树内**最小元是最左推导，最大元是最右推导**。
+  - `precedes` 的自反对称传递闭包是**等价关系 `similarity`**；两个推导相似 $\iff$ 它们对应**同一棵解析树**（因此“有两个不同推导”不等于歧义，必须有两个不同**最左推导**才叫歧义！）。
 
-同一个语法树可以按不同顺序展开分支，产生多个推导序列：
-- **`precedes`（先于）**：若推导 $D$ 和 $D'$ 仅在相邻两步交换了两个独立非终结符的展开顺序，且 $D$ 先展开更靠左的那个，则称 $D$ precedes $D'$。它的自反传递闭包构成一个**偏序关系**：其中**最小元是最左推导（Leftmost Derivation）**，**最大元是最右推导（Rightmost Derivation）**。
-- **`similarity`（相似）**：`precedes` 的**自反、对称、传递闭包**构成**等价关系**。两个推导相似 $\iff$ 它们对应**同一棵语法树**！
-- **二义性（Ambiguity）**：只要存在某个 $w \in L(G)$ 有两棵不同的语法树（等价于有两个不同的最左推导），$G$ 就是二义的。例如 Quiz 2 第 4 题：$S \to aSb \mid aSbb \mid e$，最短具有两棵不同语法树的串是 **`aabbb`**（长度 **5**）：既可以先用 $aSb$ 再用 $aSbb$，也可以先用 $aSbb$ 再用 $aSb$！
+## 2. 下推自动机（PDA）与 CFG ↔ PDA 互转 {#下推自动机-pda-与空栈-终态接受}
 
-### 经典 CFG 设计套路（拆分与嵌套）
+> **一句话记住**：PDA = NFA + 1 个后进先出（LIFO）栈；本课接受串必须同时满足**读完输入 + 处于终态 $F$ + 栈为空**；**DPDA $\subsetneq$ NPDA = CFG $\subsetneq$ 双栈 PDA = TM**！
 
-1. **加法型数量约束**（Quiz 2 第 1 题）：$L = \{a^i b^j c^k : j = i + k\}$。把 $b^j$ 拆成 $b^i$ 和 $b^k$ 两段分别配对：
-   $$S \to AB,\quad A \to aAb \mid e,\quad B \to bBc \mid e$$
-2. **不等式约束**：如 $L = \{a^m b^n : n \le m \le 3n\}$，每生一个 $b$ 时同时生 1、2 或 3 个 $a$：
-   $$T \to aTb \mid aaTb \mid aaaTb \mid e$$
-3. **非对称 / 区分串**（Quiz 2 第 2 题）：$G_1: S \to SS \mid aSb \mid bSa \mid e$ 生成所有 $\#_a(w)=\#_b(w)$ 的串；$G_2: S \to aSb \mid bSa \mid e$ 每次只对称往外包一对异号字符，要求首尾对应位置必不同。最短属于 $G_1$ 但不属于 $G_2$ 的串是 `abba` 或 `baab`（长度 **4**；长度 2 的 `ab`、`ba` 两者都能生）。
+### 2.1 PDA 定义与朋辈经典追踪（Example 3.3.3）
 
-## 下推自动机（PDA）与空栈+终态接受
+**PDA** 是六元组 $M = (K, \Sigma, \Gamma, \Delta, s, F)$，其中 $\Gamma$ 为栈字母表。转移 $((q_1, a, x), (q_2, y))$ 表示：在状态 $q_1$ 读入 $a$（或 $e$）、弹出栈顶串 $x$、将 $y$ 压入栈顶（$y$ 左端成为新栈顶），并转入 $q_2$。接受条件：$(s, w, e) \vdash_M^* (f, e, e)$ 且 $f \in F$。
 
-> **一句话记住**：PDA = NFA + 一个无界后进先出（LIFO）栈；在本课 Lewis & Papadimitriou 体系中，接受一个串必须同时满足**读完输入 + 处于终态 $F$ + 栈已清空**！
+**朋辈 Example 3.3.3（识别 $L = \{w \in \{a,b\}^* : C_a(w) = C_b(w)\}$）核心技巧**：
+- 先用 $(s, e, e) \to (q, c)$ 压入一个**栈底标记 $c$**；
+- 之后栈里永远只存“当前多出来的那种字符”：读到 `a` 时若栈顶是 `b` 就抵消弹出，否则压入 `a`；读到 `b` 时若栈顶是 `a` 就抵消弹出，否则压入 `b`；
+- 读完输入时如果栈顶正好露出栈底标记 $c$，走 $(q, e, c) \to (f, e)$ 清空栈并进入终态 $f$ 接受！
 
-**下推自动机（Pushdown Automaton, PDA）**定义为六元组 $M = (K, \Sigma, \Gamma, \Delta, s, F)$，其中 $\Gamma$ 是**栈字母表（Stack Alphabet）**，转移关系 $\Delta \subseteq (K \times (\Sigma \cup \{e\}) \times \Gamma^*) \times (K \times \Gamma^*)$。
-- 一条转移 $((p, a, \beta), (q, \gamma))$ 记作边标 **$a,\ \beta / \gamma$**：在状态 $p$ 读入字符 $a$（若为 $e$ 则不读输入）、弹出栈顶串 $\beta$、压入串 $\gamma$（$\gamma$ 最左字符在新栈顶），并转到状态 $q$。
-- **格局（Configuration）** $(q, w, \alpha) \in K \times \Sigma^* \times \Gamma^*$：当前状态 $q$、剩余输入 $w$、当前栈内容 $\alpha$（左端是栈顶）。
-- **接受条件**：$(s, w, e) \vdash_M^* (f, e, e)$ 且 $f \in F$。
-
-<Walkthrough title="PDA 追踪演练：用栈识别回文串 wcwᴿ（输入 abcba）" :steps="[
+<Walkthrough title="PDA 追踪演练：用栈识别中心回文串 wcwᴿ（输入 abcba）" :steps="[
   '初始格局：(q0, abcba, ε)。前半段在 q0 中每读一个 a/b 就原样压入栈顶。',
   '读完 ab：先 (a, ε/a) 再 (b, ε/b)，格局变为 (q0, cba, ba)（b 在栈顶，a 在栈底）。',
   '读中心分隔符 c：走转移 (c, ε/ε) 切换到弹栈比对状态 q1，格局变为 (q1, ba, ba)。',
@@ -62,71 +60,74 @@
   <g data-show="3-" data-hl="3">
     <line x1="123" y1="82" x2="215" y2="82" class="arrow" marker-end="url(#arr-pda)"/>
     <text x="169" y="72" text-anchor="middle" font-size="11">c, ε/ε</text>
-    <circle cx="245" cy="82" r="28" class="hl"/>
+    <circle cx="245" cy="82" r="28" class="node hl"/>
     <circle cx="245" cy="82" r="23" fill="none" stroke="currentColor" stroke-width="1.2"/>
     <text x="245" y="87" text-anchor="middle" font-size="14" font-weight="bold">q1</text>
   </g>
   <g data-show="4-" data-hl="4">
     <path d="M 228 57 C 210 15, 280 15, 262 57" fill="none" class="arrow" marker-end="url(#arr-pda)"/>
     <text x="245" y="18" text-anchor="middle" font-size="11">a, a/ε ; b, b/ε</text>
-    <rect x="330" y="78" width="210" height="44" rx="6" class="hl"/>
+    <rect x="330" y="78" width="210" height="44" rx="6" class="node hl"/>
     <text x="435" y="97" text-anchor="middle" font-size="12">依次弹出 b、a → 栈空 [ ]</text>
     <text x="435" y="113" text-anchor="middle" font-size="11">格局 (q1, ε, ε) 满足终态+空栈！</text>
   </g>
   <g data-show="1-">
     <rect x="16" y="135" width="524" height="30" rx="6" class="box"/>
-    <text x="278" y="154" text-anchor="middle" font-size="12">注意：不确定性对 PDA 是本质增强！DPDA 不能识别无中心标记的偶回文 wwᴿ，而 NPDA 可以。</text>
+    <text x="278" y="154" text-anchor="middle" font-size="12">注意：不确定性对 PDA 是本质增强！DPDA 不能识别无中心符的 wwᴿ，而 NPDA 可以；双栈 PDA = TM。</text>
   </g>
 </svg></div>
 </Walkthrough>
 
-### CFG 与 PDA 的等价构造（核心思想）
+### 2.2 CFG → PDA 与 PDA → Simple PDA → CFG（朋辈 2.2–2.3）
 
-- **CFG → PDA（模拟最左推导）**：只需两个状态 $s \to f$。先由 $(s, e, e) \to (f, S)$ 把起始符压栈；随后在 $f$ 上做两类自环：
-  1. 栈顶是非终结符 $A$：对每条规则 $A \to \alpha$，不耗输入弹出 $A$ 压入 $\alpha$，即 $(e,\ A/\alpha)$；
-  2. 栈顶是终结符 $a$：读入 $a$ 并弹出 $a$ 消掉，即 $(a,\ a/e)$。
-- **PDA → CFG（先转 Simple PDA）**：先把任意 PDA 规范化为 **Simple PDA**（引入栈底标记 $Z$，且除初态外每条转移满足“弹 1 个符号、压入 $\le 2$ 个符号”），再构造非终结符 $\langle q, A, p\rangle$，表示“从状态 $q$ 压入 $A$ 开始，直到把这枚 $A$ 弹出并落到状态 $p$ 为止，中间消耗的全部输入串”。
+1. **CFG → 2 状态 PDA**（$K=\{s, f\}, F=\{f\}, \Gamma=V$，模拟最左推导）：
+   - 初始压入起始符：$((s, e, e), (f, S))$；
+   - 对每条产生式 $(A, \alpha) \in R$：加 $((f, e, A), (f, \alpha))$（栈顶非终结符展开）；
+   - 对每个终结符 $a \in \Sigma$：加 $((f, a, a), (f, e))$（栈顶终结符与输入抵消）。
+2. **PDA → Simple PDA → CFG**：
+   - 先规范化为 **Simple PDA**（引入栈底符 $Z$，除初态外所有转移满足**弹 1 个符号 $\beta \in \Gamma$、压 $\le 2$ 个符号 $|\gamma| \le 2$**：弹出长串拆多步、压入长串拆多步、$\beta=e$ 改为对每个栈符号 $A$ 弹 $A$ 再压 $\gamma A$）；
+   - 再引入三元组非终结符 $\langle q, A, r\rangle$（从状态 $q$ 栈顶为 $A$ 开始，直到把这枚 $A$ 彻底弹出并落到状态 $r$ 所读的全部输入串）：
+     - $S \to \langle s, Z, f\rangle$；$\langle q, e, q\rangle \to e$；
+     - 转移 $((q, a, B), (r, C))$（$C \in \Gamma \cup \{e\}$）$\implies \langle q, B, p\rangle \to a\langle r, C, p\rangle$（枚举所有 $p$）；
+     - 转移 $((q, a, B), (r, C_1 C_2))$ $\implies \langle q, B, p\rangle \to a\langle r, C_1, p'\rangle\langle p', C_2, p\rangle$（枚举所有 $p, p'$）。
 
-::: danger 高频陷阱：PDA 的“一个栈 vs 两个栈”与“确定 vs 非确定”
-- **单栈 NPDA ≠ DPDA**：与 DFA = NFA 不同，**非确定性下推自动机（NPDA）严格强于确定性下推自动机（DPDA）**！例如偶回文 $\{ww^R\}$ 和 $\{a^i b^j c^k : i=j \text{ 或 } j=k\}$ 只能被 NPDA 识别，无法被 DPDA 识别。
-- **双栈 PDA = 图灵机**（2025–2026 期末回忆判断题）：两个栈一个存读写头左侧纸带、一个存右侧纸带，读写头左移/右移就等价于两个栈之间互相弹压，因此**双栈 PDA 与标准图灵机完全等价**！
-:::
+## 3. CFL 闭包性质与强/弱两版泵引理 {#cfl-封闭性、非封闭性与经典判定技巧}
 
-## CFL 封闭性、非封闭性与经典判定技巧
+> **一句话记住**：CFL 对**并、连接、星号、逆序、同态、逆同态、与正则求交**封闭，对**交集、补集、$R - L$、对称差**不封闭；证明 $ww$ 非 CFL 必须用带 $|vxy|\le p$ 的强版泵引理！
 
-> **一句话记住**：CFL 只对**并、连接、星号、逆序、与正则求交**封闭；对**交、补、$R-L$** 全部不封闭！
+### 3.1 CFL 闭包性质与两大经典反例（朋辈 3.1）
 
-| 运算 | CFL 是否封闭？ | 考场必背理由 / 反例 |
-| :--- | :--- | :--- |
-| $L_1 \cup L_2$ | **封闭** | 新起始符 $S \to S_1 \mid S_2$（注意：$L_1=\{a^i b^j c^k : i=j \text{ or } j=k\}$ 是两个 CFL 的并，故是 CFL！） |
-| $L_1 L_2$、$L_1^*$ | **封闭** | $S \to S_1 S_2$；$S \to S_1 S \mid e$ |
-| $L_1 \cap R$（$R$ 正则） | **封闭** | 乘积自动机：PDA 状态与 DFA 状态做笛卡尔积 $(q_{\text{PDA}}, q_{\text{DFA}})$，沿用 PDA 单个栈即可 |
-| $L_1 - R$（$R$ 正则） | **封闭** | $L_1 - R = L_1 \cap \overline{R}$，而 $\overline{R}$ 仍正则 |
-| **$L_1 \cap L_2$** | **不封闭** | $\{a^n b^n c^m\} \cap \{a^m b^n c^n\} = \{a^n b^n c^n\}$ 非 CFL |
-| **$\overline{L_1}$ 与 $R - L_1$** | **不封闭** | 若对补封闭，结合对并封闭和德摩根律就会推出对交封闭，矛盾！取 $R = \Sigma^*$ 即得 $R - L_1 = \overline{L_1}$ |
-| **$L_1 \oplus L_2$（对称差）** | **不封闭** | 取 $L_2 = \Sigma^*$ 则 $L_1 \oplus \Sigma^* = \overline{L_1}$ |
+- **所有正则语言都是 CFL**（从 DFA 转移 $(p, a, q)$ 直接写规则 $P \to aQ$，或视作空栈 PDA）。
+- **封闭**：$A \cup B$、$A \circ B$、$A^*$、$A^R$、同态 $h(A)$、逆同态 $h^{-1}(A)$、以及**$L \cap R$（CFL 交正则）**和 **$L - R = L \cap \overline{R}$**。
+- **不封闭**：
+  - **交集（Theorem 3.5.4）**：$L_1 = \{a^n b^n c^m\}$ 与 $L_2 = \{a^m b^n c^n\}$ 皆为 CFL，但 $L_1 \cap L_2 = \{a^n b^n c^n\} \notin \text{CFL}$！
+  - **补集（Problem 3.5.14）**：$\{a^n b^n c^n\}$ 非 CFL，但它的**补集居然是 CFL**！因为 $\overline{\{a^n b^n c^n\}} = (\Sigma^* - a^*b^*c^*) \cup \{a^i b^j c^k : i\neq j\} \cup \{a^i b^j c^k : j\neq k\}$，是 1 个正则语言与 2 个 CFL 的并！
 
-### 必考烧脑辨析：Quiz 2 第 9 题 & 第 10 题
+### 3.2 CFL 泵引理：强版（CNF）vs 课本弱版（朋辈 3.2 独家洞见！） {#cfl-泵引理-pumping-theorem-for-cfl}
 
-1. **$L_1 = \{x\#y : x=y\}$ 与 $L_2 = \{x\#y : x\neq y\}$ 谁是 CFL？（Quiz 2 第 9 题）**
-   - $L_1$ 是经典复制语言，**不是 CFL**（栈是后进先出，比较顺序反了）。
-   - **$L_2$ 是 CFL！** 为什么？只需把 $x\neq y$ 拆成两种情况取**并集**：① $|x|\neq |y|$（前半压栈、后半弹栈，不空或提前空就接受）；② $|x|=|y|$ 但存在第 $k$ 位不同（非确定性猜第 $k$ 位并记下字符 $a$，用栈数出 $k-1$ 步到 `#` 后再往右数 $k-1$ 步，检查该位是不是 $\neq a$！）。这正好再次印证“CFL 对补不封闭”——$\overline{L_1}$ 去掉格式错串后就是 $L_2$，它是 CFL 而 $L_1$ 不是！
-2. **设 $K$ 非 CFL、$R$ 正则，若 $K \cup R$ 是 CFL，则 $K \cap R$ 必非 CFL！（Quiz 2 第 10 题）**
-   - 证明极短：利用集合恒等式 $K = (K - R) \cup (K \cap R)$。因为 $K - R = (K \cup R) - R$，若 $K \cup R$ 是 CFL，则 $K - R$ 是 CFL（CFL 减正则仍 CFL）；此时若 $K \cap R$ 也是 CFL，两者取并就会推出 $K$ 是 CFL，矛盾！故 $K \cap R$ **必非 CFL**！
-   - 反过来，如果只知 $K \cap R$ 非 CFL，能推出 $K \cup R$ 非 CFL 吗？**不能！** 取 $R = \Sigma^*$，则 $K \cap \Sigma^* = K$ 非 CFL，但 $K \cup \Sigma^* = \Sigma^*$ 是正则语言（当然是 CFL）！
+**几何直观**：当串足够长时，解析树某条根到叶路径上必出现重复非终结符 $Q$，于是 $Q$ 子树左右两侧的 $v$ 和 $y$ 可以同步重复 $0, 1, 2, \dots$ 次！
 
-## CFL 泵引理（Pumping Theorem for CFL）
+- **强版（基于 CNF，取 $p = 2^{|V-\Sigma|+1}$，带 $|vxy|\le p$）**：
+  $$\exists p \ge 1,\ \forall w \in L\ (|w| \ge p),\ \exists uvxyz=w:\ |vy| \ge 1,\ \mathbf{|vxy| \le p},\ \forall i \ge 0,\ uv^i xy^i z \in L.$$
+- **课本弱版（$\phi(G)^{|V-\Sigma|}$，未限制 $|vxy|$ 上界）的局限**：
+  - 用强版可以轻松证 $\{a^n b^n c^n\}$（选 $a^p b^p c^p$）与 $\{ww : w \in \{a,b\}^*\}$（选 $a^p b^p a^p b^p$）非 CFL；
+  - **但课本弱版无法直接证 $\{ww\}$ 非 CFL！** 因为如果不限制 $|vxy|$ 长度，对任何 $w'=ww$ 都能把 $v$ 放在前半、$y$ 放在后半完全对称的位置（令 $u=x, v=y, z=e$），导致 $uv^i xy^i z = (uv^i)(uv^i)$ 永远留在 $\{ww\}$ 里，泵不出矛盾！
 
-> **一句话记住**：CFL 泵引理是“**两头一起泵**”——把长串切成五段 $uvxyz$，中间三段总长 $|vxy|\le p$，两头 $v,y$ 不同时为空（$|vy|\ge 1$），同步重复 $uv^i x y^i z \in L$。
+## 4. CFL 判定实战（朋辈 3 大例题 + Quiz 2 经典题）
 
-设 $L$ 是 CFL，则存在泵长度 $p \ge 1$，对任意 $w \in L$ 且 $|w| \ge p$，存在切分 $w = uvxyz$ 满足：
-1. $|vy| \ge 1$（$v$ 和 $y$ 至少有一个非空）；
-2. $|vxy| \le p$（最关键限制！限定了 $v,y$ 最多只能跨过相邻的两种字符区）；
-3. $\forall i \ge 0,\ u v^i x y^i z \in L$。
+> **一句话记住**：判定“是不是 CFL”，正面先想**拆并集 / 交正则 / 画栈抵消**，反面选长串配 **$|vxy|\le p$ 泵引理**。
 
-**三类必背非 CFL 经典反例**：
-- $\{a^n b^n c^n : n \ge 0\}$：选 $w = a^p b^p c^p$。因为 $|vxy|\le p$，子串 $vxy$ 最多只能覆盖 $a,b$ 或 $b,c$ 两种字符，绝不可能同时包含 $a,b,c$！泵 $i=2$ 时三种字符数量必失衡，矛盾。
-- $\{a^i b^j c^k : j = \max(i,k)\}$（Quiz 2 第 11 题）：选 $w = a^p b^p c^p$，同理 $vxy$ 不能同时含 $a,b,c$，分情形泵 $i=0$ 或 $i=2$ 均破坏 $j=\max(i,k)$。
-- $\{ww : w \in \{a,b\}^*\}$：选 $w = a^p b^p a^p b^p$，利用 $|vxy|\le p$ 讨论 $vxy$ 落在前半、跨中界、或后半，泵一次即破坏前后相同。
+1. **朋辈例 1**：$L = \{w \in \{a,b\}^* : C_a(w) \neq C_b(w),\ \text{不含子串 } abaa\}$ → **是 CFL**！
+   - 拆成 $L = L' \cap \overline{R}$，其中 $R$ 是含子串 `abaa` 的正则语言，$\overline{R}$ 仍正则；$L' = \{C_a \neq C_b\}$ 既可画单栈 PDA（同例 3.3.3 抵消后只要栈不空就能跳终态清空接受），也可写 CFG（用 $E \to aEb \mid bEa \mid EE \mid e$ 生成等量段，中间插至少 1 个多余的 $a$ 或 $b$）。
+2. **朋辈例 2**：$L = \{a^i b^j c^i d^j : i,j \ge 0\}$ → **不是 CFL**！
+   - 选 $w = a^p b^p c^p d^p$，因 $|vxy|\le p$ 最多跨相邻两种字符（绝不能同时动 $a$ 和 $c$，也不能同时动 $b$ 和 $d$），取 $i=0$ 立刻破坏配对！
+3. **朋辈例 3**：$L = \{a^m b^n c^k d^l : m + n = k + l\}$ → **是 CFL（三种优雅解法）**！
+   - **法一（交正则秒杀）**：$L = \{w_1 w_2 : w_1 \in \{a,b\}^*,\ w_2 \in \{c,d\}^*,\ |w_1|=|w_2|\} \cap a^*b^*c^*d^*$；
+   - **法二（四态 CFG）**：从外向内剥洋葱，$S_{ad} \to aS_{ad}d \mid S_{ac} \mid S_{bd}$，过渡到 $S_{ac} \to aS_{ac}c \mid S_{bc}$、$S_{bd} \to bS_{bd}d \mid S_{bc}$，底层 $S_{bc} \to bS_{bc}c \mid e$；
+   - **法三（线性 PDA）**：`a, b` 阶段统统压入 `a`，`c, d` 阶段统统弹出 `a`，最后弹栈底 `Z`！
+4. **Quiz 2 必背辨析（第 9、10、11 题）**：
+   - **$L_1 = \{x\#y : x=y\}$ 非 CFL，但 $L_2 = \{x\#y : x\neq y\}$ 是 CFL！**（拆成 $|x|\neq |y|$ 与“非确定猜第 $k$ 位不同”的并集。）
+   - **$L = \{a^i b^j c^k : i=j \text{ or } j=k\}$ 是 CFL**（并集），但 **$j=\max(i,k)$ 非 CFL**（选 $a^p b^p c^p$ 泵）。
+   - **设 $K$ 非 CFL、$R$ 正则**：由 $K = ((K\cup R)-R) \cup (K\cap R)$ 立刻推出“$K\cup R$ 是 CFL $\implies K\cap R$ 必非 CFL”，且“$K\cup R$ 与 $K-R$ 同为 CFL 或同非 CFL”。
 
 <SectionPractice section="cfl" />

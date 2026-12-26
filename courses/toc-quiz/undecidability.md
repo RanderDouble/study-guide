@@ -1,33 +1,31 @@
-# 不可判定性与归约
+# 判定问题、归约与复杂性概览
 
-::: info 本章核心清单
-1. 理解 **Church–Turing 论题**（论题而非定理）、**图灵机编码**与**三带通用图灵机（UTM）**的分工及意义。
-2. 牢记 **REC / R.E. / co-R.E. / 非 R.E. 非 co-R.E.** 维恩图，以及停机问题 $H$、$H_1$、$\overline{H_1}$ 与 $P, NP$ 的准确落点。
-3. 零失误掌握**映射归约 $A \le B$ 的方向**、四条传递推论、补集性质 $A \le B \iff \overline{A} \le \overline{B}$，以及**无 Rice 定理时的标准归约构造**。
-4. 辨析 **Turing-可枚举 vs 字典序可枚举**、**Rice 定理的适用与禁区**（只能证不可判定，不能证非 R.E.；不适用于语法/步数/空间性质），以及 DFA / CFG / TM 判定问题总表。
+::: info 本章核心清单（朋辈第 4 讲 + 前瞻复杂性 + 课堂补充 · 考试绝对核心！）
+1. 理解 **Church–Turing 公理**（并非定理）、对象**编码**、**三带 UTM**，以及 **停机问题 $H$ 与对角线矩阵 $H_d$**。
+2. 彻底掌握**映射归约 $A \le B$ 的方向性**（含朋辈思考题 $A_{\text{REC}} \le \{a\}$）、**停机变体 $A_1/A_2/A_3$**（区分全停机 $\text{TOT}_{\text{TM}}$ 与全接受 $\text{ALL}_{\text{TM}}$）以及“为何不能写 `if M halts on w` 而必须截断步数”。
+3. 掌握 **Rice 定理**（仅证不可判定）与 **Rice–Shapiro 定理**（单调有限支撑 + 有限见证族可有效枚举），熟背 **DFA / CFG / TM 判定问题全景表**。
+4. 补齐课堂**维恩图**、**Turing 可枚举 vs 字典序可枚举**、**鸽巢原理有界空间/步数可判定**以及前瞻中的**计算复杂性（$P, NP, \le_P, \text{NPC}$）**。
 :::
 
-## Church–Turing 论题与通用图灵机（UTM）
+::: tip 本章回听定位（2026-12-12 朋辈辅学 · 1:29:42，主讲可判定性）
+- **证明题优先回听**：`03:45` **规约方向** · `10:16` **可数性与停机问题** · `14:06` **对角线证明** · `23:58` **规约例题**。
+- **全章完整时间点**：`00:08` 图灵机编码 · `03:45` 规约方向 · `10:16` 可数性与停机问题 · `14:06` 对角线证明 · `23:58` 规约例题 · `45:41` **Rice 定理与半判定性** · `1:07:26` 正则语言和上下文无关语言的判定问题（另见 `2026-10-24` 前瞻 `40:01` 不可判定性与规约、`48:25` 复杂性概览）。
+:::
 
-> **一句话记住**：Church–Turing 论题是“直觉算法 $\equiv$ 图灵机”的**信念/论题（不可证明、只能证伪）**；UTM 通过“把程序当数据编码”实现了“一台硬件跑任意软件”。
+## 1. 判定问题基础、UTM 与停机问题对角线 {#church–turing-论题与通用图灵机-utm}
 
-1. **Church–Turing 论题**：凡是直观上“能由确定性有效过程在有限步内计算”的东西，都能被图灵机计算。因为“直观有效计算”不是形式化数学公理，所以它**不是定理**，不能被形式化证明。
-2. **图灵机的编码（Encoding）** `"M"`（也写作 $\langle M \rangle$）：把任意图灵机的状态编成 `q`+定长二进制、符号编成 `a`+定长二进制，把转移函数写成按字典序排列的四元组 $(q,a,p,b)$ 字符串。因此**所有图灵机集合可数**，进而 **R.E. 语言可数**，而所有语言不可数 $\implies$ 必存在非 R.E. 语言。
-3. **三带通用图灵机（Universal Turing Machine, UTM）**（2024–2025 期末大题原题）：
-   - **初始内容**：带 1 放输入 `"M""w"`；带 2 为空；带 3 放起始状态编码 `"s"`（注：也有讲法在初始化后把 `"M"` 复制到带 2，带 1 只留并左移 `"w"`）。
-   - **运行分工**：带 1 模拟 $M$ 的纸带内容；带 2 存 $M$ 的转移表 `"M"` 供每步查阅；带 3 记录 $M$ 当前所处状态。
-   - **核心意义**：实现了**程序与机器的分离**（存储程序思想的理论源头），同时直接证明了停机语言 $H$ 是 **R.E.** 的（$U$ 本身就是 $H$ 的半判定器！）。
+> **一句话记住**：机器编码可数、语言集合不可数 $\implies$ 必有非 R.E. 语言；三带 UTM 证明 $H$ 是 R.E.，对角线 $H_d$ 证明 $H$ 非递归且 $\overline{H}$ 非 R.E.！
 
-## 停机问题与 REC / R.E. / co-R.E. 维恩图
+- **Church–Turing 公理（Thesis，非定理）**：自然数函数能用确定性有限时间有效过程计算 $\iff$ 能被图灵机计算。因为“直观有效计算”非公理化概念，不可形式证明。
+- **编码（Encoding）**：FA、RE、CFG、PDA、TM 均由有限个有限集合组成，故均可编码为字符串 `"O"`（或 $\langle O\rangle$）。问题可判定 $\iff$ 编码得到的语言是 REC；可半判定 $\iff$ 编码语言是 R.E.。
+- **三带通用图灵机（UTM，朋辈 1.3 & 24–25 期末大题）**：$U(\text{“}M\text{”}\text{“}w\text{”}) = \text{“}M(w)\text{”}$。
+  - **带 1**：模拟 $M$ 的纸带编码；**带 2**：存放 `"M"`（转移表）；**带 3**：存放 $M$ 当前状态编码。
+  - **意义**：分离程序与硬件，并直接充当停机语言 $H$ 的半判定器。
+- **停机问题与对角线表（朋辈 1.5）**：
+  - $H = \{\text{“}M\text{”}\text{“}w\text{”} : M \text{ 在 } w \text{ 上停机}\}$ —— **R.E. 但非 REC**；
+  - $H_d = \overline{H_1} = \{\text{“}M\text{”} : M \text{ 在 “}M\text{” 上不停机}\}$ —— **co-R.E. 但非 R.E.**！把所有图灵机排成行、所有编码排成列，表项 $(i, j)$ 表示 $M_i$ 是否接受 `"M_j"`，将主对角线逐位取反就是 $H_d$，它不可能等于任何一行 $L(M_k)$！
 
-> **一句话记住**：$H$ 和 $H_1$ 落在 **R.E. 但非 REC**；$\overline{H}$ 和 $\overline{H_1}$ 落在 **co-R.E. 但非 R.E.**；$\text{EQ}_{\text{TM}}$、$R_{\text{TM}}$ 等问题甚至**既非 R.E. 也非 co-R.E.**！
-
-三个核心停机语言：
-- $H = \{\text{“}M\text{”}\text{“}w\text{”} : M \text{ 在输入 } w \text{ 上停机}\}$ —— **R.E. 但非 REC**。
-- $H_1 = \{\text{“}M\text{”} : M \text{ 在自身编码 “}M\text{” 上停机}\}$ —— **R.E. 但非 REC**。
-- $\overline{H_1} = H_d = \{\text{“}M\text{”} : M \text{ 在 “}M\text{” 上不停机}\}$ —— **co-R.E. 但非 R.E.**（反证：若 $M^*$ 半判定 $\overline{H_1}$，将 `"M*"` 代入自身立刻产生“停机 $\iff$ 不停机”的理发师悖论！）。
-
-下面这张维恩图在 2023–2024 期末考和 2025–12–29 总复习中被郑乾老师重点框出，请直接记住每个区域放什么：
+### 必背维恩图：REC / R.E. / co-R.E. / 双非区域 {#停机问题与-rec-r-e-co-r-e-维恩图}
 
 <div class="dia"><svg viewBox="0 0 560 286" xmlns="http://www.w3.org/2000/svg">
   <rect x="8" y="8" width="544" height="270" rx="12" class="box"/>
@@ -48,96 +46,114 @@
   <text x="280" y="147" text-anchor="middle" font-size="11">RL ⊂ CFL</text>
   <text x="280" y="165" text-anchor="middle" font-size="11">A_DFA, E_DFA</text>
   <text x="280" y="182" text-anchor="middle" font-size="11">A_CFG, E_CFG</text>
-  <text x="280" y="256" text-anchor="middle" font-size="11.5" font-weight="bold">既非 R.E. 也非 co-R.E.：ALL_TM、EQ_TM、FIN_TM、REG_TM、CFL_TM、REC_TM</text>
+  <text x="280" y="256" text-anchor="middle" font-size="11" font-weight="bold">双非：TOT_TM(A₃)、ALL_TM、EQ_TM、FIN_TM、REG_TM、CFL_TM、REC_TM</text>
 </svg></div>
 
-## 映射归约（Mapping Reduction）与方向铁律
+## 2. 映射归约 $A \le B$ 与停机三大变体 {#映射归约-mapping-reduction-与方向铁律}
 
-> **一句话记住**：$A \le B$ 读作“**$A$ 不比 $B$ 难**（$B$ 至少和 $A$ 一样难）”；证未知问题 $B$ 难，永远把**已知难题放在左边**（$H \le B$ 证非 REC，$\overline{H} \le B$ 证非 R.E.）！
+> **一句话记住**：$A \le B$ 表示“**$A$ 不比 $B$ 难**”（简单向左传、困难向右传），且 $A \le B \iff \overline{A} \le \overline{B}$；写归约绝不能在变换函数里等 $M(w)$ 停机！
 
-**映射归约定义**：称语言 $A$ 可归约到 $B$（记为 $A \le B$），当且仅当存在一个**总停机的可计算函数（递归函数）** $\tau : \Sigma^* \to \Sigma^*$，使得对所有 $x \in \Sigma^*$ 满足双向等价：
-$$x \in A \iff \tau(x) \in B.$$
+**定义**：$A \le B \iff$ 存在**总停机的可计算函数** $f: \Sigma^* \to \Sigma^*$ 使得 $\forall w,\ w \in A \iff f(w) \in B$。
+- **四条传递铁律**：$B\text{ 递归}\Rightarrow A\text{ 递归}$；$B\text{ R.E.}\Rightarrow A\text{ R.E.}$；$A\text{ 非递归}\Rightarrow B\text{ 非递归}$；$A\text{ 非 R.E.}\Rightarrow B\text{ 非 R.E.}$。
+- **朋辈经典思考题（1.2 节 · 彻底悟透归约）**：设 $A$ 是递归语言（比如很复杂的 $\{a^n b^n c^n\}$），$B = \{a\}$ 是超简单的正则语言，有 $A \le B$ 吗？**有！** 因为 $A$ 递归，我们可以直接造可计算函数 $f(w)$：先调用 $A$ 的判定器，若 $w\in A$ 输出 `a`，否则输出 `b`！这说明**任何递归语言都能归约到任何非平凡（非空非全）语言**——可计算归约不分辨“容易问题”的内部差别，只用来把**不可判定/非 R.E. 的困难向右传递**！
 
-| 已知条件 | 推出结论 | 考场实战用途 |
-| :--- | :--- | :--- |
-| $A \le B$ 且 $B$ 是 **REC** | $A$ 是 **REC** | 证明 $A$ 可判定（把未知归约到简单已知可判定题） |
-| $A \le B$ 且 $B$ 是 **R.E.** | $A$ 是 **R.E.** | 证明 $A$ 可半判定 |
-| $A \le B$ 且 $A$ **非 REC** | $B$ **非 REC** | **最常用**：取 $H \le B$ 证明 $B$ 不可判定 |
-| $A \le B$ 且 $A$ **非 R.E.** | $B$ **非 R.E.** | **杀手锏**：取 $\overline{H} \le B$ 证明 $B$ 连半判定都不行 |
-| **$A \le B$** | **$\overline{A} \le \overline{B}$** | 郑乾老师 2025-12-29 复习课强调的超实用性质！特别地，若 $A \le \overline{A}$ 且 $A$ 是 R.E.，则 $\overline{A}$ 也是 R.E.，从而 $A$ **必为 REC**！（2023–2024 期末判断题原题） |
+### 停机问题三大变体（朋辈 1.6 核心构造）
 
-### 归约构造的三大经典套路（不准用 Rice 定理时必用！）
+| 变体语言 | 准确分类 | 构造精髓 |
+| :--- | :---: | :--- |
+| **$A_1 = H_e$**（$M$ 在空串 $e$ 上停机） | **R.E. 非 REC** | 显然 R.E.；归约 $H \le A_1$：对 `"M""w"` 构造 $M'(u)$ 忽略 $u$ 直接运行 $M(w)$。 |
+| **$A_2 = \text{SOME}_{\text{TM}}$**（存在某输入使 $M$ 停机） | **R.E. 非 REC** | 用**交错模拟（Dovetailing）**证 R.E.：第 $i$ 轮对前 $i$ 个串 $w_1,\dots,w_i$ 各跑 $i$ 步，任一停机就停机；同上 $H \le A_2$ 证非 REC。 |
+| **$A_3 = \text{TOT}_{\text{TM}}$**（对所有输入都停机；另记全接受 $\text{ALL}_{\text{TM}}=\{\langle M\rangle : L(M)=\Sigma^*\}$） | **非 R.E.**（且非 co-R.E.） | 归约 $\overline{H} \le A_3$：构造 $M'("u")$——若 $M$ 在 $w$ 上**在 $u$ 步内停机**则死循环，否则停机！注：在“停机即接受”的半判定模型下二者重合，但在区分接受/拒绝时须区分全停机 $\text{TOT}_{\text{TM}}$ 与全接受 $\text{ALL}_{\text{TM}}$（两者均非 R.E. 且非 co-R.E.）。 |
 
-设归约输入为 $\langle M, w \rangle$，输出一个新图灵机的编码 $\langle M' \rangle$（注意：$\tau$ 只负责**输出 $M'$ 的代码文本**，绝不在计算 $\tau$ 时真的运行 $M(w)$，因此 $\tau$ 必在有限步内停机！）：
-
-1. **套路一：擦输入跑 $M(w)$**（最万能！适用于 $H_e$、$\text{SOME}_{\text{TM}}$、$\text{EMPTY}_{\text{TM}}$、$\text{FIN}_{\text{TM}}$、$|L(M)|\le 3$ 等）
-   - 构造 $M'(x)$：擦掉输入 $x$，在纸带上写入 $w$，运行 $M(w)$。
-   - 若 $M(w)$ 停机 $\implies M'$ 对**所有**输入停机，$L(M') = \Sigma^*$（非空、无穷、包含所有特定串）；
-   - 若 $M(w)$ 不停机 $\implies M'$ 对**任何**输入都不停机，$L(M') = \emptyset$（空、有限、长度为 0）。
-   - 检查方向：若 $L(M')=\Sigma^*$ 对应 $B$（如 $|L|\ge 3$、非空），则得 $H \le B$（证非 REC，再另用交错模拟证 R.E.）；若 $L(M')=\emptyset$ 对应 $B$（如 $|L|\le 3$、有限、空集），则得 **$\overline{H} \le B$**（直接证 **非 R.E.**！）。
-2. **套路二：先跑 $M(w)$ 再识别特定语言 $L_0$**（适用于 $L(M)$ 是否正则、是否 CFL、是否含某特定串）
-   - 例：证 $R_{\text{TM}} = \{\langle M\rangle : L(M) \text{ 是正则语言}\}$ **非 R.E.**（2025–2026 期末回忆题）：
-   - 构造 $M'(x)$：先模拟 $M(w)$；若 $M(w)$ 停机，则检查 $x$ 是否属于 $\{0^n 1^n\}$（是则停机接受，否则死循环）。
-   - 若 $\langle M, w\rangle \in H$（$M$ 停）$\implies L(M') = \{0^n 1^n\}$（**非正则**，$\langle M'\rangle \notin R_{\text{TM}}$）；
-   - 若 $\langle M, w\rangle \in \overline{H}$（$M$ 不停）$\implies L(M') = \emptyset$（**正则**，$\langle M'\rangle \in R_{\text{TM}}$）。
-   - 于是 $\overline{H} \le R_{\text{TM}} \implies R_{\text{TM}}$ **非 R.E.**！
-3. **套路三：步数截断 $|x|$ 步**（适用于 $L(M)$ 是否**无穷**、是否接受**所有输入** $\text{ALL}_{\text{TM}}$、是否接受所有回文串）
-   - 例：证 $\text{INF}_{\text{TM}} = \{\langle M\rangle : L(M) \text{ 无穷}\}$ **非 R.E.**：
-   - 构造 $M'(x)$：模拟 $M(w)$ 至多 $|x|$ 步；若在 $|x|$ 步内停机，则 $M'$ 进入死循环；若未停机，则 $M'$ 立刻停机接受！
-   - 若 $M(w)$ 在第 $k$ 步停机 $\implies M'$ 只接受 $|x| < k$ 的有限个串（$L(M')$ 有限）；
-   - 若 $M(w)$ 永不停机 $\implies M'$ 接受全部输入 $L(M') = \Sigma^*$（$L(M')$ 无穷！）。
-   - 于是 $\overline{H} \le \text{INF}_{\text{TM}} \implies \text{INF}_{\text{TM}}$ **非 R.E.**！
-
-::: danger 高频陷阱：别在 $\tau$ 里运行 $M(w)$！
-写归约证明时，如果写成“若 $M(w)$ 停机，则令 $\tau(\langle M,w\rangle) = \langle M_{\text{all}}\rangle$，否则令 $\tau(\langle M,w\rangle) = \langle M_\emptyset\rangle$”，这是**零分错误**！因为 $\tau$ 必须是一个**总停机的可计算函数**，它根本无法提前判定 $M(w)$ 停不停机；正确做法是把“运行 $M(w)$ 的代码”**嵌进被输出的 $M'$ 内部**！
+::: danger 朋辈 1.6 致命排错：构造 $A_3$（$\text{TOT}_{\text{TM}}$）时为什么绝不能写 `if M halts on w: loop else: halt`？
+因为“$M$ 在 $w$ 上是否停机”本身就是**不可判定**的！$M'$ 在运行过程中根本无法在有限步内判断 `else` 分支何时触发（如果 $M(w)$ 不停机，$M'$ 就会卡死在 `if` 里永远到不了 `else: halt`！）。必须把条件改成**有界步数检查** `if M halts on w within u steps`——这是**可数无穷个可判定检查规约到不停机**的万能神技！
 :::
 
-## 可枚举性、Rice 定理与判定问题全景
+## 3. 证明方法、Rice 定理与 Rice–Shapiro 定理 {#可枚举性、rice-定理与判定问题全景}
 
-> **一句话记住**：**无序枚举 $\equiv$ R.E.，字典序枚举 $\equiv$ REC**；Rice 定理**只能秒判“非 REC（不可判定）”**，**绝不能用来证明“非 R.E.”**，也不适用于语法/步数/有限空间性质！
+> **一句话记住**：**能造算法 = REC**；**有有限正例就能停机 = R.E.**；**要穷尽无穷多输入 = Not R.E.**！Rice 定理只能证 **Not REC**；**Rice–Shapiro 定理**指出语义索引集是 R.E. 当且仅当“单调有限支撑 **且** 有限见证族可有效枚举”！
 
-### 图灵可枚举性等价定理
+- **Rice 定理（朋辈 2.3）**：设 $\mathcal{C}$ 是 R.E. 语言的**非空真子集**（即非平凡语义性质，只依赖 $L(M)$ 不依赖机器写法），则 $\{\text{“}M\text{”} : L(M) \in \mathcal{C}\}$ **不可判定（Not REC）**。
+  - **禁区**：不适用于语法/资源性质（状态数 $\le 3$、步数 $\le 1000$、空间 $\le 100$ 格）；不适用于平凡性质（恒真 $\Sigma^*$、恒假 $\emptyset$）；**绝不能用 Rice 定理直接证 Not R.E.**！
+- **Rice–Shapiro 定理（朋辈 2.3 · 精确充要条件）**：
+  索引集 $\{\text{“}M\text{”} : L(M) \in \mathcal{C}\}$ 是 **R.E.**（半可判定），**当且仅当同时满足**：
+  1. **单调且有限支撑（必要条件）**：对任意 R.E. 语言 $L$，
+     $\displaystyle L \in \mathcal{C} \iff \text{存在有限语言 } F \subseteq L \text{ 使得 } F \in \mathcal{C}$
+  2. **有限见证族可有效枚举（补齐充分性）**：满足该性质的所有有限语言编码集合 $\mathcal{F}_{\mathcal{C}} = \{\langle F\rangle : F \text{ 有限且 } F \in \mathcal{C}\}$ 本身是 **R.E.（可有效枚举）**的！
+  - **为何缺第 2 条不充分？** 反例：取 $\mathcal{C} = \{L : L \cap \overline{H} \neq \emptyset\}$，它显然单调且每个成员都有单点有限见证 $\{w\}\ (w\in \overline{H})$，但有限见证族不可有效枚举，故其索引集**并非 R.E.**！
+  - **秒判用法**：
+    - 证 **R.E. 非 REC**：$|L(M)| \ge 3$ 既满足单调有限支撑（3 元有限子集），且所有 3 元有限集显然可有效枚举 $\implies$ **R.E. 非 REC**；
+    - 排除 **R.E.（Not R.E.）**：$|L(M)| \le 3$、$L(M)=\emptyset$、$L(M)$ 有限、$L(M)$ 正则往里加串会破坏条件（**不单调**），$L(M)$ 无穷则无有限见证，直接违反必要条件 $\implies$ **立刻锁定 Not R.E.**（考试写证明时再老实用 $\overline{H} \le L$ 写出正式归约！）。
 
-- **Turing-Enumerable（图灵可枚举）** $\iff$ **R.E.**：允许重复、允许无序。由半判定器造枚举器必须用 **Dovetailing（交错模拟）**——第 $i$ 轮对前 $i$ 个串各模拟 $i$ 步，谁停机就输出谁。
-- **Lexicographically Enumerable（按字典序严格递增枚举）** $\iff$ **Recursive（递归）**：
-  - 为什么字典序递增就变成可判定了？① 若 $L$ 有限，直接查表；② 若 $L$ 无穷，对输入 $w$，开动字典序枚举器不断吐出字符串：一旦吐出 $w$ 就接受；一旦吐出字典序**严格大于 $w$** 的串，说明 $w$ 永远不会再出现了，立刻停机拒绝！
+### 不可判定题一图秒杀决策树（高清 SVG）
 
-### Rice 定理（莱斯定理）使用决策树
+<div class="dia"><svg viewBox="0 0 760 286" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-ud" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="14" y="106" width="144" height="68" rx="10" class="node hl"/>
+  <text x="86" y="133" text-anchor="middle" font-size="12.5" font-weight="bold">判断语言分类</text>
+  <text x="86" y="153" text-anchor="middle" font-size="11">{⟨M⟩ : P(M)}</text>
+  <path d="M158,122 C188,122 188,46 218,46" class="arrow" marker-end="url(#arr-ud)"/>
+  <path d="M158,140 L218,140" class="arrow" marker-end="url(#arr-ud)"/>
+  <path d="M158,158 C188,158 188,226 218,226" class="arrow" marker-end="url(#arr-ud)"/>
+  <rect x="220" y="16" width="218" height="60" rx="8" class="node"/>
+  <text x="329" y="39" text-anchor="middle" font-size="12" font-weight="bold">① 语法或有界资源限制？</text>
+  <text x="329" y="58" text-anchor="middle" font-size="10.5" class="small">|K|≤3 · |⟨M⟩|&lt;1000 · ≤k步 · ≤100格</text>
+  <line x1="438" y1="46" x2="478" y2="46" class="arrow" marker-end="url(#arr-ud)"/>
+  <rect x="480" y="16" width="266" height="60" rx="8" class="node hl"/>
+  <text x="613" y="39" text-anchor="middle" font-size="12" font-weight="bold">通常为 REC（可判定）</text>
+  <text x="613" y="58" text-anchor="middle" font-size="10.5">Rice 不适用！靠有限枚举或鸽巢原理</text>
+  <rect x="220" y="110" width="218" height="60" rx="8" class="node"/>
+  <text x="329" y="133" text-anchor="middle" font-size="12" font-weight="bold">② 语义性质但恒真或恒假？</text>
+  <text x="329" y="152" text-anchor="middle" font-size="10.5" class="small">L 可数 · 唯一 TM · ∃x∈L 或 y∉L</text>
+  <line x1="438" y1="140" x2="478" y2="140" class="arrow" marker-end="url(#arr-ud)"/>
+  <rect x="480" y="110" width="266" height="60" rx="8" class="node hl"/>
+  <text x="613" y="133" text-anchor="middle" font-size="12" font-weight="bold">平凡性质 → REC（Σ* 或 ∅）</text>
+  <text x="613" y="152" text-anchor="middle" font-size="10.5">做题第一步必查，防掉进空集/全集坑</text>
+  <rect x="220" y="196" width="218" height="60" rx="8" class="node wn"/>
+  <text x="329" y="219" text-anchor="middle" font-size="12" font-weight="bold">③ 非平凡语义性质（Rice 生效）</text>
+  <text x="329" y="238" text-anchor="middle" font-size="10.5">已确定 Not REC → 查有限见证</text>
+  <path d="M438,214 C460,214 460,204 478,204" class="arrow" marker-end="url(#arr-ud)"/>
+  <path d="M438,238 C460,238 460,254 478,254" class="arrow" marker-end="url(#arr-ud)"/>
+  <rect x="480" y="182" width="266" height="42" rx="7" class="box"/>
+  <text x="613" y="200" text-anchor="middle" font-size="11" font-weight="bold">单调有限见证且可枚举 → R.E. 非 REC</text>
+  <text x="613" y="216" text-anchor="middle" font-size="10.5" class="small">交错模拟证 R.E. + H ≤ L 证非 REC</text>
+  <rect x="480" y="232" width="266" height="42" rx="7" class="box"/>
+  <text x="613" y="250" text-anchor="middle" font-size="10.5" font-weight="bold">非单调 / 无有限见证 / 不可枚举 → Not R.E.</text>
+  <text x="613" y="266" text-anchor="middle" font-size="10.5" class="small">直接从 H̄ 归约（H̄ ≤ L）一步证毕</text>
+</svg></div>
 
-设 $\mathcal{S}$ 是一类 R.E. 语言的集合，索引集 $\mathcal{F}(\mathcal{S}) = \{\langle M\rangle : L(M) \in \mathcal{S}\}$。若满足：
-1. **语义性质（Semantic / Extensional）**：只与语言 $L(M)$ 有关，与 $M$ 的写法无关（即 $L(M_1)=L(M_2) \implies \langle M_1\rangle \in \mathcal{F}(\mathcal{S}) \iff \langle M_2\rangle \in \mathcal{F}(\mathcal{S})$）；
-2. **非平凡（Nontrivial）**：既不是空集，也不是所有 R.E. 语言的全集（即存在某个 $L_1 \in \mathcal{S}$ 和某个 $L_2 \notin \mathcal{S}$）；
-
-则 $\mathcal{F}(\mathcal{S})$ 一定是**不可判定的（Not Recursive）**！
-
-```mermaid
-flowchart TD
-  A["题目问 L = {⟨M⟩ : 条件 P(M)} 的分类"] --> B{"P(M) 是语法/资源限制还是语言语义？"}
-  B -- "语法或有界资源（如 |K|≤10、|⟨M⟩|<1000、1000步内停、只用≤100格）" --> C["⚠️ Rice 定理不适用！通常可判定（REC），用有限枚举或鸽巢原理"]
-  B -- "语言语义性质（只依赖 L(M)）" --> D{"是否平凡（恒真或恒假）？"}
-  D -- "平凡（如 L(M)可数、存在等价TM、L(M)不可数）" --> E["⚠️ Rice 定理不适用！恒真=Σ*，恒假=∅，均是 REC"]
-  D -- "非平凡语义性质" --> F["✅ Rice 定理保证：必为不可判定 (Not REC)"]
-  F --> G{"进一步判断：是 R.E. 还是 Not R.E.？"}
-  G -- "有限个正例就能确认（如非空、|L|≥3、含串w）" --> H["R.E. 但非 REC（交错模拟证 R.E.，H≤L 证非 REC）"]
-  G -- "需穷尽无穷多输入或否定存在（如空集、有限、无穷、正则、全集）" --> I["Not R.E.（构造 H̄≤L 证明）"]
-```
-
-::: danger 高频陷阱：有界步数 & 有界空间是可判定的（REC）！
-- **$\{\langle M, x, k\rangle : M \text{ 在 } k \text{ 步内停机}\}$**：**REC！** 直接模拟 $k$ 步即可。
-- **$\{\langle M\rangle : M \text{ 在空输入上访问超过 } 100 \text{ 个纸带格}\}$**（Quiz 2 第 15 题）：**REC！** 若 $M$ 始终不出前 100 格，可能的总格局数至多 $|K| \cdot |\Sigma|^{100} \cdot 100 = \alpha$ 个（有限！）。由**鸽巢原理**，运行超过 $\alpha$ 步仍未越界也未停机，必已陷入死循环，绝不可能再越界！故只需模拟至多 $\alpha+1$ 步即可判定！
-- **$\{\langle M\rangle : \exists w,\ M \text{ 在 } 1000 \text{ 步内停机}\}$**：**REC！** 运行 1000 步最多只能读到输入前 1000 个字符，只需枚举所有长度 $\le 1000$ 的串各跑 1000 步！
-- **反例对比**：$\{\langle M\rangle : \exists w\ (|w|\le 100),\ M \text{ 在 } w \text{ 上停机}\}$ 是 **R.E. 但非 REC**！因为输入虽然短，但运行**步数没有上界**！
+::: danger 课堂高频反转：有界步数 & 有界空间是 REC！
+- **有界空间（Quiz 2 第 15 题）**：判断 $M$ 在空输入上是否访问超过 $100$ 个纸带格 → **REC**！不出前 100 格的总格局数有限（$\alpha = |K|\cdot|\Sigma|^{100}\cdot 100$），由**鸽巢原理**跑满 $\alpha+1$ 步仍未越界必已循环！
+- **有界步数**：判断是否存在 $w$ 使 $M$ 在 $1000$ 步内停机 → **REC**（1000 步最多看前 1000 格，有限枚举即可）！
+- **对比陷阱**：判断是否存在 $|w|\le 100$ 使 $M(w)$ 停机 → **R.E. 非 REC**（输入短但步数无界！）。
 :::
 
-### 三大自动机 / 文法判定问题终极对照表
+## 4. 正则 / CFG / 图灵机判定问题全景（朋辈 2.4–2.6）
 
-| 问题 | DFA / 正则 | CFG / PDA | 图灵机 / 无限制文法 |
+| 问题类型 | DFA / 正则（**全可判定**） | CFG / PDA（**三可三不可**） | 图灵机 / 无限制文法 |
 | :--- | :--- | :--- | :--- |
-| **成员性**（$w \in L(M)$？） | **REC**（直接模拟） | **REC**（CYK / CNF 有限步推导） | **R.E. 但非 REC**（等价于停机问题） |
-| **空性**（$L(M) = \emptyset$？） | **REC**（图可达性 BFS） | **REC**（标记可产生终结串的非终结符） | **co-R.E. 但非 R.E.**（$\overline{H} \le E_{\text{TM}}$） |
-| **有限性**（$|L(M)| < \infty$？） | **REC**（判起点到终态路径上是否有环） | **REC**（CNF 去无用符后判环） | **非 R.E. 且非 co-R.E.** |
-| **全集性**（$L(M) = \Sigma^*$？） | **REC**（取补后判空） | **co-R.E. 但非 R.E.**（不可判定！） | **非 R.E. 且非 co-R.E.** |
-| **等价性**（$L(M_1)=L(M_2)$？） | **REC**（对称差判空） | **co-R.E. 但非 R.E.**（不可判定！） | **非 R.E. 且非 co-R.E.** |
-| **交集空性**（$L(M_1)\cap L(M_2)=\emptyset$？） | **REC**（乘积 DFA 判空） | **co-R.E. 但非 R.E.**（教材 5.6 节定理！） | **co-R.E. 但非 R.E.** |
+| **成员性** $w\in L$ | $A_{\text{DFA}}, A_{\text{NFA}}, A_{\text{REX}}$ → **REC** | $A_{\text{CFG}}, A_{\text{PDA}}$ → **REC** | $H$ / 无限制文法成员性 → **R.E. 非 REC** |
+| **空性** $L=\emptyset$ | $E_{\text{DFA}}$（可达 BFS）→ **REC** | $E_{\text{CFG}}, E_{\text{PDA}}$（标可产终结符）→ **REC** | $\text{EMPTY}_{\text{TM}}$ → **co-R.E. 非 R.E.**（$\text{SOME}_{\text{TM}}$ 在 R.E.） |
+| **有限性** $\lvert L\rvert <\infty$ | 判路径上有无环 → **REC** | CNF 去无用符判环 → **REC** | $\text{FIN}_{\text{TM}}, \text{INF}_{\text{TM}}$ → **双非**（既非 R.E. 也非 co-R.E.） |
+| **全集性 / 全停机** | $\text{ALL}_{\text{DFA}}$（取补判空）→ **REC** | $\text{ALL}_{\text{CFG}}$（$L=\Sigma^*$）→ **co-R.E. 非 R.E.**（借交替反转计算历史串 $\overline{L_M}$ 证 $\overline{A_{\text{TM}}}\le \text{ALL}_{\text{CFG}}$） | 全接受 $\text{ALL}_{\text{TM}}$（$L=\Sigma^*$）与全停机 $\text{TOT}_{\text{TM}}$（$A_3$）均 **双非** |
+| **等价性** $L_1=L_2$ | $\text{EQ}_{\text{DFA}}$（对称差判空）→ **REC** | $\text{EQ}_{\text{CFG}}$（$\text{ALL}_{\text{CFG}}\le \text{EQ}_{\text{CFG}}$）→ **co-R.E. 非 R.E.** | $\text{EQ}_{\text{TM}}$ → **双非** |
+| **交集空性 / 正则性** | 交集空性 → **REC** | $L(G_1)\cap L(G_2)=\emptyset$ → **co-R.E. 非 R.E.** | $R_{\text{TM}}, \text{CF}_{\text{TM}}, \text{REC}_{\text{TM}}$ → **双非**（均满足 $\overline{H}\le L$ 且 $\overline{H}\le \overline{L}$！） |
+
+### 关键证明备忘（朋辈 2.6 · 证 $R_{\text{TM}}$ 与 $\overline{R_{\text{TM}}}$ 均非 R.E.）
+
+- **证 $\overline{H} \le R_{\text{TM}}$**：构造 $M'(x)$ 先模拟 $M(w)$，若停机再检查 $x \in \{0^n 1^n\}$。不停机得 $\emptyset$（正则），停机得 $\{0^n 1^n\}$（非正则）！
+- **证 $\overline{H} \le \overline{R_{\text{TM}}}$**：构造 $M'(x)$ 先查 $x$ 是否形如 $0^n 1^n$（否则拒绝），再模拟 $M(w)$ 至多 $n$ 步，若停机就拒绝，否则接受！不停机得 $\{0^n 1^n\}$（非正则），在 $k$ 步停机只剩有限个 $n<k$ 的串（正则）！
+
+## 5. 【课堂与前瞻补充】可枚举性与计算复杂性概览
+
+> **一句话记住**：无序可枚举 $\equiv$ R.E.，字典序递增可枚举 $\equiv$ REC；$P \subseteq NP \subseteq \text{REC}$（全部都是可判定问题！）。
+
+1. **图灵可枚举性等价定理（课本 5.5 节）**：
+   - **Turing-Enumerable（允许无序与重复）$\iff$ R.E.**（靠交错模拟枚举器互转）；
+   - **Lexicographically Enumerable（按字典序严格递增枚举）$\iff$ REC**（吐出超过 $w$ 的串即可立刻停机拒绝；推论：任意无穷 R.E. 语言必含无穷 REC 子语言！）。
+2. **计算复杂性概览（朋辈课程前瞻 2.5 节 & 12 月 1 日课堂；回听见 `2026-10-24` `48:25`）**：
+   - **$P$**：标准确定性图灵机在**多项式时间**内判定的语言类；对补、连接等封闭（$A,B\in P \Rightarrow AB\in P, \overline{A}\in P$）。
+   - **$NP$**：标准**非确定性图灵机（NTM）**在多项式时间内判定的语言类（等价于：DTM 多项式时间**可验证**）；已知 $P \subseteq NP \subseteq \text{REC}$，$P = NP$ 与否尚无定论；且 $A,B\in NP \Rightarrow AB\in NP$。
+   - **多项式归约 $A \le_P B$ 与 $NP$-完全（NPC）**：若存在多项式时间可计算归约 $f$ 使 $w\in A \iff f(w)\in B$，记 $A \le_P B$。若 $C \in NP$ 且对所有 $A\in NP$ 有 $A \le_P C$，则称 $C \in \text{NPC}$（代表：**SAT、极大团、顶点覆盖**）；传递性：$A\in \text{NPC},\ B\in NP,\ A\le_P B \implies B\in \text{NPC}$。
 
 <SectionPractice section="undecidability" />
