@@ -1,0 +1,42 @@
+{
+  "title": "毛概速成冲刺",
+  "subject": "毛概",
+  "subtitle": "陶俊怡班期末速成 · 全书思维导图、最少记忆口诀、选择防坑与大题骨架",
+  "examDate": "2027-01-09 14:00–16:00（1 月 4 日末次课划重点）",
+  "storageKey": "zju-maogai-2026-crash",
+  "lectures": [
+    "导论与毛泽东思想",
+    "新民主主义革命与社会主义改造",
+    "社会主义建设初步探索",
+    "中特体系与邓小平理论",
+    "三个代表与科学发展观"
+  ],
+  "chapters": [
+    { "slug": "roadmap", "title": "全书思维导图与极简背诵策略" },
+    { "slug": "exam-status", "title": "考情提醒与末次课划重点追踪" },
+    { "slug": "mao-thought", "title": "导论与毛泽东思想", "sec": "mao-thought" },
+    { "slug": "revolution-transform", "title": "新民主主义革命与社会主义改造", "sec": "revolution-transform" },
+    { "slug": "preliminary-exploration", "title": "社会主义建设初步探索", "sec": "preliminary-exploration" },
+    { "slug": "deng-theory", "title": "中特体系与邓小平理论", "sec": "deng-theory" },
+    { "slug": "jiang-hu", "title": "三个代表与科学发展观", "sec": "jiang-hu" },
+    { "slug": "timeline-cheatsheet", "title": "会议著作与地位词速查表" },
+    { "slug": "essay-playbook", "title": "简答辨析与材料论述万能骨架" }
+  ],
+  "tfLabels": ["正确 (True)", "错误 (False)"],
+  "mock": {
+    "sections": [
+      { "cat": "single", "n": 10 },
+      { "cat": "multi", "n": 5 },
+      { "cat": "tf", "n": 5 }
+    ],
+    "weights": {
+      "导论与毛泽东思想": 2,
+      "新民主主义革命与社会主义改造": 3,
+      "社会主义建设初步探索": 2,
+      "中特体系与邓小平理论": 3,
+      "三个代表与科学发展观": 2
+    },
+    "defaultMinutes": 15,
+    "note": "本模拟卷为 20 题 / 15 分钟客观题速测（单选 10 + 多选 5 + 判断 5），参考往届浙大毛概题型比例估算；本期正式题型、分值与章节范围尚未取得原件，请以陶俊怡老师已发复习范围及 1 月 4 日末次课划重点为准。"
+  }
+}
