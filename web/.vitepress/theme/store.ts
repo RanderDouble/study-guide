@@ -367,6 +367,12 @@ function blankPractice() {
   return { v: 1, scope: "all", ans: {}, sa: {}, redo: {}, stars: {}, topicStars: {}, updatedAt: "" };
 }
 
+export function mockTimeLeft(bundle: CourseBundle): number {
+  const { timer, submitted } = bundle.state.mock;
+  const deadline = Date.parse(timer.startedAt) + timer.limit * 60000;
+  return submitted || !Number.isFinite(deadline) ? 0 : Math.max(0, deadline - Date.now());
+}
+
 function blankMock(defMin = 25) {
   return {
     v: 1, paper: [], draft: {}, flags: {}, seen: {}, pcount: 0,

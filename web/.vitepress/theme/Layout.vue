@@ -189,13 +189,14 @@ async function enhancePage() {
   if (!doc) return;
   const pageTitle = document.querySelector(".vp-doc h1")?.textContent?.trim() || "";
 
-  doc.querySelectorAll("h2[id]").forEach((node) => {
+  doc.querySelectorAll("h2[id], h3[id]").forEach((node) => {
     const h2 = node as HTMLElement;
+    const tid = `${relPath}#${h2.id}`;
+    if (h2.tagName === "H3" && !bundle.state.practice.topicStars[tid]) return;
     if (h2.closest(".sg-q, .sg-sec-prac") || h2.querySelector(".sg-topic-acts")) return;
     h2.classList.add("sg-topic-h2");
 
     const titleText = headingLabel(h2);
-    const tid = `${relPath}#${h2.id}`;
 
     const acts = document.createElement("span");
     acts.className = "sg-topic-acts";

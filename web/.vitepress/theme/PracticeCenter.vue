@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useData, useRoute, useRouter, withBase } from "vitepress";
 import QuestionCard from "./QuestionCard.vue";
+import MockExam from "./MockExam.vue";
 import ShortAnswerCard from "./ShortAnswerCard.vue";
 import SgSelect, { type DropdownOption } from "./SgSelect.vue";
 import {
@@ -30,6 +31,8 @@ const onlyStarred = ref(false);
 const stemLang = ref<"zh" | "en">("zh");
 const clearArmed = ref(false);
 const filterReady = ref(false);
+const examOpen = ref(false);
+const shortLabel = computed(() => bundle.value.config?.mock ? "编程与分步" : "编程");
 
 const hasEnStem = computed(() => bundle.value.short.items.some((s) => !!s.stemEn));
 
@@ -145,9 +148,11 @@ function allPracticeByLec(lec: string) {
 }
 
 function practiceByLec(lec: string) {
-  return bundle.value.practice.items.filter(
-    (q) => q.lec === lec && (!onlyStarred.value || isStarOrWrongQ(q))
-  );
+  const items = allPracticeByLec(lec);
+  if (!onlyStarred.value) return items;
+  return items.filter(isStarOrWrongQ).concat(bundle.value.mock.items.filter(
+    question => question.lec === lec && bundle.value.state.practice.stars[question.id]
+  ));
 }
 
 function groupPracticeByType(list: QuestionItem[]) {
@@ -212,7 +217,7 @@ function publishStaticOutline() {
     if (allC.length) {
       out.push({
         id: `prac-lec-${li}-code`,
-        text: `${shortLec(lec)} · 编程`,
+        text: `${shortLec(lec)} · ${shortLabel.value}`,
         children: groupShortSubGroups(allC).map((sg) => ({
           id: `prac-lec-${li}-code-${sg.id}`,
           text: `${sg.title}（${sg.items.length}）`,
@@ -231,6 +236,7 @@ function onOutlineJump(e: Event) {
   if (!id) return;
   const m = id.match(/^prac-lec-(\d+)-(other|code)(?:-.+)?$/);
   if (m) {
+    examOpen.value = false;
     const li = Number(m[1]);
     const kind = m[2] as "other" | "code";
     const targetLec = lectures.value[li];
@@ -256,6 +262,7 @@ function onOutlineJump(e: Event) {
 async function initCourse(s: string) {
   if (!s) return;
   filterReady.value = false;
+  examOpen.value = false;
   selectedLec.value = "all";
   selectedKind.value = "all";
   onlyStarred.value = false;
@@ -307,12 +314,15 @@ watch(() => bundle.value.loaded, (ok) => { if (ok) publishStaticOutline(); });
 const starredTopics = computed(() => {
   const all = Object.values(bundle.value.state.practice.topicStars || {});
   if (selectedLec.value === "all") return all;
-  return all.filter((tp) => !tp.lec || tp.lec === selectedLec.value);
+  const section = bundle.value.practice.groups.find(group => group.lec === selectedLec.value)?.sec;
+  return all.filter(tp => !tp.lec || tp.lec === selectedLec.value ||
+    (section && tp.path === `/${slug.value}/${section}`));
 });
 
 const totalStarCount = computed(() => {
   const ps = bundle.value.state.practice;
-  const qCnt = bundle.value.practice.items.filter((q) => isStarOrWrongQ(q)).length;
+  const qCnt = bundle.value.practice.items.filter(isStarOrWrongQ).length +
+    bundle.value.mock.items.filter(question => ps.stars[question.id]).length;
   const cCnt = bundle.value.short.items.filter((s) => !!ps.stars[s.id]).length;
   const tCnt = Object.keys(ps.topicStars || {}).length;
   return qCnt + cCnt + tCnt;
@@ -341,7 +351,7 @@ const kindOptions = computed<DropdownOption[]>(() => {
   return [
     { value: "all", label: "全部", count: otherN + codeN },
     { value: "other", label: "其他", count: otherN },
-    { value: "code", label: "编程", count: codeN },
+    { value: "code", label: shortLabel.value, count: codeN },
   ];
 });
 
@@ -395,6 +405,9 @@ function goTopic(path: string, id: string) {
 <template>
   <div v-if="!bundle.loaded" style="padding: 20px; color: var(--vp-c-text-2)">加载题库中…</div>
   <div v-else>
+    <MockExam v-if="bundle.config?.mock?.sections?.length && bundle.mock.items.length"
+      :key="slug" v-model:open="examOpen" :bundle="bundle" />
+    <div v-if="!examOpen">
     <!-- 极简单行筛选栏：自定义主题下拉框 + 两字短名 + 数字紧跟其后 -->
     <div class="sg-filter-bar">
       <div class="sg-select-group">
@@ -490,7 +503,7 @@ function goTopic(path: string, id: string) {
 
       <!-- 专题 · 编程 -->
       <template v-if="showCode && shortByLec(lec).length">
-        <h2 :id="`prac-lec-${lecIndex(lec)}-code`" class="sg-prac-h2">{{ shortLec(lec) }} · 编程</h2>
+        <h2 :id="`prac-lec-${lecIndex(lec)}-code`" class="sg-prac-h2">{{ shortLec(lec) }} · {{ shortLabel }}</h2>
         <template v-for="sg in shortSubGroups(lec)" :key="sg.id">
           <h3 :id="`prac-lec-${lecIndex(lec)}-code-${sg.id}`" class="sg-prac-h3">
             {{ sg.title }}（{{ sg.items.length }}）
@@ -506,5 +519,6 @@ function goTopic(path: string, id: string) {
         </template>
       </template>
     </template>
+    </div>
   </div>
 </template>

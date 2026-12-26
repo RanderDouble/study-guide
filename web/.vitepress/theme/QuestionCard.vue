@@ -6,6 +6,7 @@ import {
   fillCheck,
   firstScore,
   letterOf,
+  mockTimeLeft,
   saveState,
   scoreOf,
   toggleQuestionStar,
@@ -82,7 +83,7 @@ function commitPractice() {
 
 function clickSingle(origIdx: number) {
   if (isMock.value) {
-    if (props.mockLocked) return;
+    if (!mockTimeLeft(props.bundle)) return;
     props.bundle.state.mock.draft[props.q.id] = origIdx;
     saveState(props.bundle, "mock");
     return;
@@ -97,7 +98,7 @@ function clickSingle(origIdx: number) {
 
 function clickMulti(origIdx: number) {
   if (isMock.value) {
-    if (props.mockLocked) return;
+    if (!mockTimeLeft(props.bundle)) return;
     const cur: number[] = Array.isArray(rec.value) ? [...rec.value] : [];
     const k = cur.indexOf(origIdx);
     if (k >= 0) cur.splice(k, 1);
@@ -139,12 +140,14 @@ function reselectMulti() {
 function submitFill() {
   fillErr.value = "";
   const val = fillInput.value.trim();
-  if (!val) return;
   if (isMock.value) {
-    props.bundle.state.mock.draft[props.q.id] = val;
+    if (!mockTimeLeft(props.bundle)) return;
+    if (val) props.bundle.state.mock.draft[props.q.id] = fillInput.value;
+    else delete props.bundle.state.mock.draft[props.q.id];
     saveState(props.bundle, "mock");
     return;
   }
+  if (!val) return;
   const chk = fillCheck(props.q.accept, val);
   if (chk === null) {
     fillErr.value = "未能识别该格式，请填数字、十六进制（如 0x1010）或标准答案词。";
@@ -173,6 +176,7 @@ function doUndo() {
 }
 
 function toggleMockFlag() {
+  if (!mockTimeLeft(props.bundle)) return;
   const fl = props.bundle.state.mock.flags;
   if (fl[props.q.id]) delete fl[props.q.id];
   else fl[props.q.id] = 1;
@@ -228,7 +232,7 @@ function showOptWhy(origIdx: number): boolean {
         {{ fScore >= 0.999 ? "✓ 答对" : "✗ 答错" }}
       </span>
       <span class="sg-q-acts">
-        <button v-if="isMock" type="button" class="sg-pill" :class="{ 'star-on': flagged }" @click="toggleMockFlag">
+        <button v-if="isMock" type="button" :disabled="mockLocked" class="sg-pill" :class="{ 'star-on': flagged }" @click="toggleMockFlag">
           {{ flagged ? "🚩 已标记" : "🚩 标记" }}
         </button>
         <button type="button" class="sg-pill" :class="{ 'star-on': starred }" @click="toggleQuestionStar(bundle, q.id)">
@@ -256,9 +260,9 @@ function showOptWhy(origIdx: number): boolean {
           :class="(!isMock && rec?.last != null) || (isMock && mockLocked) ? (fillCheck(q.accept, String(isMock ? rec || '' : rec?.last || '')) === true ? 'ok' : 'bad') : ''"
           :disabled="isMock && mockLocked"
           :value="isMock ? (rec || '') : (fillInput || rec?.last || '')"
-          placeholder="输入答案后回车或点提交"
+          :placeholder="isMock ? '输入答案，自动保存' : '输入答案后回车或点提交'"
           @input="fillInput = ($event.target as HTMLInputElement).value; if (isMock) submitFill()"
-          @keydown.enter="submitFill"
+          @keydown.enter="!isMock && submitFill()"
         />
         <button v-if="!isMock" type="button" class="sg-btn sm" @click="submitFill">提交</button>
       </div>
@@ -280,6 +284,7 @@ function showOptWhy(origIdx: number): boolean {
           :class="optStateClass(origIdx)"
           role="button"
           tabindex="0"
+          @keydown.enter.space.prevent="($event.currentTarget as HTMLElement).click()"
           @click="q.type === 'multi' ? clickMulti(origIdx) : clickSingle(origIdx)"
         >
           <span class="sg-bub" :class="{ sq: q.type === 'multi' }">{{ LETTERS[pos] }}</span>
