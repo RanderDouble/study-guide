@@ -66,87 +66,6 @@
     },
     {
       "g": "p-basics-sched",
-      "id": "ov-2",
-      "type": "single",
-      "src": "Ch1 / 24-25 Q14",
-      "stem": "Which of the following operations cause a process to transition from user mode to kernel mode?<br>I. Dividing by zero &nbsp;&nbsp; II. Calling C library <code>sin()</code> &nbsp;&nbsp; III. Invoking system call <code>read()</code>",
-      "opts": [
-        {
-          "t": "I and II only",
-          "why": "sin() 是纯用户态数学计算，不需要陷入内核。"
-        },
-        {
-          "t": "II and III only",
-          "why": "漏掉了除零异常（I），且误把用户态数学函数 sin() 当成系统调用。"
-        },
-        {
-          "t": "I and III only",
-          "why": "正确：除零触发硬件异常（Trap/Exception），read() 是系统调用，二者都切入内核态；sin() 在用户态直接算完。"
-        },
-        {
-          "t": "I, II, and III",
-          "why": "并非所有 C 库函数都触发系统调用，数学函数 sin() 全程在用户态执行。"
-        }
-      ],
-      "ans": 2,
-      "why": "仅硬件中断、异常（如除零/缺页）和系统调用会触发 User → Kernel 切换。"
-    },
-    {
-      "g": "p-basics-sched",
-      "id": "ov-3",
-      "type": "single",
-      "src": "Ch1 / 23-24 Q20",
-      "stem": "To support dual-mode operation (user mode and kernel mode), a computer system does NOT require which of the following?",
-      "opts": [
-        {
-          "t": "Hardware mode bit",
-          "why": "必须有硬件模式位区分当前处于用户态（1）还是内核态（0）。"
-        },
-        {
-          "t": "Privileged instructions",
-          "why": "必须将敏感指令标记为特权指令，仅允许内核态执行。"
-        },
-        {
-          "t": "User programs in kernel",
-          "why": "正确：用户程序运行在用户态，绝不能放进内核态运行，否则隔离失效。"
-        },
-        {
-          "t": "OS running in kernel",
-          "why": "操作系统内核必须运行在内核态才能执行特权指令管理硬件。"
-        }
-      ],
-      "ans": 2,
-      "why": "双模式保护的核心就是把 OS 放内核态、把用户程序隔离在用户态。"
-    },
-    {
-      "g": "p-basics-sched",
-      "id": "ov-4",
-      "type": "single",
-      "src": "Ch2 / 23-24 Q40",
-      "stem": "Compared with a monolithic kernel, which of the following is NOT an advantage of a microkernel?",
-      "opts": [
-        {
-          "t": "Higher efficiency",
-          "why": "正确：微内核因服务在用户空间，频繁通过 IPC 消息传递和模式切换，性能效率低于宏内核。"
-        },
-        {
-          "t": "Easier modification",
-          "why": "服务模块化运行在用户态，扩展和修改更容易，是微内核优点。"
-        },
-        {
-          "t": "Better security",
-          "why": "多数服务以非特权用户态运行，受攻击面更小，是微内核优点。"
-        },
-        {
-          "t": "Higher reliability",
-          "why": "单个用户态驱动崩溃不会拖垮整个内核，是微内核优点。"
-        }
-      ],
-      "ans": 0,
-      "why": "微内核用性能（Efficiency）换取可靠性、安全性与可扩展性。"
-    },
-    {
-      "g": "p-basics-sched",
       "id": "ov-5",
       "type": "single",
       "src": "Ch1 / 24-25 Q3",
@@ -220,36 +139,30 @@
     },
     {
       "g": "p-basics-sched",
-      "id": "ov-8",
-      "type": "tf",
-      "src": "Ch2 / Mechanism vs Policy",
-      "stem": "In OS design, deciding how long a CPU time quantum should be is a mechanism, while the hardware timer itself is a policy.",
+      "id": "ov-10",
+      "type": "single",
+      "src": "朋辈专题一 / Ch1",
+      "stem": "How does the core design goal of <b>multiprogramming</b> differ from that of <b>time sharing (multitasking)</b>?",
       "opts": [
         {
-          "t": "正确 (True)",
-          "why": "刚好说反了：时间片长度是随时可调的策略，定时器硬件是底层机制。"
+          "t": "Maximizing CPU vs response",
+          "why": "正确：多道程序侧重让 CPU 不闲着（提高 CPU 利用率）；分时系统侧重高频切换让用户不必久等（提高交互响应）。"
         },
         {
-          "t": "错误 (False)",
-          "why": "正确：硬件 Timer 是 Mechanism（怎么做），设定具体时间片长度是 Policy（做什么决策）。"
+          "t": "Single core vs multi-core",
+          "why": "单核 CPU 同样可以实现多道程序和分时系统，两者都与核心数无关。"
+        },
+        {
+          "t": "Batch I/O vs disk striping",
+          "why": "磁盘条带化属于 RAID 存储技术，与分时设计无关。"
+        },
+        {
+          "t": "Kernel mode vs user mode",
+          "why": "多道和分时系统均建立在双模式硬件保护之上。"
         }
       ],
-      "ans": 1,
-      "why": "记住 Mechanism = How（能力载体），Policy = What（具体决策）。"
-    },
-    {
-      "g": "p-basics-sched",
-      "id": "ov-9",
-      "type": "fill",
-      "src": "Ch2 / 24-25 Q44",
-      "stem": "When a user program issues a system call, the OS uses the <b>system call number</b> as an index into the ____________ to locate the corresponding kernel service routine.",
-      "accept": [
-        "system call table",
-        "system-call table",
-        "syscall table"
-      ],
-      "answer": "system call table",
-      "why": "系统调用号是 System Call Table（系统调用表）的索引；文件描述符 fd 是 Open-File Table 的索引。"
+      "ans": 0,
+      "why": "朋辈专题一核心对比：Multiprogramming 提 CPU 利用率；Time Sharing 提交互响应速度。"
     },
     {
       "g": "p-basics-sched",
@@ -361,33 +274,6 @@
     },
     {
       "g": "p-basics-sched",
-      "id": "pt-5",
-      "type": "single",
-      "src": "Ch4 / 24-25 Q10",
-      "stem": "In a multithreading system using the <b>many-to-one</b> model (single-threaded kernel), what happens if one thread makes a blocking system call?",
-      "opts": [
-        {
-          "t": "Other threads keep running",
-          "why": "只有一对一或多对多模型才能让同进程其他线程继续运行。"
-        },
-        {
-          "t": "The entire process blocks",
-          "why": "正确：内核只能看到唯一的内核线程，该内核线程一旦阻塞，映射其上的全部用户线程全部停摆。"
-        },
-        {
-          "t": "The thread gets terminated",
-          "why": "阻塞系统调用是正常等待 I/O，不会杀死线程。"
-        },
-        {
-          "t": "A kernel thread spawns",
-          "why": "Many-to-One 模型下内核不会动态为该进程新建内核线程。"
-        }
-      ],
-      "ans": 1,
-      "why": "Many-to-One 的致命短板：一个用户线程阻塞导致整个进程阻塞，且无法多核并行。"
-    },
-    {
-      "g": "p-basics-sched",
       "id": "pt-6",
       "type": "single",
       "src": "Ch4 / 23-24 Q2",
@@ -412,60 +298,6 @@
       ],
       "ans": 2,
       "why": "记牢线程共享：Code、Data（全局变量）、Heap、Open Files；私有：Stack、Registers、PC、TID。"
-    },
-    {
-      "g": "p-basics-sched",
-      "id": "pt-7",
-      "type": "single",
-      "src": "Ch3 / 23-24 Q15",
-      "stem": "On a single-core CPU with <code>n</code> processes (<code>n ≥ 2</code>), which steady-state combination is <b>impossible</b>?",
-      "opts": [
-        {
-          "t": "1 running, n-1 waiting",
-          "why": "可能：其余进程都在等 I/O，当前 1 个进程在跑。"
-        },
-        {
-          "t": "1 running, n-1 ready",
-          "why": "可能：所有进程都就绪，1 个上 CPU，其余 n-1 个排队。"
-        },
-        {
-          "t": "0 running, n waiting",
-          "why": "可能：所有进程都在等 I/O，CPU 暂时运行 idle。"
-        },
-        {
-          "t": "1 ready, n-1 waiting",
-          "why": "正确：CPU 空闲（0 running）却还有 1 个 Ready 进程在排队不运行，这在调度器下是不可能的稳定状态。"
-        }
-      ],
-      "ans": 3,
-      "why": "单核上只要 Ready 队列非空且 CPU 空闲，调度器会立刻派其进入 Running 态。"
-    },
-    {
-      "g": "p-basics-sched",
-      "id": "pt-8",
-      "type": "fill",
-      "src": "Ch3 / fork()",
-      "stem": "Consider the C code snippet: <code>if (fork()) printf(\"A\"); fork(); execve(...);</code> (assuming all calls succeed). How many <b>new child processes</b> are created in total? (Enter an integer)",
-      "accept": [
-        "3"
-      ],
-      "answer": "3",
-      "why": "两次 fork() 产生 2² = 4 个总进程，减去最初的 1 个父进程，共新创建 3 个子进程；execve() 只替换映像不创建新进程。"
-    },
-    {
-      "g": "p-basics-sched",
-      "id": "pt-9",
-      "type": "fill",
-      "src": "Ch4 / 24-25 Q41",
-      "stem": "In modern operating systems, a process is the basic unit of <b>resource allocation</b>, while a thread is the basic unit of CPU ____________ (one English word).",
-      "accept": [
-        "scheduling",
-        "dispatch",
-        "execution",
-        "dispatching"
-      ],
-      "answer": "scheduling / execution / dispatch",
-      "why": "经典填空：Process = 资源分配基本单位，Thread = CPU 调度/执行基本单位。"
     },
     {
       "g": "p-basics-sched",
@@ -604,6 +436,254 @@
     },
     {
       "g": "p-basics-sched",
+      "id": "sc-7",
+      "type": "tf",
+      "src": "Ch5 / SJF Optimality",
+      "stem": "Shortest-Job-First (SJF) scheduling is provably optimal in minimizing the average waiting time for a given set of processes, even though it may cause starvation.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "正确：把短进程移到长进程前必然减少总等待时间，因此 SJF 理论平均等待时间最小，但长进程可能饥饿。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "SJF 确实具有平均等待时间最优性，只是现实中无法预知准确的 CPU burst。"
+        }
+      ],
+      "ans": 0,
+      "why": "SJF/SRTF 是理论平均等待时间最优算法，但不可直接预测且会饿死长作业。"
+    },
+    {
+      "g": "p-basics-sched",
+      "id": "ov-2",
+      "type": "single",
+      "src": "Ch1 / 24-25 Q14",
+      "stem": "Which of the following operations cause a process to transition from user mode to kernel mode?<br>I. Dividing by zero &nbsp;&nbsp; II. Calling C library <code>sin()</code> &nbsp;&nbsp; III. Invoking system call <code>read()</code>",
+      "opts": [
+        {
+          "t": "I and II only",
+          "why": "sin() 是纯用户态数学计算，不需要陷入内核。"
+        },
+        {
+          "t": "II and III only",
+          "why": "漏掉了除零异常（I），且误把用户态数学函数 sin() 当成系统调用。"
+        },
+        {
+          "t": "I and III only",
+          "why": "正确：除零触发硬件异常（Trap/Exception），read() 是系统调用，二者都切入内核态；sin() 在用户态直接算完。"
+        },
+        {
+          "t": "I, II, and III",
+          "why": "并非所有 C 库函数都触发系统调用，数学函数 sin() 全程在用户态执行。"
+        }
+      ],
+      "ans": 2,
+      "why": "仅硬件中断、异常（如除零/缺页）和系统调用会触发 User → Kernel 切换。"
+    },
+    {
+      "g": "p-basics-sched",
+      "id": "ov-3",
+      "type": "single",
+      "src": "Ch1 / 23-24 Q20",
+      "stem": "To support dual-mode operation (user mode and kernel mode), a computer system does NOT require which of the following?",
+      "opts": [
+        {
+          "t": "Hardware mode bit",
+          "why": "必须有硬件模式位区分当前处于用户态（1）还是内核态（0）。"
+        },
+        {
+          "t": "Privileged instructions",
+          "why": "必须将敏感指令标记为特权指令，仅允许内核态执行。"
+        },
+        {
+          "t": "User programs in kernel",
+          "why": "正确：用户程序运行在用户态，绝不能放进内核态运行，否则隔离失效。"
+        },
+        {
+          "t": "OS running in kernel",
+          "why": "操作系统内核必须运行在内核态才能执行特权指令管理硬件。"
+        }
+      ],
+      "ans": 2,
+      "why": "双模式保护的核心就是把 OS 放内核态、把用户程序隔离在用户态。"
+    },
+    {
+      "g": "p-basics-sched",
+      "id": "ov-4",
+      "type": "single",
+      "src": "Ch2 / 23-24 Q40",
+      "stem": "Compared with a monolithic kernel, which of the following is NOT an advantage of a microkernel?",
+      "opts": [
+        {
+          "t": "Higher efficiency",
+          "why": "正确：微内核因服务在用户空间，频繁通过 IPC 消息传递和模式切换，性能效率低于宏内核。"
+        },
+        {
+          "t": "Easier modification",
+          "why": "服务模块化运行在用户态，扩展和修改更容易，是微内核优点。"
+        },
+        {
+          "t": "Better security",
+          "why": "多数服务以非特权用户态运行，受攻击面更小，是微内核优点。"
+        },
+        {
+          "t": "Higher reliability",
+          "why": "单个用户态驱动崩溃不会拖垮整个内核，是微内核优点。"
+        }
+      ],
+      "ans": 0,
+      "why": "微内核用性能（Efficiency）换取可靠性、安全性与可扩展性。"
+    },
+    {
+      "g": "p-basics-sched",
+      "id": "ov-8",
+      "type": "tf",
+      "src": "Ch2 / Mechanism vs Policy",
+      "stem": "In OS design, deciding how long a CPU time quantum should be is a mechanism, while the hardware timer itself is a policy.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "刚好说反了：时间片长度是随时可调的策略，定时器硬件是底层机制。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "正确：硬件 Timer 是 Mechanism（怎么做），设定具体时间片长度是 Policy（做什么决策）。"
+        }
+      ],
+      "ans": 1,
+      "why": "记住 Mechanism = How（能力载体），Policy = What（具体决策）。"
+    },
+    {
+      "g": "p-basics-sched",
+      "id": "pt-5",
+      "type": "single",
+      "src": "Ch4 / 24-25 Q10",
+      "stem": "In a multithreading system using the <b>many-to-one</b> model (single-threaded kernel), what happens if one thread makes a blocking system call?",
+      "opts": [
+        {
+          "t": "Other threads keep running",
+          "why": "只有一对一或多对多模型才能让同进程其他线程继续运行。"
+        },
+        {
+          "t": "The entire process blocks",
+          "why": "正确：内核只能看到唯一的内核线程，该内核线程一旦阻塞，映射其上的全部用户线程全部停摆。"
+        },
+        {
+          "t": "The thread gets terminated",
+          "why": "阻塞系统调用是正常等待 I/O，不会杀死线程。"
+        },
+        {
+          "t": "A kernel thread spawns",
+          "why": "Many-to-One 模型下内核不会动态为该进程新建内核线程。"
+        }
+      ],
+      "ans": 1,
+      "why": "Many-to-One 的致命短板：一个用户线程阻塞导致整个进程阻塞，且无法多核并行。"
+    },
+    {
+      "g": "p-basics-sched",
+      "id": "pt-7",
+      "type": "single",
+      "src": "Ch3 / 23-24 Q15",
+      "stem": "On a single-core CPU with <code>n</code> processes (<code>n ≥ 2</code>), which steady-state combination is <b>impossible</b>?",
+      "opts": [
+        {
+          "t": "1 running, n-1 waiting",
+          "why": "可能：其余进程都在等 I/O，当前 1 个进程在跑。"
+        },
+        {
+          "t": "1 running, n-1 ready",
+          "why": "可能：所有进程都就绪，1 个上 CPU，其余 n-1 个排队。"
+        },
+        {
+          "t": "0 running, n waiting",
+          "why": "可能：所有进程都在等 I/O，CPU 暂时运行 idle。"
+        },
+        {
+          "t": "1 ready, n-1 waiting",
+          "why": "正确：CPU 空闲（0 running）却还有 1 个 Ready 进程在排队不运行，这在调度器下是不可能的稳定状态。"
+        }
+      ],
+      "ans": 3,
+      "why": "单核上只要 Ready 队列非空且 CPU 空闲，调度器会立刻派其进入 Running 态。"
+    },
+    {
+      "g": "p-basics-sched",
+      "id": "pt-10",
+      "type": "single",
+      "src": "朋辈专题一 / Ch4",
+      "stem": "When using a <b>thread pool</b> where you do not manually create each thread, which mechanism gives every thread its own independent copy of a variable?",
+      "opts": [
+        {
+          "t": "Global static data",
+          "why": "全局变量被进程内全部线程共享，一处修改所有线程都会看到。"
+        },
+        {
+          "t": "Thread-specific data",
+          "why": "正确：Thread-Specific Data（TSD，线程特定数据）为每个线程维护独立私有副本，避免线程池任务间数据污染。"
+        },
+        {
+          "t": "Shared heap memory",
+          "why": "堆内存同样被同进程所有线程共享。"
+        },
+        {
+          "t": "System call table",
+          "why": "系统调用表位于内核用于派发系统调用，不存储用户线程变量。"
+        }
+      ],
+      "ans": 1,
+      "why": "朋辈专题一 Ch4 专门强调的线程特定数据（TSD）典型应用场景。"
+    },
+    {
+      "g": "p-basics-sched",
+      "id": "sc-8",
+      "type": "tf",
+      "src": "Ch5 / Waiting Time",
+      "stem": "A process's waiting time includes both the time spent waiting in the ready queue and the time spent blocked waiting for disk I/O to complete.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "常见误区：Waiting time 只计算在就绪队列等待 CPU 的时间，不含 I/O 阻塞时间。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "正确：CPU 调度算法无法控制外部 I/O 耗时，因此 Waiting Time 仅统计在 Ready Queue 中等待 CPU 的时间。"
+        }
+      ],
+      "ans": 1,
+      "why": "Ch5 明确规定 Waiting Time 只含 Ready Queue 等待时长。"
+    },
+    {
+      "g": "p-basics-sched",
+      "id": "ov-9",
+      "type": "fill",
+      "src": "Ch2 / 24-25 Q44",
+      "stem": "When a user program issues a system call, the OS uses the <b>system call number</b> as an index into the ____________ to locate the corresponding kernel service routine.",
+      "accept": [
+        "system call table",
+        "system-call table",
+        "syscall table"
+      ],
+      "answer": "system call table",
+      "why": "系统调用号是 System Call Table（系统调用表）的索引；文件描述符 fd 是 Open-File Table 的索引。"
+    },
+    {
+      "g": "p-basics-sched",
+      "id": "pt-9",
+      "type": "fill",
+      "src": "Ch4 / 24-25 Q41",
+      "stem": "In modern operating systems, a process is the basic unit of <b>resource allocation</b>, while a thread is the basic unit of CPU ____________ (one English word).",
+      "accept": [
+        "scheduling",
+        "dispatch",
+        "execution",
+        "dispatching"
+      ],
+      "answer": "scheduling / execution / dispatch",
+      "why": "经典填空：Process = 资源分配基本单位，Thread = CPU 调度/执行基本单位。"
+    },
+    {
+      "g": "p-basics-sched",
       "id": "sc-6",
       "type": "single",
       "src": "Ch5 / Exponential Averaging",
@@ -631,41 +711,15 @@
     },
     {
       "g": "p-basics-sched",
-      "id": "sc-7",
-      "type": "tf",
-      "src": "Ch5 / SJF Optimality",
-      "stem": "Shortest-Job-First (SJF) scheduling is provably optimal in minimizing the average waiting time for a given set of processes, even though it may cause starvation.",
-      "opts": [
-        {
-          "t": "正确 (True)",
-          "why": "正确：把短进程移到长进程前必然减少总等待时间，因此 SJF 理论平均等待时间最小，但长进程可能饥饿。"
-        },
-        {
-          "t": "错误 (False)",
-          "why": "SJF 确实具有平均等待时间最优性，只是现实中无法预知准确的 CPU burst。"
-        }
+      "id": "pt-8",
+      "type": "fill",
+      "src": "Ch3 / fork()",
+      "stem": "Consider the C code snippet: <code>if (fork()) printf(\"A\"); fork(); execve(...);</code> (assuming all calls succeed). How many <b>new child processes</b> are created in total? (Enter an integer)",
+      "accept": [
+        "3"
       ],
-      "ans": 0,
-      "why": "SJF/SRTF 是理论平均等待时间最优算法，但不可直接预测且会饿死长作业。"
-    },
-    {
-      "g": "p-basics-sched",
-      "id": "sc-8",
-      "type": "tf",
-      "src": "Ch5 / Waiting Time",
-      "stem": "A process's waiting time includes both the time spent waiting in the ready queue and the time spent blocked waiting for disk I/O to complete.",
-      "opts": [
-        {
-          "t": "正确 (True)",
-          "why": "常见误区：Waiting time 只计算在就绪队列等待 CPU 的时间，不含 I/O 阻塞时间。"
-        },
-        {
-          "t": "错误 (False)",
-          "why": "正确：CPU 调度算法无法控制外部 I/O 耗时，因此 Waiting Time 仅统计在 Ready Queue 中等待 CPU 的时间。"
-        }
-      ],
-      "ans": 1,
-      "why": "Ch5 明确规定 Waiting Time 只含 Ready Queue 等待时长。"
+      "answer": "3",
+      "why": "两次 fork() 产生 2² = 4 个总进程，减去最初的 1 个父进程，共新创建 3 个子进程；execve() 只替换映像不创建新进程。"
     },
     {
       "g": "p-basics-sched",
@@ -679,118 +733,6 @@
       ],
       "answer": "4",
       "why": "按 burst 排序执行 P2(0–3) → P3(3–9) → P1(9–21)。等待时间分别为 0, 3, 9，平均 = (0+3+9)/3 = 4。"
-    },
-    {
-      "g": "p-sync-deadlock",
-      "id": "sy-1",
-      "type": "multi",
-      "src": "Ch6 / 23-24 Q22",
-      "stem": "Which of the following are the <b>three essential requirements</b> for a valid solution to the critical-section problem?",
-      "opts": [
-        {
-          "t": "Mutual exclusion",
-          "why": "正确：同一时刻最多一个进程处于临界区内。"
-        },
-        {
-          "t": "Progress",
-          "why": "正确：临界区空闲时必须在有限时间内决定下一个进入者，且不受临界区外进程阻挠。"
-        },
-        {
-          "t": "Bounded waiting",
-          "why": "正确：申请进入的进程等待次数必须有上界，防止饥饿。"
-        },
-        {
-          "t": "No busy waiting",
-          "why": "错误：无忙等是性能优化目标，并非合法解的三要素（Peterson 与自旋锁都忙等但均合法）。"
-        }
-      ],
-      "ans": [
-        0,
-        1,
-        2
-      ],
-      "why": "临界区三要素：Mutual Exclusion、Progress、Bounded Waiting，不含 No Busy Waiting。"
-    },
-    {
-      "g": "p-sync-deadlock",
-      "id": "sy-2",
-      "type": "single",
-      "src": "Ch6 / 23-24 Q7",
-      "stem": "Two processes use shared <code>bool flag[2] = {false, false}</code>:<br><code>P0: while(flag[1]); flag[0]=true; /*CS*/ flag[0]=false;</code><br><code>P1: while(flag[0]); flag[1]=true; /*CS*/ flag[1]=false;</code><br>Which statement is TRUE?",
-      "opts": [
-        {
-          "t": "Mutual exclusion holds",
-          "why": "P0 与 P1 可能同时通过各自的 while 检查后再置 true，无法保证互斥。"
-        },
-        {
-          "t": "Both may enter CS together",
-          "why": "正确：先判断对方再举自己的旗，交错执行时 P0 和 P1 会同时进入临界区，破坏互斥！"
-        },
-        {
-          "t": "Deadlock always happens",
-          "why": "因为初始 flag 均为 false，不会死锁，反而会一起冲进临界区。"
-        },
-        {
-          "t": "Only P0 can enter CS",
-          "why": "代码对称，P0 与 P1 都能进入。"
-        }
-      ],
-      "ans": 1,
-      "why": "记住：先查对方再举旗 → 破坏互斥；先举旗再查对方（无 turn） → 死锁破坏 Progress。"
-    },
-    {
-      "g": "p-sync-deadlock",
-      "id": "sy-3",
-      "type": "single",
-      "src": "Ch6 / 24-25 Spinlock",
-      "stem": "Which of the following statements about <b>spinlocks</b> is TRUE?",
-      "opts": [
-        {
-          "t": "Only for single-core CPUs",
-          "why": "单核上自旋反而会独占唯一 CPU，让持锁者无法释放锁，极其低效。"
-        },
-        {
-          "t": "Used on multiprocessors",
-          "why": "正确：多核环境下，当临界区极短（短于上下文切换开销）时，自旋锁避免上下文切换非常高效。"
-        },
-        {
-          "t": "Best for long CS",
-          "why": "长临界区自旋会长时间空耗 CPU，应改用阻塞式信号量/互斥锁。"
-        },
-        {
-          "t": "Requires zero CPU while waiting",
-          "why": "自旋锁的本质就是忙等（Busy Waiting），等待期间 100% 占用 CPU。"
-        }
-      ],
-      "ans": 1,
-      "why": "自旋锁适用条件：多处理器（Multiprocessor） + 短临界区（Short critical section）。"
-    },
-    {
-      "g": "p-sync-deadlock",
-      "id": "sy-4",
-      "type": "single",
-      "src": "Ch6 / 24-25 Q17",
-      "stem": "A counting semaphore is initialized to <b>10</b>. After <b>28</b> <code>wait()</code> operations and <b>18</b> <code>signal()</code> operations complete, <b>3</b> additional <code>wait()</code> operations occur. How many processes are currently waiting on this semaphore?",
-      "opts": [
-        {
-          "t": "0",
-          "why": "28 次 wait 与 18 次 signal 后 S = 0，再加 3 次 wait 后 S = -3，已有 3 个阻塞。"
-        },
-        {
-          "t": "2",
-          "why": "算错差值，0 - 3 = -3。"
-        },
-        {
-          "t": "3",
-          "why": "正确：S = 10 - 28 + 18 - 3 = -3，负数绝对值 |S| = 3 即为当前等待队列中的阻塞进程数。"
-        },
-        {
-          "t": "6",
-          "why": "不要把多次操作重复累加。"
-        }
-      ],
-      "ans": 2,
-      "why": "通用公式 S = S₀ - W + V = 10 - 31 + 18 = -3 → 阻塞进程数 = |-3| = 3。"
     },
     {
       "g": "p-sync-deadlock",
@@ -821,120 +763,30 @@
     },
     {
       "g": "p-sync-deadlock",
-      "id": "sy-6",
+      "id": "sy-3",
       "type": "single",
-      "src": "Ch6 / 23-24 Q8",
-      "stem": "In a bounded-buffer problem with <b>20 producers</b>, <b>15 consumers</b>, and a buffer of size <b>8</b>, what should the initial values of <code>(mutex, empty, full)</code> be?",
+      "src": "Ch6 / 24-25 Spinlock",
+      "stem": "Which of the following statements about <b>spinlocks</b> is TRUE?",
       "opts": [
         {
-          "t": "(1, 20, 15)",
-          "why": "混淆了线程数量与缓冲区容量，empty/full 反映的是槽位数而非进程数。"
+          "t": "Only for single-core CPUs",
+          "why": "单核上自旋反而会独占唯一 CPU，让持锁者无法释放锁，极其低效。"
         },
         {
-          "t": "(1, 8, 0)",
-          "why": "正确：初始缓冲区空，有 8 个空槽、0 个满槽、1 把互斥锁，与生产者/消费者个数无关。"
+          "t": "Used on multiprocessors",
+          "why": "正确：多核环境下，当临界区极短（短于上下文切换开销）时，自旋锁避免上下文切换非常高效。"
         },
         {
-          "t": "(8, 8, 0)",
-          "why": "mutex 必须初始化为 1，否则多个进程同时修改缓冲区指针会产生竞态。"
+          "t": "Best for long CS",
+          "why": "长临界区自旋会长时间空耗 CPU，应改用阻塞式信号量/互斥锁。"
         },
         {
-          "t": "(1, 0, 8)",
-          "why": "把 empty 与 full 写反了，初始缓冲区是空的而非满的。"
+          "t": "Requires zero CPU while waiting",
+          "why": "自旋锁的本质就是忙等（Busy Waiting），等待期间 100% 占用 CPU。"
         }
       ],
       "ans": 1,
-      "why": "有界缓冲区三信号量初值永远是 mutex=1, empty=N, full=0。"
-    },
-    {
-      "g": "p-sync-deadlock",
-      "id": "sy-7",
-      "type": "single",
-      "src": "Ch6 / Deadlock Trap",
-      "stem": "In the Producer of the bounded-buffer problem, what happens if we reverse the order to <code>wait(mutex); wait(empty);</code>?",
-      "opts": [
-        {
-          "t": "Faster throughput",
-          "why": "颠倒顺序不仅不加速，反而引入严重并发缺陷。"
-        },
-        {
-          "t": "Potential deadlock",
-          "why": "正确：缓冲区满时生产者持 mutex 阻塞在 empty 上，消费者因拿不到 mutex 无法 signal(empty)，形成死锁！"
-        },
-        {
-          "t": "Buffer overflow",
-          "why": "因为仍检查了 empty，不会溢出，而是直接卡死。"
-        },
-        {
-          "t": "No difference at all",
-          "why": "两把 wait 的顺序决不能互换，互斥锁必须紧贴临界区（放在内层）。"
-        }
-      ],
-      "ans": 1,
-      "why": "铁律：先 wait 资源信号量（empty/full），再 wait 互斥信号量（mutex）。"
-    },
-    {
-      "g": "p-sync-deadlock",
-      "id": "sy-8",
-      "type": "tf",
-      "src": "Ch6 / Monitor",
-      "stem": "In a monitor, calling <code>x.signal()</code> on a condition variable with no waiting processes increments an internal counter so that the next <code>x.wait()</code> will not block.",
-      "opts": [
-        {
-          "t": "正确 (True)",
-          "why": "这是 Semaphore（信号量）的行为，不是 Monitor 条件变量的行为！"
-        },
-        {
-          "t": "错误 (False)",
-          "why": "正确：管程的条件变量没有计数记忆，若无人等待则 x.signal() 什么也不做（no effect）。"
-        }
-      ],
-      "ans": 1,
-      "why": "对比记忆：Semaphore 的 signal 会累加值；Monitor 条件变量的 signal 无人等待时直接丢失。"
-    },
-    {
-      "g": "p-sync-deadlock",
-      "id": "sy-9",
-      "type": "fill",
-      "src": "Ch6 / 23-24 Q35",
-      "stem": "A shared variable <code>x</code> is initialized to 10. Process A executes <code>x = x + 1</code> and Process B executes <code>x = x - 1</code> concurrently without synchronization. What is the <b>minimum</b> possible final value of <code>x</code>?",
-      "accept": [
-        "9"
-      ],
-      "answer": "9",
-      "why": "若 A 和 B 同时读出 10，A 写回 11 后 B 把 9 覆盖写回，最终值为 9（全部可能值为 9, 10, 11）。"
-    },
-    {
-      "g": "p-sync-deadlock",
-      "id": "dl-1",
-      "type": "multi",
-      "src": "Ch7 / 4 Conditions",
-      "stem": "Which of the following are necessary conditions for a deadlock to occur?",
-      "opts": [
-        {
-          "t": "Mutual exclusion",
-          "why": "正确：至少一种资源不可共享。"
-        },
-        {
-          "t": "Hold and wait",
-          "why": "正确：进程持有资源的同时等待其他资源。"
-        },
-        {
-          "t": "No preemption",
-          "why": "正确：已分配资源不能被强行剥夺。"
-        },
-        {
-          "t": "Circular wait",
-          "why": "正确：存在进程等待闭合环。"
-        }
-      ],
-      "ans": [
-        0,
-        1,
-        2,
-        3
-      ],
-      "why": "死锁四必要条件全部入选：互斥、占有并等待、不可抢占、循环等待。"
+      "why": "自旋锁适用条件：多处理器（Multiprocessor） + 短临界区（Short critical section）。"
     },
     {
       "g": "p-sync-deadlock",
@@ -1073,6 +925,188 @@
     },
     {
       "g": "p-sync-deadlock",
+      "id": "dl-8",
+      "type": "tf",
+      "src": "Ch7 / Prevention",
+      "stem": "In general, it is possible to prevent deadlocks for all resource types simply by denying the mutual-exclusion condition.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "互斥锁、打印机等资源天生不可共享，无法破坏互斥条件。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "正确：某些资源本质上是不可共享的（Non-sharable），因此不能靠破坏互斥条件通用预防死锁。"
+        }
+      ],
+      "ans": 1,
+      "why": "只有只读文件等天然可共享资源才不存在互斥，硬件互斥资源无法打破此条件。"
+    },
+    {
+      "g": "p-sync-deadlock",
+      "id": "sy-1",
+      "type": "multi",
+      "src": "Ch6 / 23-24 Q22",
+      "stem": "Which of the following are the <b>three essential requirements</b> for a valid solution to the critical-section problem?",
+      "opts": [
+        {
+          "t": "Mutual exclusion",
+          "why": "正确：同一时刻最多一个进程处于临界区内。"
+        },
+        {
+          "t": "Progress",
+          "why": "正确：临界区空闲时必须在有限时间内决定下一个进入者，且不受临界区外进程阻挠。"
+        },
+        {
+          "t": "Bounded waiting",
+          "why": "正确：申请进入的进程等待次数必须有上界，防止饥饿。"
+        },
+        {
+          "t": "No busy waiting",
+          "why": "错误：无忙等是性能优化目标，并非合法解的三要素（Peterson 与自旋锁都忙等但均合法）。"
+        }
+      ],
+      "ans": [
+        0,
+        1,
+        2
+      ],
+      "why": "临界区三要素：Mutual Exclusion、Progress、Bounded Waiting，不含 No Busy Waiting。"
+    },
+    {
+      "g": "p-sync-deadlock",
+      "id": "dl-1",
+      "type": "multi",
+      "src": "Ch7 / 4 Conditions",
+      "stem": "Which of the following are necessary conditions for a deadlock to occur?",
+      "opts": [
+        {
+          "t": "Mutual exclusion",
+          "why": "正确：至少一种资源不可共享。"
+        },
+        {
+          "t": "Hold and wait",
+          "why": "正确：进程持有资源的同时等待其他资源。"
+        },
+        {
+          "t": "No preemption",
+          "why": "正确：已分配资源不能被强行剥夺。"
+        },
+        {
+          "t": "Circular wait",
+          "why": "正确：存在进程等待闭合环。"
+        }
+      ],
+      "ans": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "why": "死锁四必要条件全部入选：互斥、占有并等待、不可抢占、循环等待。"
+    },
+    {
+      "g": "p-sync-deadlock",
+      "id": "sy-2",
+      "type": "single",
+      "src": "Ch6 / 23-24 Q7",
+      "stem": "Two processes use shared <code>bool flag[2] = {false, false}</code>:<br><code>P0: while(flag[1]); flag[0]=true; /*CS*/ flag[0]=false;</code><br><code>P1: while(flag[0]); flag[1]=true; /*CS*/ flag[1]=false;</code><br>Which statement is TRUE?",
+      "opts": [
+        {
+          "t": "Mutual exclusion holds",
+          "why": "P0 与 P1 可能同时通过各自的 while 检查后再置 true，无法保证互斥。"
+        },
+        {
+          "t": "Both may enter CS together",
+          "why": "正确：先判断对方再举自己的旗，交错执行时 P0 和 P1 会同时进入临界区，破坏互斥！"
+        },
+        {
+          "t": "Deadlock always happens",
+          "why": "因为初始 flag 均为 false，不会死锁，反而会一起冲进临界区。"
+        },
+        {
+          "t": "Only P0 can enter CS",
+          "why": "代码对称，P0 与 P1 都能进入。"
+        }
+      ],
+      "ans": 1,
+      "why": "记住：先查对方再举旗 → 破坏互斥；先举旗再查对方（无 turn） → 死锁破坏 Progress。"
+    },
+    {
+      "g": "p-sync-deadlock",
+      "id": "sy-6",
+      "type": "single",
+      "src": "Ch6 / 23-24 Q8",
+      "stem": "In a bounded-buffer problem with <b>20 producers</b>, <b>15 consumers</b>, and a buffer of size <b>8</b>, what should the initial values of <code>(mutex, empty, full)</code> be?",
+      "opts": [
+        {
+          "t": "(1, 20, 15)",
+          "why": "混淆了线程数量与缓冲区容量，empty/full 反映的是槽位数而非进程数。"
+        },
+        {
+          "t": "(1, 8, 0)",
+          "why": "正确：初始缓冲区空，有 8 个空槽、0 个满槽、1 把互斥锁，与生产者/消费者个数无关。"
+        },
+        {
+          "t": "(8, 8, 0)",
+          "why": "mutex 必须初始化为 1，否则多个进程同时修改缓冲区指针会产生竞态。"
+        },
+        {
+          "t": "(1, 0, 8)",
+          "why": "把 empty 与 full 写反了，初始缓冲区是空的而非满的。"
+        }
+      ],
+      "ans": 1,
+      "why": "缓冲区初始为空时，有界缓冲区三信号量初值为 mutex=1, empty=N, full=0（若初始已有 k 项则 empty=N-k, full=k）。"
+    },
+    {
+      "g": "p-sync-deadlock",
+      "id": "sy-7",
+      "type": "single",
+      "src": "Ch6 / Deadlock Trap",
+      "stem": "In the Producer of the bounded-buffer problem, what happens if we reverse the order to <code>wait(mutex); wait(empty);</code>?",
+      "opts": [
+        {
+          "t": "Faster throughput",
+          "why": "颠倒顺序不仅不加速，反而引入严重并发缺陷。"
+        },
+        {
+          "t": "Potential deadlock",
+          "why": "正确：缓冲区满时生产者持 mutex 阻塞在 empty 上，消费者因拿不到 mutex 无法 signal(empty)，形成死锁！"
+        },
+        {
+          "t": "Buffer overflow",
+          "why": "因为仍检查了 empty，不会溢出，而是直接卡死。"
+        },
+        {
+          "t": "No difference at all",
+          "why": "两把 wait 的顺序决不能互换，互斥锁必须紧贴临界区（放在内层）。"
+        }
+      ],
+      "ans": 1,
+      "why": "铁律：先 wait 资源信号量（empty/full），再 wait 互斥信号量（mutex）。"
+    },
+    {
+      "g": "p-sync-deadlock",
+      "id": "sy-8",
+      "type": "tf",
+      "src": "Ch6 / Monitor",
+      "stem": "In a monitor, calling <code>x.signal()</code> on a condition variable with no waiting processes increments an internal counter so that the next <code>x.wait()</code> will not block.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "这是 Semaphore（信号量）的行为，不是 Monitor 条件变量的行为！"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "正确：管程的条件变量没有计数记忆，若无人等待则 x.signal() 什么也不做（no effect）。"
+        }
+      ],
+      "ans": 1,
+      "why": "对比记忆：Semaphore 的 signal 会累加值；Monitor 条件变量的 signal 无人等待时直接丢失。"
+    },
+    {
+      "g": "p-sync-deadlock",
       "id": "dl-7",
       "type": "tf",
       "src": "Ch7 / Banker's Algorithm",
@@ -1092,22 +1126,42 @@
     },
     {
       "g": "p-sync-deadlock",
-      "id": "dl-8",
-      "type": "tf",
-      "src": "Ch7 / Prevention",
-      "stem": "In general, it is possible to prevent deadlocks for all resource types simply by denying the mutual-exclusion condition.",
+      "id": "sy-4",
+      "type": "single",
+      "src": "Ch6 / 24-25 Q17",
+      "stem": "A counting semaphore is initialized to <b>10</b>. After <b>28</b> <code>wait()</code> operations and <b>18</b> <code>signal()</code> operations complete, <b>3</b> additional <code>wait()</code> operations occur. How many processes are currently waiting on this semaphore?",
       "opts": [
         {
-          "t": "正确 (True)",
-          "why": "互斥锁、打印机等资源天生不可共享，无法破坏互斥条件。"
+          "t": "0",
+          "why": "28 次 wait 与 18 次 signal 后 S = 0，再加 3 次 wait 后 S = -3，已有 3 个阻塞。"
         },
         {
-          "t": "错误 (False)",
-          "why": "正确：某些资源本质上是不可共享的（Non-sharable），因此不能靠破坏互斥条件通用预防死锁。"
+          "t": "2",
+          "why": "算错差值，0 - 3 = -3。"
+        },
+        {
+          "t": "3",
+          "why": "正确：S = 10 - 28 + 18 - 3 = -3，负数绝对值 |S| = 3 即为当前等待队列中的阻塞进程数。"
+        },
+        {
+          "t": "6",
+          "why": "不要把多次操作重复累加。"
         }
       ],
-      "ans": 1,
-      "why": "只有只读文件等天然可共享资源才不存在互斥，硬件互斥资源无法打破此条件。"
+      "ans": 2,
+      "why": "通用公式 S = S₀ - W + V = 10 - 31 + 18 = -3 → 阻塞进程数 = |-3| = 3。"
+    },
+    {
+      "g": "p-sync-deadlock",
+      "id": "sy-9",
+      "type": "fill",
+      "src": "Ch6 / 23-24 Q35",
+      "stem": "A shared variable <code>x</code> is initialized to 10. Process A executes <code>x = x + 1</code> and Process B executes <code>x = x - 1</code> concurrently without synchronization. What is the <b>minimum</b> possible final value of <code>x</code>?",
+      "accept": [
+        "9"
+      ],
+      "answer": "9",
+      "why": "若 A 和 B 同时读出 10，A 写回 11 后 B 把 9 覆盖写回，最终值为 9（全部可能值为 9, 10, 11）。"
     },
     {
       "g": "p-sync-deadlock",
@@ -1177,30 +1231,176 @@
     },
     {
       "g": "p-memory-vm",
-      "id": "mm-3",
+      "id": "mm-6",
       "type": "single",
-      "src": "Ch8 / 24-25 Q22",
-      "stem": "A system has a 32-bit virtual address space and a page size of <b>4096 bytes</b>. For virtual address <code>0x11123456</code>, what is its virtual page number?",
+      "src": "Ch8 / Inverted Page Table",
+      "stem": "What is the main advantage of an <b>Inverted Page Table</b> over a conventional per-process page table?",
       "opts": [
         {
-          "t": "0x1112",
-          "why": "4096 = 2¹² 占 3 个十六进制位而非 4 个。"
+          "t": "Faster memory lookup",
+          "why": "反向页表往往更慢，需要搜索或配合哈希表。"
         },
         {
-          "t": "0x11123",
-          "why": "正确：低 12 位（3 个十六进制位 0x456）为页内偏移，高位 0x11123 即为虚拟页号！"
+          "t": "Easy memory sharing",
+          "why": "每个物理帧只对应一条 <PID, VPN> 记录，反向页表实现共享内存反而更困难。"
         },
         {
-          "t": "0x3456",
-          "why": "这是低 16 位，既不是页号也不是正确的偏移。"
+          "t": "Saves page-table memory",
+          "why": "正确：全系统仅维护一张按物理页框数定长的表，内存占用与进程数和庞大虚拟空间解耦。"
         },
         {
-          "t": "0x456",
-          "why": "0x456 是页内偏移（Page Offset），不是页号。"
+          "t": "Eliminates need for TLB",
+          "why": "反向页表更依赖 TLB 来弥补查表慢的缺点。"
+        }
+      ],
+      "ans": 2,
+      "why": "反向页表：空间极省（1 张全局表），代价是查找慢、难共享。"
+    },
+    {
+      "g": "p-memory-vm",
+      "id": "mm-7",
+      "type": "tf",
+      "src": "Ch8 / Compaction",
+      "stem": "Memory compaction to eliminate external fragmentation is only possible if address binding (relocation) is dynamic and done at execution time.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "正确：紧凑要在运行期间移动进程位置，若编译/装入期已写死物理地址则无法移动。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "静态重定位的进程一旦装入内存就不能改变物理位置，故无法做 Compaction。"
+        }
+      ],
+      "ans": 0,
+      "why": "Compaction 依赖 Execution-time dynamic relocation。"
+    },
+    {
+      "g": "p-memory-vm",
+      "id": "vm-1",
+      "type": "single",
+      "src": "Ch9 / 24-25 Q24",
+      "stem": "In a demand-paging system, a <b>page fault</b> trap is initially issued by:",
+      "opts": [
+        {
+          "t": "The programmer",
+          "why": "虚拟内存对应用程序员透明，无需手动发出缺页。"
+        },
+        {
+          "t": "The compiler",
+          "why": "编译器只生成逻辑地址，不感知页面是否在物理内存。"
+        },
+        {
+          "t": "The MMU hardware",
+          "why": "正确：MMU 查页表发现 valid-invalid 位为 invalid 时立即触发缺页硬件陷入。"
+        },
+        {
+          "t": "The disk controller",
+          "why": "磁盘控制器是在 OS 发起调页请求后才参与数据搬运。"
+        }
+      ],
+      "ans": 2,
+      "why": "MMU 硬件触发 Page Fault，OS 的缺页处理程序负责后续调页。"
+    },
+    {
+      "g": "p-memory-vm",
+      "id": "vm-5",
+      "type": "single",
+      "src": "Ch9 / 24-25 Q29",
+      "stem": "Virtual memory implemented with demand paging does NOT require:",
+      "opts": [
+        {
+          "t": "Page replacement",
+          "why": "物理帧满时需要页面置换算法选牺牲页。"
+        },
+        {
+          "t": "Page fault handling",
+          "why": "按需分页必须靠处理缺页中断把缺失页调入内存。"
+        },
+        {
+          "t": "Contiguous physical loading",
+          "why": "正确：分页虚拟内存的核心优势就是把逻辑页离散映射到任意空闲物理帧，无需连续物理空间。"
+        },
+        {
+          "t": "Valid-invalid page bits",
+          "why": "必须靠 valid-invalid 位标记该页当前是否在内存中。"
+        }
+      ],
+      "ans": 2,
+      "why": "分页彻底打破了“进程必须连续装入物理内存”的限制。"
+    },
+    {
+      "g": "p-memory-vm",
+      "id": "vm-6",
+      "type": "single",
+      "src": "Ch9 / Modify Bit",
+      "stem": "What is the role of the <b>modify (dirty) bit</b> in a page table entry during page replacement?",
+      "opts": [
+        {
+          "t": "Tracks recent accesses",
+          "why": "记录最近是否被访问过的是 Reference Bit（引用位），用于 Clock/LRU 近似。"
+        },
+        {
+          "t": "Avoids clean write-backs",
+          "why": "正确：仅当被淘汰页的 dirty bit = 1（被修改过）时才需写回磁盘；干净页直接覆盖丢弃，减少一半 I/O。"
+        },
+        {
+          "t": "Marks read-only pages",
+          "why": "保护位（R/W/X）控制读写执行权限。"
+        },
+        {
+          "t": "Indicates page in RAM",
+          "why": "valid-invalid 位才表示页是否在主存中。"
         }
       ],
       "ans": 1,
-      "why": "4KB 页的偏移刚好是十六进制最后 3 位，去掉后 3 位即得页号。"
+      "why": "Dirty bit = 0 的牺牲页磁盘已有完全一致的副本，无需写回磁盘。"
+    },
+    {
+      "g": "p-memory-vm",
+      "id": "vm-7",
+      "type": "tf",
+      "src": "Ch9 / Page Size",
+      "stem": "Making the page size larger generally reduces the size of the page table and increases TLB reach, at the cost of increased internal fragmentation.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "正确：页越大 → 总页数越少（页表小）、同样 TLB 项数覆盖内存越大（TLB Reach 增），但尾页平均浪费半页变大。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "该陈述准确概括了页大小选择的核心权衡。"
+        }
+      ],
+      "ans": 0,
+      "why": "大页优点：页表小、TLB Reach 大、顺序缺页少；缺点：内部碎片大。"
+    },
+    {
+      "g": "p-memory-vm",
+      "id": "vm-11",
+      "type": "single",
+      "src": "朋辈专题三 / Ch9 Allocation",
+      "stem": "In <b>Page-Fault Frequency (PFF)</b> control, what action does the OS take if a process's page-fault rate exceeds the upper threshold?",
+      "opts": [
+        {
+          "t": "Allocates more frames",
+          "why": "正确：缺页率高于上限说明当前帧数装不下工作集，OS 应为其增加物理页框（若无空闲则挂起某进程）。"
+        },
+        {
+          "t": "Reclaims frames from it",
+          "why": "回收页框是在缺页率低于下限时才做的操作。"
+        },
+        {
+          "t": "Switches to FIFO policy",
+          "why": "PFF 调节的是分配给进程的页框数量，而非改换 FIFO 算法。"
+        },
+        {
+          "t": "Disables virtual memory",
+          "why": "OS 不会在运行时关闭虚拟内存机制。"
+        }
+      ],
+      "ans": 0,
+      "why": "PFF 规则：缺页率过高 → 增帧；缺页率过低 → 回收帧。"
     },
     {
       "g": "p-memory-vm",
@@ -1255,107 +1455,6 @@
       ],
       "ans": 2,
       "why": "分段翻译铁律：第一步必查 0 ≤ offset < limit，越界立刻 Trap！"
-    },
-    {
-      "g": "p-memory-vm",
-      "id": "mm-6",
-      "type": "single",
-      "src": "Ch8 / Inverted Page Table",
-      "stem": "What is the main advantage of an <b>Inverted Page Table</b> over a conventional per-process page table?",
-      "opts": [
-        {
-          "t": "Faster memory lookup",
-          "why": "反向页表往往更慢，需要搜索或配合哈希表。"
-        },
-        {
-          "t": "Easy memory sharing",
-          "why": "每个物理帧只对应一条 <PID, VPN> 记录，反向页表实现共享内存反而更困难。"
-        },
-        {
-          "t": "Saves page-table memory",
-          "why": "正确：全系统仅维护一张按物理页框数定长的表，内存占用与进程数和庞大虚拟空间解耦。"
-        },
-        {
-          "t": "Eliminates need for TLB",
-          "why": "反向页表更依赖 TLB 来弥补查表慢的缺点。"
-        }
-      ],
-      "ans": 2,
-      "why": "反向页表：空间极省（1 张全局表），代价是查找慢、难共享。"
-    },
-    {
-      "g": "p-memory-vm",
-      "id": "mm-7",
-      "type": "tf",
-      "src": "Ch8 / Compaction",
-      "stem": "Memory compaction to eliminate external fragmentation is only possible if address binding (relocation) is dynamic and done at execution time.",
-      "opts": [
-        {
-          "t": "正确 (True)",
-          "why": "正确：紧凑要在运行期间移动进程位置，若编译/装入期已写死物理地址则无法移动。"
-        },
-        {
-          "t": "错误 (False)",
-          "why": "静态重定位的进程一旦装入内存就不能改变物理位置，故无法做 Compaction。"
-        }
-      ],
-      "ans": 0,
-      "why": "Compaction 依赖 Execution-time dynamic relocation。"
-    },
-    {
-      "g": "p-memory-vm",
-      "id": "mm-8",
-      "type": "fill",
-      "src": "Ch8 / 22-23 Q21",
-      "stem": "A process of size <b>8000 bytes</b> is loaded into a paging system with a page size of <b>2 KB (2048 bytes)</b>. How many bytes of <b>internal fragmentation</b> occur? (Enter an integer)",
-      "accept": [
-        "192",
-        "192B",
-        "192 bytes"
-      ],
-      "answer": "192 bytes",
-      "why": "需 ⌈8000 / 2048⌉ = 4 页，共分配 4 × 2048 = 8192 B，内部碎片 = 8192 - 8000 = 192 B。"
-    },
-    {
-      "g": "p-memory-vm",
-      "id": "mm-9",
-      "type": "fill",
-      "src": "Ch8 / HW4 Q2",
-      "stem": "In a <b>two-level</b> paging system with a TLB (no page faults), TLB lookup takes <b>20 ns</b> and one memory access takes <b>100 ns</b>. If the TLB hit ratio is <b>80%</b>, what is the Effective Access Time (EAT) in ns?",
-      "accept": [
-        "160",
-        "160ns",
-        "160 ns"
-      ],
-      "answer": "160 ns",
-      "why": "EAT = 0.8 × (20 + 100) + 0.2 × (20 + 3×100) = 96 + 64 = 160 ns。"
-    },
-    {
-      "g": "p-memory-vm",
-      "id": "vm-1",
-      "type": "single",
-      "src": "Ch9 / 24-25 Q24",
-      "stem": "In a demand-paging system, a <b>page fault</b> trap is initially issued by:",
-      "opts": [
-        {
-          "t": "The programmer",
-          "why": "虚拟内存对应用程序员透明，无需手动发出缺页。"
-        },
-        {
-          "t": "The compiler",
-          "why": "编译器只生成逻辑地址，不感知页面是否在物理内存。"
-        },
-        {
-          "t": "The MMU hardware",
-          "why": "正确：MMU 查页表发现 valid-invalid 位为 invalid 时立即触发缺页硬件陷入。"
-        },
-        {
-          "t": "The disk controller",
-          "why": "磁盘控制器是在 OS 发起调页请求后才参与数据搬运。"
-        }
-      ],
-      "ans": 2,
-      "why": "MMU 硬件触发 Page Fault，OS 的缺页处理程序负责后续调页。"
     },
     {
       "g": "p-memory-vm",
@@ -1440,88 +1539,99 @@
     },
     {
       "g": "p-memory-vm",
-      "id": "vm-5",
+      "id": "mm-3",
       "type": "single",
-      "src": "Ch9 / 24-25 Q29",
-      "stem": "Virtual memory implemented with demand paging does NOT require:",
+      "src": "Ch8 / 24-25 Q22",
+      "stem": "A system has a 32-bit virtual address space and a page size of <b>4096 bytes</b>. For virtual address <code>0x11123456</code>, what is its virtual page number?",
       "opts": [
         {
-          "t": "Page replacement",
-          "why": "物理帧满时需要页面置换算法选牺牲页。"
+          "t": "0x1112",
+          "why": "4096 = 2¹² 占 3 个十六进制位而非 4 个。"
         },
         {
-          "t": "Page fault handling",
-          "why": "按需分页必须靠处理缺页中断把缺失页调入内存。"
+          "t": "0x11123",
+          "why": "正确：低 12 位（3 个十六进制位 0x456）为页内偏移，高位 0x11123 即为虚拟页号！"
         },
         {
-          "t": "Contiguous physical loading",
-          "why": "正确：分页虚拟内存的核心优势就是把逻辑页离散映射到任意空闲物理帧，无需连续物理空间。"
+          "t": "0x3456",
+          "why": "这是低 16 位，既不是页号也不是正确的偏移。"
         },
         {
-          "t": "Valid-invalid page bits",
-          "why": "必须靠 valid-invalid 位标记该页当前是否在内存中。"
-        }
-      ],
-      "ans": 2,
-      "why": "分页彻底打破了“进程必须连续装入物理内存”的限制。"
-    },
-    {
-      "g": "p-memory-vm",
-      "id": "vm-6",
-      "type": "single",
-      "src": "Ch9 / Modify Bit",
-      "stem": "What is the role of the <b>modify (dirty) bit</b> in a page table entry during page replacement?",
-      "opts": [
-        {
-          "t": "Tracks recent accesses",
-          "why": "记录最近是否被访问过的是 Reference Bit（引用位），用于 Clock/LRU 近似。"
-        },
-        {
-          "t": "Avoids clean write-backs",
-          "why": "正确：仅当被淘汰页的 dirty bit = 1（被修改过）时才需写回磁盘；干净页直接覆盖丢弃，减少一半 I/O。"
-        },
-        {
-          "t": "Marks read-only pages",
-          "why": "保护位（R/W/X）控制读写执行权限。"
-        },
-        {
-          "t": "Indicates page in RAM",
-          "why": "valid-invalid 位才表示页是否在主存中。"
+          "t": "0x456",
+          "why": "0x456 是页内偏移（Page Offset），不是页号。"
         }
       ],
       "ans": 1,
-      "why": "Dirty bit = 0 的牺牲页磁盘已有完全一致的副本，无需写回磁盘。"
+      "why": "4KB 页的偏移刚好是十六进制最后 3 位，去掉后 3 位即得页号。"
     },
     {
       "g": "p-memory-vm",
-      "id": "vm-7",
-      "type": "tf",
-      "src": "Ch9 / Page Size",
-      "stem": "Making the page size larger generally reduces the size of the page table and increases TLB reach, at the cost of increased internal fragmentation.",
+      "id": "mm-8",
+      "type": "fill",
+      "src": "Ch8 / 22-23 Q21",
+      "stem": "A process of size <b>8000 bytes</b> is loaded into a paging system with a page size of <b>2 KB (2048 bytes)</b>. How many bytes of <b>internal fragmentation</b> occur? (Enter an integer)",
+      "accept": [
+        "192",
+        "192B",
+        "192 bytes"
+      ],
+      "answer": "192 bytes",
+      "why": "需 ⌈8000 / 2048⌉ = 4 页，共分配 4 × 2048 = 8192 B，内部碎片 = 8192 - 8000 = 192 B。"
+    },
+    {
+      "g": "p-memory-vm",
+      "id": "mm-10",
+      "type": "single",
+      "src": "朋辈专题三 / Ch8",
+      "stem": "A <b>single-level</b> paging system has <code>t<sub>mem</sub> = 100 ns</code>, <code>t<sub>TLB</sub> = 20 ns</code>, and TLB hit ratio <code>80%</code> (no page faults). What is the Effective Access Time (EAT)?",
       "opts": [
         {
-          "t": "正确 (True)",
-          "why": "正确：页越大 → 总页数越少（页表小）、同样 TLB 项数覆盖内存越大（TLB Reach 增），但尾页平均浪费半页变大。"
+          "t": "120 ns",
+          "why": "这是 TLB 100% 命中时的时间（20 + 100 = 120 ns）。"
         },
         {
-          "t": "错误 (False)",
-          "why": "该陈述准确概括了页大小选择的核心权衡。"
+          "t": "140 ns",
+          "why": "正确：单级页表 TLB miss 只需 2 次访存，EAT = 0.8×(20+100) + 0.2×(20+200) = 96 + 44 = 140 ns。"
+        },
+        {
+          "t": "160 ns",
+          "why": "160 ns 是二级页表（miss 需 3 次访存）的结果，本题明确是单级页表！"
+        },
+        {
+          "t": "220 ns",
+          "why": "这是 TLB 0% 命中（每次都 miss）的耗时。"
         }
       ],
-      "ans": 0,
-      "why": "大页优点：页表小、TLB Reach 大、顺序缺页少；缺点：内部碎片大。"
+      "ans": 1,
+      "why": "朋辈专题三必纠易错点：单级 140ns vs 二级 160ns，动笔前必看清页表级数！"
     },
     {
       "g": "p-memory-vm",
-      "id": "vm-8",
+      "id": "mm-9",
       "type": "fill",
-      "src": "Ch9 / 24-25 Q27",
-      "stem": "Given <b>4</b> initially empty frames and page reference string <code>1, 3, 7, 3, 4, 2, 3, 2, 6, 2, 1, 5, 6, 2, 1</code>, how many page faults occur under the <b>Optimal (OPT)</b> replacement algorithm?",
+      "src": "Ch8 / HW4 Q2",
+      "stem": "In a <b>two-level</b> paging system with a TLB (no page faults), TLB lookup takes <b>20 ns</b> and one memory access takes <b>100 ns</b>. If the TLB hit ratio is <b>80%</b>, what is the Effective Access Time (EAT) in ns?",
       "accept": [
-        "7"
+        "160",
+        "160ns",
+        "160 ns"
       ],
-      "answer": "7",
-      "why": "依次缺页于 1, 3, 7, 4, 2(换7), 6(换4), 5(换3)，其余全部命中，共 7 次缺页。"
+      "answer": "160 ns",
+      "why": "EAT = 0.8 × (20 + 100) + 0.2 × (20 + 3×100) = 96 + 64 = 160 ns。"
+    },
+    {
+      "g": "p-memory-vm",
+      "id": "vm-10",
+      "type": "fill",
+      "src": "朋辈专题三 / Ch9 Buddy",
+      "stem": "A kernel memory allocator uses the <b>Buddy System</b>. If a kernel component requests <b>21 KB</b> of contiguous physical memory, how many <b>KB</b> will actually be allocated?",
+      "accept": [
+        "32",
+        "32KB",
+        "32 KB"
+      ],
+      "answer": "32 KB",
+      "why": "伙伴系统只分配 2 的幂次大小块，向上取整到满足 21 KB 的最小 2 的幂即 2⁵ = 32 KB。"
     },
     {
       "g": "p-memory-vm",
@@ -1534,6 +1644,18 @@
       ],
       "answer": "2",
       "why": "第 8 个位置往前数 Δ = 5 次访问为 [5, 7, 7, 7, 7]，去重后工作集为 {5, 7}，大小为 2。"
+    },
+    {
+      "g": "p-memory-vm",
+      "id": "vm-8",
+      "type": "fill",
+      "src": "Ch9 / 24-25 Q27",
+      "stem": "Given <b>4</b> initially empty frames and page reference string <code>1, 3, 7, 3, 4, 2, 3, 2, 6, 2, 1, 5, 6, 2, 1</code>, how many page faults occur under the <b>Optimal (OPT)</b> replacement algorithm?",
+      "accept": [
+        "7"
+      ],
+      "answer": "7",
+      "why": "依次缺页于 1, 3, 7, 4, 2(换7), 6(换4), 5(换3)，其余全部命中，共 7 次缺页。"
     },
     {
       "g": "p-filesystem",
@@ -1672,6 +1794,52 @@
     },
     {
       "g": "p-filesystem",
+      "id": "fs-7",
+      "type": "tf",
+      "src": "Ch10 / 23-24 Q25",
+      "stem": "An absolute path name always begins at the root directory and follows a path down to the specified file.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "正确：绝对路径从 Root（如 /）出发；相对路径（Relative path）才从当前工作目录出发。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "混淆了绝对路径与相对路径的起点。"
+        }
+      ],
+      "ans": 0,
+      "why": "Absolute path → from root；Relative path → from current directory。"
+    },
+    {
+      "g": "p-filesystem",
+      "id": "fs-12",
+      "type": "single",
+      "src": "朋辈专题四 / Ch11",
+      "stem": "Why do modern journaling file systems write metadata updates to a <b>journal (log)</b> before applying them to the main file system structures?",
+      "opts": [
+        {
+          "t": "For fast crash recovery",
+          "why": "正确：崩溃重启后只需重放日志中已提交但未落盘的事务，避免耗时扫描全盘做一致性检查。"
+        },
+        {
+          "t": "To eliminate all inodes",
+          "why": "日志式文件系统（如 ext4）仍然完整使用 inode 管理文件。"
+        },
+        {
+          "t": "To shrink disk block size",
+          "why": "日志机制与磁盘块物理大小无关。"
+        },
+        {
+          "t": "To replace VFS entirely",
+          "why": "日志属于具体文件系统实现，位于 VFS 之下。"
+        }
+      ],
+      "ans": 0,
+      "why": "Journaling 四步：写日志 → 持久化提交 → 更新文件系统 → 回收日志，实现崩溃快速恢复。"
+    },
+    {
+      "g": "p-filesystem",
       "id": "fs-6",
       "type": "single",
       "src": "Ch11 / 12-22 课堂",
@@ -1679,7 +1847,7 @@
       "opts": [
         {
           "t": "Block i is occupied",
-          "why": "这是张治坤 12/22 课堂专门提醒的惯性思维反坑！本课课件中 0 才代表已占用。"
+          "why": "这是正课 12/22 课堂专门提醒的惯性思维反坑！本课课件中 0 才代表已占用。"
         },
         {
           "t": "Block i is free",
@@ -1699,22 +1867,76 @@
     },
     {
       "g": "p-filesystem",
-      "id": "fs-7",
+      "id": "fs-10",
+      "type": "single",
+      "src": "朋辈专题四 / Ch10",
+      "stem": "In UNIX/Linux file protection, which permissions are required on the <b>parent directory</b> to delete an existing file inside that directory?",
+      "opts": [
+        {
+          "t": "Read (r) on the file only",
+          "why": "删除文件本质是修改父目录中的目录项，并不依赖目标文件自身的读权限。"
+        },
+        {
+          "t": "Write (w) and execute (x) on parent",
+          "why": "正确：x 允许搜索进入该目录，w 允许修改/删除其中的目录项，两者缺一不可。"
+        },
+        {
+          "t": "Execute (x) on the file only",
+          "why": "文件的 x 权限仅控制该文件能否作为程序运行。"
+        },
+        {
+          "t": "Read (r) on parent only",
+          "why": "仅有 r 权限只能 ls 列出文件名，不能修改或删除目录项。"
+        }
+      ],
+      "ans": 1,
+      "why": "朋辈专题四 Ch10 重点：创建/删除文件需要的是父目录的 w 和 x 权限。"
+    },
+    {
+      "g": "p-filesystem",
+      "id": "fs-11",
+      "type": "single",
+      "src": "朋辈专题四 / Ch10",
+      "stem": "Which remote file-sharing consistency policy delays making a user's writes visible to others until the file is <b>closed</b> (reducing network traffic)?",
+      "opts": [
+        {
+          "t": "UNIX semantics",
+          "why": "UNIX 语义要求写入立即可被其他同时打开该文件的用户看到，一致性更强。"
+        },
+        {
+          "t": "Session semantics",
+          "why": "正确：Session Semantics（如 AFS）在文件关闭时统一提交修改，仅对后续新打开的会话可见。"
+        },
+        {
+          "t": "Immutable-file semantics",
+          "why": "不可变文件语义禁止直接修改已创建文件的内容。"
+        },
+        {
+          "t": "Sequential semantics",
+          "why": "Sequential 是访问方式名称，不是共享一致性语义。"
+        }
+      ],
+      "ans": 1,
+      "why": "区分两种一致性语义：UNIX（写立即可见） vs Session（关闭后对新会话可见）。"
+    },
+    {
+      "g": "p-filesystem",
+      "id": "fs-13",
       "type": "tf",
-      "src": "Ch10 / 23-24 Q25",
-      "stem": "An absolute path name always begins at the root directory and follows a path down to the specified file.",
+      "src": "朋辈专题四 / Ch10",
+      "stem": "If a parent process opens a file and then calls <code>fork()</code>, the parent and child file descriptors refer to the same system-wide open-file entry and share the file offset.",
       "opts": [
         {
           "t": "正确 (True)",
-          "why": "正确：绝对路径从 Root（如 /）出发；相对路径（Relative path）才从当前工作目录出发。"
+          "why": "正确：fork() 继承的是指向同一系统级打开文件实例的描述符，父子读写会共同推进偏移；而独立调用两次 open() 则偏移独立。"
         },
         {
           "t": "错误 (False)",
-          "why": "混淆了绝对路径与相对路径的起点。"
+          "why": "混淆了“两次独立 open()”与“fork() 继承 fd”的行为差异。"
         }
       ],
       "ans": 0,
-      "why": "Absolute path → from root；Relative path → from current directory。"
+      "why": "朋辈专题四 Ch10 三级打开表高频对比：独立 open 偏移独立，fork 继承偏移共享。"
     },
     {
       "g": "p-filesystem",
@@ -1773,87 +1995,6 @@
     },
     {
       "g": "p-storage-io",
-      "id": "st-2",
-      "type": "single",
-      "src": "Ch12 / 12-24 课堂",
-      "stem": "Why is <b>C-SCAN</b> often preferred over standard <b>SCAN</b> under heavy disk workloads?",
-      "opts": [
-        {
-          "t": "Zero seek distance",
-          "why": "C-SCAN 仍需移动磁臂，且空程跳回还会产生额外移动距离。"
-        },
-        {
-          "t": "More uniform wait time",
-          "why": "正确：C-SCAN 单向循环服务，避免双向 SCAN 下刚扫过区域的请求等待时间过长，等待分布更均匀。"
-        },
-        {
-          "t": "Requires no head movement",
-          "why": "机械硬盘必须靠磁头移动寻道。"
-        },
-        {
-          "t": "Eliminates rotational delay",
-          "why": "磁盘调度算法优化的是寻道时间而非旋转延迟。"
-        }
-      ],
-      "ans": 1,
-      "why": "Ch12 教材与 12/24 课堂原句：C-SCAN provides a more uniform wait time than SCAN。"
-    },
-    {
-      "g": "p-storage-io",
-      "id": "st-3",
-      "type": "single",
-      "src": "Ch12 / 12-24 课堂",
-      "stem": "For a <b>Solid-State Drive (SSD)</b>, why is a simple <b>FCFS</b> scheduling policy generally sufficient from an access-latency perspective?",
-      "opts": [
-        {
-          "t": "SSDs have no seek time",
-          "why": "正确：SSD 纯电子寻址，没有机械磁臂移动开销，读取任意块延迟相同，无需 SSTF/SCAN 优化寻道。"
-        },
-        {
-          "t": "SSDs spin faster than HDD",
-          "why": "SSD 内部没有任何旋转盘片。"
-        },
-        {
-          "t": "SSDs only allow sequential I/O",
-          "why": "SSD 恰恰拥有极佳的随机访问能力。"
-        },
-        {
-          "t": "SSDs do not use file systems",
-          "why": "SSD 同样承载 ext4、NTFS 等标准文件系统。"
-        }
-      ],
-      "ans": 0,
-      "why": "12/24 张治坤课堂重点讨论：HDD 调度减寻道，SSD 无寻道（只需关注磨损均衡等不同目标）。"
-    },
-    {
-      "g": "p-storage-io",
-      "id": "st-4",
-      "type": "single",
-      "src": "Ch12 / 12-24 课堂",
-      "stem": "With which file allocation method do disk scheduling algorithms like SSTF and SCAN become <b>ineffective</b> when reading a single file sequentially?",
-      "opts": [
-        {
-          "t": "Indexed allocation",
-          "why": "索引块一次性给出全部块号，可全部送入磁盘调度队列排序。"
-        },
-        {
-          "t": "FAT allocation",
-          "why": "FAT 表缓存在内存中，可预先查出全部块号参与磁盘调度。"
-        },
-        {
-          "t": "Basic linked allocation",
-          "why": "正确：原始链式分配必须读完当前磁盘块才知道下一块位置，无法提前把块号交给调度器排序。"
-        },
-        {
-          "t": "Contiguous allocation",
-          "why": "连续分配本来就顺序紧邻，无需大幅寻道。"
-        }
-      ],
-      "ans": 2,
-      "why": "12/24 课堂跨章联动考点：原始链式分配隐藏后续块号，导致磁盘调度器无从重排。"
-    },
-    {
-      "g": "p-storage-io",
       "id": "st-5",
       "type": "single",
       "src": "Ch13 / 22-23 Q28",
@@ -1908,6 +2049,114 @@
     },
     {
       "g": "p-storage-io",
+      "id": "st-3",
+      "type": "single",
+      "src": "Ch12 / 12-24 课堂",
+      "stem": "For a <b>Solid-State Drive (SSD)</b>, why is a simple <b>FCFS</b> scheduling policy generally sufficient from an access-latency perspective?",
+      "opts": [
+        {
+          "t": "SSDs have no seek time",
+          "why": "正确：SSD 纯电子寻址，没有机械磁臂移动开销，读取任意块延迟相同，无需 SSTF/SCAN 优化寻道。"
+        },
+        {
+          "t": "SSDs spin faster than HDD",
+          "why": "SSD 内部没有任何旋转盘片。"
+        },
+        {
+          "t": "SSDs only allow sequential I/O",
+          "why": "SSD 恰恰拥有极佳的随机访问能力。"
+        },
+        {
+          "t": "SSDs do not use file systems",
+          "why": "SSD 同样承载 ext4、NTFS 等标准文件系统。"
+        }
+      ],
+      "ans": 0,
+      "why": "正课 12/24 课堂重点讨论：HDD 调度减寻道，SSD 无寻道（只需关注磨损均衡等不同目标）。"
+    },
+    {
+      "g": "p-storage-io",
+      "id": "st-2",
+      "type": "single",
+      "src": "Ch12 / 12-24 课堂",
+      "stem": "Why is <b>C-SCAN</b> often preferred over standard <b>SCAN</b> under heavy disk workloads?",
+      "opts": [
+        {
+          "t": "Zero seek distance",
+          "why": "C-SCAN 仍需移动磁臂，且空程跳回还会产生额外移动距离。"
+        },
+        {
+          "t": "More uniform wait time",
+          "why": "正确：C-SCAN 单向循环服务，避免双向 SCAN 下刚扫过区域的请求等待时间过长，等待分布更均匀。"
+        },
+        {
+          "t": "Requires no head movement",
+          "why": "机械硬盘必须靠磁头移动寻道。"
+        },
+        {
+          "t": "Eliminates rotational delay",
+          "why": "磁盘调度算法优化的是寻道时间而非旋转延迟。"
+        }
+      ],
+      "ans": 1,
+      "why": "Ch12 教材与 12/24 课堂原句：C-SCAN provides a more uniform wait time than SCAN。"
+    },
+    {
+      "g": "p-storage-io",
+      "id": "st-13",
+      "type": "single",
+      "src": "专题五听记 / 设备与 DMA",
+      "stem": "How does <b>memory-mapped I/O</b> allow the CPU to communicate with a device controller's registers?",
+      "opts": [
+        {
+          "t": "Using dedicated I/O instructions",
+          "why": "使用专门的 I/O 指令（如 x86 的 IN/OUT）访问独立端口地址属于 Port-Mapped I/O。"
+        },
+        {
+          "t": "Using normal memory load/store",
+          "why": "正确：内存映射 I/O 把设备控制寄存器编入统一主存地址空间，CPU 直接用普通访存读写指令操作设备。"
+        },
+        {
+          "t": "Bypassing the system bus entirely",
+          "why": "内存映射 I/O 依然通过系统总线向对应地址的设备控制器传输数据。"
+        },
+        {
+          "t": "Disabling all hardware interrupts",
+          "why": "内存映射 I/O 可正常与中断及 DMA 配合工作。"
+        }
+      ],
+      "ans": 1,
+      "why": "区分端口映射 I/O（专用 I/O 指令）与内存映射 I/O（统一地址空间普通读写指令）。"
+    },
+    {
+      "g": "p-storage-io",
+      "id": "st-4",
+      "type": "single",
+      "src": "Ch12 / 12-24 课堂",
+      "stem": "With which file allocation method do disk scheduling algorithms like SSTF and SCAN become <b>ineffective</b> when reading a single file sequentially?",
+      "opts": [
+        {
+          "t": "Indexed allocation",
+          "why": "索引块一次性给出全部块号，可全部送入磁盘调度队列排序。"
+        },
+        {
+          "t": "FAT allocation",
+          "why": "FAT 表缓存在内存中，可预先查出全部块号参与磁盘调度。"
+        },
+        {
+          "t": "Basic linked allocation",
+          "why": "正确：原始链式分配必须读完当前磁盘块才知道下一块位置，无法提前把块号交给调度器排序。"
+        },
+        {
+          "t": "Contiguous allocation",
+          "why": "连续分配本来就顺序紧邻，无需大幅寻道。"
+        }
+      ],
+      "ans": 2,
+      "why": "12/24 课堂跨章联动考点：原始链式分配隐藏后续块号，导致磁盘调度器无从重排。"
+    },
+    {
+      "g": "p-storage-io",
       "id": "st-7",
       "type": "tf",
       "src": "Ch12 / 12-24 课堂",
@@ -1923,7 +2172,7 @@
         }
       ],
       "ans": 1,
-      "why": "12/24 课堂张治坤提问原题：SSTF 非全局最优！"
+      "why": "正课 12/24 课堂思考题：SSTF 非全局最优！"
     },
     {
       "g": "p-storage-io",
@@ -1943,254 +2192,6 @@
       ],
       "ans": 1,
       "why": "区分两步格式化：Low-level（划扇区） → Partition（分区） → Logical（写文件系统）。"
-    },
-    {
-      "g": "p-storage-io",
-      "id": "st-9",
-      "type": "fill",
-      "src": "Ch12 / 23-24 Q30",
-      "stem": "A disk head starts at cylinder <b>80</b> and uses <b>SSTF</b> to serve requests <code>27, 136, 58, 100, 72, 40</code>. What is the <b>total head movement</b> (in cylinders)?",
-      "accept": [
-        "162"
-      ],
-      "answer": "162",
-      "why": "SSTF 轨迹：80→72(8)→58(14)→40(18)→27(13)→100(73)→136(36)，总计 = 8+14+18+13+73+36 = 162（也可巧算 (80-27)+(136-27) = 53+109 = 162）。"
-    },
-    {
-      "g": "p-basics-sched",
-      "id": "ov-10",
-      "type": "single",
-      "src": "朋辈专题一 / Ch1",
-      "stem": "How does the core design goal of <b>multiprogramming</b> differ from that of <b>time sharing (multitasking)</b>?",
-      "opts": [
-        {
-          "t": "Maximizing CPU vs response",
-          "why": "正确：多道程序侧重让 CPU 不闲着（提高 CPU 利用率）；分时系统侧重高频切换让用户不必久等（提高交互响应）。"
-        },
-        {
-          "t": "Single core vs multi-core",
-          "why": "单核 CPU 同样可以实现多道程序和分时系统，两者都与核心数无关。"
-        },
-        {
-          "t": "Batch I/O vs disk striping",
-          "why": "磁盘条带化属于 RAID 存储技术，与分时设计无关。"
-        },
-        {
-          "t": "Kernel mode vs user mode",
-          "why": "多道和分时系统均建立在双模式硬件保护之上。"
-        }
-      ],
-      "ans": 0,
-      "why": "朋辈专题一核心对比：Multiprogramming 提 CPU 利用率；Time Sharing 提交互响应速度。"
-    },
-    {
-      "g": "p-basics-sched",
-      "id": "pt-10",
-      "type": "single",
-      "src": "朋辈专题一 / Ch4",
-      "stem": "When using a <b>thread pool</b> where you do not manually create each thread, which mechanism gives every thread its own independent copy of a variable?",
-      "opts": [
-        {
-          "t": "Global static data",
-          "why": "全局变量被进程内全部线程共享，一处修改所有线程都会看到。"
-        },
-        {
-          "t": "Thread-specific data",
-          "why": "正确：Thread-Specific Data（TSD，线程特定数据）为每个线程维护独立私有副本，避免线程池任务间数据污染。"
-        },
-        {
-          "t": "Shared heap memory",
-          "why": "堆内存同样被同进程所有线程共享。"
-        },
-        {
-          "t": "System call table",
-          "why": "系统调用表位于内核用于派发系统调用，不存储用户线程变量。"
-        }
-      ],
-      "ans": 1,
-      "why": "朋辈专题一 Ch4 专门强调的线程特定数据（TSD）典型应用场景。"
-    },
-    {
-      "g": "p-memory-vm",
-      "id": "mm-10",
-      "type": "single",
-      "src": "朋辈专题三 / Ch8",
-      "stem": "A <b>single-level</b> paging system has <code>t<sub>mem</sub> = 100 ns</code>, <code>t<sub>TLB</sub> = 20 ns</code>, and TLB hit ratio <code>80%</code> (no page faults). What is the Effective Access Time (EAT)?",
-      "opts": [
-        {
-          "t": "120 ns",
-          "why": "这是 TLB 100% 命中时的时间（20 + 100 = 120 ns）。"
-        },
-        {
-          "t": "140 ns",
-          "why": "正确：单级页表 TLB miss 只需 2 次访存，EAT = 0.8×(20+100) + 0.2×(20+200) = 96 + 44 = 140 ns。"
-        },
-        {
-          "t": "160 ns",
-          "why": "160 ns 是二级页表（miss 需 3 次访存）的结果，本题明确是单级页表！"
-        },
-        {
-          "t": "220 ns",
-          "why": "这是 TLB 0% 命中（每次都 miss）的耗时。"
-        }
-      ],
-      "ans": 1,
-      "why": "朋辈专题三必纠易错点：单级 140ns vs 二级 160ns，动笔前必看清页表级数！"
-    },
-    {
-      "g": "p-memory-vm",
-      "id": "vm-10",
-      "type": "fill",
-      "src": "朋辈专题三 / Ch9 Buddy",
-      "stem": "A kernel memory allocator uses the <b>Buddy System</b>. If a kernel component requests <b>21 KB</b> of contiguous physical memory, how many <b>KB</b> will actually be allocated?",
-      "accept": [
-        "32",
-        "32KB",
-        "32 KB"
-      ],
-      "answer": "32 KB",
-      "why": "伙伴系统只分配 2 的幂次大小块，向上取整到满足 21 KB 的最小 2 的幂即 2⁵ = 32 KB。"
-    },
-    {
-      "g": "p-memory-vm",
-      "id": "vm-11",
-      "type": "single",
-      "src": "朋辈专题三 / Ch9 Allocation",
-      "stem": "In <b>Page-Fault Frequency (PFF)</b> control, what action does the OS take if a process's page-fault rate exceeds the upper threshold?",
-      "opts": [
-        {
-          "t": "Allocates more frames",
-          "why": "正确：缺页率高于上限说明当前帧数装不下工作集，OS 应为其增加物理页框（若无空闲则挂起某进程）。"
-        },
-        {
-          "t": "Reclaims frames from it",
-          "why": "回收页框是在缺页率低于下限时才做的操作。"
-        },
-        {
-          "t": "Switches to FIFO policy",
-          "why": "PFF 调节的是分配给进程的页框数量，而非改换 FIFO 算法。"
-        },
-        {
-          "t": "Disables virtual memory",
-          "why": "OS 不会在运行时关闭虚拟内存机制。"
-        }
-      ],
-      "ans": 0,
-      "why": "PFF 规则：缺页率过高 → 增帧；缺页率过低 → 回收帧。"
-    },
-    {
-      "g": "p-filesystem",
-      "id": "fs-10",
-      "type": "single",
-      "src": "朋辈专题四 / Ch10",
-      "stem": "In UNIX/Linux file protection, which permissions are required on the <b>parent directory</b> to delete an existing file inside that directory?",
-      "opts": [
-        {
-          "t": "Read (r) on the file only",
-          "why": "删除文件本质是修改父目录中的目录项，并不依赖目标文件自身的读权限。"
-        },
-        {
-          "t": "Write (w) and execute (x) on parent",
-          "why": "正确：x 允许搜索进入该目录，w 允许修改/删除其中的目录项，两者缺一不可。"
-        },
-        {
-          "t": "Execute (x) on the file only",
-          "why": "文件的 x 权限仅控制该文件能否作为程序运行。"
-        },
-        {
-          "t": "Read (r) on parent only",
-          "why": "仅有 r 权限只能 ls 列出文件名，不能修改或删除目录项。"
-        }
-      ],
-      "ans": 1,
-      "why": "朋辈专题四 Ch10 重点：创建/删除文件需要的是父目录的 w 和 x 权限。"
-    },
-    {
-      "g": "p-filesystem",
-      "id": "fs-11",
-      "type": "single",
-      "src": "朋辈专题四 / Ch10",
-      "stem": "Which remote file-sharing consistency policy delays making a user's writes visible to others until the file is <b>closed</b> (reducing network traffic)?",
-      "opts": [
-        {
-          "t": "UNIX semantics",
-          "why": "UNIX 语义要求写入立即可被其他同时打开该文件的用户看到，一致性更强。"
-        },
-        {
-          "t": "Session semantics",
-          "why": "正确：Session Semantics（如 AFS）在文件关闭时统一提交修改，仅对后续新打开的会话可见。"
-        },
-        {
-          "t": "Immutable-file semantics",
-          "why": "不可变文件语义禁止直接修改已创建文件的内容。"
-        },
-        {
-          "t": "Sequential semantics",
-          "why": "Sequential 是访问方式名称，不是共享一致性语义。"
-        }
-      ],
-      "ans": 1,
-      "why": "区分两种一致性语义：UNIX（写立即可见） vs Session（关闭后对新会话可见）。"
-    },
-    {
-      "g": "p-filesystem",
-      "id": "fs-12",
-      "type": "single",
-      "src": "朋辈专题四 / Ch11",
-      "stem": "Why do modern journaling file systems write metadata updates to a <b>journal (log)</b> before applying them to the main file system structures?",
-      "opts": [
-        {
-          "t": "For fast crash recovery",
-          "why": "正确：崩溃重启后只需重放日志中已提交但未落盘的事务，避免耗时扫描全盘做一致性检查。"
-        },
-        {
-          "t": "To eliminate all inodes",
-          "why": "日志式文件系统（如 ext4）仍然完整使用 inode 管理文件。"
-        },
-        {
-          "t": "To shrink disk block size",
-          "why": "日志机制与磁盘块物理大小无关。"
-        },
-        {
-          "t": "To replace VFS entirely",
-          "why": "日志属于具体文件系统实现，位于 VFS 之下。"
-        }
-      ],
-      "ans": 0,
-      "why": "Journaling 四步：写日志 → 持久化提交 → 更新文件系统 → 回收日志，实现崩溃快速恢复。"
-    },
-    {
-      "g": "p-filesystem",
-      "id": "fs-13",
-      "type": "tf",
-      "src": "朋辈专题四 / Ch10",
-      "stem": "If a parent process opens a file and then calls <code>fork()</code>, the parent and child file descriptors refer to the same system-wide open-file entry and share the file offset.",
-      "opts": [
-        {
-          "t": "正确 (True)",
-          "why": "正确：fork() 继承的是指向同一系统级打开文件实例的描述符，父子读写会共同推进偏移；而独立调用两次 open() 则偏移独立。"
-        },
-        {
-          "t": "错误 (False)",
-          "why": "混淆了“两次独立 open()”与“fork() 继承 fd”的行为差异。"
-        }
-      ],
-      "ans": 0,
-      "why": "朋辈专题四 Ch10 三级打开表高频对比：独立 open 偏移独立，fork 继承偏移共享。"
-    },
-    {
-      "g": "p-storage-io",
-      "id": "st-10",
-      "type": "fill",
-      "src": "专题五听记 / 磁盘容量",
-      "stem": "A hard disk has <b>4 platters</b> (all <b>8 surfaces</b> usable), <b>1024 tracks</b> per surface, <b>64 sectors</b> per track, and <b>512 bytes</b> per sector. What is its total capacity in <b>MB</b> (1 MB = 2<sup>20</sup> bytes)?",
-      "accept": [
-        "256",
-        "256MB",
-        "256 MB"
-      ],
-      "answer": "256 MB",
-      "why": "总容量 = 有效盘面数 × 每面磁道数 × 每道扇区数 × 每扇区字节数 = 8 × 1024 × 64 × 512 B = 2³ × 2¹⁰ × 2⁶ × 2⁹ B = 2²⁸ B = 256 MB。"
     },
     {
       "g": "p-storage-io",
@@ -2248,30 +2249,29 @@
     },
     {
       "g": "p-storage-io",
-      "id": "st-13",
-      "type": "single",
-      "src": "专题五听记 / 设备与 DMA",
-      "stem": "How does <b>memory-mapped I/O</b> allow the CPU to communicate with a device controller's registers?",
-      "opts": [
-        {
-          "t": "Using dedicated I/O instructions",
-          "why": "使用专门的 I/O 指令（如 x86 的 IN/OUT）访问独立端口地址属于 Port-Mapped I/O。"
-        },
-        {
-          "t": "Using normal memory load/store",
-          "why": "正确：内存映射 I/O 把设备控制寄存器编入统一主存地址空间，CPU 直接用普通访存读写指令操作设备。"
-        },
-        {
-          "t": "Bypassing the system bus entirely",
-          "why": "内存映射 I/O 依然通过系统总线向对应地址的设备控制器传输数据。"
-        },
-        {
-          "t": "Disabling all hardware interrupts",
-          "why": "内存映射 I/O 可正常与中断及 DMA 配合工作。"
-        }
+      "id": "st-9",
+      "type": "fill",
+      "src": "Ch12 / 23-24 Q30",
+      "stem": "A disk head starts at cylinder <b>80</b> and uses <b>SSTF</b> to serve requests <code>27, 136, 58, 100, 72, 40</code>. What is the <b>total head movement</b> (in cylinders)?",
+      "accept": [
+        "162"
       ],
-      "ans": 1,
-      "why": "区分端口映射 I/O（专用 I/O 指令）与内存映射 I/O（统一地址空间普通读写指令）。"
+      "answer": "162",
+      "why": "SSTF 轨迹：80→72(8)→58(14)→40(18)→27(13)→100(73)→136(36)，总计 = 8+14+18+13+73+36 = 162（也可巧算 (80-27)+(136-27) = 53+109 = 162）。"
+    },
+    {
+      "g": "p-storage-io",
+      "id": "st-10",
+      "type": "fill",
+      "src": "专题五听记 / 磁盘容量",
+      "stem": "A hard disk has <b>4 platters</b> (all <b>8 surfaces</b> usable), <b>1024 tracks</b> per surface, <b>64 sectors</b> per track, and <b>512 bytes</b> per sector. What is its total capacity in <b>MB</b> (1 MB = 2<sup>20</sup> bytes)?",
+      "accept": [
+        "256",
+        "256MB",
+        "256 MB"
+      ],
+      "answer": "256 MB",
+      "why": "总容量 = 有效盘面数 × 每面磁道数 × 每道扇区数 × 每扇区字节数 = 8 × 1024 × 64 × 512 B = 2³ × 2¹⁰ × 2⁶ × 2⁹ B = 2²⁸ B = 256 MB。"
     }
   ]
 }

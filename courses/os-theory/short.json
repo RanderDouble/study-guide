@@ -4,36 +4,71 @@
       "id": "sg-basics-sched",
       "lec": "系统基础、进程与 CPU 调度",
       "sec": "basics-sched",
-      "kind": "调度计算",
-      "title": "专题一 · CPU 调度甘特图与平均指标大题"
+      "kind": "基础",
+      "title": "CPU 调度 · 基础（FCFS / SRTF / Priority）"
+    },
+    {
+      "id": "sg-sched-var",
+      "lec": "系统基础、进程与 CPU 调度",
+      "sec": "basics-sched",
+      "kind": "变种",
+      "title": "CPU 调度 · 变种（Round Robin 同刻边界）"
     },
     {
       "id": "sg-sync-deadlock",
       "lec": "进程同步互斥与死锁",
       "sec": "sync-deadlock",
-      "kind": "同步与死锁",
-      "title": "专题二 · 信号量同步设计与银行家算法大题"
+      "kind": "基础",
+      "title": "同步与死锁 · 基础（DAG 前驱同步与银行家算法）"
+    },
+    {
+      "id": "sg-sync-var",
+      "lec": "进程同步互斥与死锁",
+      "sec": "sync-deadlock",
+      "kind": "变种",
+      "title": "同步与死锁 · 变种（就医容量与互斥模型）"
     },
     {
       "id": "sg-memory-vm",
       "lec": "主存管理与虚拟内存",
       "sec": "memory-vm",
-      "kind": "内存与虚存",
-      "title": "专题三 · 动态分配、Sv39 页表、缺页调入与页面置换大题"
+      "kind": "基础",
+      "title": "内存与虚存 · 基础（页面置换与二维数组缺页）"
+    },
+    {
+      "id": "sg-mem-var",
+      "lec": "主存管理与虚拟内存",
+      "sec": "memory-vm",
+      "kind": "变种",
+      "title": "内存与虚存 · 变种（RISC-V Sv39 三级页表翻译）"
+    },
+    {
+      "id": "sg-mem-ext",
+      "lec": "主存管理与虚拟内存",
+      "sec": "memory-vm",
+      "kind": "拓展",
+      "title": "内存与虚存 · 拓展（动态切分、缺页调入与 4 帧置换）"
     },
     {
       "id": "sg-filesystem",
       "lec": "文件系统接口与实现",
       "sec": "filesystem",
-      "kind": "文件索引",
-      "title": "专题四 · 记录插入 I/O、混合区段与 UNIX inode 大题"
+      "kind": "基础",
+      "title": "文件系统 · 基础（UNIX 混合索引 inode 与目录容量）"
+    },
+    {
+      "id": "sg-fs-ext",
+      "lec": "文件系统接口与实现",
+      "sec": "filesystem",
+      "kind": "拓展",
+      "title": "文件系统 · 拓展（记录插入 I/O 与混合区段索引）"
     },
     {
       "id": "sg-storage-io",
       "lec": "大容量存储、磁盘调度与 I/O",
       "sec": "storage-io",
-      "kind": "磁盘调度",
-      "title": "专题五 · 磁盘调度多算法综合计算大题"
+      "kind": "基础",
+      "title": "磁盘调度 · 基础（SSTF / SCAN / C-LOOK 多算法计算）"
     }
   ],
   "items": [
@@ -49,7 +84,8 @@
           "accept": [
             "8.75"
           ],
-          "sol": "甘特图：P1[0–8], P2[8–12], P3[12–21], P4[21–26]。<br>完成时刻 (8, 12, 21, 26) → 周转时间 (8, 11, 19, 23)，ATT = 61/4 = <b>15.25</b>；<br>等待时间 (0, 7, 10, 18)，AWT = 35/4 = <b>8.75</b>。"
+          "sol": "甘特图：P1[0–8], P2[8–12], P3[12–21], P4[21–26]。<br>完成时刻 (8, 12, 21, 26) → 周转时间 (8, 11, 19, 23)，ATT = 61/4 = <b>15.25</b>；<br>等待时间 (0, 7, 10, 18)，AWT = 35/4 = <b>8.75</b>。",
+          "askEn": "Compute the average waiting time (AWT) under <b>FCFS</b> scheduling."
         },
         {
           "ask": "在 Preemptive SJF (SRTF) 调度下，求平均等待时间（AWT）",
@@ -58,7 +94,8 @@
             "6.5",
             "6.50"
           ],
-          "sol": "t=0~1 跑 P1(剩7)；t=1 P2(4<7) 抢占跑至 t=5 完成；t=5 选最短 P4(5) 跑至 t=10 完成；t=10 跑完 P1(7) 至 t=17；最后 P3(9) 至 t=26。<br>完成时刻 (17, 5, 26, 10) → 周转 (17, 4, 24, 7) ATT=13.0；等待 (9, 0, 15, 2) → AWT = 26/4 = <b>6.5</b>。"
+          "sol": "t=0~1 跑 P1(剩7)；t=1 P2(4<7) 抢占跑至 t=5 完成；t=5 选最短 P4(5) 跑至 t=10 完成；t=10 跑完 P1(7) 至 t=17；最后 P3(9) 至 t=26。<br>完成时刻 (17, 5, 26, 10) → 周转 (17, 4, 24, 7) ATT=13.0；等待 (9, 0, 15, 2) → AWT = 26/4 = <b>6.5</b>。",
+          "askEn": "Compute the average waiting time (AWT) under <b>Preemptive SJF (SRTF)</b> scheduling."
         },
         {
           "ask": "在 Preemptive Priority（数字小优先级高）调度下，求平均等待时间（AWT）",
@@ -66,12 +103,14 @@
           "accept": [
             "7.25"
           ],
-          "sol": "t=0~1 P1(prio 2,剩7)；t=1 P2(prio 1)抢占至 t=3(剩2)；t=3 P4(prio 0)抢占跑完至 t=8；t=8 P2 跑完余 2 至 t=10；t=10 P1 跑完余 7 至 t=17；t=17 P3 跑至 t=26。<br>完成时刻 (17, 10, 26, 8) → 周转 (17, 9, 24, 5) ATT=13.75；等待 (9, 5, 15, 0) → AWT = 29/4 = <b>7.25</b>。"
+          "sol": "t=0~1 P1(prio 2,剩7)；t=1 P2(prio 1)抢占至 t=3(剩2)；t=3 P4(prio 0)抢占跑完至 t=8；t=8 P2 跑完余 2 至 t=10；t=10 P1 跑完余 7 至 t=17；t=17 P3 跑至 t=26。<br>完成时刻 (17, 10, 26, 8) → 周转 (17, 9, 24, 5) ATT=13.75；等待 (9, 5, 15, 0) → AWT = 29/4 = <b>7.25</b>。",
+          "askEn": "Compute the average waiting time (AWT) under <b>Preemptive Priority</b> scheduling (smaller number = higher priority)."
         }
-      ]
+      ],
+      "stemEn": "Given 4 processes (smaller priority number means higher priority):<br><code>P1(Arrival=0, Burst=8, Prio=2)</code>, <code>P2(Arrival=1, Burst=4, Prio=1)</code>, <code>P3(Arrival=2, Burst=9, Prio=3)</code>, <code>P4(Arrival=3, Burst=5, Prio=0)</code>.<br>Draw Gantt charts and compute the average waiting time (AWT) and average turnaround time (ATT) under <b>FCFS</b>, <b>Preemptive SJF (SRTF)</b>, and <b>Preemptive Priority</b>."
     },
     {
-      "k": "sg-basics-sched",
+      "k": "sg-sched-var",
       "id": "sa-sched-2",
       "stem": "采用 <b>Round Robin (quantum = 2)</b> 调度（同刻到达的新进程优先于时间片耗尽进程入队）：<br><code>P1(Arrival=0, Burst=7)</code>、<code>P2(Arrival=2, Burst=4)</code>、<code>P3(Arrival=3, Burst=2)</code>、<code>P4(Arrival=9, Burst=1)</code>。<br>逐步推演就绪队列变化，求平均等待时间（AWT）与平均响应时间（ART）。",
       "note": "同刻边界“新到先入队”决定 t=2 时队列为 [P2, P1] 而非 [P1, P2]，做题务必先确认规则。",
@@ -82,7 +121,8 @@
           "accept": [
             "14"
           ],
-          "sol": "执行段：P1[0–2], P2[2–4], P1[4–6], P3[6–8](完), P2[8–10](完), P1[10–12], P4[12–13](完), P1[13–14](完)。<br>完成时刻：C1=14, C2=10, C3=8, C4=13。"
+          "sol": "执行段：P1[0–2], P2[2–4], P1[4–6], P3[6–8](完), P2[8–10](完), P1[10–12], P4[12–13](完), P1[13–14](完)。<br>完成时刻：C1=14, C2=10, C3=8, C4=13。",
+          "askEn": "Trace the completion times of all four processes (enter the completion time <code>C1</code> of <code>P1</code>)."
         },
         {
           "ask": "计算平均等待时间（AWT）",
@@ -90,7 +130,8 @@
           "accept": [
             "4.25"
           ],
-          "sol": "周转时间 = (14-0, 10-2, 8-3, 13-9) = (14, 8, 5, 4)；<br>等待时间 = (14-7, 8-4, 5-2, 4-1) = (7, 4, 3, 3) → AWT = 17/4 = <b>4.25</b>。"
+          "sol": "周转时间 = (14-0, 10-2, 8-3, 13-9) = (14, 8, 5, 4)；<br>等待时间 = (14-7, 8-4, 5-2, 4-1) = (7, 4, 3, 3) → AWT = 17/4 = <b>4.25</b>。",
+          "askEn": "Compute the average waiting time (AWT)."
         },
         {
           "ask": "计算平均响应时间（Average Response Time = 首次上 CPU 时刻 − 到达时刻）",
@@ -99,48 +140,11 @@
             "1.5",
             "1.50"
           ],
-          "sol": "首次运行时刻：P1@0, P2@2, P3@6, P4@12 → 响应时间 = (0, 0, 3, 3) → ART = 6/4 = <b>1.5</b>。"
+          "sol": "首次运行时刻：P1@0, P2@2, P3@6, P4@12 → 响应时间 = (0, 0, 3, 3) → ART = 6/4 = <b>1.5</b>。",
+          "askEn": "Compute the average response time (ART = first-run time − arrival time)."
         }
-      ]
-    },
-    {
-      "k": "sg-sync-deadlock",
-      "id": "sa-sync-1",
-      "stem": "【真题变式·就医同步模型】医院候诊室有 <b>20</b> 个座位。病人到达后必须先占 1 个空座才能去取号机取号；取号机每次只允许 <b>1</b> 人操作；取完号后通知医生并等待叫号；医生叫号后，病人离开候诊座去看病。<br>定义 4 个信号量：<code>seats</code>（空座）、<code>machine</code>（取号机互斥）、<code>patients</code>（已取号病人数）、<code>service</code>（医生叫号通知）。",
-      "note": "同步题通用四步：容量资源给初值 N，互斥锁给初值 1，单向唤醒通知给初值 0，且先 wait 资源再 wait 互斥。",
-      "steps": [
-        {
-          "ask": "写出四个信号量的初值：<code>(seats, machine, patients, service)</code>",
-          "pts": 4,
-          "accept": [
-            "20, 1, 0, 0",
-            "(20, 1, 0, 0)",
-            "20,1,0,0"
-          ],
-          "sol": "<code>seats = 20</code>（20 个空座），<code>machine = 1</code>（取号机互斥），<code>patients = 0</code>（初始无取号病人），<code>service = 0</code>（初始未叫号）。"
-        },
-        {
-          "ask": "病人进程进入候诊并取号时，下面哪种加锁顺序不会死锁？",
-          "pts": 4,
-          "opts": [
-            "先 wait(seats)，再 wait(machine)，取号后 signal(machine)",
-            "先 wait(machine)，再 wait(seats)，取号后 signal(machine)",
-            "先 signal(patients)，再 wait(seats)，再 wait(machine)"
-          ],
-          "ans": 0,
-          "ow": [
-            "正确！先申请容量资源 seats，拿到座再抢短临界区互斥锁 machine。",
-            "若 20 座已满，第 21 位病人拿着 machine 锁死等 seats，已有座的病人却拿不到 machine 无法取号看病释放座位，死锁！",
-            "还没占座取号就提前通知医生，逻辑错误。"
-          ],
-          "sol": "必须先 <code>wait(seats)</code> 再 <code>wait(machine)</code>，取号完立即 <code>signal(machine)</code>，避免持互斥锁阻塞在资源信号量上。"
-        },
-        {
-          "ask": "补全病人与医生后半段伪代码（自测核对：病人如何通知医生、等叫号并释放座位？医生如何叫号？）",
-          "pts": 4,
-          "sol": "<pre>// Patient:\nwait(seats);\nwait(machine);\n  take_number();\nsignal(machine);\nsignal(patients);   // 通知医生有新病人\nwait(service);      // 等待医生叫号\nsignal(seats);      // 起身释放候诊座位\nsee_doctor();\n\n// Doctor:\nwhile (true) {\n  wait(patients);   // 等待已取号病人\n  signal(service);  // 叫号\n  treat_patient();\n}</pre>"
-        }
-      ]
+      ],
+      "stemEn": "Consider <b>Round-Robin (quantum = 2)</b> scheduling (a newly arrived process enters the ready queue before a process whose quantum just expired at the same tick):<br><code>P1(Arrival=0, Burst=7)</code>, <code>P2(Arrival=2, Burst=4)</code>, <code>P3(Arrival=3, Burst=2)</code>, <code>P4(Arrival=9, Burst=1)</code>.<br>Trace the ready queue and compute the average waiting time (AWT) and average response time (ART)."
     },
     {
       "k": "sg-sync-deadlock",
@@ -154,7 +158,8 @@
           "accept": [
             "0"
           ],
-          "sol": "全部初始化为 <b>0</b>，确保后继代码段在前驱发出 <code>signal</code> 前必定阻塞等待。"
+          "sol": "全部初始化为 <b>0</b>，确保后继代码段在前驱发出 <code>signal</code> 前必定阻塞等待。",
+          "askEn": "What initial value should all five precedence semaphores <code>a, b, c, d, e</code> be set to?"
         },
         {
           "ask": "在代码段 S4 的开头和末尾分别应写哪些操作？",
@@ -170,14 +175,17 @@
             "把 wait 和 signal 写反了。",
             "S2 是 S4 的前驱不是后继，应 wait(b) 而非 signal(b)。"
           ],
-          "sol": "S4 开头：<code>wait(a); wait(b);</code>（两者顺序任意），执行体后末尾：<code>signal(d);</code>。"
+          "sol": "S4 开头：<code>wait(a); wait(b);</code>（两者顺序任意），执行体后末尾：<code>signal(d);</code>。",
+          "askEn": "Which semaphore operations belong at the beginning and end of section <code>S4</code>?"
         },
         {
           "ask": "写出 S1, S2, S3, S5, S6 对应的完整 signal/wait 填空并核对。",
           "pts": 4,
-          "sol": "<pre>S1: { ...; signal(a); }\nS2: { ...; signal(b); }\nS3: { ...; signal(c); }\nS4: { wait(a); wait(b); ...; signal(d); }\nS5: { wait(c); ...; signal(e); }\nS6: { wait(d); wait(e); ...; }</pre>"
+          "sol": "<pre class='code'>S1: { ...; signal(a); }\nS2: { ...; signal(b); }\nS3: { ...; signal(c); }\nS4: { wait(a); wait(b); ...; signal(d); }\nS5: { wait(c); ...; signal(e); }\nS6: { wait(d); wait(e); ...; }</pre>",
+          "askEn": "Complete the remaining <code>wait</code>/<code>signal</code> placements for S1, S2, S3, S5, and S6 (self-check)."
         }
-      ]
+      ],
+      "stemEn": "Six concurrent code sections S1–S6 follow these precedence constraints: S4 runs only after both S1 and S2 finish; S5 runs only after S3 finishes; S6 runs only after both S4 and S5 finish.<br>Use five semaphores <code>a, b, c, d, e</code> for directed edges <code>S1→S4, S2→S4, S3→S5, S4→S6, S5→S6</code> respectively."
     },
     {
       "k": "sg-sync-deadlock",
@@ -186,7 +194,7 @@
       "note": "银行家三步走：① Request ≤ Need ② Request ≤ Available ③ 试分配后跑 Safety Algorithm 找完整安全序列。",
       "steps": [
         {
-          "ask": "先算 <code>P0</code> 和 <code>P1</code> 试分配前的 <code>Need</code> 向量（填入 <code>P0</code> 的 Need，如 7,4,3）",
+          "ask": "先算 <code>P0</code> 和 <code>P1</code> 试分配前的 <code>Need</code> 向量（填入 <code>P0</code> 的 Need，格式为三个整数 <code>a,b,c</code>）",
           "pts": 3,
           "accept": [
             "7,4,3",
@@ -194,7 +202,8 @@
             "(7,4,3)",
             "(7, 4, 3)"
           ],
-          "sol": "<code>Need = Max − Alloc</code>：P0=(7,4,3), P1=(1,2,2), P2=(6,0,0), P3=(0,1,1), P4=(4,3,1)。"
+          "sol": "<code>Need = Max − Alloc</code>：P0=(7,4,3), P1=(1,2,2), P2=(6,0,0), P3=(0,1,1), P4=(4,3,1)。",
+          "askEn": "Compute the <code>Need</code> matrix before the request (enter <code>Need[P0]</code> as <code>a,b,c</code>)."
         },
         {
           "ask": "检查 P1 请求 (1,0,2) ≤ Need1(1,2,2) 且 ≤ Available(3,3,2) 后进行试分配，此时新的 <code>Available</code> 变为多少？",
@@ -205,7 +214,8 @@
             "(2,3,0)",
             "(2, 3, 0)"
           ],
-          "sol": "试分配后：<code>Available = (3,3,2) − (1,0,2) = (2, 3, 0)</code>；P1 的 <code>Alloc1 = (3,0,2)</code>，<code>Need1 = (0,2,0)</code>。"
+          "sol": "试分配后：<code>Available = (3,3,2) − (1,0,2) = (2, 3, 0)</code>；P1 的 <code>Alloc1 = (3,0,2)</code>，<code>Need1 = (0,2,0)</code>。",
+          "askEn": "After checking <code>Request1 ≤ Need1</code> and <code>Request1 ≤ Available</code> and pretending to allocate, what is the new <code>Available</code> vector?"
         },
         {
           "ask": "对试分配后的状态运行安全性算法，该请求能否批准？为什么？",
@@ -221,12 +231,133 @@
             "别忘了试分配后 P1 的 Need1 已降为 (0,2,0) ≤ (2,3,0)，P1 可立即运行！",
             "P1、P3、P4 释放后 Work=(7,4,5) 已完全满足 P0(7,4,3)。"
           ],
-          "sol": "批准！安全序列之一为 <code>&lt;P1, P3, P4, P0, P2&gt;</code>（Work 依次变为 (2,3,0)→(5,3,2)→(7,4,3)→(7,4,5)→(7,5,5)→(10,5,7)）。"
+          "sol": "批准！安全序列之一为 <code>&lt;P1, P3, P4, P0, P2&gt;</code>（Work 依次变为 (2,3,0)→(5,3,2)→(7,4,3)→(7,4,5)→(7,5,5)→(10,5,7)）。",
+          "askEn": "Run the safety algorithm on the tentative state. Can the request be granted, and why?"
         }
-      ]
+      ],
+      "stemEn": "A system has 3 resource types A, B, C with <code>Available = (3, 3, 2)</code>:<br><code>P0: Alloc=(0,1,0), Max=(7,5,3)</code>; <code>P1: Alloc=(2,0,0), Max=(3,2,2)</code>; <code>P2: Alloc=(3,0,2), Max=(9,0,2)</code>; <code>P3: Alloc=(2,1,1), Max=(2,2,2)</code>; <code>P4: Alloc=(0,0,2), Max=(4,3,3)</code>.<br>Process <code>P1</code> issues <code>Request1 = (1, 0, 2)</code>. Use the Banker's Algorithm to decide whether this request can be granted."
+    },
+    {
+      "k": "sg-sync-var",
+      "id": "sa-sync-1",
+      "stem": "【就医同步模型】医院候诊室有 <b>20</b> 个座位。病人到达后必须先占 1 个空座才能去取号机取号；取号机每次只允许 <b>1</b> 人操作；取完号后通知医生并等待叫号；医生叫号后，病人离开候诊座去看病。<br>定义 4 个信号量：<code>seats</code>（空座）、<code>machine</code>（取号机互斥）、<code>patients</code>（已取号病人数）、<code>service</code>（医生叫号通知）。",
+      "note": "同步题通用四步：容量资源给初值 N，互斥锁给初值 1，单向唤醒通知给初值 0，且先 wait 资源再 wait 互斥。",
+      "steps": [
+        {
+          "ask": "写出四个信号量的初值：<code>(seats, machine, patients, service)</code>",
+          "pts": 4,
+          "accept": [
+            "20, 1, 0, 0",
+            "(20, 1, 0, 0)",
+            "20,1,0,0"
+          ],
+          "sol": "<code>seats = 20</code>（20 个空座），<code>machine = 1</code>（取号机互斥），<code>patients = 0</code>（初始无取号病人），<code>service = 0</code>（初始未叫号）。",
+          "askEn": "Give the initial values of the four semaphores: <code>(seats, machine, patients, service)</code>."
+        },
+        {
+          "ask": "病人进程进入候诊并取号时，下面哪种加锁顺序不会死锁？",
+          "pts": 4,
+          "opts": [
+            "先 wait(seats)，再 wait(machine)，取号后 signal(machine)",
+            "先 wait(machine)，再 wait(seats)，取号后 signal(machine)",
+            "先 signal(patients)，再 wait(seats)，再 wait(machine)"
+          ],
+          "ans": 0,
+          "ow": [
+            "正确！先申请容量资源 seats，拿到座再抢短临界区互斥锁 machine。",
+            "若 20 座已满，第 21 位病人拿着 machine 锁死等 seats，已有座的病人却拿不到 machine 无法取号看病释放座位，死锁！",
+            "还没占座取号就提前通知医生，逻辑错误。"
+          ],
+          "sol": "必须先 <code>wait(seats)</code> 再 <code>wait(machine)</code>，取号完立即 <code>signal(machine)</code>，避免持互斥锁阻塞在资源信号量上。",
+          "askEn": "Which lock-acquisition order avoids deadlock when a patient enters and takes a ticket?"
+        },
+        {
+          "ask": "补全病人与医生后半段伪代码（自测核对：病人如何通知医生、等叫号并释放座位？医生如何叫号？）",
+          "pts": 4,
+          "sol": "<pre class='code'>// Patient:\nwait(seats);\nwait(machine);\n  take_number();\nsignal(machine);\nsignal(patients);   // 通知医生有新病人\nwait(service);      // 等待医生叫号\nsignal(seats);      // 起身释放候诊座位\nsee_doctor();\n\n// Doctor:\nwhile (true) {\n  wait(patients);   // 等待已取号病人\n  signal(service);  // 叫号\n  treat_patient();\n}</pre>",
+          "askEn": "Complete the remaining patient and doctor pseudocode (self-check)."
+        }
+      ],
+      "stemEn": "A clinic waiting room has <b>20</b> seats. An arriving patient must acquire an empty seat before using the single ticket machine (at most <b>1</b> user at a time). After taking a ticket, the patient notifies the doctor and waits to be called; once called, the patient leaves the waiting seat for treatment.<br>Define four semaphores: <code>seats</code>, <code>machine</code>, <code>patients</code>, and <code>service</code>."
     },
     {
       "k": "sg-memory-vm",
+      "id": "sa-vm-1",
+      "stem": "【页面置换三算法对比】系统分配给某进程 <b>3</b> 个初始为空的物理页框，页面访问序列（共 16 次）为：<br><code>1, 2, 1, 3, 4, 1, 5, 3, 2, 1, 4, 1, 3, 2, 1, 4</code>。<br>分别计算 <b>FIFO</b>、<b>LRU</b> 和 <b>Optimal (OPT)</b> 三种算法的缺页次数。",
+      "note": "手算技巧：用竖列画 3 行页框，命中不换行直接标 H，缺页标 F 并在旁标注换出页，最后只数 F 的个数！",
+      "steps": [
+        {
+          "ask": "在 <b>FIFO</b> 置换算法下，总缺页次数是多少？",
+          "pts": 4,
+          "accept": [
+            "14"
+          ],
+          "sol": "FIFO（3 帧）共 <b>14</b> 次缺页。<br>完整轨迹：1(F:[1]) → 2(F:[1, 2]) → 1(H) → 3(F:[1, 2, 3]) → 4(F:[2, 3, 4]) → 1(F:[3, 4, 1]) → 5(F:[4, 1, 5]) → 3(F:[1, 5, 3]) → 2(F:[5, 3, 2]) → 1(F:[3, 2, 1]) → 4(F:[2, 1, 4]) → 1(H) → 3(F:[1, 4, 3]) → 2(F:[4, 3, 2]) → 1(F:[3, 2, 1]) → 4(F:[2, 1, 4])",
+          "askEn": "How many page faults occur under <b>FIFO</b> replacement?"
+        },
+        {
+          "ask": "在 <b>LRU</b> 置换算法下，总缺页次数是多少？",
+          "pts": 4,
+          "accept": [
+            "12"
+          ],
+          "sol": "LRU（3 帧，右侧为最近使用）共 <b>12</b> 次缺页。<br>完整轨迹：1(F:[1]) → 2(F:[1, 2]) → 1(H) → 3(F:[2, 1, 3]) → 4(F:[1, 3, 4]) → 1(H) → 5(F:[4, 1, 5]) → 3(F:[1, 5, 3]) → 2(F:[5, 3, 2]) → 1(F:[3, 2, 1]) → 4(F:[2, 1, 4]) → 1(H) → 3(F:[4, 1, 3]) → 2(F:[1, 3, 2]) → 1(H) → 4(F:[2, 1, 4])",
+          "askEn": "How many page faults occur under <b>LRU</b> replacement?"
+        },
+        {
+          "ask": "在 <b>Optimal (OPT)</b> 置换算法下，总缺页次数是多少？",
+          "pts": 4,
+          "accept": [
+            "8"
+          ],
+          "sol": "OPT（3 帧）共 <b>8</b> 次缺页。<br>完整轨迹：1(F:[1]) → 2(F:[1, 2]) → 1(H) → 3(F:[1, 2, 3]) → 4(F:[1, 3, 4]) → 1(H) → 5(F:[1, 3, 5]) → 3(H) → 2(F:[1, 3, 2]) → 1(H) → 4(F:[1, 3, 4]) → 1(H) → 3(H) → 2(F:[1, 4, 2]) → 1(H) → 4(H)",
+          "askEn": "How many page faults occur under <b>Optimal (OPT)</b> replacement?"
+        }
+      ],
+      "stemEn": "A process is allocated <b>3</b> initially empty physical frames. Given the 16-reference page string:<br><code>1, 2, 1, 3, 4, 1, 5, 3, 2, 1, 4, 1, 3, 2, 1, 4</code>.<br>Compute the total number of page faults under <b>FIFO</b>, <b>LRU</b>, and <b>Optimal (OPT)</b> replacement."
+    },
+    {
+      "k": "sg-memory-vm",
+      "id": "sa-vm-2",
+      "stem": "某 32 位系统页大小 <b>4 KB</b>，C 语言二维数组 <code>int a[1024][1024]</code>（每元素 4 B，按行优先连续存放），起始虚拟地址为 <code>0x1080_0000</code>，仅分配给该数组 <b>1</b> 个物理页框。",
+      "note": "先算“每页装多少元素 / 几行”是二维数组缺页题的破题钥匙。",
+      "steps": [
+        {
+          "ask": "计算数组元素 <code>a[1][2]</code> 的虚拟地址（填入十六进制地址，格式 <code>0xXXXXXXXX</code>）",
+          "pts": 4,
+          "accept": [
+            "0x10801008",
+            "0x1080_1008",
+            "10801008"
+          ],
+          "sol": "每行 1024 个 int = 4096 B = <code>0x1000</code> B（正好 1 页！）。<br><code>a[1][2]</code> 偏移 = <code>(1×1024 + 2)×4 = 4104 B = 0x1008</code> → VA = <code>0x1080_0000 + 0x1008 = 0x1080_1008</code>。",
+          "askEn": "Compute the virtual address of element <code>a[1][2]</code> in hexadecimal (format: <code>0xXXXXXXXX</code>)."
+        },
+        {
+          "ask": "在仅 1 个数据页框下，<b>按行遍历</b>整个 <code>a[1024][1024]</code> 共发生多少次缺页？",
+          "pts": 4,
+          "accept": [
+            "1024"
+          ],
+          "sol": "每行恰好占 1 页，按行遍历顺序扫完一行 1024 个元素才切下一页，每行只缺页 1 次 → 共 <b>1024</b> 次缺页。",
+          "askEn": "With only 1 frame, how many page faults occur during a full <b>row-major</b> traversal of <code>a[1024][1024]</code>?"
+        },
+        {
+          "ask": "同样 1 个数据页框下，<b>按列遍历</b>整个 <code>a[1024][1024]</code> 共发生多少次缺页？",
+          "pts": 4,
+          "accept": [
+            "1048576",
+            "1024*1024",
+            "2^20"
+          ],
+          "sol": "按列遍历每次跨行都跳到另一页，刚装入的页只读 1 个元素就被淘汰 → 每次访问都缺页，共 <code>1024 × 1024 = 1,048,576</code>（2²⁰）次！",
+          "askEn": "With only 1 frame, how many page faults occur during a full <b>column-major</b> traversal of <code>a[1024][1024]</code>?"
+        }
+      ],
+      "stemEn": "In a 32-bit system with <b>4 KB</b> pages, a C array <code>int a[1024][1024]</code> (4 bytes per element, stored contiguously in row-major order) starts at virtual address <code>0x1080_0000</code>. Only <b>1</b> physical frame is allocated for the array."
+    },
+    {
+      "k": "sg-mem-var",
       "id": "sa-mem-1",
       "stem": "【Sv39 三级页表实战】RISC-V Sv39（页大小 4KB，每 PTE 8 字节，PPN 占 bit[53:10]，标志位 bit[3:0]=XWRV）。某进程访问<b>可读可写不可执行</b>的数据段逻辑地址 <code>0xC000_2000</code>，映射到物理地址 <code>0xB000</code>。三级页表基址依次为 <code>0x4000</code>、<code>0x5000</code>、<code>0x6000</code>（非叶 PTE 设 RWX=0, V=1；U/G/A/D/RSW 全 0）。",
       "note": "Sv39 拆位口诀：低 12 位 offset，往上 3 段各 9 位；表项地址 = 基址 + VPN×8；表项值 = (PPN << 10) | Flags。",
@@ -240,19 +371,21 @@
             "(3, 0, 2)",
             "(3,0,2)"
           ],
-          "sol": "<code>0xC000_2000</code>：低 12 位 offset=0x000；bit[20:12]=2 (VPN[0]=2)；bit[29:21]=0 (VPN[1]=0)；bit[38:30]=3 (VPN[2]=3)。"
+          "sol": "<code>0xC000_2000</code>：低 12 位 offset=0x000；bit[20:12]=2 (VPN[0]=2)；bit[29:21]=0 (VPN[1]=0)；bit[38:30]=3 (VPN[2]=3)。",
+          "askEn": "Split virtual address <code>0xC000_2000</code> into decimal <code>(VPN[2], VPN[1], VPN[0])</code> (comma-separated)."
         },
         {
-          "ask": "写出根页表（基址 <code>0x4000</code>）被查表项的物理地址与十六进制值（填入表项值，如 0x1401）",
+          "ask": "写出根页表（基址 <code>0x4000</code>）被查表项的物理地址与十六进制值（填入十六进制表项值，格式 <code>0xXXXX</code>）",
           "pts": 4,
           "accept": [
             "0x1401",
             "1401"
           ],
-          "sol": "表项物理地址 = <code>0x4000 + 3×8 = 0x4018</code>；指向 <code>0x5000</code>（PPN=5），非叶标志 V=1 → 值 = <code>(5 &lt;&lt; 10) | 0x1 = 0x1401</code>。"
+          "sol": "表项物理地址 = <code>0x4000 + 3×8 = 0x4018</code>；指向 <code>0x5000</code>（PPN=5），非叶标志 V=1 → 值 = <code>(5 &lt;&lt; 10) | 0x1 = 0x1401</code>。",
+          "askEn": "Find the root page-table entry address (base <code>0x4000</code>) and enter its hexadecimal PTE value (format: <code>0xXXXX</code>)."
         },
         {
-          "ask": "写出二级与三级叶页表的表项地址和值（填入三级叶页表项的值，如 0x2C07）",
+          "ask": "写出二级页表项和三级叶页表项的地址和值（填入三级叶页表项的十六进制值，格式 <code>0xXXXX</code>）",
           "pts": 4,
           "accept": [
             "0x2C07",
@@ -260,82 +393,59 @@
             "2C07",
             "2c07"
           ],
-          "sol": "二级表（基址 0x5000，VPN[1]=0）：地址 <code>0x5000</code>，指向 0x6000（PPN=6），值 = <code>(6&lt;&lt;10)|1 = 0x1801</code>。<br>三级表（基址 0x6000，VPN[0]=2）：地址 <code>0x6000 + 2×8 = 0x6010</code>，指向 0xB000（PPN=0xB），数据段可读可写不可执行（X=0,W=1,R=1,V=1 → 0b0111=0x7），值 = <code>(0xB&lt;&lt;10)|0x7 = 0x2C07</code>。"
+          "sol": "二级表（基址 0x5000，VPN[1]=0）：地址 <code>0x5000</code>，指向 0x6000（PPN=6），值 = <code>(6&lt;&lt;10)|1 = 0x1801</code>。<br>三级表（基址 0x6000，VPN[0]=2）：地址 <code>0x6000 + 2×8 = 0x6010</code>，指向 0xB000（PPN=0xB），数据段可读可写不可执行（X=0,W=1,R=1,V=1 → 0b0111=0x7），值 = <code>(0xB&lt;&lt;10)|0x7 = 0x2C07</code>。",
+          "askEn": "Find the addresses and values of the level-1 non-leaf PTE and the level-0 leaf PTE. Enter the level-0 PTE value in hexadecimal (format: <code>0xXXXX</code>)."
         }
-      ]
+      ],
+      "stemEn": "In RISC-V Sv39 (4 KB pages, 8-byte PTEs, PPN in bit[53:10], flags bit[3:0]=XWRV), a process accesses a <b>read-write, non-executable</b> data virtual address <code>0xC000_2000</code> mapped to physical address <code>0xB000</code>. The 3-level page-table physical bases are <code>0x4000</code>, <code>0x5000</code>, and <code>0x6000</code> (non-leaf PTEs have RWX=0, V=1; U/G/A/D/RSW all 0)."
     },
     {
-      "k": "sg-memory-vm",
-      "id": "sa-vm-1",
-      "stem": "【23–24 笔试第 42 题原序列】系统分配给某进程 <b>3</b> 个初始为空的物理页框，页面访问序列（共 16 次）为：<br><code>1, 2, 1, 3, 4, 1, 5, 3, 2, 1, 4, 1, 3, 2, 1, 4</code>。<br>分别计算 <b>FIFO</b>、<b>LRU</b> 和 <b>Optimal (OPT)</b> 三种算法的缺页次数。",
-      "note": "手算技巧：用竖列画 3 行页框，命中不换行直接标 H，缺页标 F 并在旁标注换出页，最后只数 F 的个数！",
+      "k": "sg-mem-ext",
+      "id": "sa-mem-peer",
+      "stem": "【朋辈专题三原味综合题】<br>(A) 有 6 个初始空闲分区 <code>[100, 170, 40, 205, 300, 185] MB</code>，依次分配进程 <code>200, 15, 185, 75, 175, 80 MB</code>（动态切分后的剩余空洞可继续分配）。<br>(B) 12 位虚拟/物理地址、256B 页，页表 <code>0:-, 1:2, 2:C, 3:A, 4:-, 5:4, 6:3, 7:-, 8:B, 9:0</code>，空闲帧队列 <code>D, E, F</code>（按序取头）。",
+      "note": "动态分区切分后剩余空洞仍参与后续分配；12 位地址 + 256B 页下高 1 位十六进制为页号、低 2 位为页内偏移。",
       "steps": [
         {
-          "ask": "在 <b>FIFO</b> 置换算法下，总缺页次数是多少？",
+          "ask": "在 (A) 中采用 <b>Worst-Fit</b> 策略，哪一个大小的进程会因找不到足够空洞而 <code>must wait</code>？（填入进程大小整数，单位 MB）",
           "pts": 4,
           "accept": [
-            "14"
+            "175",
+            "175MB",
+            "175 MB"
           ],
-          "sol": "FIFO（3 帧）共 <b>14</b> 次缺页。<br>完整轨迹：1(F:[1]) → 2(F:[1, 2]) → 1(H) → 3(F:[1, 2, 3]) → 4(F:[2, 3, 4]) → 1(F:[3, 4, 1]) → 5(F:[4, 1, 5]) → 3(F:[1, 5, 3]) → 2(F:[5, 3, 2]) → 1(F:[3, 2, 1]) → 4(F:[2, 1, 4]) → 1(H) → 3(F:[1, 4, 3]) → 2(F:[4, 3, 2]) → 1(F:[3, 2, 1]) → 4(F:[2, 1, 4])"
+          "sol": "Worst-Fit 过程：<code>200→300(剩100)</code>，<code>15→205(剩190)</code>，<code>185→原205余190(剩5)</code>，<code>75→185(剩110)</code>；此时全部空闲洞为 <code>[100, 170, 40, 5, 100, 110]</code>，最大仅 170 &lt; 175，故 <b>175 MB</b> 必须等待！随后 <code>80→170(剩90)</code>。",
+          "askEn": "Under <b>Worst-Fit</b> in part (A), which process size must wait because no remaining hole fits it? (Enter integer MB)"
         },
         {
-          "ask": "在 <b>LRU</b> 置换算法下，总缺页次数是多少？",
+          "ask": "在 (B) 中依次访问虚拟地址 <code>0x9EF</code>、<code>0x111</code>、<code>0x700</code>、<code>0x0FF</code>，写出 <code>0x700</code> 与 <code>0x0FF</code> 缺页调入后的物理地址（用逗号隔开，格式 <code>0xXXX, 0xXXX</code>）",
           "pts": 4,
           "accept": [
-            "12"
+            "0xD00, 0xEFF",
+            "D00, EFF",
+            "0xd00, 0xeff",
+            "d00, eff",
+            "0xD00,0xEFF",
+            "D00,EFF"
           ],
-          "sol": "LRU（3 帧，右侧为最近使用）共 <b>12</b> 次缺页。<br>完整轨迹：1(F:[1]) → 2(F:[1, 2]) → 1(H) → 3(F:[2, 1, 3]) → 4(F:[1, 3, 4]) → 1(H) → 5(F:[4, 1, 5]) → 3(F:[1, 5, 3]) → 2(F:[5, 3, 2]) → 1(F:[3, 2, 1]) → 4(F:[2, 1, 4]) → 1(H) → 3(F:[4, 1, 3]) → 2(F:[1, 3, 2]) → 1(H) → 4(F:[2, 1, 4])"
+          "sol": "<code>0x9EF</code>→页9帧0→<code>0x0EF</code>；<code>0x111</code>→页1帧2→<code>0x211</code>；<code>0x700</code>→页7缺页取空闲队首帧 <code>D</code>→<b>0xD00</b>；<code>0x0FF</code>→页0缺页取下一个空闲帧 <code>E</code>→<b>0xEFF</b>。",
+          "askEn": "In part (B), translate <code>0x9EF</code>, <code>0x111</code>, <code>0x700</code>, <code>0x0FF</code> in order and enter the resulting physical addresses for <code>0x700</code> and <code>0x0FF</code> (format: <code>0xXXX, 0xXXX</code>)."
         },
         {
-          "ask": "在 <b>Optimal (OPT)</b> 置换算法下，总缺页次数是多少？",
+          "ask": "【附：朋辈 20 位序列 4 帧置换】对引用串 <code>1,2,3,4,2,1,5,6,2,1,2,3,7,6,3,2,1,2,3,6</code>，分配 <b>4 个页框</b>时，<b>LRU</b> 算法的缺页次数是多少？",
           "pts": 4,
           "accept": [
-            "8"
+            "10"
           ],
-          "sol": "OPT（3 帧）共 <b>8</b> 次缺页。<br>完整轨迹：1(F:[1]) → 2(F:[1, 2]) → 1(H) → 3(F:[1, 2, 3]) → 4(F:[1, 3, 4]) → 1(H) → 5(F:[1, 3, 5]) → 3(H) → 2(F:[1, 3, 2]) → 1(H) → 4(F:[1, 3, 4]) → 1(H) → 3(H) → 2(F:[1, 4, 2]) → 1(H) → 4(H)"
+          "sol": "4 帧下：<b>LRU = 10</b>，FIFO = 14，OPT = 8（对比 3 帧下：LRU = 15，FIFO = 16，OPT = 11）。",
+          "askEn": "For reference string <code>1,2,3,4,2,1,5,6,2,1,2,3,7,6,3,2,1,2,3,6</code> with <b>4 frames</b>, how many page faults occur under <b>LRU</b>?"
         }
-      ]
-    },
-    {
-      "k": "sg-memory-vm",
-      "id": "sa-vm-2",
-      "stem": "【22–23 大题一 & 24–25 COW 综合】某 32 位系统页大小 <b>4 KB</b>，C 语言二维数组 <code>int a[1024][1024]</code>（每元素 4 B，按行优先连续存放），起始虚拟地址为 <code>0x1080_0000</code>，仅分配给该数组 <b>1</b> 个物理页框。",
-      "note": "先算“每页装多少元素 / 几行”是二维数组缺页题的破题钥匙。",
-      "steps": [
-        {
-          "ask": "计算数组元素 <code>a[1][2]</code> 的虚拟地址（十六进制，如 0x10801008）",
-          "pts": 4,
-          "accept": [
-            "0x10801008",
-            "0x1080_1008",
-            "10801008"
-          ],
-          "sol": "每行 1024 个 int = 4096 B = <code>0x1000</code> B（正好 1 页！）。<br><code>a[1][2]</code> 偏移 = <code>(1×1024 + 2)×4 = 4104 B = 0x1008</code> → VA = <code>0x1080_0000 + 0x1008 = 0x1080_1008</code>。"
-        },
-        {
-          "ask": "在仅 1 个数据页框下，<b>按行遍历</b>整个 <code>a[1024][1024]</code> 共发生多少次缺页？",
-          "pts": 4,
-          "accept": [
-            "1024"
-          ],
-          "sol": "每行恰好占 1 页，按行遍历顺序扫完一行 1024 个元素才切下一页，每行只缺页 1 次 → 共 <b>1024</b> 次缺页。"
-        },
-        {
-          "ask": "同样 1 个数据页框下，<b>按列遍历</b>整个 <code>a[1024][1024]</code> 共发生多少次缺页？",
-          "pts": 4,
-          "accept": [
-            "1048576",
-            "1024*1024",
-            "2^20"
-          ],
-          "sol": "按列遍历每次跨行都跳到另一页，刚装入的页只读 1 个元素就被淘汰 → 每次访问都缺页，共 <code>1024 × 1024 = 1,048,576</code>（2²⁰）次！"
-        }
-      ]
+      ],
+      "stemEn": "(A) Six free memory partitions of <code>[100, 170, 40, 205, 300, 185] MB</code> receive processes of <code>200, 15, 185, 75, 175, 80 MB</code> in order (remaining holes after splitting stay allocatable).<br>(B) A system has 12-bit virtual/physical addresses and 256-byte pages with page table <code>0:-, 1:2, 2:C, 3:A, 4:-, 5:4, 6:3, 7:-, 8:B, 9:0</code> and free-frame list <code>D, E, F</code> (head first)."
     },
     {
       "k": "sg-filesystem",
       "id": "sa-fs-1",
-      "stem": "【23–24 第 45 题 & 20–21 大题三综合】某 UNIX 文件系统块大小 <b>4 KB</b>，块地址指针占 <b>4 B</b>。每个 inode 包含 <b>12 个直接指针</b>、<b>1 个一级间址</b>、<b>1 个二级间址</b>和 <b>1 个三级间址</b>。",
+      "stem": "【UNIX 混合索引综合】某 UNIX 文件系统块大小 <b>4 KB</b>，块地址指针占 <b>4 B</b>。每个 inode 包含 <b>12 个直接指针</b>、<b>1 个一级间址</b>、<b>1 个二级间址</b>和 <b>1 个三级间址</b>。",
       "note": "先算每块指针数 K = B / P = 1024 = 2¹⁰，再用 2 的幂次速算容量区间（直接 48KB / 一级 4MB / 二级 4GB / 三级 4TB）。",
       "steps": [
         {
@@ -346,7 +456,8 @@
             "4144KB",
             "4144 KB"
           ],
-          "sol": "每索引块装 K = 4096 / 4 = 1024 个指针。直接块 12×4KB = 48KB；一级间址 1024×4KB = 4096KB → 合计 <code>48 + 4096 = 4144 KB</code>。"
+          "sol": "每索引块装 K = 4096 / 4 = 1024 个指针。直接块 12×4KB = 48KB；一级间址 1024×4KB = 4096KB → 合计 <code>48 + 4096 = 4144 KB</code>。",
+          "askEn": "Using only direct and single-indirect blocks, what is the maximum file size in <b>KB</b>?"
         },
         {
           "ask": "假设文件 inode 已在内存中且无数据块缓存，读取文件偏移 <b>24 MB + 9 KB</b> 处的数据需要访问几次磁盘块？",
@@ -354,7 +465,8 @@
           "accept": [
             "3"
           ],
-          "sol": "24 MB + 9 KB 超出了直接+一级间址范围（4144 KB），落在二级间址区间（最大约 4 GB）。<br>需依次读：① 二级间址根块 → ② 一级间址子块 → ③ 目标数据块，共 <b>3</b> 次磁盘 I/O！（若题目说明 inode 尚未入内存，则需 +1 = 4 次）。"
+          "sol": "24 MB + 9 KB 超出了直接+一级间址范围（4144 KB），落在二级间址区间（最大约 4 GB）。<br>需依次读：① 二级间址根块 → ② 一级间址子块 → ③ 目标数据块，共 <b>3</b> 次磁盘 I/O！（若题目说明 inode 尚未入内存，则需 +1 = 4 次）。",
+          "askEn": "Assuming the inode is already in memory with no block cache, how many disk block accesses are needed to read data at offset <b>24 MB + 9 KB</b>?"
         },
         {
           "ask": "若每个目录项占 <b>32 字节</b>（含文件名与 inode 号），一个恰好占用 1 个直接数据块的目录最多可存放多少个文件项？",
@@ -362,85 +474,16 @@
           "accept": [
             "128"
           ],
-          "sol": "1 个目录块 4096 字节 / 每项 32 字节 = <b>128</b> 个目录项（若算整个目录文件最大可装文件数，则用最大文件字节数 ÷ 32）。"
+          "sol": "1 个目录块 4096 字节 / 每项 32 字节 = <b>128</b> 个目录项（若算整个目录文件最大可装文件数，则用最大文件字节数 ÷ 32）。",
+          "askEn": "If each directory entry occupies <b>32 bytes</b>, how many entries fit inside a single 4 KB direct directory block?"
         }
-      ]
+      ],
+      "stemEn": "A UNIX file system uses <b>4 KB</b> blocks and <b>4-byte</b> block pointers. Each inode contains <b>12 direct pointers</b>, <b>1 single-indirect</b>, <b>1 double-indirect</b>, and <b>1 triple-indirect</b> pointer."
     },
     {
-      "k": "sg-storage-io",
-      "id": "sa-st-1",
-      "stem": "【12/24 课堂必考大题 & 作业六综合】某磁盘有 <b>2000 个柱面</b>（编号 <code>0–1999</code>），当前磁头在 <b>143</b>，上一次服务的是 <b>125</b>（说明磁头正朝<b>柱面号增大方向</b>移动）。待服务队列：<br><code>86, 1470, 913, 1774, 948, 1509, 1022, 1750, 130</code>。",
-      "note": "审题先用 current(143) − previous(125) > 0 定出初始扫描方向“向 1999 增大”；SCAN 撞端点 1999，C-LOOK 到最大请求 1774 跳回最小请求 86。",
-      "steps": [
-        {
-          "ask": "计算 <b>SSTF</b> 调度算法的总磁头移动柱面数",
-          "pts": 4,
-          "accept": [
-            "1745"
-          ],
-          "sol": "SSTF 序列：143→130(13)→86(44)→913(827)→948(35)→1022(74)→1470(448)→1509(39)→1750(241)→1774(24)。<br>巧算：(143 − 86) + (1774 − 86) = 57 + 1688 = <b>1745</b>。"
-        },
-        {
-          "ask": "计算 <b>SCAN</b> 调度算法（先向 1999 扫描到头再折返）的总磁头移动柱面数",
-          "pts": 4,
-          "accept": [
-            "3769"
-          ],
-          "sol": "SCAN 序列：143 → 913 → 948 → 1022 → 1470 → 1509 → 1750 → 1774 → <b>1999</b> → 130 → 86。<br>总距离 = (1999 − 143) + (1999 − 86) = 1856 + 1913 = <b>3769</b>。"
-        },
-        {
-          "ask": "计算 <b>C-LOOK</b> 调度算法（向增大方向单向扫到最大请求后跳回最小请求，计入空程跳回距离）的总磁头移动柱面数",
-          "pts": 4,
-          "accept": [
-            "3363"
-          ],
-          "sol": "C-LOOK 序列：143 → 913 → 948 → 1022 → 1470 → 1509 → 1750 → 1774 → 86 → 130。<br>总距离 = (1774 − 143) + (1774 − 86) + (130 − 86) = 1631 + 1688 + 44 = <b>3363</b>。"
-        }
-      ]
-    },
-    {
-      "k": "sg-memory-vm",
-      "id": "sa-mem-peer",
-      "stem": "【朋辈专题三原味综合题】<br>(A) 有 6 个初始空闲分区 <code>[100, 170, 40, 205, 300, 185] MB</code>，依次分配进程 <code>200, 15, 185, 75, 175, 80 MB</code>（动态切分后的剩余空洞可继续分配）。<br>(B) 12 位虚拟/物理地址、256B 页，页表 <code>0:-, 1:2, 2:C, 3:A, 4:-, 5:4, 6:3, 7:-, 8:B, 9:0</code>，空闲帧队列 <code>D, E, F</code>（按序取头）。",
-      "note": "动态分区切分后剩余空洞仍参与后续分配；12 位地址 + 256B 页下高 1 位十六进制为页号、低 2 位为页内偏移。",
-      "steps": [
-        {
-          "ask": "在 (A) 中采用 <b>Worst-Fit</b> 策略，哪一个大小的进程会因找不到足够空洞而 <code>must wait</code>？（填入进程大小整数，如 175）",
-          "pts": 4,
-          "accept": [
-            "175",
-            "175MB",
-            "175 MB"
-          ],
-          "sol": "Worst-Fit 过程：<code>200→300(剩100)</code>，<code>15→205(剩190)</code>，<code>185→原205余190(剩5)</code>，<code>75→185(剩110)</code>；此时全部空闲洞为 <code>[100, 170, 40, 5, 100, 110]</code>，最大仅 170 &lt; 175，故 <b>175 MB</b> 必须等待！随后 <code>80→170(剩90)</code>。"
-        },
-        {
-          "ask": "在 (B) 中依次访问虚拟地址 <code>0x9EF</code>、<code>0x111</code>、<code>0x700</code>、<code>0x0FF</code>，写出 <code>0x700</code> 与 <code>0x0FF</code> 缺页调入后的物理地址（用逗号隔开，如 0xD00, 0xEFF）",
-          "pts": 4,
-          "accept": [
-            "0xD00, 0xEFF",
-            "D00, EFF",
-            "0xd00, 0xeff",
-            "d00, eff",
-            "0xD00,0xEFF",
-            "D00,EFF"
-          ],
-          "sol": "<code>0x9EF</code>→页9帧0→<code>0x0EF</code>；<code>0x111</code>→页1帧2→<code>0x211</code>；<code>0x700</code>→页7缺页取空闲队首帧 <code>D</code>→<b>0xD00</b>；<code>0x0FF</code>→页0缺页取下一个空闲帧 <code>E</code>→<b>0xEFF</b>。"
-        },
-        {
-          "ask": "【附：朋辈 20 位序列 4 帧置换】对引用串 <code>1,2,3,4,2,1,5,6,2,1,2,3,7,6,3,2,1,2,3,6</code>，分配 <b>4 个页框</b>时，<b>LRU</b> 算法的缺页次数是多少？",
-          "pts": 4,
-          "accept": [
-            "10"
-          ],
-          "sol": "4 帧下：<b>LRU = 10</b>，FIFO = 14，OPT = 8（对比 3 帧下：LRU = 15，FIFO = 16，OPT = 11）。"
-        }
-      ]
-    },
-    {
-      "k": "sg-filesystem",
+      "k": "sg-fs-ext",
       "id": "sa-fs-peer",
-      "stem": "【朋辈专题四原味综合题】<br>(A) 文件 F 含 <b>200 条</b>记录（编号 1–200），每磁盘块存 1 条记录，现把一条新记录插入成为<b>第 30 条</b>（前后均有足够空闲磁盘块）。<br>(B) 某文件系统最大容量 <b>4 TB</b>（$2^{42}$ B），块大小 <b>1 KB</b>，FCB 索引表区占 <b>512 B</b>；前 8 B 存 <code>&lt;起始块号(6B), 块数(2B)&gt;</code> 预分配连续区段，剩余 504 B 存 6B 直接索引项。",
+      "stem": "【朋辈专题四原味综合题】<br>(A) 文件 F 含 <b>200 条</b>记录（编号 1–200），每磁盘块存 1 条记录，现把一条新记录插入成为<b>第 30 条</b>（前后均有足够空闲磁盘块）。<br>(B) 某文件系统最大容量 <b>4 TB</b>（2<sup>42</sup> B），块大小 <b>1 KB</b>，FCB 索引表区占 <b>512 B</b>；前 8 B 存 <code>&lt;起始块号(6B), 块数(2B)&gt;</code> 预分配连续区段，剩余 504 B 存 6B 直接索引项。",
       "note": "连续分配插入可向前移短半段省 I/O；混合区段+直接索引把两部分块数直接相加再乘块大小。",
       "steps": [
         {
@@ -449,7 +492,8 @@
           "accept": [
             "59"
           ],
-          "sol": "前移前 29 块比后移 171 块少得多：每块 1 读 + 1 写 = <code>29×2 = 58</code> 次，再写入新第 30 块（+1 次）= 最少 <b>59</b> 次！同时 FCB 的起始位置减 1、文件长度加 1。"
+          "sol": "前移前 29 块比后移 171 块少得多：每块 1 读 + 1 写 = <code>29×2 = 58</code> 次，再写入新第 30 块（+1 次）= 最少 <b>59</b> 次！同时 FCB 的起始位置减 1、文件长度加 1。",
+          "askEn": "Under <b>contiguous allocation</b> in part (A), what is the minimum number of disk block accesses to insert the 30th record?"
         },
         {
           "ask": "在 (A) 中改用<b>链式分配</b>（块 1 KB，其中 4 B 存指针），完成该插入需访问多少次磁盘块？",
@@ -457,7 +501,8 @@
           "accept": [
             "31"
           ],
-          "sol": "顺链读第 1–29 块（29 读）→ 写新块指向原第 30 块（1 写）→ 改第 29 块指针写回（1 写）= <b>31</b> 次！此外，该链式系统最大文件长度 = <code>(1024−4)B × 2³² = 4080 GB</code>。"
+          "sol": "顺链读第 1–29 块（29 读）→ 写新块指向原第 30 块（1 写）→ 改第 29 块指针写回（1 写）= <b>31</b> 次！此外，该链式系统最大文件长度 = <code>(1024−4)B × 2³² = 4080 GB</code>。",
+          "askEn": "Under <b>linked allocation</b> in part (A) (1 KB block with 4 B pointer), how many disk block accesses are needed for the insertion?"
         },
         {
           "ask": "在 (B) 的混合 FCB 结构下，单个文件最大长度是多少 <b>KB</b>？（填入整数）",
@@ -467,9 +512,47 @@
             "65620KB",
             "65620 KB"
           ],
-          "sol": "2 B 块数最多表示 <code>2¹⁶ = 65536</code> 个连续块（65536 KB），余 504 B 存 <code>504/6 = 84</code> 个直接块（84 KB）→ 合计 <code>65536 + 84 = 65620 KB</code>。（若要支持整个 4 TB = 2³² 块上限，块数字段至少占 4 B，如 &lt;4B, 4B&gt;。）"
+          "sol": "2 B 块数最多表示 <code>2¹⁶ = 65536</code> 个连续块（65536 KB），余 504 B 存 <code>504/6 = 84</code> 个直接块（84 KB）→ 合计 <code>65536 + 84 = 65620 KB</code>。（若要支持整个 4 TB = 2³² 块上限，块数字段至少占 4 B，如 &lt;4B, 4B&gt;。）",
+          "askEn": "Under the hybrid FCB structure in part (B), what is the maximum single-file size in <b>KB</b>?"
         }
-      ]
+      ],
+      "stemEn": "(A) File F has <b>200</b> records (numbered 1–200, 1 record per disk block). Insert a new record as the <b>30th</b> record (sufficient free space exists both before and after F).<br>(B) A file system supports up to <b>4 TB</b> (2<sup>42</sup> B) with <b>1 KB</b> blocks and a <b>512 B</b> FCB index area: bytes 0–7 store <code>&lt;start_block(6B), count(2B)&gt;</code> for a pre-allocated contiguous extent, and the remaining 504 B hold 6-byte direct block pointers."
+    },
+    {
+      "k": "sg-storage-io",
+      "id": "sa-st-1",
+      "stem": "【磁盘调度多算法综合】某磁盘有 <b>2000 个柱面</b>（编号 <code>0–1999</code>），当前磁头在 <b>143</b>，上一次服务的是 <b>125</b>（说明磁头正朝<b>柱面号增大方向</b>移动）。待服务队列：<br><code>86, 1470, 913, 1774, 948, 1509, 1022, 1750, 130</code>。",
+      "note": "审题先用 current(143) − previous(125) > 0 定出初始扫描方向“向 1999 增大”；SCAN 撞端点 1999，C-LOOK 到最大请求 1774 跳回最小请求 86。",
+      "steps": [
+        {
+          "ask": "计算 <b>SSTF</b> 调度算法的总磁头移动柱面数",
+          "pts": 4,
+          "accept": [
+            "1745"
+          ],
+          "sol": "SSTF 序列：143→130(13)→86(44)→913(827)→948(35)→1022(74)→1470(448)→1509(39)→1750(241)→1774(24)。<br>巧算：(143 − 86) + (1774 − 86) = 57 + 1688 = <b>1745</b>。",
+          "askEn": "Compute the total head movement (in cylinders) under <b>SSTF</b>."
+        },
+        {
+          "ask": "计算 <b>SCAN</b> 调度算法（先向 1999 扫描到头再折返）的总磁头移动柱面数",
+          "pts": 4,
+          "accept": [
+            "3769"
+          ],
+          "sol": "SCAN 序列：143 → 913 → 948 → 1022 → 1470 → 1509 → 1750 → 1774 → <b>1999</b> → 130 → 86。<br>总距离 = (1999 − 143) + (1999 − 86) = 1856 + 1913 = <b>3769</b>。",
+          "askEn": "Compute the total head movement (in cylinders) under <b>SCAN</b> (moving up to 1999 then reversing)."
+        },
+        {
+          "ask": "计算 <b>C-LOOK</b> 调度算法（向增大方向单向扫到最大请求后跳回最小请求，计入空程跳回距离）的总磁头移动柱面数",
+          "pts": 4,
+          "accept": [
+            "3363"
+          ],
+          "sol": "C-LOOK 序列：143 → 913 → 948 → 1022 → 1470 → 1509 → 1750 → 1774 → 86 → 130。<br>总距离 = (1774 − 143) + (1774 − 86) + (130 − 86) = 1631 + 1688 + 44 = <b>3363</b>。",
+          "askEn": "Compute the total head movement (in cylinders) under <b>C-LOOK</b> (scanning up to the largest request, jumping to the smallest, counting jump distance)."
+        }
+      ],
+      "stemEn": "A disk has <b>2000 cylinders</b> (<code>0–1999</code>). The head is currently at <b>143</b> and previously served <b>125</b> (moving toward higher cylinder numbers). Pending queue:<br><code>86, 1470, 913, 1774, 948, 1509, 1022, 1750, 130</code>."
     }
   ]
 }

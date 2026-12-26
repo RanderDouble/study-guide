@@ -889,7 +889,7 @@
         }
       ],
       "ans": 1,
-      "why": "张治坤 12/22 课堂特意点名对比的 Ch11 Slide 20 原公式：LA/511，偏移 R+1！"
+      "why": "Ch11 Slide 20 原公式：每块有效数据 511 单位，且指针位于块首第 0 单位时，块内偏移为 R + 1（若指针在块尾则为 R）。"
     },
     {
       "g": "m-filesystem",
@@ -1108,7 +1108,7 @@
         }
       ],
       "ans": 1,
-      "why": "伍赛作业一第 1 题原考点：Context-switch overhead 与 Run Queue 长度无关。"
+      "why": "往年作业高频考点：Context-switch overhead 与 Run Queue 长度无关。"
     },
     {
       "g": "m-basics-sched",
@@ -1138,7 +1138,7 @@
       "opts": [
         {
           "t": "正确 (True)",
-          "why": "正确：因为对每个进程都有 Turnaround − Waiting = Burst，取平均后恒等于平均 Burst Time，与算法无关。"
+          "why": "正确：对纯 CPU 任务（无 I/O 阻塞），每个进程均满足 Turnaround − Waiting = Burst，取平均后恒等于平均 Burst Time，与算法无关。"
         },
         {
           "t": "错误 (False)",

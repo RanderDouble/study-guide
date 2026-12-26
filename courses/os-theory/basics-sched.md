@@ -170,7 +170,7 @@ stateDiagram-v2
 
 ## Ch5：CPU 应该先执行谁？调度指标与 7 种算法
 
-> **一句话记住**：**SJF/SRTF** 理论平均等待最短但会饿死长作业；**Priority** 用 **Aging** 解饥饿；**RR** 时间片过大退化为 **FCFS**、过小则上下文切换暴增；**MLFQ** 最灵活。做大题牢记恒等式：$\overline{\text{Turnaround}} - \overline{\text{Waiting}} = \overline{\text{Burst}}$。
+> **一句话记住**：**SJF/SRTF** 理论平均等待最短但会饿死长作业；**Priority** 用 **Aging** 解饥饿；**RR** 时间片过大退化为 **FCFS**、过小则上下文切换暴增；**MLFQ** 最灵活。纯 CPU 任务（无 I/O 阻塞）大题牢记恒等式：$\overline{\text{Turnaround}} - \overline{\text{Waiting}} = \overline{\text{Burst}}$（若含阻塞时长 $T_{\text{blocked}}$ 须额外扣除）。
 
 ### 1. 调度时机、分派器与 6 项评价指标
 进程在 **CPU Burst** 与 **I/O Burst** 间交替。调度决策发生在 4 种场景：
@@ -184,12 +184,14 @@ stateDiagram-v2
 | **Throughput** | 单位时间内完成进程数 | 越大越好 |
 | **Turnaround Time（周转）** | $T_{\text{completion}} - T_{\text{arrival}}$ | 越小越好 |
 | **Burst Time（执行）** | 进程实际占用 CPU 运行的总时长 | （任务固有属性） |
-| **Waiting Time（等待）** | 在 Ready Queue 累计等待时长 $= \text{Turnaround} - \text{Burst}$（**不含 I/O 等待！**） | 越小越好 |
+| **Waiting Time（等待）** | 在 Ready Queue 累计等待时长：无 I/O 阻塞时 $= \text{Turnaround} - \text{Burst}$；含阻塞时间时 $= \text{Turnaround} - \text{Burst} - T_{\text{blocked}}$ | 越小越好 |
 | **Response Time（响应）** | $T_{\text{first\_run}} - T_{\text{arrival}}$（分时系统核心指标） | 越小越好 |
+
+> **指标数字速算例**：某进程在 `t = 2` 到达，总 CPU 需求 `Burst = 3`，在 `t = 4` 首次获得 CPU，最终在 `t = 11` 完成 → 响应时间 `Response = 4 - 2 = 2`，周转时间 `Turnaround = 11 - 2 = 9`；若全程**无 I/O 阻塞**，则等待时间 `Waiting = 9 - 3 = 6`；若中途在 `Blocked` 态等了 `T_blocked = 2` 单位 I/O，则等待时间 `Waiting = 9 - 3 - 2 = 4`。
 
 ### 2. 七大 CPU 调度算法速览（朋辈主线梳理）
 1. **FCFS（先来先服务）**：非抢占 FIFO；简单无饥饿，但存在 **Convoy Effect（护航效应）**。
-2. **Non-preemptive SJF（非抢占最短作业优先）**：选当前就绪中 burst 最短（平局按 FCFS）。理论平均等待最优，但现实需用 **Exponential Averaging（指数平均）** 预测：$\tau_{n+1} = \alpha t_n + (1 - \alpha)\tau_n$。
+2. **Non-preemptive SJF（非抢占最短作业优先）**：选当前就绪中 burst 最短（平局按 FCFS）。理论平均等待最优，但现实需用 **Exponential Averaging（指数平均）** 预测：$\tau_{n+1} = \alpha t_n + (1 - \alpha)\tau_n$（**数字例**：初猜 $\tau_0 = 10$，首轮实测 $t_0 = 6$，取 $\alpha = 0.5$，则下轮预测 $\tau_1 = 0.5 \times 6 + 0.5 \times 10 = \mathbf{8}$）。
 3. **Preemptive SJF / SRTF（最短剩余时间优先）**：SJF 抢占版！新进程到达时比较的是新进程 burst 与当前运行进程的 **Remaining Time**（**严格小于 `<` 才抢占**！）。
 4. **Priority Scheduling（优先级调度，分抢占/非抢占）**：看清题目是数字小优先还是数字大优先！核心问题是 **Starvation（饥饿）**，解法是 **Aging（老化：随等待时间逐步提高优先级）**。SJF 本质是以预测 burst 倒数为优先级的特例。
 5. **Round Robin（RR，时间片轮转）**：抢占式，每进程最多连跑一个时间片 $q$ 未完回队尾。公平、无饥饿、响应好；**$q$ 太大退化为 FCFS，$q$ 太小上下文切换开销爆炸**（经验：80% burst 短于 $q$，且 $q \gg$ 切换耗时）。
