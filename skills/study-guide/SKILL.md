@@ -4,12 +4,18 @@ description: Build and iterate a modern VitePress exam review website with light
 license: MIT
 compatibility: Needs Node.js + pnpm (for VitePress at /home/rander/Tools/Agents/study-guide/web) and Python 3 (for validate_course.py, extract_pptx.py, count_exam.py).
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Study guide (VitePress + CodeMirror 6)
 
-All courses live under `/home/rander/Tools/Agents/study-guide/courses/<course-slug>/`. The VitePress frontend under `/home/rander/Tools/Agents/study-guide/web/` is finished (minimal two-column layout with search, light/dark toggle, course tree, and page outline all in the left sidebar; CodeMirror 6 C/C++ editor; Markmap interactive mind maps + `beautiful-mermaid` diagrams + KaTeX; silent `progress.json` sync; auto-reload when `course.json` changes). **Edit only Markdown and JSON inside `courses/<course-slug>/`**; leave `web/` untouched unless the student asks to change the site UI.
+All courses live under `/home/rander/Tools/Agents/study-guide/courses/<course-slug>/`. The VitePress frontend under `/home/rander/Tools/Agents/study-guide/web/` is finished:
+- **Unified left sidebar**: short course/chapter labels, two-level collapsible tree, sleek 6px scrollbar, light/dark toggle, search, and on practice pages a fixed full topic/type outline (always visible regardless of top filters; clicking a hidden item auto-adjusts filters and scrolls).
+- **Minimal practice bar**: custom theme dropdowns (`专题` + count, `题型: 全部 / 其他 / 编程` + count), `☆ 星标` (wrong answers auto-star and merge here; no numeric scores), global + per-card `中 / EN` toggle when bilingual stems exist, and persisted filter state in `localStorage`.
+- **Code & grading**: auto-growing CodeMirror 6 C/C++ editor (no internal scrollbar, `readonlyPrefix` pinned above editor, struct-field Tab completion, bottom-right `参考 / 重置 / 格式化` actions), syntax-highlighted reference solutions, and local `gcc` testing (`POST /api/run-c/:slug`) with blind test verdicts + toggleable directional hints.
+- **Data & visuals**: Markmap mind maps, `beautiful-mermaid` diagrams, KaTeX, silent `progress.json` sync on any backend host, and sidebar hot-reload when `course.json` changes.
+
+**Edit only Markdown and JSON inside `courses/<course-slug>/`**; leave `web/` untouched unless the student asks to change the site UI.
 
 | When you are about to... | Read |
 |---|---|
@@ -24,9 +30,9 @@ Helper scripts in `<skill-dir>/scripts/`:
 
 ## 1. Naming Rules (Enforced by `validate_course.py`)
 
-- Use real subject and chapter names directly in `course.json`, Markdown headings, and question groups (e.g. `进程调度`, `Sv39 页表与虚拟内存`, `同步与互斥`).
+- Use concise, real subject and chapter names directly in `course.json`, Markdown headings, and question groups (e.g. `进程调度`, `Sv39 页表与虚拟内存`). Prefer short sidebar labels and standard course abbreviations (`OS`, `CN`, `ToC`, `概览`, `刷题`).
 - Keep titles free of invented prefix codes (`M1`, `M2`, `L1`, `Part 1`, `00`, `模块一`).
-- Keep `course.json` lean (`title`, `subject`, `subtitle`, `examDate`, `storageKey`, `lectures`, `chapters`, `tfLabels`, `mock`).
+- Keep `course.json` lean (`title`, `subject`, `subtitle`, `examDate`, `storageKey`, `lectures`, `chapters`, `tfLabels`; `mock` is optional).
 
 ## 2. Three Standard Workflows
 
@@ -35,9 +41,9 @@ Helper scripts in `<skill-dir>/scripts/`:
 Create `/home/rander/Tools/Agents/study-guide/courses/<course-slug>/` with:
 1. `course.json`: metadata + ordered `chapters: [{ "slug": "sched", "title": "进程调度", "sec": "sched" }]`.
 2. `index.md`: concise exam info table + chapter links.
-3. `<chapter-slug>.md`: one standard Markdown file per chapter in slide order. Every `##` heading gets a **☆ 星标** button automatically; end chapters that have practice items with `<SectionPractice section="<sec>" />`.
-4. `practice.md`: frontmatter `aside: false` + `# 专题刷题与错题星标` + `<PracticeCenter />` (minimal single-row filter bar with custom dropdowns for topic and type `全部 / 其他 / 编程`, merged wrong+starred toggle with auto-star on mistakes, persisted filter state, and a fixed full left-sidebar outline).
-5. `practice.json`, plus optional `short.json` (step-by-step or `"code": true` CodeMirror 6 coding tasks with auto-growing height), `c-tests.json` (local `gcc` test suites with blind/hint toggle), and `mock.json` if needed.
+3. `<chapter-slug>.md`: one standard Markdown file per chapter in slide order, plus an optional `cheatsheet.md` (3-part rapid review: `主干逻辑` → `边界条件` → `标准实现`). Every `##` heading gets a **☆ 星标** button automatically; end chapters that have practice items with `<SectionPractice section="<sec>" />`.
+4. `practice.md`: frontmatter `aside: false` + `# 专题刷题与错题星标` + `<PracticeCenter />`.
+5. `practice.json` (ordered easy → hard; objective drills appear before coding tasks in each topic), plus optional `short.json` (tiered by difficulty: `原题` → `变种` → `其他`, with `readonlyPrefix` and optional `stemEn`/`askEn`), `c-tests.json` (local `gcc` blind-test suites with directional hints, verified under `-Wall -Wextra -Werror`), and `mock.json` only when the student requests timed mocks.
 
 When the VitePress dev server is already running, saving `course.json` automatically reloads the unified left sidebar—no manual restart required.
 

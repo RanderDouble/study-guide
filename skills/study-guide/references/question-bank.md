@@ -15,9 +15,19 @@
 
 | Bank | Purpose | Size |
 |---|---|---|
-| `practice.json` | learn: instant feedback, retry, explanation for every option | 8–15 per lecture |
-| `mock.json` | measure: exam conditions, nothing shown until hand-in | about 2× what one paper draws per type |
-| `short.json` | rehearse the exam's long questions one step at a time | 2–4 per short-answer type |
+| `practice.json` | learn: instant feedback, retry, explanation for every option; appears **before** coding/short-answer items in each topic | 8–15 per lecture |
+| `short.json` | rehearse coding or multi-step exam problems, grouped from easy/canonical to hard/extended | 2–5 per core pattern |
+| `c-tests.json` | local `gcc` verification suites for `"code": true` steps (blind verdicts by default + toggleable directional hints) | 4–6 cases per step |
+| `mock.json` | optional: only create when the student explicitly asks for timed mock papers | about 2× one paper per type |
+
+### Difficulty tiering (easy → hard)
+
+Order every bank and group so the student secures baseline points before tackling complex variants:
+1. **Tier 1 — Canonical / Baseline (`原题` / 基础)**: closest to lecture slides, lab starter code, and core exam requirements.
+2. **Tier 2 — Targeted Variants (`变种` / 进阶)**: reskinned names, structs, and scenarios testing tie-breaking, state filtering, permissions, or edge rules.
+3. **Tier 3 — Extended / Other (`其他` / 拓展)**: harder combinations or alternative prototypes clearly separated at the end.
+
+Within each lecture in `practice.json`, place direct recall and single-step checks first, followed by multi-step calculations and tricky edge cases. Keep exam preparation anchored on Tier 1 first; expand to Tier 2–3 only after Tier 1 is solid.
 
 The mock pool is **separate**. If a mock question is a practice question in disguise, the mock score measures memory. Write mock questions about the same concepts in a different scenario, not the same sentence with new numbers. The build warns when a mock stem matches a practice stem except for numbers or a word or two, but other kinds of near-copy are still up to you to catch.
 
@@ -56,11 +66,17 @@ Use multi-select only if the exam has it, or to practice a "which of these alway
 
 Mirror the exam's short-answer types. If the official bank's short answer is "compute the gradient of sigmoid + BCE for one example", write 2–4 versions with different numbers and break each into the steps a grader gives points for.
 
-- **A step** has `ask`, `pts`, `sol` (the model answer with working) and one of:
-  - `code: true` (+ `lang`, `starter`): CodeMirror 6 editor step for C/C++ coding tasks. Never HTML-escape `<`, `>`, `&` in `starter` (it renders as plain text).
+- **A step** has `ask`, `pts`, `sol` (wrap code answers in `<pre class='code'>...</pre>` for syntax highlighting) and one of:
+  - `code: true` (+ `lang`, `readonlyPrefix`, `starter`): CodeMirror 6 editor step for C/C++ coding tasks. Put all given structs, macros, enums, and helper declarations in `readonlyPrefix` as pure code; keep `starter` clean with only the bare function signature and empty body (no redundant interface prose, input/output samples, or `// TODO` hint comments). Never HTML-escape `<`, `>`, `&` in `starter` or `readonlyPrefix`.
   - `accept`: a tolerant fill-in. A wrong answer stays editable and the answer is not revealed until the student asks.
   - `opts` + `ans` (+ `ow` explanations for wrong options): a choice, shown shuffled.
   - neither: the student writes on paper, reveals `sol` and marks themselves.
+- **Reskin variants thoroughly**: when adding variant coding tasks, change struct names, field names, enum names, function names, and domain framing—not just numbers.
+- **Bilingual stems (`stemEn` / `askEn`)**: when an exam may use English prompts, add concise authentic exam-style `stemEn` on each item and `askEn` on each step. The UI exposes both a global `中 / EN` toggle and a per-card toggle.
+- **Local `gcc` tests (`c-tests.json`)**:
+  - Keep `REPORT_PASS`/`REPORT_FAIL` output blind (`测试点 1..N · 通过/答案错误`), and store short directional hints in `cases` (shown only when the student clicks `小提示`).
+  - Test every distinct invalid/edge condition independently (for example, test both `V|W` and `V|W|X` so an invalid-combination bug cannot hide behind another branch).
+  - Compile and run every reference `sol` against its harness with `gcc -std=c11 -Wall -Wextra -Werror` before committing.
 - **Points should add up** to the exam's points for that question type.
 - `note` is a one-line summary shown when all steps are done.
 - `opt` marks a derivation the exam does not test. It's shown as optional and left out of the total.

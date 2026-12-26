@@ -51,23 +51,31 @@ Supported `type` values: `single` (default), `tf`, `multi` (`ans` is array of in
 
 ## short.json (step-by-step & CodeMirror 6 coding problems)
 
+Order `groups` from baseline to extended within each topic (e.g. `原题` → `变种` → `其他`).
+
 ```json
 {
-  "groups": [{ "id": "sg-sched", "lec": "进程调度", "sec": "sched", "kind": "调度编程", "title": "Lab 2 调度与 Round Robin" }],
+  "groups": [
+    { "id": "sg-lab2-base", "lec": "进程调度", "sec": "sched", "kind": "Lab 2 原题", "title": "Lab 2 原题" },
+    { "id": "sg-lab2-var", "lec": "进程调度", "sec": "sched", "kind": "Lab 2 变种", "title": "Lab 2 变种" }
+  ],
   "items": [
     {
-      "k": "sg-sched",
+      "k": "sg-lab2-base",
       "id": "sa-m1-lab2",
-      "stem": "题干描述",
+      "stem": "中文题干描述",
+      "stemEn": "Optional concise English exam stem",
       "note": "要点小结",
       "steps": [
         {
           "ask": "补全 do_timer() ...",
+          "askEn": "Implement <code>do_timer()</code>.",
           "pts": 4,
           "code": true,
           "lang": "c",
-          "starter": "void do_timer(void) {\n    // TODO\n}\n",
-          "sol": "<pre>参考实现</pre>"
+          "readonlyPrefix": "struct task_struct { uint64_t counter; };\nextern struct task_struct *idle, *current;\nvoid schedule(void);",
+          "starter": "void do_timer(void) {\n    \n}\n",
+          "sol": "<pre class='code'>void do_timer(void) {\n    ...\n}</pre>"
         }
       ]
     }
@@ -75,7 +83,29 @@ Supported `type` values: `single` (default), `tf`, `multi` (`ans` is array of in
 }
 ```
 
-Steps can be coding steps (`"code": true`), fill-in steps (`"accept": [...]`), choice steps (`"opts"` + `"ans"` + optional `"ow"`), or self-check steps (only `ask` + `sol`).
+- `readonlyPrefix`: uneditable C/C++ declarations shown directly above the editor; never HTML-escape `<`, `>`, `&`.
+- `stemEn` / `askEn`: optional English versions powering the global and per-card `中 / EN` toggle.
+- `sol`: wrap code solutions in `<pre class='code'>...</pre>` (HTML-escaped) so `ReadonlyCode` renders syntax highlighting.
+- Steps can be coding steps (`"code": true`), fill-in steps (`"accept": [...]`), choice steps (`"opts"` + `"ans"` + optional `"ow"`), or self-check steps (only `ask` + `sol`).
+
+## c-tests.json (optional local `gcc` test suites)
+
+Keyed by `"<item-id>:<step-index>"` (0-based):
+
+```json
+{
+  "sa-m1-lab2:0": {
+    "cases": [
+      "常规未归零：只减 1 不调度",
+      "初始为 0：直接调度防止无符号下溢"
+    ],
+    "harness": "#include <stdio.h>\n...\n/*__USER_CODE__*/\nint main(void) { ... }\n"
+  }
+}
+```
+
+- `cases`: short directional hints revealed only when the student clicks `小提示`; omit concrete expected numbers.
+- `harness`: full C11 driver containing the `/*__USER_CODE__*/` placeholder, printing `PASS\t测试点 N` / `FAIL\t测试点 N` per case.
 
 ## progress.json (auto-synced by VitePress middleware)
 
