@@ -1,0 +1,32 @@
+{
+  "title": "操作系统理论总复习",
+  "subject": "操作系统",
+  "subtitle": "以 2026 秋冬朋辈辅学五大专题为主线，融合张治坤班正课课件、Sv39 与历年全英文笔试补充",
+  "examDate": "2027-01-15 10:30–12:30",
+  "storageKey": "zju-os-2026-theory-final",
+  "lectures": [
+    "系统基础、进程与 CPU 调度",
+    "进程同步互斥与死锁",
+    "主存管理与虚拟内存",
+    "文件系统接口与实现",
+    "大容量存储、磁盘调度与 I/O"
+  ],
+  "chapters": [
+    { "slug": "basics-sched", "title": "系统基础、进程与 CPU 调度", "sec": "basics-sched" },
+    { "slug": "sync-deadlock", "title": "进程同步互斥与死锁", "sec": "sync-deadlock" },
+    { "slug": "memory-vm", "title": "主存管理与虚拟内存", "sec": "memory-vm" },
+    { "slug": "filesystem", "title": "文件系统接口与实现", "sec": "filesystem" },
+    { "slug": "storage-io", "title": "大容量存储、磁盘调度与 I/O", "sec": "storage-io" },
+    { "slug": "cheatsheet", "title": "英文核心术语与考前公式速记" }
+  ],
+  "tfLabels": ["正确 (True)", "错误 (False)"],
+  "mock": {
+    "sections": [
+      { "cat": "single", "n": 18 },
+      { "cat": "tf", "n": 8 },
+      { "cat": "fill", "n": 4 }
+    ],
+    "defaultMinutes": 45,
+    "note": "围绕五大复习专题（Ch1–12）设计的全英文笔试模拟（30 题 / 45 分钟）；甘特图、信号量、银行家、Sv39、页面置换、文件索引与磁盘调度等综合大题请在「编程与分步」标签页逐题演练。辅学资料不代表官方考纲，最终题数与分值以考前通知为准。"
+  }
+}
