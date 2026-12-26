@@ -101,6 +101,8 @@ sequenceDiagram
 
 ### Jacobson / RFC 6298 超时估计与 Karn 算法（本班与朋辈完全一致！）
 
+下面沿用课堂记号，$\alpha=7/8$ 和 $\beta=3/4$ 分别乘旧的 SRTT 和 RTTVAR。RFC 6298 §2.3 把这两个字母定义为新样本和新偏差的权重，建议值分别为 $1/8$ 和 $1/4$。例如，旧 SRTT 为 40 ms、新样本为 32 ms 时，两种写法都得到 $40\times 7/8+32\times 1/8=39$ ms。
+
 $$\text{RTTVAR}_{\text{new}} = \beta \cdot \text{RTTVAR}_{\text{old}} + (1 - \beta) \cdot |\text{SRTT}_{\text{old}} - R| \quad (\beta = 3/4)$$
 $$\text{SRTT}_{\text{new}} = \alpha \cdot \text{SRTT}_{\text{old}} + (1 - \alpha) \cdot R \quad (\alpha = 7/8,\ \text{作业常给 }0.8\text{ 或 }0.9)$$
 $$\text{RTO} = \text{SRTT}_{\text{new}} + \max(G,\ 4 \cdot \text{RTTVAR}_{\text{new}})$$

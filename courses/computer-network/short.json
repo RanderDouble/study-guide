@@ -4,50 +4,50 @@
       "id": "sg-phy-dl",
       "lec": "数据链路层与可靠传输",
       "sec": "datalink",
-      "kind": "信道与差错大题",
-      "title": "信道极限、CDMA 解码与海明码纠错"
+      "kind": "基础 · 信道与差错",
+      "title": "基础：信道极限、CDMA 解码与海明码纠错"
     },
     {
       "id": "sg-mac",
       "lec": "介质访问控制、局域网与广域网",
       "sec": "mac-lan",
-      "kind": "局域网综合大题",
-      "title": "CSMA/CD 最小帧长、退避与交换机自学习"
+      "kind": "基础 · 局域网与交换",
+      "title": "基础：CSMA/CD 最小帧长、退避与交换机自学习"
     },
     {
       "id": "sg-cidr",
       "lec": "网络层与路由协议",
       "sec": "network",
-      "kind": "子网与路由大题",
-      "title": "CIDR 块对齐分配与最长前缀匹配"
+      "kind": "基础 · CIDR 与查表",
+      "title": "基础：CIDR 块对齐分配与最长前缀匹配"
     },
     {
       "id": "sg-ip-hex",
       "lec": "网络层与路由协议",
       "sec": "network",
-      "kind": "抓包与分片大题",
-      "title": "IPv4/TCP 十六进制首部拆解、NAT 与 MTU 分片"
+      "kind": "变种 · 抓包与分片",
+      "title": "变种：IPv4/TCP 十六进制首部拆解、NAT 与 MTU 分片"
     },
     {
       "id": "sg-route-hop",
       "lec": "网络层与路由协议",
       "sec": "network",
-      "kind": "企业网转发大题",
-      "title": "跨网逐跳转发：IP/MAC/TTL 变化与路由表补全"
+      "kind": "拓展 · 企业网转发",
+      "title": "拓展：跨网逐跳转发（IP/MAC/TTL 与路由表补全）"
     },
     {
       "id": "sg-tcp-cc",
       "lec": "传输层与拥塞控制",
       "sec": "transport",
-      "kind": "TCP 拥塞大题",
-      "title": "TCP 字节序号、Jacobson RTT 与超时后窗口演进"
+      "kind": "变种 · TCP 序号与拥塞",
+      "title": "变种：TCP 字节序号、Jacobson RTT 与超时后窗口演进"
     },
     {
       "id": "sg-app-web",
       "lec": "应用层与网页访问全链路",
       "sec": "application",
-      "kind": "应用层综合大题",
-      "title": "空缓存网页全链路、HTTP 四模式 RTT 与 Base64 编码"
+      "kind": "拓展 · 全链路与时延",
+      "title": "拓展：空缓存网页全链路、HTTP 四模式 RTT 与 Base64 编码"
     }
   ],
   "items": [
@@ -55,10 +55,12 @@
       "k": "sg-phy-dl",
       "id": "cn-sa-1",
       "stem": "综合演练（对齐 HW2 + HW3）：(A) 一条 10 kHz、SNR = 30 dB 的信道传输二进制信号（binary signal）；(B) CDMA 站 A=(+1,-1,+1,-1)、B=(+1,+1,-1,-1)、C=(+1,-1,-1,+1)，收到合成向量 R=(0,-2,+2,0)；(C) 收到 11 位偶校验海明码 10101111001（从左到右自 1 编号，校验位在 1,2,4,8）。请逐问求解。",
+      "stemEn": "Combined Channel & Error-Control Problem: (A) A 10 kHz channel with SNR = 30 dB transmits a binary signal. (B) CDMA stations use chip vectors A=(+1,-1,+1,-1), B=(+1,+1,-1,-1), C=(+1,-1,-1,+1), and the receiver observes R=(0,-2,+2,0). (C) An 11-bit even-parity Hamming codeword 10101111001 is received (bits numbered 1..11 from left to right; parity bits at positions 1, 2, 4, 8).",
       "note": "切记：二进制信号+dB 必须双算 Nyquist 与 Shannon 取小；海明码编号左起自 1，校验子拼成 s8s4s2s1。",
       "steps": [
         {
           "ask": "第 (1) 问：求该 10 kHz、30 dB 信道传输二进制信号时的最大可达数据率（单位 kbps，填整数）。",
+          "askEn": "(1) What is the maximum achievable data rate of this 10 kHz, 30 dB channel carrying a binary signal (in kbps, integer)?",
           "pts": 4,
           "accept": [
             "20",
@@ -70,6 +72,7 @@
         },
         {
           "ask": "第 (2) 问：根据收到向量 R = (0, -2, +2, 0)，分别判断站 A、B、C 发送了什么（选出正确组合）。",
+          "askEn": "(2) Given received chip vector R = (0, -2, +2, 0), determine what stations A, B, and C each transmitted.",
           "pts": 4,
           "opts": [
             "A: bit 1, B: bit 0, C: silence",
@@ -88,6 +91,7 @@
         },
         {
           "ask": "第 (3) 问：对收到海明码 10101111001（左起位 1..11）做偶校验，指出错在第几位（填整数位号）。",
+          "askEn": "(3) Check the received even-parity Hamming codeword 10101111001 (bits 1..11 left to right). Which bit position is in error (integer)?",
           "pts": 4,
           "accept": [
             "5",
@@ -102,10 +106,12 @@
       "k": "sg-mac",
       "id": "cn-sa-2",
       "stem": "局域网与 CSMA/CD 综合大题（对齐 23–24 大题 1 & HW4）：某半双工 CSMA/CD 局域网速率 R = 100 Mbps，总线长 d = 800 m，信号传播速度 v = 2.0 × 10⁸ m/s。随后将其升级为一台 4 口二层交换机（初始 MAC 表为空，端口 1–4 分别接主机 A, B, C, D）。",
+      "stemEn": "LAN & CSMA/CD Problem: A half-duplex CSMA/CD LAN runs at R = 100 Mbps over an 800 m bus with propagation speed v = 2.0 × 10⁸ m/s. Later, the bus is replaced by a 4-port Layer-2 switch with an initially empty MAC table (ports 1–4 connected to hosts A, B, C, and D respectively).",
       "note": "CSMA/CD 抓紧 2τ；交换机永远记住“学源 MAC、查目的 MAC（未知/广播泛洪，同口过滤，异口转发）”。",
       "steps": [
         {
           "ask": "第 (1) 问：求该 100 Mbps、800 m 总线的争用期（2τ，单位 μs）。",
+          "askEn": "(1) Compute the contention period (round-trip propagation delay 2τ, in μs) for this 800 m bus.",
           "pts": 3,
           "accept": [
             "8",
@@ -116,6 +122,7 @@
         },
         {
           "ask": "第 (2) 问：为保证发送完毕前能检测到冲突，求最小帧长（单位 bytes）。",
+          "askEn": "(2) What is the minimum frame size (in bytes) required to guarantee collision detection before transmission ends?",
           "pts": 4,
           "accept": [
             "100",
@@ -126,6 +133,7 @@
         },
         {
           "ask": "第 (3) 问：若站 A 在总线上连续遭遇第 4 次碰撞，二进制指数退避的随机等待槽数范围上限是多少（0 到 ?）？",
+          "askEn": "(3) After station A experiences its 4th consecutive collision, what is the upper bound K of the binary exponential backoff slot range [0, K]?",
           "pts": 3,
           "accept": [
             "15"
@@ -134,6 +142,7 @@
         },
         {
           "ask": "第 (4) 问：升级为初始表空的 4 口二层交换机后，先后发生：① A 发帧给 C；② C 回复帧给 A。这两步分别触发什么动作？",
+          "askEn": "(4) On the 4-port switch with an empty MAC table, first (i) A sends a frame to C, then (ii) C replies to A. What learning and forwarding actions occur in steps (i) and (ii)?",
           "pts": 4,
           "opts": [
             "① 学习 (A,口1) 并向口 2,3,4 泛洪；② 学习 (C,口3) 并仅向口 1 单播转发",
@@ -156,10 +165,12 @@
       "k": "sg-cidr",
       "id": "cn-sa-3",
       "stem": "CIDR 地址块对齐分配与路由查表（对齐 HW5 #3 & #6）：ISP 从 200.16.0.0 开始连续分配地址给三个机构：机构 X 申请 1000 个地址，机构 Y 申请 500 个地址，机构 Z 申请 2000 个地址（按 X → Y → Z 顺序分配，均须按块大小 2^k 对齐）。",
+      "stemEn": "CIDR Allocation & Longest-Prefix Match: Starting from 200.16.0.0, an ISP allocates consecutive power-of-2 aligned address blocks in order to three organizations: Org X requests 1000 addresses, Org Y requests 500 addresses, and Org Z requests 2000 addresses.",
       "note": "分配 CIDR 块最容易忘的是“起始地址必须整除块大小 2^k”！对齐跳过的洞不能硬塞。",
       "steps": [
         {
           "ask": "第 (1) 问：机构 X（需 1000 个地址）分得的 CIDR 前缀记法是什么（如 w.x.y.z/s）？",
+          "askEn": "(1) Give the CIDR prefix (w.x.y.z/s) allocated to Org X (1000 addresses).",
           "pts": 3,
           "accept": [
             "200.16.0.0/22"
@@ -168,6 +179,7 @@
         },
         {
           "ask": "第 (2) 问：机构 Y（需 500 个地址）紧随 X 分配，其 CIDR 前缀记法是什么？",
+          "askEn": "(2) Give the CIDR prefix (w.x.y.z/s) allocated next to Org Y (500 addresses).",
           "pts": 3,
           "accept": [
             "200.16.4.0/23"
@@ -176,6 +188,7 @@
         },
         {
           "ask": "第 (3) 问：机构 Z（需 2000 个地址）接着分配，注意 2^k 对齐！其 CIDR 前缀记法是什么？",
+          "askEn": "(3) Give the aligned CIDR prefix (w.x.y.z/s) allocated to Org Z (2000 addresses).",
           "pts": 4,
           "accept": [
             "200.16.8.0/21"
@@ -184,6 +197,7 @@
         },
         {
           "ask": "第 (4) 问：若上游路由器同时有 200.16.0.0/20 → 接口 0 和 200.16.8.0/21 → 接口 1，目的 IP 200.16.10.55 从哪个接口转发？",
+          "askEn": "(4) If an upstream router has routes 200.16.0.0/20 → Interface 0 and 200.16.8.0/21 → Interface 1, which interface forwards a packet to 200.16.10.55?",
           "pts": 3,
           "accept": [
             "1",
@@ -198,10 +212,12 @@
       "k": "sg-ip-hex",
       "id": "cn-sa-4",
       "stem": "25–26 计院大题 2 同款演练（十六进制抓包拆解 + NAT + MTU 分片）：主机抓到一条 IPv4 报文（内嵌 TCP），前 24 字节十六进制如下：\n<code>45 00 05 DC  1A 2B 00 00  40 06 00 00  C0 A8 01 0A  0A 00 02 14  |  01 BB C3 50</code>\n（竖线前 20 字节为 IPv4 首部，竖线后 4 字节为 TCP 首部前 4 字节）。",
+      "stemEn": "Hex IPv4/TCP Capture, NAT & MTU Fragmentation: A host captures an IPv4 packet carrying a TCP segment. Its first 24 bytes in hex are:\n<code>45 00 05 DC  1A 2B 00 00  40 06 00 00  C0 A8 01 0A  0A 00 02 14  |  01 BB C3 50</code>\n(20-byte IPv4 header before '|', first 4 bytes of TCP header after '|').",
       "note": "考场读包固定坐标：第 0B=Ver/IHL，2–3B=总长，8B=TTL，9B=Protocol，12–15B=源IP，16–19B=目的IP，20–23B=TCP源/目的端口。",
       "steps": [
         {
-          "ask": "第 (1) 问：读出该 IPv4 数据报的十进制 TTL 和总长度 Total Length（格式：TTL, 总长，如 64, 1500）。",
+          "ask": "第 (1) 问：读出该 IPv4 数据报的 TTL 和总长度 Total Length，按“TTL, 总长”的顺序填写两个十进制整数。",
+          "askEn": "(1) Decode the IPv4 TTL and Total Length in decimal (format: TTL, TotalLength).",
           "pts": 4,
           "accept": [
             "64, 1500",
@@ -212,6 +228,7 @@
         },
         {
           "ask": "第 (2) 问：写出该报文的源 IP 地址（Source IP，点分十进制）。",
+          "askEn": "(2) Write the Source IP address in dotted-decimal notation.",
           "pts": 3,
           "accept": [
             "192.168.1.10"
@@ -220,6 +237,7 @@
         },
         {
           "ask": "第 (3) 问：读出内嵌 TCP 报文段的源端口（Source Port，十进制）。",
+          "askEn": "(3) Decode the encapsulated TCP Source Port in decimal.",
           "pts": 3,
           "accept": [
             "443"
@@ -228,6 +246,7 @@
         },
         {
           "ask": "第 (4) 问：若另一台公网主机抓到同一条报文时发现源/目的 IP 与此不同，原因是什么？两条报文的数据载荷部分是否相同？",
+          "askEn": "(4) Another public-network host captures the same packet with different IP addresses. Why did the IP addresses change, and is the application data payload identical?",
           "pts": 4,
           "opts": [
             "经过了 NAT 转换；数据载荷部分完全相同",
@@ -246,6 +265,7 @@
         },
         {
           "ask": "第 (5) 问：该 1500 B（载荷 1480 B）数据报要通过一条 IP MTU = 600 B 的链路，会被分成几片？写出最后一片的总长度与片偏移（格式：片数, 末片总长, 末片偏移）。",
+          "askEn": "(5) If this 1500-byte datagram (1480 B payload) traverses a link with IP MTU = 600 B, how many fragments are produced, and what are the Total Length and Fragment Offset of the LAST fragment? (format: count, totalLen, offset)",
           "pts": 5,
           "accept": [
             "3, 348, 144",
@@ -259,10 +279,12 @@
       "k": "sg-route-hop",
       "id": "cn-sa-5",
       "stem": "24–25 计院大题同款演练（企业网 VLAN、三层路由、TTL 与末跳 MAC）：Client1 (10.1.10.2/24, MAC_C1) 接在二层交换机 SW1（VLAN 10），SW1 上连路由器 R1 (G0/0: 10.1.10.1/24, MAC_R1a；G0/1: 10.0.12.1/30)，R1 连核心路由器 R2 (G0/0: 10.0.12.2/30；G0/1: 10.2.20.1/25, MAC_R2b)，Server1 接在 R2 的 G0/1 网段（MAC_S1）。",
+      "stemEn": "Enterprise VLAN, Static Routing, TTL & Last-Hop MAC: Client1 (10.1.10.2/24, MAC_C1) connects to Layer-2 switch SW1 (VLAN 10), which connects to router R1 (G0/0: 10.1.10.1/24, MAC_R1a; G0/1: 10.0.12.1/30). R1 connects to router R2 (G0/0: 10.0.12.2/30; G0/1: 10.2.20.1/25, MAC_R2b), and Server1 (MAC_S1) resides on R2's G0/1 subnet.",
       "note": "二层交换机不减 TTL、不改 MAC/IP；路由器每跳 TTL-1 且重写链路层 MAC；/25 子网可用地址 1..126。",
       "steps": [
         {
           "ask": "第 (1) 问：Server1 所在网段 10.2.20.0/25（网关已占用 10.2.20.1）还可分配给 Server1 的最大合法主机 IP 是多少？",
+          "askEn": "(1) What is the highest valid host IP address assignable to Server1 on subnet 10.2.20.0/25 (with 10.2.20.1 used by R2)?",
           "pts": 3,
           "accept": [
             "10.2.20.126"
@@ -271,6 +293,7 @@
         },
         {
           "ask": "第 (2) 问：若要在 R1 上手动添加到 Server1 所在子网的静态路由，下一跳 IP（Next-Hop IP）应填哪个地址？",
+          "askEn": "(2) To add a static route on R1 toward Server1's subnet, what Next-Hop IP address should be configured?",
           "pts": 3,
           "accept": [
             "10.0.12.2"
@@ -279,6 +302,7 @@
         },
         {
           "ask": "第 (3) 问：若 Client1 发出初始 TTL = 15 的语音包经 SW1 → R1 → R2 抵达 Server1，Server1 收到时 TTL 是多少？",
+          "askEn": "(3) A VoIP packet with initial TTL = 15 travels from Client1 through SW1 → R1 → R2 to Server1. What is its TTL upon arrival at Server1?",
           "pts": 3,
           "accept": [
             "13"
@@ -287,6 +311,7 @@
         },
         {
           "ask": "第 (4) 问：Server1 回复 HTTP 响应回到 Client1，Client1 网卡最终收到的以太网帧中，源 MAC 和目的 MAC 分别是什么？",
+          "askEn": "(4) When Server1's HTTP reply reaches Client1, what are the Source MAC and Destination MAC addresses in the Ethernet frame received by Client1?",
           "pts": 4,
           "opts": [
             "Src MAC = MAC_R1a, Dst MAC = MAC_C1",
@@ -309,10 +334,12 @@
       "k": "sg-tcp-cc",
       "id": "cn-sa-6",
       "stem": "25–26 计院大题 1 + HW6 同款演练（TCP 字节序号、累计确认、超时拥塞窗口与 Jacobson RTT）：TCP Reno 连接 MSS = 1 KB，当前 ssthresh = 32 KB，cwnd = 20 KB。Host A 连续发送 A1(seq=1500)、A2(seq=2300)、A3(seq=3100) 三个报文段。",
+      "stemEn": "TCP Sequence Numbers, Congestion Control & Jacobson RTT: A TCP Reno connection has MSS = 1 KB, ssthresh = 32 KB, and cwnd = 20 KB. Host A sends three consecutive segments: A1 (seq = 1500), A2 (seq = 2300), and A3 (seq = 3100).",
       "note": "按字节编址：段长 = 下一段 seq - 本段 seq；累计确认 = 最早未收到的字节号；超时后 ssthresh=cwnd/2, cwnd=1 MSS。",
       "steps": [
         {
           "ask": "第 (1) 问：报文段 A1 和 A2 各包含多少字节数据？",
+          "askEn": "(1) How many bytes of payload do segments A1 and A2 each carry?",
           "pts": 3,
           "accept": [
             "800",
@@ -323,6 +350,7 @@
         },
         {
           "ask": "第 (2) 问：假设 Host B 成功收到 A1 和 A3，但 A2 在途中丢失，B 发回的 ACK 确认号（ack num）是多少？",
+          "askEn": "(2) Suppose Host B successfully receives A1 and A3, while A2 is lost. What acknowledgment number (ack num) does B return?",
           "pts": 3,
           "accept": [
             "2300"
@@ -331,6 +359,7 @@
         },
         {
           "ask": "第 (3) 问：随后发生 Timeout！此时新的 ssthresh 和 cwnd 分别是多少 KB（格式：ssthresh, cwnd）？",
+          "askEn": "(3) A timeout then occurs. What are the new ssthresh and cwnd in KB? (format: ssthresh, cwnd)",
           "pts": 4,
           "accept": [
             "10, 1",
@@ -341,6 +370,7 @@
         },
         {
           "ask": "第 (4) 问：承接第 (3) 问（超时后 cwnd=1 KB, ssthresh=10 KB），若接下来连续 5 轮完整传输及 ACK 全部成功，第 5 轮结束后的 cwnd 是多少 KB？",
+          "askEn": "(4) Continuing from (3) (cwnd = 1 KB, ssthresh = 10 KB), if the next 5 full transmission rounds all succeed with ACKs received, what is cwnd (in KB) after round 5?",
           "pts": 5,
           "accept": [
             "11",
@@ -351,6 +381,7 @@
         },
         {
           "ask": "第 (5) 问：若该连接当前 SRTT = 40 ms，按本班公式 SRTT = α·SRTT + (1-α)·R（α = 0.8），连续测得样本 36 ms 和 44 ms 后，新的 SRTT 是多少 ms（保留两位小数）？",
+          "askEn": "(5) If current SRTT = 40 ms and new RTT samples of 36 ms and 44 ms arrive in order, compute the updated SRTT (in ms, 2 decimals) using SRTT = α·SRTT + (1 - α)·R with α = 0.8.",
           "pts": 4,
           "accept": [
             "40.16",
@@ -365,10 +396,12 @@
       "k": "sg-app-web",
       "id": "cn-sa-7",
       "stem": "朋辈应用层压轴综合大题（融合例题 4、11、18、22）：(A) 主机、本地 DNS 与默认网关在同一以太网子网，所有缓存均空，用户访问远端网站 www.abc.xyz.com 的主页（1 份 HTML 引用同一网站的 7 幅小图，忽略文件发送时延与局域网时延）；(B) 邮件需附带一个 3072 字节的二进制 PDF 附件，使用 Base64 编码并每 80 字符及末尾添加 CR+LF（2 B）。请逐问作答。",
+      "stemEn": "End-to-End Web Access, DNS, HTTP RTT & Base64: (A) A host, its local DNS server, and its default gateway share one Ethernet subnet with all caches initially empty. The user visits www.abc.xyz.com whose HTML page references 7 small images on the same server (ignore transmission and LAN delays). (B) A 3072-byte binary PDF attachment is Base64-encoded with CR+LF (2 B) inserted after every 80 characters and at the end.",
       "note": "串联第 4–7 章核心：空缓存先 ARP DNS 再 ARP 网关；HTTP 四模式 RTT 必背；Base64 别忘每行 2 字节 CR+LF！",
       "steps": [
         {
           "ask": "第 (1) 问：主机发出首个 HTTP GET 请求时，封装的以太网帧中「目的 IP」和「目的 MAC」分别属于谁？",
+          "askEn": "(1) When the host transmits the initial HTTP GET request, which devices do the Destination IP and Destination MAC in the Ethernet frame belong to?",
           "pts": 4,
           "opts": [
             "目的 IP = 远端 Web 服务器，目的 MAC = 默认网关",
@@ -386,6 +419,7 @@
         },
         {
           "ask": "第 (2) 问：若各级 DNS 均采用迭代查询，完成 www.abc.xyz.com 解析时，本地 DNS 服务器发出查询的最少次数与最多次数分别是（格式：最少, 最多）？",
+          "askEn": "(2) Assuming iterative queries at all DNS servers, what are the minimum and maximum number of DNS queries sent by the local DNS server to resolve www.abc.xyz.com? (format: min, max)",
           "pts": 3,
           "accept": [
             "0, 4",
@@ -396,6 +430,7 @@
         },
         {
           "ask": "第 (3) 问：忽略 DNS 时延，分别计算下载 1 份 HTML + 7 幅小图在「非持久最多 3 条并行」与「持久流水线」下的总 RTT 数（格式：并行RTT, 流水线RTT）。",
+          "askEn": "(3) Ignoring DNS delay, compute the total RTTs to fetch the HTML and 7 images under (i) non-persistent HTTP with up to 3 parallel connections and (ii) persistent pipelined HTTP. (format: parallelRTT, pipelinedRTT)",
           "pts": 4,
           "accept": [
             "8, 3",
@@ -406,6 +441,7 @@
         },
         {
           "ask": "第 (4) 问：3072 字节二进制 PDF 经 Base64 编码，且每 80 字符及末尾添加 CR+LF（2 B），求编码后总字节数。",
+          "askEn": "(4) Compute the total encoded length (in bytes) of the 3072-byte PDF after Base64 encoding with CR+LF (2 B) added after every 80 characters and at the end.",
           "pts": 4,
           "accept": [
             "4200",

@@ -1738,7 +1738,7 @@
       "g": "m-sec",
       "id": "cn-m-f8",
       "type": "fill",
-      "src": "ch7 PPT (安全补丁)",
+      "src": "24-25回忆 #41 变式",
       "stem": "In RSA with primes p = 7 and q = 11, compute the modulus n and Euler's totient z (enter as: n, z).",
       "accept": [
         "77, 60",

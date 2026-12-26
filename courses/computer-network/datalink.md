@@ -43,7 +43,7 @@
 - **最小海明距离（Minimum Hamming Distance, $d$）**：取一套编码中 **任意两个合法码字汉明距离的最小值**。
   - 检错能力：$d \ge e + 1 \implies e_{\max} = d - 1$；
   - 纠错能力：$d \ge 2t + 1 \implies t_{\max} = \lfloor (d - 1) / 2 \rfloor$。
-  - 速推：纠 1 错 $\Rightarrow d = 3 \Rightarrow$ 纯检错最多检 **2** 位错；$d = 8 \Rightarrow$ 最多纠 **3** 位错、纯检错最多检 **7** 位错。
+  - 速推：纠 1 错需 $d \ge 3$（取最小码距 $d = 3$ 时纯检错最多检 **2** 位错）；$d = 8 \Rightarrow$ 最多纠 **3** 位错、纯检错最多检 **7** 位错。
 - **海明码（Hamming Code）编码与纠错**：
   - 校验位数 $r$ 与数据位数 $m$ 满足 **$2^r \ge m + r + 1$**（例：$m=7\Rightarrow r=4$，$m=11\Rightarrow r=4$）。
   - **左起自 1 编号分组（偶校验：每组异或为 0）**：
