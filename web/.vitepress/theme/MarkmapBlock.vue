@@ -43,7 +43,7 @@ async function mountMarkmap() {
     mm = Markmap.create(
       svgRef.value,
       {
-        autoFit: true,
+        autoFit: false,
         duration: 260,
         maxWidth: 360,
         paddingX: 14,
@@ -57,6 +57,8 @@ async function mountMarkmap() {
       },
       parsedRoot
     );
+    // 禁用 d3-zoom 双击放大，避免连续点击节点折叠/展开时误触发缩放
+    mm?.svg?.on?.("dblclick.zoom", null);
     setTimeout(() => mm?.fit?.(), 120);
   } catch (e: any) {
     errMsg.value = String(e?.message || e);
