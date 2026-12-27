@@ -34,28 +34,23 @@
       "sec": "foundations",
       "title": "集合关系与可数性随堂练",
       "desc": "覆盖关系性质、等价类与偏序、空串与空语言边界、可数/不可数判定与对角线构造。"
+    },
+    {
+      "id": "p-quiz1",
+      "lec": "第一次小测（2026秋冬）",
+      "sec": "quiz1",
+      "title": "第一次小测原卷（第 1–20 题）",
+      "desc": "按 2026 秋冬原卷顺序编排全部 20 题，含自动机与图形选项，每题附 12 月 8 日课堂讲评结论与补充解释。"
+    },
+    {
+      "id": "p-quiz2",
+      "lec": "第二次小测（2026秋冬）",
+      "sec": "quiz2",
+      "title": "第二次小测原卷（第 1–20 题）",
+      "desc": "按 2026 秋冬原卷顺序编排全部 20 题，含 PDA 与图灵机状态图，每题附 12 月 8 日课堂讲评结论与补充解释。"
     }
   ],
   "items": [
-    {
-      "g": "p-regular",
-      "id": "pr-2",
-      "type": "tf",
-      "src": "第2章 · Quiz 1 第 5 题",
-      "stem": "字符串 <code>ba</code> 不属于正则表达式 <code>(a*b*)*</code> 所描述的语言。",
-      "opts": [
-        {
-          "t": "正确 (True)",
-          "why": "错误。只看到了内层 a*b* 要求 a 在 b 前，忽略了外层克林星号可以重复拼接多次。"
-        },
-        {
-          "t": "错误 (False)",
-          "why": "正确。外层取两次：第一次取 a⁰b¹ = b，第二次取 a¹b⁰ = a，拼成 ba；实际上 (a*b*)* = (a∪b)*。"
-        }
-      ],
-      "ans": 1,
-      "why": "a*b* 中不含 ba，但套上外层星号 (a*b*)* 后可以任意拼接 a 和 b，等于全体字符串 (a∪b)*。"
-    },
     {
       "g": "p-regular",
       "id": "pr-12",
@@ -161,33 +156,6 @@
     },
     {
       "g": "p-regular",
-      "id": "pr-5",
-      "type": "single",
-      "src": "第2章 · Quiz 1 第 16 题",
-      "stem": "以下哪一项给出了<b>正则语言泵引理</b>完全正确的量词顺序与依赖关系？",
-      "opts": [
-        {
-          "t": "对任意正则 L，∃p≥1，∀w∈L(|w|≥p)，对所有满足 |xy|≤p,|y|≥1 的切分 xyz，∀i≥0 有 xyⁱz∈L",
-          "why": "错误。把“存在一种切分”错写成了“对所有切分都成立”。"
-        },
-        {
-          "t": "对任意正则 L 和任意 w∈L，∃p≥1，若 |w|≥p，则 ∃xyz(|xy|≤p,|y|≥1) 使 ∀i≥0 有 xyⁱz∈L",
-          "why": "错误。把 ∃p 放在了 ∀w 后面，泵长度 p 必须只依赖于 L 而不能依赖 w。"
-        },
-        {
-          "t": "对任意正则 L，∃p≥1，∀w∈L(|w|≥p)，∃xyz(|xy|≤p,|y|≥1)，∀i≥0 有 xyⁱz∈L",
-          "why": "正确。严格满足 ∃p → ∀w → ∃xyz → ∀i 的量词顺序。"
-        },
-        {
-          "t": "对任意正则 L，∃p≥1，∀w∈L(|w|≥p)，∀i≥0，∃xyz(|xy|≤p,|y|≥1) 使 xyⁱz∈L",
-          "why": "错误。把 ∀i 提前到了 ∃xyz 之前，允许切分随 i 改变，这会削弱引理导致无法推出矛盾。"
-        }
-      ],
-      "ans": 2,
-      "why": "牢记泵引理量词顺序：∃p ∀w ∃xyz ∀i。"
-    },
-    {
-      "g": "p-regular",
       "id": "pr-13",
       "type": "single",
       "src": "朋辈第1讲 · DFA 最小化",
@@ -212,84 +180,6 @@
       ],
       "ans": 2,
       "why": "最小 DFA 状态数等于 Myhill–Nerode 等价类个数：已完成、等 b、等 a、死状态共 4 个。"
-    },
-    {
-      "g": "p-regular",
-      "id": "pr-1",
-      "type": "single",
-      "src": "第2章 · Quiz 1 第 2 题",
-      "stem": "一台 3 状态 DFA（<code>q₀, q₁, q₂</code>）从高位到低位读取二进制串（允许前导 0），恰好接受数值模 3 余 1 的非空串。以下哪项陈述正确？",
-      "opts": [
-        {
-          "t": "初始状态同时也是接受状态",
-          "why": "错误。初始状态对应余数 0（q₀），接受态是余数 1（q₁），二者不同，因此不接受空串。"
-        },
-        {
-          "t": "对任意输入符号，没有两个不同状态会转到同一状态",
-          "why": "正确。读 0 为 r→2r mod 3，读 1 为 r→(2r+1) mod 3，因 gcd(2,3)=1 均为双射。"
-        },
-        {
-          "t": "从任意状态读 00 与读 11 会到达不同的状态",
-          "why": "错误。读 00 得 4r ≡ r (mod 3)，读 11 得 4r+3 ≡ r (mod 3)，均回到原状态。"
-        },
-        {
-          "t": "不存在长度大于 2 的串使 DFA 回到初始状态",
-          "why": "错误。例如 110 数值为 6 ≡ 0 (mod 3)，读完后回到 q₀。"
-        }
-      ],
-      "ans": 1,
-      "why": "列出 (当前余数, 0/1) → 下一余数 转移表即可验证：乘 2 在模 3 下是置换，且 00、11 均等价于自环。"
-    },
-    {
-      "g": "p-regular",
-      "id": "pr-3",
-      "type": "fill",
-      "src": "第2章 · Quiz 1 第 19 题",
-      "stem": "设 <code>r = (a ∪ bb)*</code>，<code>s = a*(ba*ba*)*</code>。恰好属于这两个语言之一的<b>最短字符串</b>长度是多少？（填整数）",
-      "accept": [
-        "3"
-      ],
-      "answer": "3（例如 bab）",
-      "why": "r 要求所有 b 成对相邻；s 只要求 b 的总数为偶数。长度 ≤ 2 的串两语言完全一致，长度 3 的 bab 属于 s 但不属于 r。"
-    },
-    {
-      "g": "p-regular",
-      "id": "pr-4",
-      "type": "fill",
-      "src": "第2章 · Quiz 1 第 20 题",
-      "stem": "设 <code>r = (b ∪ ab)*aa(b ∪ ba)*</code>，<code>s = (a ∪ b)*aa(a ∪ b)*</code>。恰好属于这两个语言之一的<b>最短字符串</b>长度是多少？（填整数）",
-      "accept": [
-        "3"
-      ],
-      "answer": "3（串 aaa）",
-      "why": "s 表示至少含子串 aa；r 左右两侧都不允许出现 aa 且紧邻 aa 外侧只能是 b，故 r 不含 aaa（但含 aa）。最短区分串为 aaa，长度 3。"
-    },
-    {
-      "g": "p-regular",
-      "id": "pr-11",
-      "type": "single",
-      "src": "第2章 · Quiz 1 第 15 题",
-      "stem": "令 <code>N = {aⁿbⁿ : n ≥ 0}</code>，<code>J = N ∪ (a ∪ b)*b</code>。关于 <code>J</code> 的正则性，正确结论是：",
-      "opts": [
-        {
-          "t": "J 是正则语言，因为 J = {e} ∪ (a ∪ b)*b",
-          "why": "正确。N 中除 n=0 的空串 e 外，所有 aⁿbⁿ (n≥1) 都以 b 结尾，早已被 (a∪b)*b 吸收！"
-        },
-        {
-          "t": "J 不是正则语言，因为 N 非正则且并运算不消除非正则性",
-          "why": "错误。非正则语言与正则语言的并完全可能是正则的（如 N ∪ Σ* = Σ*）。"
-        },
-        {
-          "t": "J 不是正则语言，因为 J ∩ a*b* = N",
-          "why": "错误。算错了交集！J ∩ a*b* = {e} ∪ a*b⁺，并不是 N。"
-        },
-        {
-          "t": "无法判定，取决于字母表是否包含其他符号",
-          "why": "错误。题目已明确给出 J 由 {a,b} 构成，且化简后就是简单的正则语言。"
-        }
-      ],
-      "ans": 0,
-      "why": "遇到并集先看有没有“大集合吞并小集合”：n≥1 时 aⁿbⁿ 全在 (a∪b)*b 里，故 J = {e} ∪ (a∪b)*b 正则。"
     },
     {
       "g": "p-regular",
@@ -338,38 +228,6 @@
       "why": "遇到“存在某切分”类定义先检查是否可退化为最短情形：|w|=1 覆盖了全部合法串。"
     },
     {
-      "g": "p-regular",
-      "id": "pr-6",
-      "type": "multi",
-      "src": "第2章 · Quiz 1 第 13 题",
-      "stem": "设 <code>L</code> 和 <code>M</code> 均为正则语言。以下哪些语言<b>必然</b>是正则语言？",
-      "opts": [
-        {
-          "t": "{w : w ∈ L 或 w ∈ M}",
-          "why": "正确。正则语言对并运算封闭。"
-        },
-        {
-          "t": "{w : w ∈ L 且 w ∈ M}",
-          "why": "正确。正则语言对交运算封闭（乘积 DFA 或德摩根律）。"
-        },
-        {
-          "t": "Lᴿ = {wᴿ : w ∈ L}（所有串的逆序）",
-          "why": "正确。将 NFA 所有边反向、交换初态与终态集合即可识别 Lᴿ。"
-        },
-        {
-          "t": "Σ* − L（补集）",
-          "why": "正确。将完整 DFA 的接受态与非接受态互换即可识别补集。"
-        }
-      ],
-      "ans": [
-        0,
-        1,
-        2,
-        3
-      ],
-      "why": "正则语言对并、交、逆序、补、连接、星号、差运算全部封闭。"
-    },
-    {
       "g": "p-cfl",
       "id": "pc-9",
       "type": "tf",
@@ -387,33 +245,6 @@
       ],
       "ans": 0,
       "why": "同一棵语法树唯一对应一个相似等价类、一个最左推导和一个最右推导。"
-    },
-    {
-      "g": "p-cfl",
-      "id": "pc-1",
-      "type": "single",
-      "src": "第3章 · Quiz 2 第 1 题",
-      "stem": "以下哪个 CFG 恰好生成语言 <code>L = {aⁱbʲcᵏ : i, j, k ≥ 0 且 j = i + k}</code>？",
-      "opts": [
-        {
-          "t": "S → aSc | B,  B → bB | ε",
-          "why": "错误。该文法强迫 i = k，而 j 为任意值，与 j = i+k 不符。"
-        },
-        {
-          "t": "S → AB,  A → aAb | ε,  B → bBc | ε",
-          "why": "正确。A 生成 aⁱbⁱ，B 生成 bᵏcᵏ，拼接得 aⁱbⁱ⁺ᵏcᵏ，恰好满足 j = i+k。"
-        },
-        {
-          "t": "S → aSb | B,  B → bBc | ε",
-          "why": "错误。S 递归把 B 包在 a 与 b 之间，会生成 aⁱbᵏcᵏbⁱ（c 出现在 b 之前），顺序错误。"
-        },
-        {
-          "t": "S → aSbc | ε",
-          "why": "错误。会生成 aⁱ(bc)ⁱ，b 与 c 交替出现。"
-        }
-      ],
-      "ans": 1,
-      "why": "遇到 j = i + k 型约束，把中间段拆成 bⁱ 和 bᵏ，用两个独立非终结符 A、B 顺序拼接。"
     },
     {
       "g": "p-cfl",
@@ -482,57 +313,6 @@
     },
     {
       "g": "p-cfl",
-      "id": "pc-2",
-      "type": "fill",
-      "src": "第3章 · Quiz 2 第 2 题",
-      "stem": "设 <code>G₁: S → SS | aSb | bSa | ε</code>，<code>G₂: S → aSb | bSa | ε</code>。能被 <code>G₁</code> 生成但不能被 <code>G₂</code> 生成的<b>最短字符串</b>长度是多少？（填整数）",
-      "accept": [
-        "4"
-      ],
-      "answer": "4（如 abba 或 baab）",
-      "why": "G₁ 生成所有 #a=#b 的串；G₂ 要求对称位置字符相异。长 0(ε) 和长 2(ab, ba) 两者皆可生成；长 4 的 abba 属于 G₁ 但首尾相同不属于 G₂。"
-    },
-    {
-      "g": "p-cfl",
-      "id": "pc-3",
-      "type": "fill",
-      "src": "第3章 · Quiz 2 第 4 题",
-      "stem": "对于文法 <code>S → aSb | aSbb | ε</code>，具有两棵不同语法树的<b>最短字符串</b>长度是多少？（填整数）",
-      "accept": [
-        "5"
-      ],
-      "answer": "5（串 aabbb）",
-      "why": "aabbb 有两条不同推导：S⇒aSb⇒aaSbbb⇒aabbb 与 S⇒aSbb⇒aaSbbb⇒aabbb，长度 5；更短串均只有唯一语法树。"
-    },
-    {
-      "g": "p-cfl",
-      "id": "pc-4",
-      "type": "single",
-      "src": "第3章 · Quiz 2 第 3 题",
-      "stem": "文法 <code>S → AB,  A → 0A0 | 1A1 | #B,  B → 0B | 1B | ε</code> 生成形如 <code>x#y</code>（<code>x, y ∈ {0,1}*</code>）的串。关于 <code>x</code> 和 <code>y</code> 的关系，准确描述是：",
-      "opts": [
-        {
-          "t": "y = xᴿ",
-          "why": "错误。忽略了规则中两处 B 均可产生任意 0/1 填充串。"
-        },
-        {
-          "t": "y 包含 x 作为子串",
-          "why": "错误。A 外层对称生成 0…0 和 1…1，右侧对应的是 x 的逆序 xᴿ 而不是 x。"
-        },
-        {
-          "t": "xᴿ 一定是 y 的后缀",
-          "why": "错误。S → AB 的末尾还有一个 B，它会在 xᴿ 后面继续添加任意串。"
-        },
-        {
-          "t": "y 包含 xᴿ 作为子串",
-          "why": "正确。A 生成 x#u·xᴿ，再拼接末尾 B 生成的 v，故 y = u·xᴿ·v，恰好表示 xᴿ 是 y 的子串。"
-        }
-      ],
-      "ans": 3,
-      "why": "逐步展开得 S ⇒* x#B xᴿ B ⇒* x#u xᴿ v，前后 u、v 任意，即 y 包含 xᴿ 为子串。"
-    },
-    {
-      "g": "p-cfl",
       "id": "pc-13",
       "type": "tf",
       "src": "朋辈第2讲 · Problem 3.5.14",
@@ -549,60 +329,6 @@
       ],
       "ans": 0,
       "why": "记住两对著名反例：{aⁿbⁿcⁿ} 非 CFL 但补集是 CFL；{x#y : x=y} 非 CFL 但 {x#y : x≠y} 是 CFL！"
-    },
-    {
-      "g": "p-cfl",
-      "id": "pc-6",
-      "type": "single",
-      "src": "第3章 · Quiz 2 第 11 题",
-      "stem": "设 <code>L₁ = {aⁱbʲcᵏ : i=j 或 j=k}</code>，<code>L₂ = {aⁱbʲcᵏ : j = max(i, k)}</code>（<code>i,j,k ≥ 0</code>）。哪几个是 CFL？",
-      "opts": [
-        {
-          "t": "L₁ 和 L₂ 都是 CFL",
-          "why": "错误。L₂ 要求 b 的数量同时不小于 a 且不小于 c 并在较大者取等，无法用单栈完成。"
-        },
-        {
-          "t": "只有 L₁ 是 CFL",
-          "why": "正确。L₁ = {aⁱbⁱcᵏ} ∪ {aⁱbʲcʲ} 是两个 CFL 的并，故为 CFL；L₂ 取 w = aᵖbᵖcᵖ 用 CFL 泵引理可证非 CFL。"
-        },
-        {
-          "t": "只有 L₂ 是 CFL",
-          "why": "错误。搞反了并集与 max 约束的能力差异。"
-        },
-        {
-          "t": "两者都不是 CFL",
-          "why": "错误。忽略了“或”对应集合并集，而 CFL 对并封闭。"
-        }
-      ],
-      "ans": 1,
-      "why": "“或”拆并集保 CFL，“且/max”同时耦合三段通常破坏 CFL。"
-    },
-    {
-      "g": "p-cfl",
-      "id": "pc-5",
-      "type": "single",
-      "src": "第3章 · Quiz 2 第 9 题",
-      "stem": "设 <code>L₁ = {x#y : x,y ∈ {0,1}*, x = y}</code>，<code>L₂ = {x#y : x,y ∈ {0,1}*, x ≠ y}</code>。关于两者是否为 CFL，正确的是：",
-      "opts": [
-        {
-          "t": "L₁ 和 L₂ 都是 CFL",
-          "why": "错误。L₁ 是经典复制语言，用泵引理可知不是 CFL。"
-        },
-        {
-          "t": "只有 L₁ 是 CFL",
-          "why": "错误。正好记反了：单栈无法正向复制 x=y，却能非确定找一个不同的位。"
-        },
-        {
-          "t": "只有 L₂ 是 CFL",
-          "why": "正确。L₂ = {|x|≠|y|} ∪ {∃k 使 x[k]≠y[k]}，两者均可由单个栈的非确定性 PDA 识别。"
-        },
-        {
-          "t": "L₁ 和 L₂ 都不是 CFL",
-          "why": "错误。误以为既然 L₁ 非 CFL，其“反面” L₂ 也必非 CFL，忘了 CFL 对补不封闭！"
-        }
-      ],
-      "ans": 2,
-      "why": "L₂ 是“CFL 对补不封闭”的经典体现：找一处不同只需记一个位置和一位值，栈完全够用。"
     },
     {
       "g": "p-cfl",
@@ -630,36 +356,6 @@
       ],
       "ans": 1,
       "why": "朋辈第 2 讲 3.2 节独门考点：证明 {ww} 非 CFL 必须使用由 CNF 推出的强版上界 |vxy| ≤ p。"
-    },
-    {
-      "g": "p-cfl",
-      "id": "pc-7",
-      "type": "multi",
-      "src": "第3章 · Quiz 2 第 10 题",
-      "stem": "设 <code>K</code> 不是上下文无关语言，<code>R</code> 是同字母表上的正则语言。以下哪些命题<b>恒为真</b>？",
-      "opts": [
-        {
-          "t": "如果 K ∪ R 是 CFL，那么 K ∩ R 必不是 CFL",
-          "why": "正确。因 K = ((K∪R)−R) ∪ (K∩R)，若 K∪R 与 K∩R 皆 CFL，则 (K∪R)−R 亦 CFL，并得 K 为 CFL，矛盾。"
-        },
-        {
-          "t": "K ∪ R 与 K − R 要么同为 CFL，要么同非 CFL",
-          "why": "正确。K−R = (K∪R)−R，且 K∪R = (K−R)∪R；利用“CFL 与正则的差、并均保 CFL”即可双向互推。"
-        },
-        {
-          "t": "如果 K ∩ R 不是 CFL，那么 K ∪ R 也必不是 CFL",
-          "why": "错误。取 R = Σ*，则 K∩R = K 非 CFL，但 K∪R = Σ* 是正则语言（CFL）。"
-        },
-        {
-          "t": "如果 R − K 是 CFL，那么 K ∩ R 也必是 CFL",
-          "why": "错误。取 R = Σ* 且 K = {aⁿbⁿcⁿ}，则 R−K = K̄ 其实是 CFL，但 K∩R = K 不是 CFL！"
-        }
-      ],
-      "ans": [
-        0,
-        1
-      ],
-      "why": "紧扣恒等式 K = (K−R)∪(K∩R) 以及“CFL 减正则、CFL 并正则都仍是 CFL”，就能一举判断全部选项。"
     },
     {
       "g": "p-turing",
@@ -820,18 +516,6 @@
     },
     {
       "g": "p-turing",
-      "id": "pt-12",
-      "type": "fill",
-      "src": "第4章 · Quiz 2 第 19 题",
-      "stem": "一台图灵机在输入 <code>Xᵏa</code> 上运行：每消耗掉最左一个 <code>X</code>，就会把纸带上现有的每个 <code>a</code> 翻倍（1 个变 2 个）。当停机时纸带上共有 <code>32</code> 个 <code>a</code>，问 <code>k</code> 是多少？（填整数）",
-      "accept": [
-        "5"
-      ],
-      "answer": "5",
-      "why": "初始有 1 个 a，每消 1 个 X 数量乘 2，消耗 k 个 X 后共有 2ᵏ 个 a；2ᵏ = 32 ⇒ k = 5。"
-    },
-    {
-      "g": "p-turing",
       "id": "pt-13",
       "type": "single",
       "src": "朋辈第3讲 · 例 4.2.1 排错",
@@ -856,151 +540,6 @@
       ],
       "ans": 1,
       "why": "朋辈例 4.2.1 强调：划掉 c 后必须先扫到右端 ⊔，确保剩余部分不再出现 a 或 b，再回头！"
-    },
-    {
-      "g": "p-turing",
-      "id": "pt-4",
-      "type": "multi",
-      "src": "第4章 · Quiz 2 第 18 题",
-      "stem": "关于图灵机各种扩展模型与标准单带图灵机的关系，以下哪些陈述正确？",
-      "opts": [
-        {
-          "t": "计算能力等价保证了两种模型在每个输入上的运行步数相同",
-          "why": "错误。能力等价指识别同一语言类，与运行时间复杂度无关（单带模拟多带会产生多项式减速）。"
-        },
-        {
-          "t": "k 带图灵机（k ≥ 1）与标准单带图灵机计算能力等价",
-          "why": "正确。可用 2k 轨道单带图灵机模拟，时间代价 O(t(|x|+t))。"
-        },
-        {
-          "t": "允许纸带向左右双向无限延伸不改变图灵机的计算能力",
-          "why": "正确。可把双向带对折成双带图灵机，再模拟回单带。"
-        },
-        {
-          "t": "单条纸带上配备有限多个读写头不改变图灵机的计算能力",
-          "why": "正确。增加有限多条标记轨道记录各读写头位置即可由标准单带模拟。"
-        }
-      ],
-      "ans": [
-        1,
-        2,
-        3
-      ],
-      "why": "图灵机极具鲁棒性：多带、双向带、多头、二维带、RAM、NTM 全部与标准单带能力等价，但速度不同。"
-    },
-    {
-      "g": "p-turing",
-      "id": "pt-1",
-      "type": "multi",
-      "src": "第4章 · Quiz 2 第 13 题",
-      "stem": "设 <code>M</code> 是一台初态非停机态的图灵机，“路径”指 <code>M</code> 状态转移图中的有向路径。以下哪些陈述正确？",
-      "opts": [
-        {
-          "t": "若从初态出发在状态图中不可达接受态，则 L(M) = ∅",
-          "why": "正确。状态图上根本没有连通路径，机器对任何输入都不可能进入接受态。"
-        },
-        {
-          "t": "若存在从初态到接受态的路径，则 M 至少接受一个输入",
-          "why": "错误。图上的边可能因纸带符号约束互相矛盾而无法在真实运行中依次触发。"
-        },
-        {
-          "t": "若状态图中不存在任何有向环（含自环），则 M 对所有输入必停机",
-          "why": "正确。无环意味着每次转移必进入新状态，至多 |K|−1 步后必然停机。"
-        },
-        {
-          "t": "若每个状态都存在通向某停机态的路径，则 M 对所有输入必停机",
-          "why": "错误。某输入可能永远在环路里打转，始终不走通往停机态的分支。"
-        }
-      ],
-      "ans": [
-        0,
-        2
-      ],
-      "why": "核心辨析：图上无路 ⇒ 绝不能到；图上无环 ⇒ 必然停机；但“图上有路”绝不保证纸带数据能让它走过去！"
-    },
-    {
-      "g": "p-turing",
-      "id": "pt-2",
-      "type": "multi",
-      "src": "第4章 · Quiz 2 第 17 题",
-      "stem": "关于递归语言（判定器）与 R.E. 语言（半判定器）的下列构造，哪些是<b>正确</b>的？",
-      "opts": [
-        {
-          "t": "由 L 的判定器构造 L* 的判定器（枚举输入串所有有限切分）",
-          "why": "正确。长 n 的串只有 2^(n−1) 种切分方案，逐段调 L 判定器必停机。"
-        },
-        {
-          "t": "把 L 的半判定器的接受态与拒绝态互换，得到 Σ* − L 的半判定器",
-          "why": "错误。原半判定器在非成员上可能死循环，互换终态后依然死循环，无法接受 Σ*−L。"
-        },
-        {
-          "t": "给定 L 与 Σ* − L 的两台半判定器，交替各跑一步，先停机者决定归属，从而判定 L",
-          "why": "正确。对任意 w，两台机器必有一台在有限步停机，交错运行保证总停机。"
-        },
-        {
-          "t": "为半判定 L₁ ∪ L₂，先运行 L₁ 的半判定器，若不停或拒绝再运行 L₂ 的半判定器",
-          "why": "错误。若 L₁ 的半判定器在 w 上死循环，根本无法进入第二步运行 L₂；必须交错运行！"
-        }
-      ],
-      "ans": [
-        0,
-        2
-      ],
-      "why": "判定器可顺序组合、可反转终态；半判定器绝不可反转终态，合并多台半判定器必须用交错模拟（Dovetailing）。"
-    },
-    {
-      "g": "p-turing",
-      "id": "pt-3",
-      "type": "single",
-      "src": "第4章 · Quiz 2 第 16 题",
-      "stem": "图灵机 <code>M</code> 恰好在语言 <code>L ⊆ {0,1}*</code> 的成员上停机（即 <code>L</code> 是 R.E.）。令 <code>c(n)</code> 表示 <code>L</code> 中长度为 <code>n</code> 的字符串个数。下列蕴含关系哪些恒成立？<br>(I) 若 <code>L</code> 可判定，则 <code>c</code> 可计算；<br>(II) 若 <code>c</code> 可计算，则 <code>L</code> 可判定。",
-      "opts": [
-        {
-          "t": "仅 (I) 成立",
-          "why": "错误。遗漏了在已知 L 为 R.E. 的前提下，配合 c(n) 做交错模拟也能反向判定 L！"
-        },
-        {
-          "t": "仅 (II) 成立",
-          "why": "错误。若 L 可判定，直接枚举全部 2ⁿ 个 n 位串逐一调用判定器计数即可算出 c(n)。"
-        },
-        {
-          "t": "(I) 和 (II) 都成立",
-          "why": "正确。(I) 枚举 2ⁿ 个串逐个判定即得 c(n)；(II) 先算 c(n)，再交错模拟 M 在全部 2ⁿ 个串上运行，凑满 c(n) 个停机串后立刻停机判定！"
-        },
-        {
-          "t": "(I) 和 (II) 都不成立",
-          "why": "错误。两者都有构造性的总停机算法。"
-        }
-      ],
-      "ans": 2,
-      "why": "(II) 的前提是题干已给“M 半判定 L”：知道确切有多少个会停机，就打破了“不知道还要等多久”的僵局！"
-    },
-    {
-      "g": "p-turing",
-      "id": "pt-5",
-      "type": "single",
-      "src": "第4章 · Quiz 2 第 20 题",
-      "stem": "一台 2 带图灵机 <code>M</code>（至多 <code>k</code> 个状态，<code>k≥6</code>）在最多 <code>n²</code> 步内停机。用单带模拟器 <code>M'</code> 按轨道法模拟，每步需扫描目前所有访问过的格子（含完整输入）。分别求以下两种情形下 <code>M'</code> 的最坏运行时间：<br>(I) 输入长度 <code>≤ n³</code>，头自由移动；<br>(II) 输入长度 <code>= n</code>，头始终停在前 <code>n</code> 格内。",
-      "opts": [
-        {
-          "t": "(I) Θ(n⁴), (II) Θ(n³)",
-          "why": "错误。(I) 中单步需扫过整个输入区（长 n³），n² 步总计 n²·n³ = n⁵，而非 n⁴。"
-        },
-        {
-          "t": "(I) Θ(n⁵), (II) Θ(n³)",
-          "why": "正确。(I) 最多 n² 步 × 每步扫描 Θ(n³ + n²) = Θ(n³) → Θ(n⁵)；(II) n² 步 × 每步扫 Θ(n) → Θ(n³)。"
-        },
-        {
-          "t": "(I) Θ(kn⁵), (II) Θ(kn³)",
-          "why": "错误。M 的状态数 k 编码进 M' 的有限控制中，不乘入单带扫描步数的渐近阶。"
-        },
-        {
-          "t": "(I) Θ(kn⁴), (II) Θ(kn³)",
-          "why": "错误。同时错了 (I) 的扫描长度与状态数因子 k。"
-        }
-      ],
-      "ans": 1,
-      "why": "套公式 O(t · L_scan)：(I) t=n², L_scan=n³ → Θ(n⁵)；(II) t=n², L_scan=n → Θ(n³)。"
     },
     {
       "g": "p-undec",
@@ -1261,33 +800,6 @@
     },
     {
       "g": "p-undec",
-      "id": "pu-1",
-      "type": "single",
-      "src": "第5章 · Quiz 2 第 15 题",
-      "stem": "给定任意图灵机 <code>M</code>，是否存在一台图灵机能<b>判定</b>：<code>M</code> 从空输入启动后是否会访问超过 <code>100</code> 个纸带格？",
-      "opts": [
-        {
-          "t": "存在，对任意 M 均可判定（REC）",
-          "why": "正确。若不超出前 100 格，总格局数有限（|K|·|Σ|¹⁰⁰·100）；由鸽巢原理运行超过该步数必陷入循环，故有限步必判定。"
-        },
-        {
-          "t": "不存在，因为该问题等价于停机问题（非 REC）",
-          "why": "错误。停机问题不可判定是因为纸带空间无界；一旦空间被常数 100 锁死，格局空间变有限！"
-        },
-        {
-          "t": "只能半判定（R.E. 但非 REC）",
-          "why": "错误。不仅越界可以有限步确认，不越界也能在超过总格局数后用鸽巢原理确认死循环并停机拒绝。"
-        },
-        {
-          "t": "仅在保证 M 会停机时才可判定",
-          "why": "错误。即使 M 永不停机，只要不出 100 格，也会在有限步内重复格局被检测出来。"
-        }
-      ],
-      "ans": 0,
-      "why": "高频大杀器：有界步数（≤k步）或有界空间（≤100格）的停机/越界问题，靠有限枚举或鸽巢原理全部是 REC！"
-    },
-    {
-      "g": "p-undec",
       "id": "pu-6",
       "type": "single",
       "src": "第5章 · 25–26 期末回忆",
@@ -1465,33 +977,6 @@
     },
     {
       "g": "p-foundations",
-      "id": "pf-4",
-      "type": "single",
-      "src": "第1章 · Quiz 1 第 17 题",
-      "stem": "设 <code>f₀, f₁, f₂, …</code> 是任意一列函数 <code>fᵢ : ℕ → ℕ</code>。以下哪个公式构造的函数 <code>g</code> 必然与每一个 <code>fₙ</code> 都不同？",
-      "opts": [
-        {
-          "t": "g(n) = f₀(n) + 1",
-          "why": "错误。只能保证 g ≠ f₀，但可能恰好与 f₁ 处处相等。"
-        },
-        {
-          "t": "g(n) = max_{0 ≤ i ≤ n} fᵢ(n)",
-          "why": "错误。若 f₀(n) 恒为所有函数中的最大值，则 g 与 f₀ 完全相同。"
-        },
-        {
-          "t": "g(n) = fₙ(n) + 1",
-          "why": "正确。对任意下标 k，g(k) = fₖ(k) + 1 ≠ fₖ(k)，因此 g 在位置 k 与 fₖ 必然不同。"
-        },
-        {
-          "t": "g(n) = fₙ(0) + n",
-          "why": "错误。无法阻止某个 fₖ 恰好满足 fₖ(n) = fₙ(0) + n。"
-        }
-      ],
-      "ans": 2,
-      "why": "对角线构造的关键是在第 n 个输入上显式破坏第 n 个函数 fₙ 在该位置的输出值。"
-    },
-    {
-      "g": "p-foundations",
       "id": "pf-6",
       "type": "multi",
       "src": "第1章 · 9 月 22 日课堂",
@@ -1522,10 +1007,10 @@
       "why": "只要 |Σ| ≥ 1，Σ* 就已是可数无穷，因此 2^(Σ*) 不可数；而能用有限文本描述的对象集合均是可数的。"
     },
     {
-      "g": "p-foundations",
+      "g": "p-quiz1",
       "id": "pf-2",
       "type": "single",
-      "src": "第1章 · Quiz 1 第 1 题",
+      "src": "第一次小测 · 第 1 题（2026-12-08 讲评 43:33）",
       "stem": "令 <code>C</code> 为所有满足以下两个条件的语言 <code>L ⊆ {0,1}*</code> 构成的集合：(i) 对每个整数 <code>n ≥ 0</code>，<code>L</code> 恰含一个长度为 <code>n</code> 的串；(ii) <code>L</code> 对前缀封闭。集合 <code>C</code> 的基数是：",
       "opts": [
         {
@@ -1546,7 +1031,990 @@
         }
       ],
       "ans": 2,
-      "why": "前缀封闭且每长唯一，等价于在无限满二叉树上从根向下选一条无限路径，路径总数为 2^ℵ₀（不可数）。"
+      "why": "<b>【课堂结论（43:33）】</b>不可数（原卷选 B）。对前缀封闭且每个长度恰有一个串的语言 <code>L</code>，与无限 0/1 序列（从而与自然数幂集 <code>𝒫(ℕ)</code>）一一对应，故集合 <code>C</code> 不可数。<br><b>【补充解释】</b>注意区分层级：单个语言 <code>L</code> 本身只含每个长度各 1 个串，是<b>可数</b>集合；题目问的是所有这类语言构成的集合族 <code>C</code>，基数为 <code>2^ℵ₀</code>（不可数）。"
+    },
+    {
+      "g": "p-quiz1",
+      "id": "pr-1",
+      "type": "single",
+      "src": "第一次小测 · 第 2 题（2026-12-08 讲评 44:25）",
+      "stem": "一台 3 状态 DFA（<code>q₀, q₁, q₂</code>）从高位到低位读取二进制串（允许前导 0），恰好接受数值模 3 余 1 的非空串。以下哪项陈述正确？",
+      "opts": [
+        {
+          "t": "初始状态同时也是接受状态",
+          "why": "错误。初始状态对应余数 0（q₀），接受态是余数 1（q₁），二者不同，因此不接受空串。"
+        },
+        {
+          "t": "对任意输入符号，没有两个不同状态会转到同一状态",
+          "why": "正确。读 0 为 r→2r mod 3，读 1 为 r→(2r+1) mod 3，因 gcd(2,3)=1 均为双射。"
+        },
+        {
+          "t": "从任意状态读 00 与读 11 会到达不同的状态",
+          "why": "错误。读 00 得 4r ≡ r (mod 3)，读 11 得 4r+3 ≡ r (mod 3)，均回到原状态。"
+        },
+        {
+          "t": "不存在长度大于 2 的串使 DFA 回到初始状态",
+          "why": "错误。例如 110 数值为 6 ≡ 0 (mod 3)，读完后回到 q₀。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【课堂结论（44:25）】</b>原卷选 B（对任意输入符号，没有两个不同状态会转到同一状态）。由 <code>r' = (2r + d) mod 3</code> 列出转移表：读 0 映射 <code>0→0, 1→2, 2→1</code>，读 1 映射 <code>0→1, 1→0, 2→2</code>，两者都是单射置换；初态 <code>q₀</code>（余 0）非终态 <code>q₁</code>（余 1）；读 <code>00</code> 得 <code>4r ≡ r (mod 3)</code>，读 <code>11</code> 得 <code>4r + 3 ≡ r (mod 3)</code>，均回到原状态。<br><b>【补充解释】</b>本题也可用于排除其他选项：例如输入 <code>000</code>（长度 3 > 2）从 <code>q₀</code> 出发仍回到 <code>q₀</code>，故“不存在长度大于 2 回到初态的串”也错。"
+    },
+    {
+      "id": "q1-3",
+      "g": "p-quiz1",
+      "type": "single",
+      "fixed": true,
+      "src": "第一次小测 · 第 3 题（2026-12-08 讲评 45:44）",
+      "stem": "设 <code>E</code> 表示下方 NFA 的 <code>ε</code>-闭包（集合的 <code>ε</code>-闭包为各元素闭包的并集）。哪一个等式正确？<svg viewBox=\"0 0 380 195\" style=\"display:block;width:100%;max-width:400px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-3-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"29.0\" y1=\"80.0\" x2=\"51.5\" y2=\"80.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-3-arr)\"/><circle cx=\"70.0\" cy=\"80.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"70.0\" y=\"84.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">s</text><circle cx=\"195.0\" cy=\"80.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"195.0\" y=\"84.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">p</text><circle cx=\"320.0\" cy=\"80.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"320.0\" y=\"84.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><circle cx=\"195.0\" cy=\"165.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"195.0\" cy=\"165.0\" r=\"13.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"195.0\" y=\"169.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">f</text><path d=\"M87,80 L176.5,80\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-3-arr)\"/><text x=\"132.0\" y=\"72.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε</text><path d=\"M212,80 L301.5,80\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-3-arr)\"/><text x=\"256.0\" y=\"72.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε, b</text><path d=\"M309,66 Q257,34 207,66\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-3-arr)\"/><text x=\"257.0\" y=\"45.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a</text><path d=\"M77,64 Q195,-4 313,64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-3-arr)\"/><text x=\"195.0\" y=\"22.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b</text><path d=\"M195,97 L195,146.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-3-arr)\"/><text x=\"206.0\" y=\"125.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a</text><path d=\"M181,155 L84,91\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-3-arr)\"/><text x=\"123.0\" y=\"136.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a</text></svg>",
+      "opts": [
+        {
+          "t": "E(s) = {s, p}",
+          "why": "漏掉了沿 p →ε q 到达的 q，实际 E(s) = {s, p, q}。"
+        },
+        {
+          "t": "E({p, f}) = {p, q, f}",
+          "why": "E(p) = {p, q}，E(f) = {f}，取并集恰得 {p, q, f}。"
+        },
+        {
+          "t": "E(p) = {p, q, f}",
+          "why": "p → f 的边标签是 a 而非 ε，f 不在 E(p) 中。"
+        },
+        {
+          "t": "E(f) = {s, p, q, f}",
+          "why": "f 只有标为 a 的出边而无 ε 出边，E(f) = {f}。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【课堂结论（45:44）】</b>选 <b>B</b>（<code>E({p, f}) = {p, q, f}</code>）。逐个查 ε 边：<code>E(s) = {s, p, q}</code>，<code>E(p) = {p, q}</code>，<code>E(q) = {q}</code>，<code>E(f) = {f}</code>。<br><b>【补充解释】</b><code>ε</code>-闭包包含自身及只沿 <code>ε</code> 边走任意步（含 0 步）可达的状态，不能沿 <code>a</code> 或 <code>b</code> 边前进；对集合求闭包等于对各元素求闭包后再取并。"
+    },
+    {
+      "id": "q1-4",
+      "g": "p-quiz1",
+      "type": "single",
+      "fixed": true,
+      "src": "第一次小测 · 第 4 题（2026-12-08 讲评 46:09）",
+      "stem": "设 <code>E</code> 表示下方 NFA 的 <code>ε</code>-闭包。分别求出 <code>E(s), E(p), E(q), E(f)</code> 后，去重一共得到多少个不同的集合？<svg viewBox=\"0 0 380 190\" style=\"display:block;width:100%;max-width:400px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-4-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"29.0\" y1=\"70.0\" x2=\"51.5\" y2=\"70.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-4-arr)\"/><circle cx=\"70.0\" cy=\"70.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"70.0\" y=\"74.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">s</text><circle cx=\"195.0\" cy=\"70.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"195.0\" y=\"74.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">p</text><circle cx=\"320.0\" cy=\"70.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"320.0\" y=\"74.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><circle cx=\"195.0\" cy=\"155.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"195.0\" cy=\"155.0\" r=\"13.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"195.0\" y=\"159.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">f</text><path d=\"M87,70 L176.5,70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-4-arr)\"/><text x=\"132.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a</text><path d=\"M212,70 L301.5,70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-4-arr)\"/><text x=\"256.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε</text><path d=\"M309,56 Q257,22 207,56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-4-arr)\"/><text x=\"257.0\" y=\"33.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε</text><path d=\"M83,81 L180,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-4-arr)\"/><text x=\"138.0\" y=\"108.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε</text><path d=\"M307,81 L210,145\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-4-arr)\"/><text x=\"266.0\" y=\"123.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε</text><path d=\"M179,161 Q92,168 67,89\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-4-arr)\"/><text x=\"92.0\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b</text></svg>",
+      "opts": [
+        {
+          "t": "1",
+          "why": "四个状态显然不会全部共享同一个 ε-闭包，例如 f 没有 ε 出边。"
+        },
+        {
+          "t": "2",
+          "why": "s 的闭包为 {s, f}，与 {p, q, f}、{f} 均不同，共 3 个不同集合。"
+        },
+        {
+          "t": "3",
+          "why": "去重后得到 {s, f}、{p, q, f}、{f} 共 3 个不同集合。"
+        },
+        {
+          "t": "4",
+          "why": "p 与 q 之间有双向 ε 边，故 E(p) = E(q) = {p, q, f}，存在重复。"
+        }
+      ],
+      "ans": 2,
+      "why": "<b>【课堂结论（46:09）】</b>选 <b>C</b>（3 个）。<code>E(s) = {s, f}</code>，<code>E(p) = E(q) = {p, q, f}</code>，<code>E(f) = {f}</code>，去重后共 3 个集合。<br><b>【补充解释】</b><code>s → p</code> 标的是 <code>a</code> 不是 <code>ε</code>，因此 <code>E(s)</code> 不含 <code>p, q</code>；<code>p ↔ q</code> 构成 <code>ε</code> 双向环，必有 <code>E(p) = E(q)</code>，且两者均可通过 <code>q →ε f</code> 到达 <code>f</code>。"
+    },
+    {
+      "g": "p-quiz1",
+      "id": "pr-2",
+      "type": "tf",
+      "src": "第一次小测 · 第 5 题（2026-12-08 讲评 46:52）",
+      "stem": "字符串 <code>ba</code> 不属于正则表达式 <code>(a*b*)*</code> 所描述的语言。",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "错误。只看到了内层 a*b* 要求 a 在 b 前，忽略了外层克林星号可以重复拼接多次。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "正确。外层取两次：第一次取 a⁰b¹ = b，第二次取 a¹b⁰ = a，拼成 ba；实际上 (a*b*)* = (a∪b)*。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【课堂结论（46:52）】</b>选 <b>错误 (False)</b>。星号允许取 0 个或任意多个，取两段 <code>(a*b*)</code>，第一段取 <code>a⁰b¹ = b</code>、第二段取 <code>a¹b⁰ = a</code>，拼得 <code>ba ∈ L((a*b*)*)</code>。<br><b>【补充解释】</b>实际上 <code>(a*b*)*</code> 与 <code>(a ∪ b)*</code> 等价，包含 <code>{a, b}*</code> 中的全部字符串，因此“<code>ba</code> 不属于它”必假。"
+    },
+    {
+      "id": "q1-6",
+      "g": "p-quiz1",
+      "type": "single",
+      "fixed": true,
+      "src": "第一次小测 · 第 6 题（2026-12-08 讲评 47:28）",
+      "stem": "设两个正则表达式 <code>r = (ab)*a</code> 与 <code>s = a(ba)*</code>。以下哪项判断正确？",
+      "opts": [
+        {
+          "t": "r 与 s 等价",
+          "why": "对任意 n ≥ 0，(ab)ⁿa 把最左端 a 拆出后恰好等于 a(ba)ⁿ。"
+        },
+        {
+          "t": "r 与 s 不等价",
+          "why": "两者生成的串完全相同，均为 a, aba, ababa, …（长度奇数的 ab 交替串）。"
+        }
+      ],
+      "ans": 0,
+      "why": "<b>【课堂结论（47:28）】</b>选 <b>A</b>（等价）。<code>(ab)*a</code> 是任意个（含 0 个）<code>ab</code> 后接一个 <code>a</code>，<code>a(ba)*</code> 是一个 <code>a</code> 后接任意个 <code>ba</code>，两者描述同一语言。<br><b>【补充解释】</b>这是正则表达式经典的“滑移恒等式”<code>(xy)*x = x(yx)*</code>：<code>n = 0</code> 均得 <code>a</code>，<code>n = 1</code> 均得 <code>aba</code>，<code>n = 2</code> 均得 <code>ababa</code>，一般地 <code>(ab)ⁿa = a(ba)ⁿ</code>。"
+    },
+    {
+      "id": "q1-7",
+      "g": "p-quiz1",
+      "type": "single",
+      "fixed": true,
+      "src": "第一次小测 · 第 7 题（2026-12-08 讲评 48:08）",
+      "stem": "字母表 <code>Σ = {0, 1}</code>，令 <code>R = (0 ∪ 11)* 1 (0 ∪ 11)*</code>。以下哪台 DFA 恰好识别 <code>L(R)</code>？",
+      "opts": [
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">DFA 方案 A</div><svg viewBox=\"0 0 405 145\" style=\"display:block;width:100%;max-width:410px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-7a-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"20.0\" y1=\"75.0\" x2=\"42.5\" y2=\"75.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-7a-arr)\"/><circle cx=\"60.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"60.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"135.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"135.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"135.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"210.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"210.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"210.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"285.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"285.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"360.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"360.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q4</text><path d=\"M53.0,60.5 C36.0,25.0 84.0,25.0 67.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7a-arr)\"/><text x=\"60.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M203.0,60.5 C186.0,25.0 234.0,25.0 217.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7a-arr)\"/><text x=\"210.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M76,75 L117.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7a-arr)\"/><text x=\"97.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M125,88 Q97,115 70,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7a-arr)\"/><text x=\"97.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M151,75 L192.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7a-arr)\"/><text x=\"172.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M226,75 L267.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7a-arr)\"/><text x=\"247.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M301,75 L342.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7a-arr)\"/><text x=\"322.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M277,89 Q210,139 143,89\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7a-arr)\"/><text x=\"210.0\" y=\"129.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M353.0,60.5 C336.0,25.0 384.0,25.0 367.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7a-arr)\"/><text x=\"360.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0,1</text></svg>",
+          "why": "q₃ 读 1 误回前半段的 q₁，导致后面可再次重置并接受多个奇数段 1；反例 1011101 ∉ L(R) 会被错误接受。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">DFA 方案 B</div><svg viewBox=\"0 0 405 145\" style=\"display:block;width:100%;max-width:410px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-7b-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"20.0\" y1=\"75.0\" x2=\"42.5\" y2=\"75.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-7b-arr)\"/><circle cx=\"60.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"60.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"135.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"135.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"135.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"210.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"210.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"210.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"285.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"285.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"360.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"360.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q4</text><path d=\"M53.0,60.5 C36.0,25.0 84.0,25.0 67.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7b-arr)\"/><text x=\"60.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M203.0,60.5 C186.0,25.0 234.0,25.0 217.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7b-arr)\"/><text x=\"210.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M76,75 L117.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7b-arr)\"/><text x=\"97.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M125,88 Q97,115 70,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7b-arr)\"/><text x=\"97.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M151,75 L192.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7b-arr)\"/><text x=\"172.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M226,75 L267.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7b-arr)\"/><text x=\"247.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M301,75 L342.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7b-arr)\"/><text x=\"322.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M275,88 Q247,115 220,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7b-arr)\"/><text x=\"247.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M353.0,60.5 C336.0,25.0 384.0,25.0 367.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7b-arr)\"/><text x=\"360.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M350,88 Q322,115 295,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7b-arr)\"/><text x=\"322.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text></svg>",
+          "why": "死状态 q₄ 读 1 又连回 q₃，反例 0101011 ∉ L(R)（含 3 个被 0 隔开的单个 1）会被错误接受。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">DFA 方案 C</div><svg viewBox=\"0 0 405 145\" style=\"display:block;width:100%;max-width:410px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-7c-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"20.0\" y1=\"75.0\" x2=\"42.5\" y2=\"75.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-7c-arr)\"/><circle cx=\"60.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"60.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"135.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"135.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"135.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"210.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"210.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"210.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"285.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"285.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"360.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"360.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q4</text><path d=\"M53.0,60.5 C36.0,25.0 84.0,25.0 67.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7c-arr)\"/><text x=\"60.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M203.0,60.5 C186.0,25.0 234.0,25.0 217.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7c-arr)\"/><text x=\"210.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M76,75 L117.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7c-arr)\"/><text x=\"97.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M125,88 Q97,115 70,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7c-arr)\"/><text x=\"97.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M151,75 L192.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7c-arr)\"/><text x=\"172.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M226,75 L267.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7c-arr)\"/><text x=\"247.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M301,75 L342.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7c-arr)\"/><text x=\"322.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M275,88 Q247,115 220,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7c-arr)\"/><text x=\"247.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M353.0,60.5 C336.0,25.0 384.0,25.0 367.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7c-arr)\"/><text x=\"360.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0,1</text></svg>",
+          "why": "q₀/q₁ 记录前半段 (0∪11)* 与那个单独的 1，q₂/q₃ 记录后半段 (0∪11)*，读到第二个孤立 1 后入死状态 q₄ 自环吸收。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">DFA 方案 D</div><svg viewBox=\"0 0 405 145\" style=\"display:block;width:100%;max-width:410px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-7d-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"20.0\" y1=\"75.0\" x2=\"42.5\" y2=\"75.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-7d-arr)\"/><circle cx=\"60.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"60.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"135.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"135.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"135.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"210.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"210.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"210.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"285.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"285.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"360.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"360.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q4</text><path d=\"M53.0,60.5 C36.0,25.0 84.0,25.0 67.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7d-arr)\"/><text x=\"60.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M203.0,60.5 C186.0,25.0 234.0,25.0 217.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7d-arr)\"/><text x=\"210.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M76,75 L117.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7d-arr)\"/><text x=\"97.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M125,88 Q97,115 70,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7d-arr)\"/><text x=\"97.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M151,75 L192.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7d-arr)\"/><text x=\"172.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M226,75 L267.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7d-arr)\"/><text x=\"247.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M301,75 L342.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7d-arr)\"/><text x=\"322.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M277,89 Q172,143 68,89\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7d-arr)\"/><text x=\"172.0\" y=\"133.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M353.0,60.5 C336.0,25.0 384.0,25.0 367.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-7d-arr)\"/><text x=\"360.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0,1</text></svg>",
+          "why": "q₃ 读 1 退回初态 q₀，反例 01011 ∈ L(R)（拆为 0·1·0·11）走到 q₀（非终态）被错误拒绝。"
+        }
+      ],
+      "ans": 2,
+      "why": "<b>【课堂结论（48:08）】</b>选 <b>C</b>。<code>L(R)</code> 按定义分三段：前半 <code>(0∪11)*</code>（<code>q₀↔q₁</code>）→ 经过 <code>1</code>（进入终态 <code>q₁</code>，见 <code>0</code> 后转终态 <code>q₂</code>）→ 后半 <code>(0∪11)*</code>（<code>q₂↔q₃</code>）→ 越界进入死状态 <code>q₄</code>（自环 <code>0,1</code>）。<br><b>【补充解释】</b>语言语义等价于“<code>1</code> 的总个数为奇数，且至多有一段奇数长度的连续 <code>1</code>（即 0 隔开的孤立奇数段只能出现一次）”。看差异边一眼锁定：<code>q₃</code> 读 <code>1</code> 必须回 <code>q₂</code>（配成一对 <code>11</code>，排除 A 回 <code>q₁</code>、D 回 <code>q₀</code>），且 <code>q₄</code> 必须是不能逃出的死状态（排除 B 的 <code>q₄→q₃</code>）。"
+    },
+    {
+      "id": "q1-8",
+      "g": "p-quiz1",
+      "type": "single",
+      "fixed": true,
+      "src": "第一次小测 · 第 8 题（2026-12-08 讲评 49:52）",
+      "stem": "考虑下方字母表 <code>Σ = {0, 1}</code> 上的 DFA，其初态与唯一接受态均为 <code>q₀</code>。哪一个正则表达式恰好描述该 DFA 识别的语言？<svg viewBox=\"0 0 385 205\" style=\"display:block;width:100%;max-width:410px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-8-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"29.0\" y1=\"70.0\" x2=\"51.5\" y2=\"70.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-8-arr)\"/><circle cx=\"70.0\" cy=\"70.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"70.0\" cy=\"70.0\" r=\"13.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"70.0\" y=\"74.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"200.0\" cy=\"70.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"200.0\" y=\"74.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"330.0\" cy=\"70.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"330.0\" y=\"74.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"200.0\" cy=\"175.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"200.0\" y=\"179.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><path d=\"M63.0,54.5 C46.0,17.0 94.0,17.0 77.0,54.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-8-arr)\"/><text x=\"70.0\" y=\"19.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M323.0,54.5 C306.0,17.0 354.0,17.0 337.0,54.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-8-arr)\"/><text x=\"330.0\" y=\"19.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M87,70 L181.5,70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-8-arr)\"/><text x=\"135.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M217,70 L311.5,70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-8-arr)\"/><text x=\"265.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M192,86 Q174,122 192,158\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-8-arr)\"/><text x=\"172.0\" y=\"126.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M208,158 Q226,122 208,86\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-8-arr)\"/><text x=\"228.0\" y=\"126.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M317,81 L214,164\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-8-arr)\"/><text x=\"275.0\" y=\"134.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M186,164 L83,81\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-8-arr)\"/><text x=\"123.0\" y=\"134.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text></svg>",
+      "opts": [
+        {
+          "t": "(1 ∪ 0(0(0 ∪ 10*1))*(0 ∪ 10*1)1)*",
+          "why": "循环体方向写反：q₁ 到 q₂ 是 (0 ∪ 10*1)，再由 q₂ 回 q₁ 是 0，应为 ((0 ∪ 10*1)0)* 而非 (0(0 ∪ 10*1))*。"
+        },
+        {
+          "t": "(1 ∪ 0((0 ∪ 10*1)0)*(0 ∪ 10*1)1)*",
+          "why": "依次消去 q₃、q₂、q₁ 精确得到此式。"
+        },
+        {
+          "t": "(1 ∪ 0((0 ∪ 10*1)00)*(0 ∪ 10*1)1)*",
+          "why": "从 q₂ 回到 q₁ 只需读单个 0，多写了一个 0。"
+        },
+        {
+          "t": "(1 ∪ 0((0 ∪ 11)0)*(0 ∪ 11)1)*",
+          "why": "忽略了 q₃ 上的 0 自环，漏掉了 10*1 中任意多个 0。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【课堂结论（49:52）】</b>选 <b>B</b>。按状态消除法依次删节点：① 删 <code>q₃</code>，得 <code>q₁ → q₂</code> 合并边 <code>0 ∪ 10*1</code>；② 删 <code>q₂</code>，<code>q₁</code> 产生自环 <code>(0 ∪ 10*1)0</code>，且 <code>q₁ → q₀</code> 边为 <code>(0 ∪ 10*1)1</code>；③ 删 <code>q₁</code>，<code>q₀</code> 总自环为 <code>1 ∪ 0((0 ∪ 10*1)0)*(0 ∪ 10*1)1</code>，整体加星即得 B。<br><b>【补充解释】</b>快速验算短串：串 <code>001</code> 走 <code>q₀→q₁→q₂→q₀</code> 应被接受，串 <code>00001</code> 走 <code>q₀→q₁→q₂→q₁→q₂→q₀</code> 也应被接受；D 拒收 <code>01011</code>（漏 <code>0*</code>），C 拒收 <code>00001</code>（多一个 <code>0</code>），A 接受 <code>0001</code> 实际走到 <code>q₁</code> 非终态。"
+    },
+    {
+      "id": "q1-9",
+      "g": "p-quiz1",
+      "type": "single",
+      "fixed": true,
+      "src": "第一次小测 · 第 9 题（2026-12-08 讲评 50:56）",
+      "stem": "字母表 <code>Σ = {0, 1}</code>，以下哪台 NFA 恰好识别正则表达式 <code>(0(01)* ∪ 11)* 1</code> 所表示的语言？",
+      "opts": [
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">NFA 方案 A</div><svg viewBox=\"0 0 340 194\" style=\"display:block;width:100%;max-width:360px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-9a-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"40.0\" y1=\"82.0\" x2=\"62.5\" y2=\"82.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-9a-arr)\"/><circle cx=\"80.0\" cy=\"82.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"80.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"185.0\" cy=\"82.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"185.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"290.0\" cy=\"82.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"290.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"80.0\" cy=\"166.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"80.0\" y=\"170.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"290.0\" cy=\"166.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"290.0\" cy=\"166.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"290.0\" y=\"170.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q4</text><path d=\"M96,82 L167.5,82\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9a-arr)\"/><text x=\"132.0\" y=\"75.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M177,68 Q132,44 88,68\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9a-arr)\"/><text x=\"132.0\" y=\"52.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε</text><path d=\"M201,82 L272.5,82\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9a-arr)\"/><text x=\"237.0\" y=\"75.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M80,98 L80,148.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9a-arr)\"/><text x=\"71.0\" y=\"127.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M94,89 L274,159\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9a-arr)\"/><text x=\"185.0\" y=\"116.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M66,157 Q34,124 66,91\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9a-arr)\"/><text x=\"40.0\" y=\"127.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M282,67 Q185,-4 88,67\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9a-arr)\"/><text x=\"185.0\" y=\"22.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text></svg>",
+          "why": "q₂ 读 1 直接回 q₀ 而非 q₁，无法在 q₁↔q₂ 重复 (01)*，反例 001011 应被接受但无法接收。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">NFA 方案 B</div><svg viewBox=\"0 0 340 194\" style=\"display:block;width:100%;max-width:360px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-9b-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"40.0\" y1=\"82.0\" x2=\"62.5\" y2=\"82.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-9b-arr)\"/><circle cx=\"80.0\" cy=\"82.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"80.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"185.0\" cy=\"82.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"185.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"290.0\" cy=\"82.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"290.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"80.0\" cy=\"166.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"80.0\" y=\"170.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"290.0\" cy=\"166.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"290.0\" cy=\"166.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"290.0\" y=\"170.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q4</text><path d=\"M96,82 L167.5,82\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9b-arr)\"/><text x=\"132.0\" y=\"75.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M177,68 Q132,44 88,68\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9b-arr)\"/><text x=\"132.0\" y=\"52.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε</text><path d=\"M201,82 L272.5,82\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9b-arr)\"/><text x=\"237.0\" y=\"75.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M80,98 L80,148.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9b-arr)\"/><text x=\"71.0\" y=\"127.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M94,89 L274,159\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9b-arr)\"/><text x=\"185.0\" y=\"116.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M66,157 Q34,124 66,91\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9b-arr)\"/><text x=\"40.0\" y=\"127.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M282,68 Q237,40 193,68\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9b-arr)\"/><text x=\"237.0\" y=\"48.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text></svg>",
+          "why": "上分支 q₀—0→q₁（q₁↔q₂ 走 0,1 环实现 (01)*）经 ε 回 q₀，下分支 q₀↔q₃ 走 1,1 实现 11，末尾 q₀—1→q₄ 接受。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">NFA 方案 C</div><svg viewBox=\"0 0 340 194\" style=\"display:block;width:100%;max-width:360px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-9c-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"40.0\" y1=\"82.0\" x2=\"62.5\" y2=\"82.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-9c-arr)\"/><circle cx=\"80.0\" cy=\"82.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"80.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"185.0\" cy=\"82.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"185.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"290.0\" cy=\"82.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"290.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"80.0\" cy=\"166.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"80.0\" y=\"170.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"290.0\" cy=\"166.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"290.0\" cy=\"166.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"290.0\" y=\"170.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q4</text><path d=\"M96,82 L167.5,82\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9c-arr)\"/><text x=\"132.0\" y=\"75.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M177,68 Q132,44 88,68\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9c-arr)\"/><text x=\"132.0\" y=\"52.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε</text><path d=\"M201,82 L272.5,82\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9c-arr)\"/><text x=\"237.0\" y=\"75.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M80,98 L80,148.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9c-arr)\"/><text x=\"71.0\" y=\"127.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M94,89 L274,159\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9c-arr)\"/><text x=\"185.0\" y=\"116.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M96,166 Q165,166 182,100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9c-arr)\"/><text x=\"156.0\" y=\"160.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M282,68 Q237,40 193,68\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9c-arr)\"/><text x=\"237.0\" y=\"48.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text></svg>",
+          "why": "q₃ 读 1 误连向 q₁ 而非 q₀，导致读 11 后可直接接 (01)* 而缺少前导 0；反例 11011 ∉ L 会被错误接受。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">NFA 方案 D</div><svg viewBox=\"0 0 340 194\" style=\"display:block;width:100%;max-width:360px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-9d-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"40.0\" y1=\"82.0\" x2=\"62.5\" y2=\"82.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-9d-arr)\"/><circle cx=\"80.0\" cy=\"82.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"80.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"185.0\" cy=\"82.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"185.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"290.0\" cy=\"82.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"290.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"80.0\" cy=\"166.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"80.0\" y=\"170.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"290.0\" cy=\"166.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"290.0\" cy=\"166.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"290.0\" y=\"170.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q4</text><path d=\"M96,82 L167.5,82\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9d-arr)\"/><text x=\"132.0\" y=\"75.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M177,68 Q132,44 88,68\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9d-arr)\"/><text x=\"132.0\" y=\"52.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε</text><path d=\"M201,82 L272.5,82\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9d-arr)\"/><text x=\"237.0\" y=\"75.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M80,98 L80,148.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9d-arr)\"/><text x=\"71.0\" y=\"127.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M94,89 L274,159\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9d-arr)\"/><text x=\"185.0\" y=\"116.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M66,157 Q34,124 66,91\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9d-arr)\"/><text x=\"40.0\" y=\"127.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M282,68 Q237,40 193,68\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-9d-arr)\"/><text x=\"237.0\" y=\"48.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text></svg>",
+          "why": "q₂ 回 q₁ 的边误标为 0，成了 (00)* 而非 (01)*，反例 0011 应被接受但被拒收。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【课堂结论（50:56）】</b>选 <b>B</b>。按定义核对三个结构：① 外层星号允许取 0 次，故 <code>q₀ —1→ q₄</code> 直接接受 <code>1</code>；② 第一分支 <code>0(01)*</code> 由 <code>q₀ —0→ q₁</code>、<code>q₁ —0→ q₂ —1→ q₁</code> 环与 <code>q₁ —ε→ q₀</code> 构成；③ 第二分支 <code>11</code> 由 <code>q₀ —1→ q₃ —1→ q₀</code> 构成。<br><b>【补充解释】</b>A 的 <code>q₂ —1→ q₀</code> 把 <code>0(01)*</code> 错拆成 <code>001</code> 不能再连第二个 <code>01</code>（反例 <code>001011</code> 被拒）；C 的 <code>q₃ —1→ q₁</code> 让 <code>11</code> 后走 <code>ε</code> 也能回 <code>q₀</code>，却多接收了 <code>11011</code>（不属原语言，因原语言 <code>11</code> 后只能接 <code>0(01)*</code> 或 <code>11</code> 或末尾 <code>1</code>，<code>11·01·1</code> 缺少 <code>0(01)*</code> 开头那个 <code>0</code>）；D 的 <code>q₂ —0→ q₁</code> 拒收 <code>0011</code>。"
+    },
+    {
+      "id": "q1-10",
+      "g": "p-quiz1",
+      "type": "single",
+      "fixed": true,
+      "src": "第一次小测 · 第 10 题（2026-12-08 讲评 53:02）",
+      "stem": "字母表 <code>Σ = {0, 1}</code>，以下哪台 DFA 恰好识别正则表达式 <code>(0 ∪ 10)*(1 ∪ 01)*</code> 所表示的语言？",
+      "opts": [
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">DFA 方案 A</div><svg viewBox=\"0 0 405 145\" style=\"display:block;width:100%;max-width:410px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-10a-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"20.0\" y1=\"75.0\" x2=\"42.5\" y2=\"75.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-10a-arr)\"/><circle cx=\"60.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"60.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"60.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"135.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"135.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"135.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"210.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"210.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"210.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"285.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"285.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"360.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"360.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q4</text><path d=\"M53.0,60.5 C36.0,25.0 84.0,25.0 67.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10a-arr)\"/><text x=\"60.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M203.0,60.5 C186.0,25.0 234.0,25.0 217.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10a-arr)\"/><text x=\"210.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M76,75 L117.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10a-arr)\"/><text x=\"97.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M151,75 L192.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10a-arr)\"/><text x=\"172.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M226,75 L267.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10a-arr)\"/><text x=\"247.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M301,75 L342.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10a-arr)\"/><text x=\"322.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M125,88 Q97,115 70,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10a-arr)\"/><text x=\"97.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M277,89 Q210,139 143,89\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10a-arr)\"/><text x=\"210.0\" y=\"129.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M353.0,60.5 C336.0,25.0 384.0,25.0 367.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10a-arr)\"/><text x=\"360.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0,1</text></svg>",
+          "why": "q₃ 读 1 误回前半段的 q₁，反例 11010 应被拒绝却停在终态 q₀ 被接受。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">DFA 方案 B</div><svg viewBox=\"0 0 405 145\" style=\"display:block;width:100%;max-width:410px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-10b-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"20.0\" y1=\"75.0\" x2=\"42.5\" y2=\"75.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-10b-arr)\"/><circle cx=\"60.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"60.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"60.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"135.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"135.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"135.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"210.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"210.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"210.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"285.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"285.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"360.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"360.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q4</text><path d=\"M53.0,60.5 C36.0,25.0 84.0,25.0 67.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10b-arr)\"/><text x=\"60.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M203.0,60.5 C186.0,25.0 234.0,25.0 217.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10b-arr)\"/><text x=\"210.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M76,75 L117.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10b-arr)\"/><text x=\"97.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M151,75 L192.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10b-arr)\"/><text x=\"172.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M226,75 L267.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10b-arr)\"/><text x=\"247.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M301,75 L342.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10b-arr)\"/><text x=\"322.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M125,88 Q97,115 70,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10b-arr)\"/><text x=\"97.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M275,88 Q247,115 220,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10b-arr)\"/><text x=\"247.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M353.0,60.5 C336.0,25.0 384.0,25.0 367.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10b-arr)\"/><text x=\"360.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M350,88 Q322,115 295,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10b-arr)\"/><text x=\"322.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text></svg>",
+          "why": "死状态 q₄ 读 1 又连回 q₃，反例 110011 应被拒绝却回到终态 q₂ 被接受。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">DFA 方案 C</div><svg viewBox=\"0 0 405 145\" style=\"display:block;width:100%;max-width:410px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-10c-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"20.0\" y1=\"75.0\" x2=\"42.5\" y2=\"75.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-10c-arr)\"/><circle cx=\"60.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"60.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"60.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"135.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"135.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"135.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"210.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"210.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"210.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"285.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"285.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"360.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"360.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q4</text><path d=\"M53.0,60.5 C36.0,25.0 84.0,25.0 67.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10c-arr)\"/><text x=\"60.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M203.0,60.5 C186.0,25.0 234.0,25.0 217.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10c-arr)\"/><text x=\"210.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M76,75 L117.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10c-arr)\"/><text x=\"97.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M151,75 L192.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10c-arr)\"/><text x=\"172.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M226,75 L267.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10c-arr)\"/><text x=\"247.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M301,75 L342.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10c-arr)\"/><text x=\"322.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M128.0,60.5 C111.0,25.0 159.0,25.0 142.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10c-arr)\"/><text x=\"135.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M275,88 Q247,115 220,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10c-arr)\"/><text x=\"247.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M353.0,60.5 C336.0,25.0 384.0,25.0 367.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10c-arr)\"/><text x=\"360.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0,1</text></svg>",
+          "why": "q₁ 读 0 自环而非回 q₀，导致 10 后若再读 1 就进入后半段 q₂，反例 1010 应被接受却停在非终态 q₃。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">DFA 方案 D</div><svg viewBox=\"0 0 405 145\" style=\"display:block;width:100%;max-width:410px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-10d-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"20.0\" y1=\"75.0\" x2=\"42.5\" y2=\"75.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-10d-arr)\"/><circle cx=\"60.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"60.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"60.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"135.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"135.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"135.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"210.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"210.0\" cy=\"75.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"210.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"285.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"285.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><circle cx=\"360.0\" cy=\"75.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"360.0\" y=\"79.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q4</text><path d=\"M53.0,60.5 C36.0,25.0 84.0,25.0 67.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10d-arr)\"/><text x=\"60.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M203.0,60.5 C186.0,25.0 234.0,25.0 217.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10d-arr)\"/><text x=\"210.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M76,75 L117.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10d-arr)\"/><text x=\"97.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M151,75 L192.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10d-arr)\"/><text x=\"172.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M226,75 L267.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10d-arr)\"/><text x=\"247.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M301,75 L342.5,75\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10d-arr)\"/><text x=\"322.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M125,88 Q97,115 70,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10d-arr)\"/><text x=\"97.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M275,88 Q247,115 220,88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10d-arr)\"/><text x=\"247.0\" y=\"114.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M353.0,60.5 C336.0,25.0 384.0,25.0 367.0,60.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-10d-arr)\"/><text x=\"360.0\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0,1</text></svg>",
+          "why": "q₀↔q₁ 构成前半段 (0∪10)*，读两个连续 1 转入 q₂↔q₃ 构成后半段 (1∪01)*，再遇连续 00 入死状态 q₄ 自环。"
+        }
+      ],
+      "ans": 3,
+      "why": "<b>【课堂结论（53:02）】</b>选 <b>D</b>。前半段 <code>(0 ∪ 10)*</code> 用 <code>q₀</code>（<code>0</code> 自环）与 <code>q₁</code>（<code>1</code> 进、<code>0</code> 回 <code>q₀</code>）实现；后半段 <code>(1 ∪ 01)*</code> 用 <code>q₂</code>（<code>1</code> 自环）与 <code>q₃</code>（<code>0</code> 进、<code>1</code> 回 <code>q₂</code>）实现；遇非法模式进死状态 <code>q₄</code>（<code>0,1</code> 自环）。<br><b>【补充解释】</b>快速语义：此语言等价于“串中不会先出现 <code>11</code>，之后又出现 <code>00</code>”。A 允许从后半段跳回前半段（误收 <code>11010</code>）；B 的 <code>q₄</code> 漏了逃逸边（误收 <code>110011</code>）；C 把 <code>q₁—0→q₀</code> 改成 <code>q₁</code> 自环导致 <code>1010</code> 被误拒。"
+    },
+    {
+      "id": "q1-11",
+      "g": "p-quiz1",
+      "type": "single",
+      "fixed": true,
+      "src": "第一次小测 · 第 11 题（2026-12-08 讲评 54:38）",
+      "stem": "用子集构造法将下方字母表 <code>Σ = {0, 1}</code> 上的 NFA 转为<b>完整 DFA</b>。哪一项正确给出 <code>(完整 DFA 的状态总数, δ_D({q₀, q₂}, 1))</code>？<svg viewBox=\"0 0 380 155\" style=\"display:block;width:100%;max-width:400px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-11-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"29.0\" y1=\"82.0\" x2=\"51.5\" y2=\"82.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-11-arr)\"/><circle cx=\"70.0\" cy=\"82.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"70.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"195.0\" cy=\"82.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"195.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"320.0\" cy=\"82.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"320.0\" cy=\"82.0\" r=\"13.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"320.0\" y=\"86.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><path d=\"M87,82 L176.5,82\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-11-arr)\"/><text x=\"132.0\" y=\"74.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M185,68 Q132,36 80,68\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-11-arr)\"/><text x=\"132.0\" y=\"46.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M188.0,66.5 C171.0,29.0 219.0,29.0 202.0,66.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-11-arr)\"/><text x=\"195.0\" y=\"31.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M212,82 L301.5,82\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-11-arr)\"/><text x=\"256.0\" y=\"74.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M313.0,66.5 C296.0,29.0 344.0,29.0 327.0,66.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-11-arr)\"/><text x=\"320.0\" y=\"31.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M311,96 Q195,156 79,96\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-11-arr)\"/><text x=\"195.0\" y=\"140.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text></svg>",
+      "opts": [
+        {
+          "t": "(5, {q₁, q₂})",
+          "why": "状态数不止 5 个，且 δ(q₀, 1) = ∅、δ(q₂, 1) = {q₂}，并集不含 q₁。"
+        },
+        {
+          "t": "(5, {q₂})",
+          "why": "转移结果 {q₂} 正确，但从 {q₀} 出发可达的子集不止 5 个（8 个子集全部可达）。"
+        },
+        {
+          "t": "(8, {q₂})",
+          "why": "全部 2³ = 8 个子集均从 {q₀} 可达（含 ∅），且 δ_D({q₀, q₂}, 1) = ∅ ∪ {q₂} = {q₂}。"
+        },
+        {
+          "t": "(8, {q₁, q₂})",
+          "why": "状态总数 8 正确，但 q₀ 与 q₂ 读 1 均不能到达 q₁。"
+        }
+      ],
+      "ans": 2,
+      "why": "<b>【课堂结论（54:38）】</b>选 <b>C</b>（<code>(8, {q₂})</code>）。完整 DFA 必须计入可达空集 <code>∅</code>；本题 8 个子集全可达：<code>ε→{q₀}</code>、<code>0→{q₁}</code>、<code>00→{q₂}</code>、<code>1→∅</code>、<code>01→{q₀,q₁}</code>、<code>010→{q₁,q₂}</code>、<code>0100→{q₀,q₂}</code>、<code>0101→{q₀,q₁,q₂}</code>。<br><b>【补充解释】</b>考场速解：先算 <code>δ_D({q₀, q₂}, 1) = δ(q₀,1) ∪ δ(q₂,1) = ∅ ∪ {q₂} = {q₂}</code> 立刻排除 A、D；再顺手列出 6 个以上不同可达子集即可直接锁定 8，无需全部展开到第 8 个才动笔。"
+    },
+    {
+      "id": "q1-12",
+      "g": "p-quiz1",
+      "type": "single",
+      "fixed": true,
+      "src": "第一次小测 · 第 12 题（2026-12-08 讲评 56:51）",
+      "stem": "用子集构造法将下方字母表 <code>Σ = {0, 1}</code> 上的 <code>ε</code>-NFA 转为<b>完整 DFA</b>（缺失转移为空集）。哪一项正确给出 <code>(初态, 接受状态个数)</code>？<svg viewBox=\"0 0 380 205\" style=\"display:block;width:100%;max-width:400px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q1-12-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"29.0\" y1=\"78.0\" x2=\"51.5\" y2=\"78.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q1-12-arr)\"/><circle cx=\"70.0\" cy=\"78.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"70.0\" y=\"82.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"195.0\" cy=\"78.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"195.0\" y=\"82.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"320.0\" cy=\"78.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"320.0\" cy=\"78.0\" r=\"13.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"320.0\" y=\"82.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"195.0\" cy=\"178.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"195.0\" y=\"182.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><path d=\"M87,78 L176.5,78\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-12-arr)\"/><text x=\"132.0\" y=\"70.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε</text><path d=\"M206,65 Q257,36 309,65\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-12-arr)\"/><text x=\"257.0\" y=\"45.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε</text><path d=\"M309,91 Q257,120 206,91\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-12-arr)\"/><text x=\"257.0\" y=\"117.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε</text><path d=\"M312,63 Q195,-4 78,63\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-12-arr)\"/><text x=\"195.0\" y=\"22.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M81,91 L182,167\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-12-arr)\"/><text x=\"121.0\" y=\"139.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1</text><path d=\"M187,94 Q170,128 187,162\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-12-arr)\"/><text x=\"168.0\" y=\"132.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text><path d=\"M203,162 Q220,128 203,94\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q1-12-arr)\"/><text x=\"222.0\" y=\"132.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0</text></svg>",
+      "opts": [
+        {
+          "t": "({q₀, q₁, q₂}, 2)",
+          "why": "初态正确，但含原终态 q₂ 的可达子集共有 4 个，不止 2 个。"
+        },
+        {
+          "t": "({q₀, q₁}, 2)",
+          "why": "初态漏掉了沿 q₁ →ε q₂ 到达的 q₂，且接受态个数错误。"
+        },
+        {
+          "t": "({q₀, q₁}, 4)",
+          "why": "接受态个数 4 正确，但初态 E(q₀) 必须包含沿 ε 边可达的 q₂。"
+        },
+        {
+          "t": "({q₀, q₁, q₂}, 4)",
+          "why": "初态 E(q₀) = {q₀, q₁, q₂}；全部 6 个可达子集中有 4 个包含原终态 q₂。"
+        }
+      ],
+      "ans": 3,
+      "why": "<b>【课堂结论（56:51）】</b>选 <b>D</b>（<code>({q₀, q₁, q₂}, 4)</code>）。初态为 <code>E(q₀) = {q₀, q₁, q₂}</code>（直接排除 B、C）；6 个可达子集为 <code>ε→{q₀,q₁,q₂}</code>、<code>0→{q₃}</code>、<code>1→{q₀,q₁,q₂,q₃}</code>、<code>00→{q₁,q₂}</code>、<code>01→∅</code>、<code>10→{q₁,q₂,q₃}</code>，除 <code>{q₃}</code> 与 <code>∅</code> 外其余 4 个均含 <code>q₂</code>。<br><b>【补充解释】</b><code>ε</code>-NFA 确定化最易漏两处：① 初态必取 <code>E(q₀)</code>；② 每步转移 <code>δ_D(S, a) = E(move(S, a))</code> 都要再取一次 <code>ε</code>-闭包。详见本专题「语言、有限自动机与正则表达式」中的逐步演示。"
+    },
+    {
+      "g": "p-quiz1",
+      "id": "pr-6",
+      "type": "multi",
+      "src": "第一次小测 · 第 13 题（2026-12-08 讲评 58:49）",
+      "stem": "设 <code>L</code> 和 <code>M</code> 均为正则语言。以下哪些语言<b>必然</b>是正则语言？",
+      "opts": [
+        {
+          "t": "{w : w ∈ L 或 w ∈ M}",
+          "why": "正确。正则语言对并运算封闭。"
+        },
+        {
+          "t": "{w : w ∈ L 且 w ∈ M}",
+          "why": "正确。正则语言对交运算封闭（乘积 DFA 或德摩根律）。"
+        },
+        {
+          "t": "Lᴿ = {wᴿ : w ∈ L}（所有串的逆序）",
+          "why": "正确。将 NFA 所有边反向、交换初态与终态集合即可识别 Lᴿ。"
+        },
+        {
+          "t": "Σ* − L（补集）",
+          "why": "正确。将完整 DFA 的接受态与非接受态互换即可识别补集。"
+        }
+      ],
+      "ans": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "why": "<b>【课堂结论（58:49）】</b>原卷 <b>ABCD 全选</b>。正则语言对并、交、逆序、补均封闭：并/交用乘积自动机 <code>(p, q)</code> 同步运行（接受条件取“或”/“且”）；逆序将自动机边反向并互换初终态；补集将完整 DFA 的终态改为 <code>Q − F</code>。<br><b>【补充解释】</b>取补时务必先转为<b>完整 DFA</b>（有缺失转移则先补死状态），不能直接翻转 NFA 的终态。"
+    },
+    {
+      "id": "q1-14",
+      "g": "p-quiz1",
+      "type": "single",
+      "fixed": true,
+      "src": "第一次小测 · 第 14 题（2026-12-08 讲评 59:56）",
+      "stem": "在 <code>{a, b}*</code> 上，令 <code>E</code> 为含相等个数 <code>a</code> 和 <code>b</code> 的串集合，<code>F</code> 为含不等个数 <code>a</code> 和 <code>b</code> 的串集合，<code>N = {aⁿbⁿ : n ≥ 0}</code>。以下哪项陈述是<b>错误</b>的？",
+      "opts": [
+        {
+          "t": "E 是正则语言",
+          "why": "这是错误陈述（本题正确答案）：若 E 正则，则 E ∩ a*b* = N 也应正则，矛盾。"
+        },
+        {
+          "t": "F 是非正则语言",
+          "why": "该陈述正确：F = {a, b}* − E，若 F 正则由补封闭性得 E 正则，矛盾，故 F 确非正则。"
+        }
+      ],
+      "ans": 0,
+      "why": "<b>【课堂结论（59:56）】</b>选 <b>A</b>（题目要求选<b>错误</b>陈述）。若 <code>E</code> 正则，因 <code>a*b*</code> 正则且正则对交封闭，<code>E ∩ a*b* = {aⁿbⁿ} = N</code> 应正则，矛盾，故 <code>E</code> 非正则（A 错）；再由补封闭性知 <code>F = {a, b}* − E</code> 亦非正则（B 对）。<br><b>【补充解释】</b>用“交正则 + 补封闭”做反证比直接套泵引理更短更稳：只要能通过与某个正则语言求交把目标语言切回已知非正则模板 <code>{aⁿbⁿ}</code>，三行即可完成严格证明。"
+    },
+    {
+      "g": "p-quiz1",
+      "id": "pr-11",
+      "type": "single",
+      "src": "第一次小测 · 第 15 题（2026-12-08 讲评 61:13）",
+      "stem": "令 <code>N = {aⁿbⁿ : n ≥ 0}</code>，<code>J = N ∪ (a ∪ b)*b</code>。关于 <code>J</code> 的正则性，正确结论是：",
+      "opts": [
+        {
+          "t": "J 是正则语言，因为 J = {e} ∪ (a ∪ b)*b",
+          "why": "正确。N 中除 n=0 的空串 e 外，所有 aⁿbⁿ (n≥1) 都以 b 结尾，早已被 (a∪b)*b 吸收！"
+        },
+        {
+          "t": "J 不是正则语言，因为 N 非正则且并运算不消除非正则性",
+          "why": "错误。非正则语言与正则语言的并完全可能是正则的（如 N ∪ Σ* = Σ*）。"
+        },
+        {
+          "t": "J 不是正则语言，因为 J ∩ a*b* = N",
+          "why": "错误。算错了交集！J ∩ a*b* = {e} ∪ a*b⁺，并不是 N。"
+        },
+        {
+          "t": "无法判定，取决于字母表是否包含其他符号",
+          "why": "错误。题目已明确给出 J 由 {a,b} 构成，且化简后就是简单的正则语言。"
+        }
+      ],
+      "ans": 0,
+      "why": "<b>【课堂结论（61:13）】</b><code>J</code> 是正则语言。对所有 <code>n ≥ 1</code>，<code>aⁿbⁿ</code> 均以 <code>b</code> 结尾，完全包含在 <code>(a ∪ b)*b</code> 内；仅 <code>n = 0</code> 的 <code>ε</code> 需额外保留，故 <code>J = {ε} ∪ (a ∪ b)*b</code> 可由正则表达式直接写出，是正则语言。<br><b>【补充解释】</b>注：原卷要求选错误陈述（原卷选 B“<code>J</code> 非正则”）；本题保留原判分问正确结论，核心结论完全一致——遇到并集务必先检查大集合是否吞并了非正则小集合。"
+    },
+    {
+      "g": "p-quiz1",
+      "id": "pr-5",
+      "type": "single",
+      "src": "第一次小测 · 第 16 题（2026-12-08 讲评 62:03）",
+      "stem": "以下哪一项给出了<b>正则语言泵引理</b>完全正确的量词顺序与依赖关系？",
+      "opts": [
+        {
+          "t": "对任意正则 L，∃p≥1，∀w∈L(|w|≥p)，对所有满足 |xy|≤p,|y|≥1 的切分 xyz，∀i≥0 有 xyⁱz∈L",
+          "why": "错误。把“存在一种切分”错写成了“对所有切分都成立”。"
+        },
+        {
+          "t": "对任意正则 L 和任意 w∈L，∃p≥1，若 |w|≥p，则 ∃xyz(|xy|≤p,|y|≥1) 使 ∀i≥0 有 xyⁱz∈L",
+          "why": "错误。把 ∃p 放在了 ∀w 后面，泵长度 p 必须只依赖于 L 而不能依赖 w。"
+        },
+        {
+          "t": "对任意正则 L，∃p≥1，∀w∈L(|w|≥p)，∃xyz(|xy|≤p,|y|≥1)，∀i≥0 有 xyⁱz∈L",
+          "why": "正确。严格满足 ∃p → ∀w → ∃xyz → ∀i 的量词顺序。"
+        },
+        {
+          "t": "对任意正则 L，∃p≥1，∀w∈L(|w|≥p)，∀i≥0，∃xyz(|xy|≤p,|y|≥1) 使 xyⁱz∈L",
+          "why": "错误。把 ∀i 提前到了 ∃xyz 之前，允许切分随 i 改变，这会削弱引理导致无法推出矛盾。"
+        }
+      ],
+      "ans": 2,
+      "why": "<b>【课堂结论（62:03）】</b>原卷选 C，核心量词顺序为 <code>∃p ≥ 1, ∀w ∈ L (|w| ≥ p), ∃xyz (|xy| ≤ p, |y| ≥ 1), ∀i ≥ 0, xyⁱz ∈ L</code>。<br><b>【补充解释】</b>三个干扰项各自错在：A 把“存在分解”改成“所有分解”；B 把 <code>∀w</code> 放到 <code>∃p</code> 前面（让泵长依赖串 <code>w</code>）；D 把 <code>∀i</code> 放到 <code>∃xyz</code> 前面（让分解依赖重复次数 <code>i</code>）。"
+    },
+    {
+      "g": "p-quiz1",
+      "id": "pf-4",
+      "type": "single",
+      "src": "第一次小测 · 第 17 题（2026-12-08 讲评 63:10）",
+      "stem": "设 <code>f₀, f₁, f₂, …</code> 是任意一列函数 <code>fᵢ : ℕ → ℕ</code>。以下哪个公式构造的函数 <code>g</code> 必然与每一个 <code>fₙ</code> 都不同？",
+      "opts": [
+        {
+          "t": "g(n) = f₀(n) + 1",
+          "why": "错误。只能保证 g ≠ f₀，但可能恰好与 f₁ 处处相等。"
+        },
+        {
+          "t": "g(n) = max_{0 ≤ i ≤ n} fᵢ(n)",
+          "why": "错误。若 f₀(n) 恒为所有函数中的最大值，则 g 与 f₀ 完全相同。"
+        },
+        {
+          "t": "g(n) = fₙ(n) + 1",
+          "why": "正确。对任意下标 k，g(k) = fₖ(k) + 1 ≠ fₖ(k)，因此 g 在位置 k 与 fₖ 必然不同。"
+        },
+        {
+          "t": "g(n) = fₙ(0) + n",
+          "why": "错误。无法阻止某个 fₖ 恰好满足 fₖ(n) = fₙ(0) + n。"
+        }
+      ],
+      "ans": 2,
+      "why": "<b>【课堂结论（63:10）】</b>原卷选 A（<code>g(n) = fₙ(n) + 1</code>）。对角线构造保证对每个 <code>n ∈ ℕ</code> 都有 <code>g(n) ≠ fₙ(n)</code>，从而 <code>g</code> 必与序列中每一个函数不同。<br><b>【补充解释】</b>其余选项的反例：<code>f₀(n) + 1</code> 在 <code>f₁(t) = f₀(t) + 1</code> 时会等于 <code>f₁</code>；<code>max_{0≤i≤n} fᵢ(n)</code> 在所有 <code>fᵢ(t) = t</code> 时等于 <code>f₀</code>；<code>fₙ(0) + n</code> 在 <code>f₀(t) = t, fₙ(0) = 0</code> 时也会与 <code>f₀</code> 重合。"
+    },
+    {
+      "id": "q1-18",
+      "g": "p-quiz1",
+      "type": "tf",
+      "src": "第一次小测 · 第 18 题（2026-12-08 讲评 64:18）",
+      "stem": "设 <code>L</code> 是 <code>{a, b}*</code> 中所有长度为奇数且正中间符号为 <code>a</code> 的字符串构成的语言（例如 <code>bbabb</code>、<code>aabbabbaa</code>）。判断：<code>L</code> 是正则语言。",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "DFA 状态有限，无法比较正中符号两侧的长度是否相等，L 不是正则语言。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "取 w = bᵖabᵖ ∈ L，由正则泵引理可得 y = bᵏ（1 ≤ k ≤ p），泵一次 xy²z = bᵖ⁺ᵏabᵖ ∉ L，矛盾。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【课堂结论（64:18）】</b>选 <b>错误 (False)</b>，<code>L</code> 非正则。假设 <code>L</code> 正则且泵长为 <code>p</code>，取 <code>w = bᵖ a bᵖ ∈ L</code>；对任意满足 <code>|xy| ≤ p</code>、<code>|y| ≥ 1</code> 的分解，<code>y</code> 全由左侧 <code>b</code> 组成（<code>y = bᵏ, 1 ≤ k ≤ p</code>）；取 <code>i = 2</code> 得 <code>xy²z = bᵖ⁺ᵏ a bᵖ</code>，唯一 <code>a</code> 左侧多出 <code>k</code> 个 <code>b</code> 不再居中，不在 <code>L</code> 中，矛盾。<br><b>【补充解释】</b>关键在选对测试串：若误选 <code>aᵖ a aᵖ</code>，泵完后仍是全 <code>a</code> 串，只要泵偶数次 <code>a</code> 就仍在 <code>L</code> 内无法导出矛盾；用 <code>b</code> 填充两侧、只把唯一 <code>a</code> 放在正中才能一击致命。"
+    },
+    {
+      "g": "p-quiz1",
+      "id": "pr-3",
+      "type": "fill",
+      "src": "第一次小测 · 第 19 题（2026-12-08 讲评 66:31）",
+      "stem": "设 <code>r = (a ∪ bb)*</code>，<code>s = a*(ba*ba*)*</code>。恰好属于这两个语言之一的<b>最短字符串</b>长度是多少？（填整数）",
+      "accept": [
+        "3"
+      ],
+      "answer": "3（例如 bab）",
+      "why": "<b>【课堂结论（66:31）】</b>答案 <b>3</b>（最短区分串 <code>bab</code>）。<code>r = (a ∪ bb)*</code> 要求 <code>b</code> 必须成对紧邻；<code>s = a*(ba*ba*)*</code> 只要求 <code>b</code> 的总数为偶数（中间可夹 <code>a</code>）。<br><b>【补充解释】</b>逐长度核对：长 0 为 <code>ε</code>，长 1 为 <code>a</code>，长 2 为 <code>aa, bb</code>，两语言完全一致；长 3 时 <code>s</code> 多出 <code>bab</code>，而 <code>bab ∉ L(r)</code>，故最短区分长度为 3。"
+    },
+    {
+      "g": "p-quiz1",
+      "id": "pr-4",
+      "type": "fill",
+      "src": "第一次小测 · 第 20 题（2026-12-08 讲评 67:17）",
+      "stem": "设 <code>r = (b ∪ ab)*aa(b ∪ ba)*</code>，<code>s = (a ∪ b)*aa(a ∪ b)*</code>。恰好属于这两个语言之一的<b>最短字符串</b>长度是多少？（填整数）",
+      "accept": [
+        "3"
+      ],
+      "answer": "3（串 aaa）",
+      "why": "<b>【课堂结论（67:17）】</b>答案 <b>3</b>（最短区分串 <code>aaa</code>）。<code>r = (b ∪ ab)*aa(b ∪ ba)*</code> 描述“恰有一次 <code>aa</code> 子串出现”的串，<code>s = (a ∪ b)*aa(a ∪ b)*</code> 描述“至少有一次 <code>aa</code> 子串出现”的串。<br><b>【补充解释】</b>在 <code>r</code> 中，中间 <code>aa</code> 左侧每个 <code>a</code> 后面必须紧跟 <code>b</code>，右侧每个 <code>a</code> 前面必须紧跟 <code>b</code>，因此不可能再出现第二个 <code>aa</code>（包括重叠的 <code>aaa</code>）。长度 ≤ 2 时两者都只含 <code>aa</code>；长度 3 的 <code>aaa</code> 属于 <code>s</code> 但不属于 <code>r</code>。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pc-1",
+      "type": "single",
+      "src": "第二次小测 · 第 1 题（2026-12-08 讲评 68:57）",
+      "stem": "以下哪个 CFG 恰好生成语言 <code>L = {aⁱbʲcᵏ : i, j, k ≥ 0 且 j = i + k}</code>？",
+      "opts": [
+        {
+          "t": "S → aSc | B,  B → bB | ε",
+          "why": "错误。该文法强迫 i = k，而 j 为任意值，与 j = i+k 不符。"
+        },
+        {
+          "t": "S → AB,  A → aAb | ε,  B → bBc | ε",
+          "why": "正确。A 生成 aⁱbⁱ，B 生成 bᵏcᵏ，拼接得 aⁱbⁱ⁺ᵏcᵏ，恰好满足 j = i+k。"
+        },
+        {
+          "t": "S → aSb | B,  B → bBc | ε",
+          "why": "错误。S 递归把 B 包在 a 与 b 之间，会生成 aⁱbᵏcᵏbⁱ（c 出现在 b 之前），顺序错误。"
+        },
+        {
+          "t": "S → aSbc | ε",
+          "why": "错误。会生成 aⁱ(bc)ⁱ，b 与 c 交替出现。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【课堂结论（68:57）】</b>原卷选 B（<code>S → AB, A → aAb | ε, B → bBc | ε</code>）。将中间段 <code>bⁱ⁺ᵏ</code> 拆为 <code>bⁱ</code> 与 <code>bᵏ</code>，<code>A</code> 生成 <code>aⁱbⁱ</code>、<code>B</code> 生成 <code>bᵏcᵏ</code>（<code>i, k</code> 独立），拼接恰得全部 <code>aⁱbⁱ⁺ᵏcᵏ</code>。<br><b>【补充解释】</b>排除其余三项：<code>S → aSc | B</code> 锁死的是 <code>i = k</code>（<code>b</code> 任意）；<code>S → aSb | B</code> 会使 <code>c</code> 出现在外层或顺序错乱（如生成 <code>abcb</code>）；<code>S → aSbc | ε</code> 把 <code>b, c</code> 绑死在同一轮导致 <code>bc</code> 交替。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pc-2",
+      "type": "fill",
+      "src": "第二次小测 · 第 2 题（2026-12-08 讲评 70:36）",
+      "stem": "设 <code>G₁: S → SS | aSb | bSa | ε</code>，<code>G₂: S → aSb | bSa | ε</code>。能被 <code>G₁</code> 生成但不能被 <code>G₂</code> 生成的<b>最短字符串</b>长度是多少？（填整数）",
+      "accept": [
+        "4"
+      ],
+      "answer": "4（如 abba 或 baab）",
+      "why": "<b>【课堂结论（70:36）】</b>答案 <b>4</b>（最短区分串 <code>abba</code> 或 <code>baab</code>）。<code>G₁</code> 可由 <code>S ⇒ SS</code> 拼出 <code>ab</code> 与 <code>ba</code> 得 <code>abba</code>；<code>G₂</code> 非空推导首步必用 <code>aSb</code> 或 <code>bSa</code>，要求首尾字符必不相同，无法生成 <code>abba</code>。<br><b>【补充解释】</b>两者都只生成偶数长度串：长 0 均得 <code>ε</code>，长 2 均得 <code>ab, ba</code>，因此最短区分长度为 4。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pc-4",
+      "type": "single",
+      "src": "第二次小测 · 第 3 题（2026-12-08 讲评 71:55）",
+      "stem": "文法 <code>S → AB,  A → 0A0 | 1A1 | #B,  B → 0B | 1B | ε</code> 生成形如 <code>x#y</code>（<code>x, y ∈ {0,1}*</code>）的串。关于 <code>x</code> 和 <code>y</code> 的关系，准确描述是：",
+      "opts": [
+        {
+          "t": "y = xᴿ",
+          "why": "错误。忽略了规则中两处 B 均可产生任意 0/1 填充串。"
+        },
+        {
+          "t": "y 包含 x 作为子串",
+          "why": "错误。A 外层对称生成 0…0 和 1…1，右侧对应的是 x 的逆序 xᴿ 而不是 x。"
+        },
+        {
+          "t": "xᴿ 一定是 y 的后缀",
+          "why": "错误。S → AB 的末尾还有一个 B，它会在 xᴿ 后面继续添加任意串。"
+        },
+        {
+          "t": "y 包含 xᴿ 作为子串",
+          "why": "正确。A 生成 x#u·xᴿ，再拼接末尾 B 生成的 v，故 y = u·xᴿ·v，恰好表示 xᴿ 是 y 的子串。"
+        }
+      ],
+      "ans": 3,
+      "why": "<b>【课堂结论（71:55）】</b>原卷选 D（<code>xᴿ</code> 是 <code>y</code> 的子串）。由 <code>S ⇒ AB ⇒* x A xᴿ B ⇒ x # B xᴿ B ⇒* x # u xᴿ v</code>（<code>u, v ∈ {0, 1}*</code> 任意），<code>#</code> 右侧的 <code>y = u xᴿ v</code> 恰好包含 <code>xᴿ</code> 作为子串。<br><b>【补充解释】</b>因为两个 <code>B</code> 分别落在 <code>xᴿ</code> 的左侧与右侧且均可派生任意 <code>{0,1}*</code>，所以 <code>xᴿ</code> 既不必等于整个 <code>y</code>，也不必固定在 <code>y</code> 的后缀位置。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pc-3",
+      "type": "fill",
+      "src": "第二次小测 · 第 4 题（2026-12-08 讲评 73:22）",
+      "stem": "对于文法 <code>S → aSb | aSbb | ε</code>，具有两棵不同语法树的<b>最短字符串</b>长度是多少？（填整数）",
+      "accept": [
+        "5"
+      ],
+      "answer": "5（串 aabbb）",
+      "why": "<b>【课堂结论（73:22）】</b>答案 <b>5</b>（最短二义串 <code>aabbb</code>）。树 1：<code>S ⇒ aSb ⇒ aaSbbb ⇒ aabbb</code>；树 2：<code>S ⇒ aSbb ⇒ aaSbbb ⇒ aabbb</code>。<br><b>【补充解释】</b>长度为 0（<code>ε</code>）、2（<code>ab</code>）、3（<code>abb</code>）、4（<code>aabb</code>）的串所用规则序列均唯一（其中 <code>aabb</code> 只能连用两次 <code>aSb</code>），直到 <code>#a = 2, #b = 3</code> 时两种规则顺序可交换，首次产生两棵不同语法树。"
+    },
+    {
+      "id": "q2-5",
+      "g": "p-quiz2",
+      "type": "single",
+      "fixed": true,
+      "src": "第二次小测 · 第 5 题（2026-12-08 讲评 74:21）",
+      "stem": "以下哪台 PDA（按终态且空栈接受）恰好接受语言 <code>{aⁱbʲ : i, j ≥ 0 且 i ≤ j ≤ 2i}</code>？",
+      "opts": [
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">PDA 方案 A</div><svg viewBox=\"0 0 330 128\" style=\"display:block;width:100%;max-width:350px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-5a-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"50.0\" y1=\"96.0\" x2=\"72.5\" y2=\"96.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-5a-arr)\"/><circle cx=\"90.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"90.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">p</text><circle cx=\"255.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"255.0\" cy=\"96.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"255.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><path d=\"M106,96 L237.5,96\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-5a-arr)\"/><text x=\"172.0\" y=\"88.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε, ε/ε</text><path d=\"M83.0,81.5 C66.0,42.0 114.0,42.0 97.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-5a-arr)\"/><text x=\"90.0\" y=\"30.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a, ε/X</text><text x=\"90.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a, ε/XX</text><path d=\"M248.0,81.5 C231.0,42.0 279.0,42.0 262.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-5a-arr)\"/><text x=\"255.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b, X/ε</text></svg>",
+          "why": "每读一个 a 非确定压 1 个或 2 个 X，i 个 a 压栈总数为 [i, 2i] 间任意整数；转 q 后每个 b 弹 1 个 X，恰接受 i ≤ j ≤ 2i。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">PDA 方案 B</div><svg viewBox=\"0 0 330 128\" style=\"display:block;width:100%;max-width:350px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-5b-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"50.0\" y1=\"96.0\" x2=\"72.5\" y2=\"96.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-5b-arr)\"/><circle cx=\"90.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"90.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">p</text><circle cx=\"255.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"255.0\" cy=\"96.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"255.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><path d=\"M106,96 L237.5,96\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-5b-arr)\"/><text x=\"172.0\" y=\"88.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε, ε/ε</text><path d=\"M83.0,81.5 C66.0,42.0 114.0,42.0 97.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-5b-arr)\"/><text x=\"90.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a, ε/XX</text><path d=\"M248.0,81.5 C231.0,42.0 279.0,42.0 262.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-5b-arr)\"/><text x=\"255.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b, X/ε</text></svg>",
+          "why": "每个 a 固定压 2 个 X，仅接受 j = 2i；反例 ab 应被接受却被拒绝。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">PDA 方案 C</div><svg viewBox=\"0 0 330 128\" style=\"display:block;width:100%;max-width:350px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-5c-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"50.0\" y1=\"96.0\" x2=\"72.5\" y2=\"96.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-5c-arr)\"/><circle cx=\"90.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"90.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">p</text><circle cx=\"255.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"255.0\" cy=\"96.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"255.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><path d=\"M106,96 L237.5,96\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-5c-arr)\"/><text x=\"172.0\" y=\"88.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε, ε/ε</text><path d=\"M83.0,81.5 C66.0,42.0 114.0,42.0 97.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-5c-arr)\"/><text x=\"90.0\" y=\"30.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a, ε/X</text><text x=\"90.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a, ε/ε</text><path d=\"M248.0,81.5 C231.0,42.0 279.0,42.0 262.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-5c-arr)\"/><text x=\"255.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b, X/ε</text></svg>",
+          "why": "每个 a 压 1 个或 0 个 X，接受的是 0 ≤ j ≤ i；反例 abb 应被接受却被拒绝。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">PDA 方案 D</div><svg viewBox=\"0 0 330 128\" style=\"display:block;width:100%;max-width:350px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-5d-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"50.0\" y1=\"96.0\" x2=\"72.5\" y2=\"96.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-5d-arr)\"/><circle cx=\"90.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"90.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">p</text><circle cx=\"255.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"255.0\" cy=\"96.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"255.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><path d=\"M106,96 L237.5,96\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-5d-arr)\"/><text x=\"172.0\" y=\"88.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε, ε/ε</text><path d=\"M83.0,81.5 C66.0,42.0 114.0,42.0 97.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-5d-arr)\"/><text x=\"90.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a, ε/X</text><path d=\"M248.0,81.5 C231.0,42.0 279.0,42.0 262.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-5d-arr)\"/><text x=\"255.0\" y=\"30.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b, X/ε</text><text x=\"255.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b, ε/ε</text></svg>",
+          "why": "b 可以不弹栈（b, ε/ε），导致 j 无上界（j ≥ i）；反例 abbb 应被拒绝却被接受。"
+        }
+      ],
+      "ans": 0,
+      "why": "<b>【课堂结论（74:21）】</b>选 <b>A</b>。读每个 <code>a</code> 时非确定压入 1 个 <code>X</code> 或 2 个 <code>X</code>，读每个 <code>b</code> 时弹出 1 个 <code>X</code>，使空栈时 <code>b</code> 的个数 <code>j</code> 恰好落在 <code>[i, 2i]</code> 内。<br><b>【补充解释】</b>记忆速判口诀：目标区间 <code>i ≤ j ≤ 2i</code> 拆成每个 <code>a</code> 独立贡献 <code>1</code> 或 <code>2</code> 个额度，所以 <code>p</code> 上必须同时有 <code>a, ε/X</code> 和 <code>a, ε/XX</code> 两条转移，而 <code>q</code> 上只能有 <code>b, X/ε</code>（B 锁死 <code>j = 2i</code> 拒 <code>ab</code>，C 变成 <code>j ≤ i</code> 拒 <code>abb</code>，D 放开上界 <code>j ≥ i</code> 误收 <code>abbb</code>）。"
+    },
+    {
+      "id": "q2-6",
+      "g": "p-quiz2",
+      "type": "multi",
+      "fixed": true,
+      "src": "第二次小测 · 第 6 题（2026-12-08 讲评 75:42）",
+      "stem": "下推自动机 <code>P</code> 如下图所示（按终态且空栈接受）。选出所有<b>正确</b>的陈述（多选）：<svg viewBox=\"0 0 280 160\" style=\"display:block;width:100%;max-width:280px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-6-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"98.0\" y1=\"128.0\" x2=\"120.5\" y2=\"128.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-6-arr)\"/><circle cx=\"140.0\" cy=\"128.0\" r=\"18.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"140.0\" cy=\"128.0\" r=\"14.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"140.0\" y=\"132.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><path d=\"M133.0,111.5 C116.0,70.0 164.0,70.0 147.0,111.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-6-arr)\"/><text x=\"140.0\" y=\"30.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a, ε/A</text><text x=\"140.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a, B/ε</text><text x=\"140.0\" y=\"58.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b, ε/B</text><text x=\"140.0\" y=\"72.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b, A/ε</text></svg>",
+      "opts": [
+        {
+          "t": "P 恰好接受 {a, b}* 中 a 与 b 个数相等的所有字符串",
+          "why": "每个 a 使 (#A − #B) 加 1（压 A 或消 B），每个 b 使 (#A − #B) 减 1（压 B 或消 A），空栈当且仅当 #a = #b。"
+        },
+        {
+          "t": "在 P 的每一条接受运行中，栈内都不会同时出现 A 和 B",
+          "why": "错：P 是非确定性的，例如读 ab 时可先压 A（a, ε/A）再压 B（b, ε/B），使栈同时含 A、B；再读 ab 可分别用 a, B/ε 和 b, A/ε 消空接受 abab。"
+        },
+        {
+          "t": "增加转移 (ε, AB/ε) 后，P 接受的语言保持不变",
+          "why": "正确：一次消掉相邻的一对 A 和 B 不改变栈中 (#A − #B) 的净值，因此不改变可空栈接受的字符串集合。"
+        },
+        {
+          "t": "删除转移 (b, ε/B) 后，P 接受的语言保持不变",
+          "why": "错：删掉后无法在空栈时读 b 压入 B，导致任何以 b 开头（或某前缀 #b > #a）的等量串如 ba 均无法被接受。"
+        }
+      ],
+      "ans": [
+        0,
+        2
+      ],
+      "why": "<b>【课堂结论（75:42）】</b>选 <b>A、C</b>。该 PDA 用栈中 <code>A</code>、<code>B</code> 的数量差记录 <code>#a − #b</code>：读 <code>a</code> 可压 <code>A</code> 或弹 <code>B</code>，读 <code>b</code> 可压 <code>B</code> 或弹 <code>A</code>，故恰接受 <code>#a = #b</code>（A 对）；增加 <code>(ε, AB/ε)</code> 只是在栈中成对抵消 <code>A, B</code>，不改变语言（C 对）。<br><b>【补充解释】</b>B 错在混淆了“存在不含混放的接受路径”与“每条接受路径都不混放”：对输入 <code>abab</code>，走 <code>压A → 压B → 弹B → 弹A</code> 是一条合法接受运行且中途栈为 <code>AB</code>；D 错在反例 <code>ba</code>，第一步读 <code>b</code> 时栈空，删去 <code>(b, ε/B)</code> 后无路可走。"
+    },
+    {
+      "id": "q2-7",
+      "g": "p-quiz2",
+      "type": "single",
+      "fixed": true,
+      "src": "第二次小测 · 第 7 题（2026-12-08 讲评 77:09）",
+      "stem": "下推自动机如下图所示（按终态且空栈接受）。哪一个列表完整且准确地给出了它所接受字符串的所有可能长度？<svg viewBox=\"0 0 340 152\" style=\"display:block;width:100%;max-width:360px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-7-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"49.0\" y1=\"95.0\" x2=\"71.5\" y2=\"95.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-7-arr)\"/><circle cx=\"90.0\" cy=\"95.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"90.0\" y=\"99.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">p</text><circle cx=\"270.0\" cy=\"95.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"270.0\" cy=\"95.0\" r=\"13.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"270.0\" y=\"99.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><path d=\"M83.0,79.5 C66.0,40.0 114.0,40.0 97.0,79.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-7-arr)\"/><text x=\"90.0\" y=\"42.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a, ε/A</text><path d=\"M105,86 Q180,55 255,86\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-7-arr)\"/><text x=\"180.0\" y=\"65.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b, A/ε</text><path d=\"M255,104 Q180,135 105,104\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-7-arr)\"/><text x=\"180.0\" y=\"134.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">c, A/ε</text></svg>",
+      "opts": [
+        {
+          "t": "0, 2, 4, 6, …",
+          "why": "初态 p 不是接受态，空串（长 0）不被接受；且每次从 q 经 c 回 p 再经 b 到 q 需多消耗 2 个 A，长度每次加 4 而非加 2。"
+        },
+        {
+          "t": "2, 3, 4, 5, …",
+          "why": "每个 a 压 1 个 A，每个 b 和 c 各弹 1 个 A，故总长度必为偶数 2(#b + #c) 且 #b = #c + 1，不可能出现 3、4、5。"
+        },
+        {
+          "t": "2, 6, 10, 14, …",
+          "why": "接受时必满足 #b = #c + 1 且 #a = #b + #c = 2#c + 1，总长 = #a + #b + #c = 4#c + 2（#c = 0, 1, 2, …）。"
+        },
+        {
+          "t": "0, 4, 8, 12, …",
+          "why": "空串（长 0）停在 p 不被接受，最短接受串为 ab（长度 2）。"
+        }
+      ],
+      "ans": 2,
+      "why": "<b>【课堂结论（77:09）】</b>选 <b>C</b>（<code>2, 6, 10, 14, …</code>，通项 <code>4n + 2</code>）。最短接受串为 <code>ab</code>（长度 2，排除 A、D）；此后每多走一轮 <code>q —c→ p —b→ q</code> 需多弹 2 个 <code>A</code>，因此前面必多读 2 个 <code>a</code>，一轮总计多 4 个字符（<code>2a + 1c + 1b</code>）。<br><b>【补充解释】</b>用方程验证：设走 <code>q → p</code>（读 <code>c</code>）共 <code>n ≥ 0</code> 次，则走 <code>p → q</code>（读 <code>b</code>）必为 <code>n + 1</code> 次；空栈要求压入的 <code>A</code> 数等于弹出的 <code>A</code> 数，即 <code>#a = #b + #c = 2n + 1</code>；总串长 <code>|w| = #a + #b + #c = (2n + 1) + (n + 1) + n = 4n + 2</code>。"
+    },
+    {
+      "id": "q2-8",
+      "g": "p-quiz2",
+      "type": "single",
+      "fixed": true,
+      "src": "第二次小测 · 第 8 题（2026-12-08 讲评 78:11）",
+      "stem": "以下哪一个上下文无关文法（CFG）恰好生成下方 PDA（按终态且空栈接受）所接受的语言？<svg viewBox=\"0 0 385 206\" style=\"display:block;width:100%;max-width:410px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-8-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"35.0\" y1=\"85.0\" x2=\"57.5\" y2=\"85.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-8-arr)\"/><circle cx=\"75.0\" cy=\"85.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"75.0\" y=\"89.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">p</text><circle cx=\"195.0\" cy=\"85.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"195.0\" y=\"89.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><circle cx=\"325.0\" cy=\"85.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"325.0\" cy=\"85.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"325.0\" y=\"89.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">f</text><circle cx=\"195.0\" cy=\"178.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"195.0\" y=\"182.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">r</text><path d=\"M68.0,70.5 C51.0,33.0 99.0,33.0 82.0,70.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-8-arr)\"/><text x=\"75.0\" y=\"35.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a, ε/X</text><path d=\"M318.0,70.5 C301.0,33.0 349.0,33.0 332.0,70.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-8-arr)\"/><text x=\"325.0\" y=\"35.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">c, X/ε</text><path d=\"M91,85 L177.5,85\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-8-arr)\"/><text x=\"135.0\" y=\"77.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε, ε/ε</text><path d=\"M211,85 L307.5,85\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-8-arr)\"/><text x=\"260.0\" y=\"77.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε, ε/ε</text><path d=\"M187,99 Q168,132 187,164\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-8-arr)\"/><text x=\"155.0\" y=\"135.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b, X/ε</text><path d=\"M203,164 Q222,132 203,99\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-8-arr)\"/><text x=\"236.0\" y=\"135.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε, X/ε</text><path d=\"M211,176 Q285,172 318,101\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-8-arr)\"/><text x=\"290.0\" y=\"165.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε, ε/ε</text></svg>",
+      "opts": [
+        {
+          "t": "S → aSc | T;  T → aaTb | aTb | ε",
+          "why": "T 里的 aTb 可重复使用，能生成 a²b²（需要两个 b 各只弹 1 个 X），但 PDA 走 r → f 后无法再回到 q 读第二个 b。"
+        },
+        {
+          "t": "S → aSc | T;  T → aaTb | ab | ε",
+          "why": "外层 a 与 c 一一抵消（i = k + r）；中间每个完整 q→r→q 循环用 1 个 b 消 2 个 X（aaTb），至多最后一次直接从 r→f 离开，用 1 个 b 仅消 1 个 X（ab）。"
+        },
+        {
+          "t": "S → aSc | aaSb | ab | ε",
+          "why": "aSc 与 aaSb 都在 S 中混合递归，允许先展开 aaSb 再展开 aSc，会生成 a³cb（c 跑到了 b 前面），不符合 PDA 的 a*b*c* 顺序。"
+        },
+        {
+          "t": "S → aSc | T;  T → aaTb | Tab | ε",
+          "why": "T → Tab 可连续生成多个 ab（如 abab），使 a、b 交替出现，不符合 PDA 的 a*b*c* 阶段顺序。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【课堂结论（78:11）】</b>选 <b>B</b>（<code>S → aSc | T; T → aaTb | ab | ε</code>）。PDA 阶段顺序严格为 <code>p(读a) → q,r(读b) → f(读c)</code>，故串形如 <code>aⁱbʲcᵏ</code>；每个 <code>b</code> 经 <code>q→r</code> 弹 1 个 <code>X</code>，若要继续读下一个 <code>b</code> 必经 <code>r→q</code> 再弹 1 个 <code>X</code>（合计 1 个 <code>b</code> 消 2 个 <code>X</code>），唯有最后一个 <code>b</code> 可以走 <code>r→f</code> 只消 1 个 <code>X</code>。<br><b>【补充解释】</b>由此精确得接受条件：<code>j = 0</code> 时 <code>i = k</code>；<code>j ≥ 1</code> 时要么全部回 <code>q</code>（<code>i = 2j + k</code>，对应 <code>T ⇒* a²ʲbʲ</code>），要么最后一个 <code>b</code> 直接进 <code>f</code>（<code>i = 2j − 1 + k</code>，对应 <code>T ⇒* a²ʲ⁻¹bʲ</code>）。只有 B 精准限制了“<code>ab</code> 至多用一次且在最内层”，且外层 <code>aSc</code> 保证 <code>c</code> 全在 <code>b</code> 右侧。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pc-5",
+      "type": "single",
+      "src": "第二次小测 · 第 9 题（2026-12-08 讲评 79:58）",
+      "stem": "设 <code>L₁ = {x#y : x,y ∈ {0,1}*, x = y}</code>，<code>L₂ = {x#y : x,y ∈ {0,1}*, x ≠ y}</code>。关于两者是否为 CFL，正确的是：",
+      "opts": [
+        {
+          "t": "L₁ 和 L₂ 都是 CFL",
+          "why": "错误。L₁ 是经典复制语言，用泵引理可知不是 CFL。"
+        },
+        {
+          "t": "只有 L₁ 是 CFL",
+          "why": "错误。正好记反了：单栈无法正向复制 x=y，却能非确定找一个不同的位。"
+        },
+        {
+          "t": "只有 L₂ 是 CFL",
+          "why": "正确。L₂ = {|x|≠|y|} ∪ {∃k 使 x[k]≠y[k]}，两者均可由单个栈的非确定性 PDA 识别。"
+        },
+        {
+          "t": "L₁ 和 L₂ 都不是 CFL",
+          "why": "错误。误以为既然 L₁ 非 CFL，其“反面” L₂ 也必非 CFL，忘了 CFL 对补不封闭！"
+        }
+      ],
+      "ans": 2,
+      "why": "<b>【课堂结论（79:58）】</b>原卷选 D（只有 <code>L₂</code> 可由 PDA 接受）。<code>L₁</code> 本质是复制语言 <code>{ww}</code>（删去产生式中的 <code>#</code> 即得），不是 CFL；<code>L₂</code> 拆成两个 PDA 的并：① 长度不等（读 <code>x</code> 压栈计数、读 <code>y</code> 弹栈，有余量或提前弹空即接受）；② 长度相等但某位不同（非确定猜第 <code>i</code> 位，状态记 <code>xᵢ</code>、栈记偏移，核对 <code>yᵢ ≠ xᵢ</code>）。<br><b>【补充解释】</b>该题是“CFL 对补不封闭”的经典案例：判断 <code>x = y</code> 需要全位置同时匹配（单栈做不到），而判断 <code>x ≠ y</code> 只需存在一处不同，非确定性猜测该位置即可用单栈完成。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pc-7",
+      "type": "multi",
+      "src": "第二次小测 · 第 10 题（2026-12-08 讲评 81:25）",
+      "stem": "设 <code>K</code> 不是上下文无关语言，<code>R</code> 是同字母表上的正则语言。以下哪些命题<b>恒为真</b>？",
+      "opts": [
+        {
+          "t": "如果 K ∪ R 是 CFL，那么 K ∩ R 必不是 CFL",
+          "why": "正确。因 K = ((K∪R)−R) ∪ (K∩R)，若 K∪R 与 K∩R 皆 CFL，则 (K∪R)−R 亦 CFL，并得 K 为 CFL，矛盾。"
+        },
+        {
+          "t": "K ∪ R 与 K − R 要么同为 CFL，要么同非 CFL",
+          "why": "正确。K−R = (K∪R)−R，且 K∪R = (K−R)∪R；利用“CFL 与正则的差、并均保 CFL”即可双向互推。"
+        },
+        {
+          "t": "如果 K ∩ R 不是 CFL，那么 K ∪ R 也必不是 CFL",
+          "why": "错误。取 R = Σ*，则 K∩R = K 非 CFL，但 K∪R = Σ* 是正则语言（CFL）。"
+        },
+        {
+          "t": "如果 R − K 是 CFL，那么 K ∩ R 也必是 CFL",
+          "why": "错误。取 R = Σ* 且 K = {aⁿbⁿcⁿ}，则 R−K = K̄ 其实是 CFL，但 K∩R = K 不是 CFL！"
+        }
+      ],
+      "ans": [
+        0,
+        1
+      ],
+      "why": "<b>【课堂结论（81:25）】</b>原卷选 <b>A、B</b>。利用集合恒等式 <code>K − R = (K ∪ R) ∩ R̄</code> 与“CFL 与正则求交/求并仍为 CFL”：若 <code>K ∪ R</code> 是 CFL 则 <code>K − R</code> 是 CFL，反之 <code>(K − R) ∪ R = K ∪ R</code>，故 B 恒真；若 <code>K ∪ R</code> 与 <code>K ∩ R</code> 同为 CFL，由 B 得 <code>K − R</code> 亦为 CFL，从而 <code>K = (K ∩ R) ∪ (K − R)</code> 为 CFL 矛盾，故 A 恒真。<br><b>【补充解释】</b>C、D 统一反例：取非 CFL <code>K = {aⁿbⁿcⁿ}</code> 与正则 <code>R = a*b*c*</code>（满足 <code>K ⊆ R</code>）。此时 <code>K ∩ R = K</code> 非 CFL，但 <code>K ∪ R = R</code> 正则（破 C）；同时 <code>R − K = {aⁱbʲcᵏ : i ≠ j 或 j ≠ k}</code> 是两个 CFL 的并（仍是 CFL），而 <code>K ∩ R = K</code> 非 CFL（破 D）。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pc-6",
+      "type": "single",
+      "src": "第二次小测 · 第 11 题（2026-12-08 讲评 84:19 / 85:29）",
+      "stem": "设 <code>L₁ = {aⁱbʲcᵏ : i = j 或 j = k}</code>，<code>L₂ = {aⁱbʲcᵏ : j = max(i, k)}</code>（<code>i, j, k ≥ 0</code>）。判断两者是否为上下文无关语言（原卷漏印判断性质，据 12 月 8 日课堂讲评明确为此问）：",
+      "opts": [
+        {
+          "t": "L₁ 和 L₂ 都是 CFL",
+          "why": "错误。L₂ 要求 b 的数量同时不小于 a 且不小于 c 并在较大者取等，无法用单栈完成。"
+        },
+        {
+          "t": "只有 L₁ 是 CFL",
+          "why": "正确。L₁ = {aⁱbⁱcᵏ} ∪ {aⁱbʲcʲ} 是两个 CFL 的并，故为 CFL；L₂ 取 w = aᵖbᵖcᵖ 用 CFL 泵引理可证非 CFL。"
+        },
+        {
+          "t": "只有 L₂ 是 CFL",
+          "why": "错误。搞反了并集与 max 约束的能力差异。"
+        },
+        {
+          "t": "两者都不是 CFL",
+          "why": "错误。忽略了“或”对应集合并集，而 CFL 对并封闭。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【课堂结论（84:19，明确于 85:29）】</b>原卷漏印“是否为上下文无关语言”，课堂讲评明确问 CFL 属性并选 <b>C（只有 L₁ 是 CFL）</b>。<code>L₁ = {aⁿbⁿ}c* ∪ a*{bⁿcⁿ}</code> 是两个 CFL 的并，必为 CFL；<code>L₂</code> 用 CFL 泵引理取 <code>w = aᵖbᵖcᵖ</code> 可证非 CFL。<br><b>【补充解释】</b><code>L₂</code> 泵引理关键：因 <code>|vxy| ≤ p</code>，窗口无法跨过整段 <code>bᵖ</code> 同时含 <code>a</code> 和 <code>c</code>。若 <code>vy</code> 含 <code>b</code>，取 <code>i = 0</code> 使 <code>#b < p ≤ max(#a, #c)</code>；若 <code>vy</code> 不含 <code>b</code>（只含 <code>a</code> 或只含 <code>c</code>），取 <code>i = 2</code> 使 <code>max(#a, #c) > p = #b</code>（跨界乱序更不在 <code>L₂</code>），矛盾。"
+    },
+    {
+      "id": "q2-12",
+      "g": "p-quiz2",
+      "type": "single",
+      "fixed": true,
+      "src": "第二次小测 · 第 12 题（2026-12-08 讲评 85:38）",
+      "stem": "给定 CFG：起始符 <code>S</code>，产生式 <code>S → TST | 1</code>，<code>T → 0 | 1</code>。以下哪台 PDA（按终态且空栈接受）恰好接受该文法生成的语言？",
+      "opts": [
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">PDA 方案 A</div><svg viewBox=\"0 0 330 128\" style=\"display:block;width:100%;max-width:350px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-12a-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"50.0\" y1=\"96.0\" x2=\"72.5\" y2=\"96.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-12a-arr)\"/><circle cx=\"90.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"90.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">p</text><circle cx=\"255.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"255.0\" cy=\"96.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"255.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><path d=\"M83.0,81.5 C66.0,42.0 114.0,42.0 97.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-12a-arr)\"/><text x=\"90.0\" y=\"30.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0, ε/0</text><text x=\"90.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1, ε/1</text><path d=\"M106,96 L237.5,96\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-12a-arr)\"/><text x=\"172.0\" y=\"88.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1, ε/ε</text><path d=\"M248.0,81.5 C231.0,42.0 279.0,42.0 262.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-12a-arr)\"/><text x=\"255.0\" y=\"30.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0, 0/ε</text><text x=\"255.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1, 1/ε</text></svg>",
+          "why": "左半把原字符 0/1 压栈、右半按相同字符弹栈，额外要求左右镜像回文；反例 011 应被接受却被拒绝。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">PDA 方案 B</div><svg viewBox=\"0 0 330 128\" style=\"display:block;width:100%;max-width:350px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-12b-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"50.0\" y1=\"96.0\" x2=\"72.5\" y2=\"96.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-12b-arr)\"/><circle cx=\"90.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"90.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">p</text><circle cx=\"255.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"255.0\" cy=\"96.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"255.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><path d=\"M83.0,81.5 C66.0,42.0 114.0,42.0 97.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-12b-arr)\"/><text x=\"90.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0, ε/X</text><path d=\"M106,96 L237.5,96\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-12b-arr)\"/><text x=\"172.0\" y=\"88.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1, ε/ε</text><path d=\"M248.0,81.5 C231.0,42.0 279.0,42.0 262.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-12b-arr)\"/><text x=\"255.0\" y=\"30.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0, X/ε</text><text x=\"255.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1, X/ε</text></svg>",
+          "why": "状态 p 缺少读 1 的转移，左半只能含 0；反例 111 应被接受却被拒绝。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">PDA 方案 C</div><svg viewBox=\"0 0 330 128\" style=\"display:block;width:100%;max-width:350px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-12c-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"50.0\" y1=\"96.0\" x2=\"72.5\" y2=\"96.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-12c-arr)\"/><circle cx=\"90.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"90.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">p</text><circle cx=\"255.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"255.0\" cy=\"96.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"255.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><path d=\"M83.0,81.5 C66.0,42.0 114.0,42.0 97.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-12c-arr)\"/><text x=\"90.0\" y=\"30.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0, ε/X</text><text x=\"90.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1, ε/X</text><path d=\"M106,96 L237.5,96\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-12c-arr)\"/><text x=\"172.0\" y=\"88.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">ε, ε/ε</text><path d=\"M248.0,81.5 C231.0,42.0 279.0,42.0 262.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-12c-arr)\"/><text x=\"255.0\" y=\"30.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0, X/ε</text><text x=\"255.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1, X/ε</text></svg>",
+          "why": "p → q 走 ε 未读中心字符 1，会接受偶数长串；反例 00 应被拒绝却被接受。"
+        },
+        {
+          "t": "<div style=\"font-size:12.5px;color:var(--vp-c-text-2);margin-bottom:2px\">PDA 方案 D</div><svg viewBox=\"0 0 330 128\" style=\"display:block;width:100%;max-width:350px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-12d-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"50.0\" y1=\"96.0\" x2=\"72.5\" y2=\"96.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-12d-arr)\"/><circle cx=\"90.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"90.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">p</text><circle cx=\"255.0\" cy=\"96.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"255.0\" cy=\"96.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"255.0\" y=\"100.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q</text><path d=\"M83.0,81.5 C66.0,42.0 114.0,42.0 97.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-12d-arr)\"/><text x=\"90.0\" y=\"30.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0, ε/X</text><text x=\"90.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1, ε/X</text><path d=\"M106,96 L237.5,96\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-12d-arr)\"/><text x=\"172.0\" y=\"88.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1, ε/ε</text><path d=\"M248.0,81.5 C231.0,42.0 279.0,42.0 262.0,81.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-12d-arr)\"/><text x=\"255.0\" y=\"30.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0, X/ε</text><text x=\"255.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1, X/ε</text></svg>",
+          "why": "左半每读 0 或 1 压一个通用记号 X 记长度，中间读 1 切到 q，右半每读 0 或 1 弹一个 X 匹配等长。"
+        }
+      ],
+      "ans": 3,
+      "why": "<b>【课堂结论（85:38）】</b>选 <b>D</b>。文法 <code>S → TST | 1, T → 0 | 1</code> 生成的语言是“长度为奇数且正中间为 <code>1</code>，左右两半等长且字符任意”。因此 PDA 左半读任意 <code>0/1</code> 压统一符号 <code>X</code> 计数，非确定在中点读 <code>1</code> 转入 <code>q</code>，右半读任意 <code>0/1</code> 弹 <code>X</code> 即可。<br><b>【补充解释】</b>对照排除：A 把具体符号 <code>0/1</code> 压栈强加了回文约束（反例 <code>011</code>）；B 漏了左半读 <code>1</code>（反例 <code>111</code>）；C 漏了中点必须读 <code>1</code>（反例 <code>00</code>）。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pt-1",
+      "type": "multi",
+      "src": "第二次小测 · 第 13 题（2026-12-08 讲评 86:56）",
+      "stem": "设 <code>M</code> 是一台初态非停机态的图灵机，“路径”指 <code>M</code> 状态转移图中的有向路径。以下哪些陈述正确？",
+      "opts": [
+        {
+          "t": "若从初态出发在状态图中不可达接受态，则 L(M) = ∅",
+          "why": "正确。状态图上根本没有连通路径，机器对任何输入都不可能进入接受态。"
+        },
+        {
+          "t": "若存在从初态到接受态的路径，则 M 至少接受一个输入",
+          "why": "错误。图上的边可能因纸带符号约束互相矛盾而无法在真实运行中依次触发。"
+        },
+        {
+          "t": "若状态图中不存在任何有向环（含自环），则 M 对所有输入必停机",
+          "why": "正确。无环意味着每次转移必进入新状态，至多 |K|−1 步后必然停机。"
+        },
+        {
+          "t": "若每个状态都存在通向某停机态的路径，则 M 对所有输入必停机",
+          "why": "错误。某输入可能永远在环路里打转，始终不走通往停机态的分支。"
+        }
+      ],
+      "ans": [
+        0,
+        2
+      ],
+      "why": "<b>【课堂结论（86:56）】</b>原卷选 <b>A、C</b>。任何接受运行在状态图上的轨迹必为初态到接受态的有向路径，无路径则绝不可能接受（A 对）；有向无环图（无环且无自环）中状态不能重复，最多 <code>|Q| − 1</code> 步必停机（C 对）。<br><b>【补充解释】</b>B、D 均错在“图上有路径不等于纸带数据能让读写头走过去”：例如转移边条件要求读到不存在的符号，或读写头陷入某自环打转，有路到接受/停机态也永远走不到。"
+    },
+    {
+      "id": "q2-14",
+      "g": "p-quiz2",
+      "type": "single",
+      "fixed": true,
+      "src": "第二次小测 · 第 14 题（2026-12-08 讲评 88:13）",
+      "stem": "下方图灵机的输入为 <code>0w</code>（<code>w</code> 是正整数 <code>x</code> 的二进制表示），读写头初始在 <code>q₀</code> 且指向最左端的 <code>0</code>，纸带其余位置为空白 <code>⊔</code>。机器停机于 <code>h</code> 时，纸带上的二进制数等于：<svg viewBox=\"0 0 440 130\" style=\"display:block;width:100%;max-width:450px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-14-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"25.0\" y1=\"95.0\" x2=\"47.5\" y2=\"95.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-14-arr)\"/><circle cx=\"65.0\" cy=\"95.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"65.0\" y=\"99.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"175.0\" cy=\"95.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"175.0\" y=\"99.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"285.0\" cy=\"95.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"285.0\" y=\"99.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"395.0\" cy=\"95.0\" r=\"16.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"395.0\" cy=\"95.0\" r=\"12.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"395.0\" y=\"99.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">h</text><path d=\"M58.0,80.5 C41.0,41.0 89.0,41.0 72.0,80.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-14-arr)\"/><text x=\"65.0\" y=\"29.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0→0, R</text><text x=\"65.0\" y=\"43.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1→1, R</text><path d=\"M81,95 L157.5,95\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-14-arr)\"/><text x=\"120.0\" y=\"87.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">⊔→⊔, L</text><path d=\"M168.0,80.5 C151.0,41.0 199.0,41.0 182.0,80.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-14-arr)\"/><text x=\"175.0\" y=\"43.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1→0, L</text><path d=\"M191,95 L267.5,95\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-14-arr)\"/><text x=\"230.0\" y=\"87.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0→1, L</text><path d=\"M278.0,80.5 C261.0,41.0 309.0,41.0 292.0,80.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-14-arr)\"/><text x=\"285.0\" y=\"29.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">0→0, L</text><text x=\"285.0\" y=\"43.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">1→1, L</text><path d=\"M301,95 L377.5,95\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-14-arr)\"/><text x=\"340.0\" y=\"87.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">⊔→⊔, S</text></svg>",
+      "opts": [
+        {
+          "t": "x − 1",
+          "why": "q₁ 把末尾连续的 1 改 0、遇首个 0 改 1，这是加 1 进位而非减 1 借位。"
+        },
+        {
+          "t": "2x",
+          "why": "机器既没有在末尾补 0，也没有左移全部数字位。"
+        },
+        {
+          "t": "x + 1",
+          "why": "q₀ 扫至末位，q₁ 从低位起把连续 1 变 0、把第一个 0 变 1 完成二进制加 1，q₂ 归位停机。"
+        },
+        {
+          "t": "2x + 1",
+          "why": "纸带长度未增加（最高位前的 0 仅在全 1 进位时变为 1），结果并非 2x + 1。"
+        }
+      ],
+      "ans": 2,
+      "why": "<b>【课堂结论（88:13）】</b>选 <b>C</b>（<code>x + 1</code>）。<code>q₀</code> 一路右移至末位空格后左移一格进入 <code>q₁</code>；<code>q₁</code> 从最低位向左将连续的 <code>1</code> 改为 <code>0</code>，遇到第一个 <code>0</code> 改为 <code>1</code> 后进入 <code>q₂</code>；<code>q₂</code> 保持高位不变左移至左侧空白停机于 <code>h</code>。<br><b>【补充解释】</b>一般性验证：任何正整数的二进制串 <code>0w</code> 均可写成 <code>u 0 1ᵏ</code>（<code>k ≥ 0</code>），数值加 1 恰变为 <code>u 1 0ᵏ</code>；最高位前预留的 <code>0</code> 保证了即使 <code>w</code> 全是 <code>1</code>（如 <code>011</code>），<code>q₁</code> 也必能遇到该 <code>0</code> 并进位成 <code>100</code>。详细 6 步交互演示见「图灵机理论基础与可计算函数」。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pu-1",
+      "type": "single",
+      "src": "第二次小测 · 第 15 题（2026-12-08 讲评 89:12）",
+      "stem": "给定任意图灵机 <code>M</code>，是否存在一台图灵机能<b>判定</b>：<code>M</code> 从空输入启动后是否会访问超过 <code>100</code> 个纸带格？",
+      "opts": [
+        {
+          "t": "存在，对任意 M 均可判定（REC）",
+          "why": "正确。若不超出前 100 格，总格局数有限（|K|·|Σ|¹⁰⁰·100）；由鸽巢原理运行超过该步数必陷入循环，故有限步必判定。"
+        },
+        {
+          "t": "不存在，因为该问题等价于停机问题（非 REC）",
+          "why": "错误。停机问题不可判定是因为纸带空间无界；一旦空间被常数 100 锁死，格局空间变有限！"
+        },
+        {
+          "t": "只能半判定（R.E. 但非 REC）",
+          "why": "错误。不仅越界可以有限步确认，不越界也能在超过总格局数后用鸽巢原理确认死循环并停机拒绝。"
+        },
+        {
+          "t": "仅在保证 M 会停机时才可判定",
+          "why": "错误。即使 M 永不停机，只要不出 100 格，也会在有限步内重复格局被检测出来。"
+        }
+      ],
+      "ans": 0,
+      "why": "<b>【课堂结论（89:12）】</b>原卷选 <b>A（可判定）</b>。在未越过第 100 格前，控制状态、读写头位置（≤ 100）与前 100 格内容的总配置数有有限上界 <code>N ≤ |Q| · 100 · |Γ|¹⁰⁰</code>。模拟 <code>M</code> 最多 <code>N + 1</code> 步：中途踏入第 101 格则接受，提前停机则拒绝；若走满 <code>N + 1</code> 步仍未越界也未停机，由鸽巢原理必已重复配置进入死循环，直接拒绝。<br><b>【补充解释】</b>不要看到“任意图灵机 M”就反射选不可判定：凡是把步数或空间限制在固定有限上界内的停机/越界问题，状态空间有限，必可用鸽巢原理判定（REC）。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pt-3",
+      "type": "single",
+      "src": "第二次小测 · 第 16 题（2026-12-08 讲评 90:58）",
+      "stem": "图灵机 <code>M</code> 恰好在语言 <code>L ⊆ {0,1}*</code> 的成员上停机（即 <code>L</code> 是 R.E.）。令 <code>c(n)</code> 表示 <code>L</code> 中长度为 <code>n</code> 的字符串个数。下列蕴含关系哪些恒成立？<br>(I) 若 <code>L</code> 可判定，则 <code>c</code> 可计算；<br>(II) 若 <code>c</code> 可计算，则 <code>L</code> 可判定。",
+      "opts": [
+        {
+          "t": "仅 (I) 成立",
+          "why": "错误。遗漏了在已知 L 为 R.E. 的前提下，配合 c(n) 做交错模拟也能反向判定 L！"
+        },
+        {
+          "t": "仅 (II) 成立",
+          "why": "错误。若 L 可判定，直接枚举全部 2ⁿ 个 n 位串逐一调用判定器计数即可算出 c(n)。"
+        },
+        {
+          "t": "(I) 和 (II) 都成立",
+          "why": "正确。(I) 枚举 2ⁿ 个串逐个判定即得 c(n)；(II) 先算 c(n)，再交错模拟 M 在全部 2ⁿ 个串上运行，凑满 c(n) 个停机串后立刻停机判定！"
+        },
+        {
+          "t": "(I) 和 (II) 都不成立",
+          "why": "错误。两者都有构造性的总停机算法。"
+        }
+      ],
+      "ans": 2,
+      "why": "<b>【课堂结论（90:58）】</b>原卷选 <b>C（I 和 II 都成立）</b>。I：若 <code>L</code> 可判定，枚举全部 <code>2ⁿ</code> 个 <code>n</code> 位串逐个判定计数即可算 <code>c(n)</code>；II：给定 <code>n</code> 位输入 <code>x</code>，先算出 <code>k = c(n)</code>，再对全部 <code>2ⁿ</code> 个 <code>n</code> 位串交错模拟 <code>L</code> 的半判定器 <code>M</code>，一旦收齐 <code>k</code> 个停机成员立刻停止，查 <code>x</code> 是否在名单中即可判定。<br><b>【补充解释】</b>II 成立的隐藏前提是题干已保证 <code>L</code> 是 R.E.（有半判定器 <code>M</code>）；若缺少半判定器，仅知 <code>c(n)</code> 可计算并不能推出 <code>L</code> 可判定。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pt-2",
+      "type": "multi",
+      "src": "第二次小测 · 第 17 题（2026-12-08 讲评 93:04）",
+      "stem": "关于递归语言（判定器）与 R.E. 语言（半判定器）的下列构造，哪些是<b>正确</b>的？",
+      "opts": [
+        {
+          "t": "由 L 的判定器构造 L* 的判定器（枚举输入串所有有限切分）",
+          "why": "正确。长 n 的串只有 2^(n−1) 种切分方案，逐段调 L 判定器必停机。"
+        },
+        {
+          "t": "把 L 的半判定器的接受态与拒绝态互换，得到 Σ* − L 的半判定器",
+          "why": "错误。原半判定器在非成员上可能死循环，互换终态后依然死循环，无法接受 Σ*−L。"
+        },
+        {
+          "t": "给定 L 与 Σ* − L 的两台半判定器，交替各跑一步，先停机者决定归属，从而判定 L",
+          "why": "正确。对任意 w，两台机器必有一台在有限步停机，交错运行保证总停机。"
+        },
+        {
+          "t": "为半判定 L₁ ∪ L₂，先运行 L₁ 的半判定器，若不停或拒绝再运行 L₂ 的半判定器",
+          "why": "错误。若 L₁ 的半判定器在 w 上死循环，根本无法进入第二步运行 L₂；必须交错运行！"
+        }
+      ],
+      "ans": [
+        0,
+        2
+      ],
+      "why": "<b>【课堂结论（93:04）】</b>原卷选 <b>A、C</b>。A 对：长 <code>m > 0</code> 的串仅有 <code>2^(m−1)</code> 种非空切分（<code>ε</code> 直接接受），逐段调用 <code>L</code> 的判定器必在有限步结束；C 对：交替各跑一步，输入必属 <code>L</code> 或 <code>Σ* − L</code> 之一，必有一台先停机。<br><b>【补充解释】</b>B 错：半判定器在非成员上可能死循环，交换接受/拒绝态无法让死循环停机；D 错：串行先跑 <code>L₁</code> 的半判定器时，若 <code>w ∈ L₂ − L₁</code> 且 <code>L₁</code> 死循环，永远轮不到 <code>L₂</code>，必须改用交错模拟。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pt-4",
+      "type": "multi",
+      "src": "第二次小测 · 第 18 题（2026-12-08 讲评 94:30）",
+      "stem": "关于图灵机各种扩展模型与标准单带图灵机的关系，以下哪些陈述正确？",
+      "opts": [
+        {
+          "t": "计算能力等价保证了两种模型在每个输入上的运行步数相同",
+          "why": "错误。能力等价指识别同一语言类，与运行时间复杂度无关（单带模拟多带会产生多项式减速）。"
+        },
+        {
+          "t": "k 带图灵机（k ≥ 1）与标准单带图灵机计算能力等价",
+          "why": "正确。可用 2k 轨道单带图灵机模拟，时间代价 O(t(|x|+t))。"
+        },
+        {
+          "t": "允许纸带向左右双向无限延伸不改变图灵机的计算能力",
+          "why": "正确。可把双向带对折成双带图灵机，再模拟回单带。"
+        },
+        {
+          "t": "单条纸带上配备有限多个读写头不改变图灵机的计算能力",
+          "why": "正确。增加有限多条标记轨道记录各读写头位置即可由标准单带模拟。"
+        }
+      ],
+      "ans": [
+        1,
+        2,
+        3
+      ],
+      "why": "<b>【课堂结论（94:30）】</b>原卷选 <b>B、C、D</b>。<code>k</code> 条纸带可用复合轨道编码模拟，双向无限带可沿原点折叠为双轨，有限多读写头可在轨道上标记各头位置分轮扫描更新，均不增加计算能力；计算能力等价只说明识别语言类相同，不意味着每个输入上运行时间相同（A 错）。<br><b>【补充解释】</b>图灵机鲁棒性口诀：多带、双向带、多头、二维带、RAM、非确定性 NTM 与标准单带 TM 的<b>可计算能力完全等价</b>，但时间复杂度会带来多项式或指数级模拟开销。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pt-12",
+      "type": "fill",
+      "src": "第二次小测 · 第 19 题（2026-12-08 讲评 95:27）",
+      "stem": "下方图灵机从状态 <code>q₀</code> 启动，读写头位于输入 <code>Xᵏa</code> 的最左端符号上（两侧为空白 <code>⊔</code>）。边标签 <code>x → y, D</code> 表示读 <code>x</code>、写 <code>y</code> 并按 <code>D</code> 移动（<code>L</code> 左、<code>R</code> 右）。当它在 <code>h</code> 停机时，纸带上恰有 <code>32</code> 个 <code>a</code>（其余为空白）。求整数 <code>k</code>：<svg viewBox=\"0 0 415 308\" style=\"display:block;width:100%;max-width:440px;height:auto;margin:6px 0;color:var(--vp-c-text-1)\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q2-19-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"39.0\" y1=\"112.0\" x2=\"61.5\" y2=\"112.0\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q2-19-arr)\"/><circle cx=\"80.0\" cy=\"112.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"80.0\" y=\"116.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q0</text><circle cx=\"225.0\" cy=\"112.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"225.0\" y=\"116.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q1</text><circle cx=\"80.0\" cy=\"222.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"80.0\" cy=\"222.0\" r=\"13.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><text x=\"80.0\" y=\"226.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">h</text><circle cx=\"225.0\" cy=\"222.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"225.0\" y=\"226.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q2</text><circle cx=\"350.0\" cy=\"222.0\" r=\"17.0\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"350.0\" y=\"226.5\" text-anchor=\"middle\" font-size=\"13\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">q3</text><path d=\"M73.0,96.5 C56.0,57.0 104.0,57.0 87.0,96.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-19-arr)\"/><text x=\"80.0\" y=\"45.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a → a, R</text><text x=\"80.0\" y=\"59.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b → a, R</text><path d=\"M97,112 L206.5,112\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-19-arr)\"/><text x=\"152.0\" y=\"104.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">X → ⊔, R</text><path d=\"M80,129 L80,203.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-19-arr)\"/><text x=\"48.0\" y=\"171.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">⊔ → ⊔, L</text><path d=\"M218.0,96.5 C201.0,55.0 249.0,55.0 232.0,96.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-19-arr)\"/><text x=\"225.0\" y=\"29.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">X → X, R</text><text x=\"225.0\" y=\"43.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a → a, R</text><text x=\"225.0\" y=\"57.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b → a, R</text><path d=\"M225,129 L225,203.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-19-arr)\"/><text x=\"256.0\" y=\"171.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">⊔ → ⊔, L</text><path d=\"M211,212 L94,123\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-19-arr)\"/><text x=\"134.0\" y=\"192.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">⊔ → ⊔, R</text><path d=\"M232.0,237.5 C249.0,275.0 201.0,275.0 218.0,237.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-19-arr)\"/><text x=\"225.0\" y=\"285.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b → b, L</text><text x=\"225.0\" y=\"299.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">X → X, L</text><path d=\"M240,213 Q288,191 335,213\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-19-arr)\"/><text x=\"288.0\" y=\"195.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">a → b, R</text><path d=\"M335,231 Q288,253 240,231\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-19-arr)\"/><text x=\"288.0\" y=\"255.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">⊔ → b, L</text><path d=\"M343.0,206.5 C326.0,167.0 374.0,167.0 357.0,206.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#q2-19-arr)\"/><text x=\"350.0\" y=\"169.0\" text-anchor=\"middle\" font-size=\"12\" font-family=\"ui-sans-serif,system-ui,sans-serif\" fill=\"currentColor\">b → b, R</text></svg>",
+      "accept": [
+        "5"
+      ],
+      "answer": "5",
+      "why": "<b>【课堂结论（95:27）】</b>答案 <b>5</b>（<code>2ᵏ = 32 ⇒ k = 5</code>）。每轮循环：<code>q₀</code> 擦去最左一个 <code>X</code> 进 <code>q₁</code>，<code>q₁</code> 右扫到底并把上一轮的 <code>b</code> 全部还原为 <code>a</code>；<code>q₂</code> 左扫每遇一个 <code>a</code> 就改为 <code>b</code> 并经 <code>q₃</code> 到右端空白补写一个 <code>b</code>，使工作区符号数翻倍，再回 <code>q₀</code>。<br><b>【补充解释】</b>循环不变量：初始有 <code>k</code> 个 <code>X</code>、<code>1</code> 个 <code>a</code>；消去第 <code>m</code> 个 <code>X</code> 回到 <code>q₀</code> 时，纸带上剩余 <code>k − m</code> 个 <code>X</code> 与 <code>2ᵐ</code> 个 <code>b</code>。当 <code>k</code> 个 <code>X</code> 全消完后，<code>q₀</code> 将 <code>2ᵏ</code> 个 <code>b</code> 全部改回 <code>a</code> 并在右端空白停机于 <code>h</code>，故 <code>2ᵏ = 32 ⇒ k = 5</code>。"
+    },
+    {
+      "g": "p-quiz2",
+      "id": "pt-5",
+      "type": "single",
+      "src": "第二次小测 · 第 20 题（2026-12-08 讲评 97:06）",
+      "stem": "一台 2 带图灵机 <code>M</code>（至多 <code>k</code> 个状态，<code>k≥6</code>）在最多 <code>n²</code> 步内停机。用单带模拟器 <code>M'</code> 按轨道法模拟，每步需扫描目前所有访问过的格子（含完整输入）。分别求以下两种情形下 <code>M'</code> 的最坏运行时间：<br>(I) 输入长度 <code>≤ n³</code>，头自由移动；<br>(II) 输入长度 <code>= n</code>，头始终停在前 <code>n</code> 格内。",
+      "opts": [
+        {
+          "t": "(I) Θ(n⁴), (II) Θ(n³)",
+          "why": "错误。(I) 中单步需扫过整个输入区（长 n³），n² 步总计 n²·n³ = n⁵，而非 n⁴。"
+        },
+        {
+          "t": "(I) Θ(n⁵), (II) Θ(n³)",
+          "why": "正确。(I) 最多 n² 步 × 每步扫描 Θ(n³ + n²) = Θ(n³) → Θ(n⁵)；(II) n² 步 × 每步扫 Θ(n) → Θ(n³)。"
+        },
+        {
+          "t": "(I) Θ(kn⁵), (II) Θ(kn³)",
+          "why": "错误。M 的状态数 k 编码进 M' 的有限控制中，不乘入单带扫描步数的渐近阶。"
+        },
+        {
+          "t": "(I) Θ(kn⁴), (II) Θ(kn³)",
+          "why": "错误。同时错了 (I) 的扫描长度与状态数因子 k。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【课堂结论（97:06）】</b>原卷选 <b>B</b>（<code>(I) Θ(n⁵), (II) Θ(n³)</code>）。单带模拟器总时间为初始化 <code>Θ(|x|)</code> 加每步扫描当前活动区长度之和：<br><b>【补充解释】</b>情形 (I) 输入长 <code>Θ(n³)</code>，运行 <code>Θ(n²)</code> 步，每步活动区长度 <code>Θ(n³ + s) = Θ(n³)</code>，故总时间 <code>Θ(n³ + n² · n³) = Θ(n⁵)</code>；情形 (II) 活动区恒限在前 <code>n</code> 格（一条带在 <code>n</code> 格内往返、另一条带计数即可跑满 <code>n²</code> 步），故总时间 <code>Θ(n + n² · n) = Θ(n³)</code>。注意 <code>k</code> 是机器 <code>M</code> 固定的状态数常数，不作为输入规模因子乘入 <code>Θ</code>。"
     }
   ]
 }

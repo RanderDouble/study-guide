@@ -50,9 +50,64 @@
 
 ## 整门课的“机器—语言—局限”主线
 
-> **一句话记住**：整门计算理论只有一条主线——用有限的机器表示无限的语言，能力逐级增强，同时每一级都画出它“做不到”的边界。
+<div class="dia"><svg viewBox="0 0 760 296" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-cmp-ov" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="12" y="12" width="218" height="218" rx="10" class="box"/>
+  <text x="121" y="35" text-anchor="middle" font-size="13" font-weight="bold">有限自动机（DFA / NFA）</text>
+  <rect x="49" y="50" width="36" height="28" class="cell"/><text x="67" y="69" text-anchor="middle" font-size="12">a</text>
+  <rect x="85" y="50" width="36" height="28" class="cell hl"/><text x="103" y="69" text-anchor="middle" font-size="12" font-weight="bold">b</text>
+  <rect x="121" y="50" width="36" height="28" class="cell"/><text x="139" y="69" text-anchor="middle" font-size="12">b</text>
+  <rect x="157" y="50" width="36" height="28" class="cell"/><text x="175" y="69" text-anchor="middle" font-size="12">a</text>
+  <line x1="80" y1="90" x2="162" y2="90" class="arrow" marker-end="url(#arr-cmp-ov)"/>
+  <text x="121" y="106" text-anchor="middle" font-size="10.5" class="atxt">单向只读（不能回头/改写）</text>
+  <line x1="24" y1="118" x2="218" y2="118" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="24" y="139" font-size="11">• 存储：仅有限状态，无外存</text>
+  <text x="24" y="162" font-size="11">• 停机：读完必停，不死循环</text>
+  <text x="24" y="185" font-size="11">• 确定性：DFA = NFA（等价）</text>
+  <text x="24" y="208" font-size="11" font-weight="bold">• 边界：✓ 模3余数  ✗ aⁿbⁿ</text>
+  <line x1="234" y1="120" x2="266" y2="120" class="arrow" marker-end="url(#arr-cmp-ov)"/>
+  <text x="250" y="109" text-anchor="middle" font-size="10.5" font-weight="bold">+1 栈</text>
+  <rect x="271" y="12" width="218" height="218" rx="10" class="box"/>
+  <text x="380" y="35" text-anchor="middle" font-size="13" font-weight="bold">下推自动机（DPDA / NPDA）</text>
+  <rect x="284" y="52" width="32" height="26" class="cell"/><text x="300" y="70" text-anchor="middle" font-size="12">a</text>
+  <rect x="316" y="52" width="32" height="26" class="cell hl"/><text x="332" y="70" text-anchor="middle" font-size="12" font-weight="bold">b</text>
+  <rect x="348" y="52" width="32" height="26" class="cell"/><text x="364" y="70" text-anchor="middle" font-size="12">b</text>
+  <line x1="298" y1="90" x2="366" y2="90" class="arrow" marker-end="url(#arr-cmp-ov)"/>
+  <text x="332" y="106" text-anchor="middle" font-size="10.5" class="atxt">输入单向只读</text>
+  <path d="M 412 56 L 412 104 L 468 104 L 468 56" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  <rect x="418" y="64" width="44" height="17" class="cell hl"/><text x="440" y="77" text-anchor="middle" font-size="10.5">栈顶 a</text>
+  <rect x="418" y="83" width="44" height="17" class="cell"/><text x="440" y="96" text-anchor="middle" font-size="10.5">栈底 a</text>
+  <text x="440" y="50" text-anchor="middle" font-size="9.5" class="atxt">只看栈顶</text>
+  <line x1="283" y1="118" x2="477" y2="118" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="283" y="139" font-size="11">• 存储：状态 + 1 个无限栈</text>
+  <text x="283" y="162" font-size="11">• 接受：读完 + 终态 + 栈空</text>
+  <text x="283" y="185" font-size="11" font-weight="bold">• 确定性：DPDA ⊊ NPDA</text>
+  <text x="283" y="208" font-size="11" font-weight="bold">• 边界：✓ aⁿbⁿ, wwᴿ  ✗ aⁿbⁿcⁿ</text>
+  <line x1="493" y1="120" x2="525" y2="120" class="arrow" marker-end="url(#arr-cmp-ov)"/>
+  <text x="509" y="109" text-anchor="middle" font-size="10.5" font-weight="bold">改写</text>
+  <text x="509" y="136" text-anchor="middle" font-size="10.5" font-weight="bold">回头</text>
+  <rect x="530" y="12" width="218" height="218" rx="10" class="node hl"/>
+  <text x="639" y="35" text-anchor="middle" font-size="13" font-weight="bold">图灵机（DTM / NTM）</text>
+  <rect x="549" y="50" width="36" height="28" class="cell"/><text x="567" y="69" text-anchor="middle" font-size="12">▷</text>
+  <rect x="585" y="50" width="36" height="28" class="cell"/><text x="603" y="69" text-anchor="middle" font-size="12">a</text>
+  <rect x="621" y="50" width="36" height="28" class="cell hl"/><text x="639" y="69" text-anchor="middle" font-size="12" font-weight="bold">b</text>
+  <rect x="657" y="50" width="36" height="28" class="cell"/><text x="675" y="69" text-anchor="middle" font-size="12">c</text>
+  <rect x="693" y="50" width="36" height="28" class="cell"/><text x="711" y="69" text-anchor="middle" font-size="12">⊔</text>
+  <line x1="628" y1="90" x2="588" y2="90" class="arrow" marker-end="url(#arr-cmp-ov)"/>
+  <line x1="650" y1="90" x2="690" y2="90" class="arrow" marker-end="url(#arr-cmp-ov)"/>
+  <text x="639" y="106" text-anchor="middle" font-size="10.5" class="atxt">可读可改写、可左右反复走</text>
+  <line x1="542" y1="118" x2="736" y2="118" stroke="currentColor" stroke-opacity="0.18"/>
+  <text x="542" y="139" font-size="11">• 存储：无限长可读写纸带</text>
+  <text x="542" y="162" font-size="11" font-weight="bold">• 停机：可能死循环（可回头）</text>
+  <text x="542" y="185" font-size="11">• 确定性：DTM = NTM（等价）</text>
+  <text x="542" y="208" font-size="11" font-weight="bold">• 边界：✓ aⁿbⁿcⁿ  ✗ 停机 H</text>
+  <rect x="12" y="244" width="736" height="40" rx="8" class="box"/>
+  <text x="196" y="268" text-anchor="middle" font-size="11.5" font-weight="bold">推论 1：给 PDA 加第 2 个栈 = 图灵机（左右栈拼出纸带）</text>
+  <line x1="380" y1="252" x2="380" y2="276" stroke="currentColor" stroke-opacity="0.25"/>
+  <text x="564" y="268" text-anchor="middle" font-size="11.5" font-weight="bold">推论 2：图灵机禁止左移 = 退化回 DFA（写下再也读不到）</text>
+</svg></div>
 
-理解这张总览表，就能把第 1–5 章串成一个整体：
+理解这张三级结构图后，再对照第 1–5 章的完整语言层次：
 
 | 语言层次 | 识别机器 | 生成文法 / 表达式 | 典型能做 | 典型做不到（证明武器） |
 | :--- | :--- | :--- | :--- | :--- |
