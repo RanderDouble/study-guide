@@ -235,13 +235,13 @@ flowchart TD
 - **混淆全停机 $\text{TOT}_{\text{TM}}$（变体 $A_3$）与全接受 $\text{ALL}_{\text{TM}}$**：前者要求 $M$ 对所有输入停机，后者要求 $L(M)=\Sigma^*$；仅在“停机即接受”半判定约定下重合，带拒绝态时必须区分（两者均为既非 R.E. 也非 co-R.E.）。
 - **把单调有限支撑误当 Rice–Shapiro 充分条件**：断定语义索引集是 R.E. 必须**同时**满足“单调有限支撑”**且**“满足条件的有限见证语言族可有效枚举”（反例：$\{L : L\cap \overline{H}\neq\emptyset\}$ 单调有有限见证但见证族不可枚举，故非 R.E.）；违背任一必要条件即可直接排除 R.E.。
 - **在变换函数 $\tau$ 中直接运行 $M(w)$ 或写不可判定的 `if M halts on w`**：$\tau$ 必须总停机，只能输出新机器 $M'$ 的代码文本；构造 $\overline{H}\le \text{TOT}_{\text{TM}}$（$A_3$）或 $\text{INF}_{\text{TM}}$ 时，必须改为有界步数检查（如 `if M halts on w in u steps`）。
-- **归约方向写反**：记牢 $A \le B$ 表示“$A$ 不比 $B$ 难”——**已知难题放左边**（$H\le L$ 证非 REC，$\overline{H}\le L$ 证非 R.E.），且 $A \le B \iff \overline{A} \le \overline{B}$。
+- **归约方向写反**：记牢 $A \le B$ 表示“$A$ 不比 $B$ 难”，且 $A \le B \iff \overline{A} \le \overline{B}$；证明目标语言 $L$ 时，把**已知难题放左边**（$H \le L$ 证 $L \notin \text{REC}$，$\overline{H} \le L$ 证 $L \notin \text{R.E.}$）。
 - **有界空间 / 有界步数陷阱**：空输入是否访问超 100 格（格局总数有限，鸽巢原理）和是否存在 $w$ 于 1000 步内停机（至多看前 1000 格）均是 **REC**；但“存在 $|w|\le 100$ 使 $M(w)$ 停机”步数无界，是 **R.E. 非 REC**。
 
 ### 标准实现
 
 1. **证明 $L$ 是 R.E. 但非 REC（先明确编码合法性约定：非法编码默认拒绝；两段缺一不可）**：
-   - **证 R.E.**：按**长度递增、同长按字典序（长度优先字典序 / shortlex）**枚举 $\Sigma^* = \{x_1, x_2, \dots\}$（保证每个有限串都能在有限步内被排到），构造半判定机执行交错模拟（第 $t$ 轮对前 $t$ 个串各模拟 $t$ 步），一旦凑齐有限个正例见证立刻停机接受。
+   - **证 R.E.**：按 **长度递增、同长按字典序（长度优先字典序 / shortlex）** 枚举 $\Sigma^* = \{x_1, x_2, \dots\}$（保证每个有限串都能在有限步内被排到），构造半判定机执行交错模拟（第 $t$ 轮对前 $t$ 个串各模拟 $t$ 步），一旦凑齐有限个正例见证立刻停机接受。
    - **证非 REC（禁 Rice 时）**：以已知不可判定语言 $H$（非 REC）为起点，在题干给定的接受/停机语义约定下构造总可计算映射 $\tau(\langle M, w\rangle) = \langle M'\rangle$（典型构造：$M'$ 擦掉输入 $x$、写入 $w$ 并模拟 $M(w)$），说明 $\tau$ 只做有限文本构造必停机，并逐向验证 $\langle M, w\rangle \in H \iff \tau(\langle M, w\rangle) \in L$，由 $H$ 非 REC 得 $L$ 非 REC。
 2. **证明 $L$ 是 Not R.E.（一步到位）**：
    - 以已知非 R.E. 语言 $\overline{H}$ 为起点，在题干语义约定下构造总可计算映射 $\tau(\langle M, w\rangle) = \langle M'\rangle$ 使 $\overline{H} \le L$（四大常用机芯：① 擦输入跑 $M(w)$ 区分 $\emptyset$ 与 $\Sigma^*$；② 按 $\lvert x\rvert$ 截断步数区分有限与无穷/全停机；③ 分输入域拼装（如素数基数、双无穷、$R_{\text{TM}}$ 拼 $0^n1^n$）；④ 固定陪衬双机法）。

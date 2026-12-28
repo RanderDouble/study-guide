@@ -4,7 +4,7 @@
 
 ### 真题引入 · 歧义文法与两棵解析树（Quiz 2 第 4 题）
 
-> 对于上下文无关文法 $S \to aSb \mid aSbb \mid e$，求出具有两棵不同解析树（即存在歧义）的最短字符串。
+> For the context-free grammar (CFG) $S \to aSb \mid aSbb \mid e$, find the shortest string that has two distinct parse trees (i.e., witnesses ambiguity).
 
 #### 先读懂题干里的文法记号
 
@@ -47,8 +47,6 @@
 2. 展开两次时，长度为 4 的 `aabb` 只能两次都用 $aSb$。想让两次展开有不同的顺序，必须两条规则各用一次，得到两个 `a` 和三个 `b`。
 3. 左图先用 $aSb$，右图先用 $aSbb$（按每层右边 `b` 的个数读图）。两棵树都读出 `aabbb`。三次以上至少产生 6 个字符，不可能更短。
 
-> 对应[本页第 1 题](#q1)，以及第二次小测[第 1 题](./quiz2#q1)、[第 2 题](./quiz2#q2)、[第 3 题](./quiz2#q3)、[第 4 题](./quiz2#q4)。
-
 ### 怎样区分两棵树和同一棵树的两种展开顺序？
 
 上下文无关文法（CFG）写成 $G=(V,\Sigma,R,S)$。$V$ 是全部符号，$\Sigma$ 是最后能出现在串里的终结符，$R$ 是规则，$S$ 是起始符。每条规则左边只有一个非终结符，所以它左右还有什么符号，不影响这一步能否替换。
@@ -66,7 +64,7 @@
 
 ### 真题引入 · 为什么一个栈能认 $x \neq y$ 却认不了 $x = y$？（Quiz 2 第 9 题）
 
-> 两个二进制串 $x, y \in \{0,1\}^*$ 用 `#` 隔开。能否用下推自动机（PDA）识别以下两个语言？
+> Let $x, y \in \{0, 1\}^*$ be binary strings separated by `#`. Which of the following two languages can be accepted by a pushdown automaton (PDA)?
 >
 > 1. $L_1 = \{x\#y : x = y\}$
 > 2. $L_2 = \{x\#y : x \neq y\}$
@@ -85,8 +83,6 @@
 
 若删掉这两段连 `#` 也删掉了，格式就不成立。若只改一侧，两串长度不同。若两侧都改，窗口只能碰到左边末尾的 `1` 和右边开头的 `0`，删去后两边的 `0` 个数不同。每种切法都无法保持相等，矛盾。
 :::
-
-> 对应[本页第 2 题](#q2)，以及第二次小测[第 5 题](./quiz2#q5)、[第 6 题](./quiz2#q6)、[第 7 题](./quiz2#q7)、[第 8 题](./quiz2#q8)、[第 9 题](./quiz2#q9)、[第 12 题](./quiz2#q12)。
 
 ### 2.1 PDA 定义与朋辈经典追踪（Example 3.3.3）
 
@@ -156,7 +152,7 @@
 2. **PDA → Simple PDA → CFG**：
    - **什么是 Simple PDA（简单下推自动机）**：一种格式统一的特化 PDA——在栈底放专用底符 $Z$，且除初态压入 $Z$ 外，每条转移都满足**恰好弹出 1 个符号（$\beta \in \Gamma$）、压入至多 2 个符号（$|\gamma| \le 2$）**。
    - **怎样把任意 PDA 改写成 Simple PDA**：弹出多于 1 个或压入多于 2 个符号的规则，拆成多步连续转移并补充中间状态；不弹栈的规则（$\beta=e$，如直接压 `X`），改为对每个可能的栈顶符号 $A \in \Gamma\cup\{Z\}$ 先弹 $A$ 再压 `XA`（栈顶净效果不变）。
-   - **怎样把 Simple PDA 转成 CFG**：引入三元组非终结符 $\langle q, A, r\rangle$（从状态 $q$ 栈顶为 $A$ 开始，直到把这枚 $A$ 彻底弹出并落到状态 $r$ 所读的全部输入串）：
+   - **怎样把 Simple PDA 转成 CFG**：引入三元组非终结符 $\langle q, A, r\rangle$（从状态 $q$ 栈顶为 $A$ 开始，直到把这枚 $A$ 彻底弹出并落到状态 $r$ 所读的全部输入串）。当一条转移压入两个符号 $C_1 C_2$ 时，必须先把上面的 $C_1$ 彻底弹出到达某个中间状态 $p'$，再从 $p'$ 出发把下面的 $C_2$ 彻底弹出到达 $p$，因此需要枚举所有中间状态 $p'$：
      - $S \to \langle s, Z, f\rangle$；$\langle q, e, q\rangle \to e$；
      - 转移 $((q, a, B), (r, C))$（$C \in \Gamma \cup \{e\}$）$\implies \langle q, B, p\rangle \to a\langle r, C, p\rangle$（枚举所有 $p$）；
      - 转移 $((q, a, B), (r, C_1 C_2))$ $\implies \langle q, B, p\rangle \to a\langle r, C_1, p'\rangle\langle p', C_2, p\rangle$（枚举所有 $p, p'$）。
@@ -165,9 +161,9 @@
 
 ### 真题引入 · 逻辑“或”与 `max` 约束的区别（Quiz 2 第 11 题）
 
-> 判断以下两个语言哪个是上下文无关语言（CFL）：
+> Determine which of the following two languages is a context-free language (CFL):
 >
-> 1. $L_1 = \{a^i b^j c^k : i = j \text{ 或 } j = k\}$
+> 1. $L_1 = \{a^i b^j c^k : i = j \text{ or } j = k\}$
 > 2. $L_2 = \{a^i b^j c^k : j = \max(i, k)\}$
 
 先读懂记号：$a^i b^j c^k$ 表示先出现 $i$ 个 `a`、再出现 $j$ 个 `b`、最后出现 $k$ 个 `c`（$i,j,k\ge 0$）。$L_1$ 只要求 `b` 的个数和左右两边**任意一边**相等即可；$L_2$ 则要求 `b` 的个数必须等于左右两边个数中**较大的那一个**。
@@ -210,26 +206,26 @@ $L_2$ 的条件同时绑住了三段。例如 `abbccc` 中 $i=1,j=2,k=3$，$\max
 - 若 $v,y$ 中有 `b`，删掉它们。中间少于 $p$ 个，左右至少有一侧仍为 $p$ 个。
 - 若 $v,y$ 中没有 `b`，重复一次。中间还是 $p$ 个，两侧之一却超过 $p$ 个。
 
-两种情况都破坏 $j=\max(i,k)$，所以**只有 $L_1$ 是上下文无关语言**。对应[第二次小测第 11 题](./quiz2#q11)。
+两种情况都破坏 $j=\max(i,k)$，所以**只有 $L_1$ 是上下文无关语言**。
 
 ## 4. CFL 判定实战（朋辈 3 大例题 + Quiz 2 经典题）
 
 ### 真题引入 · 回文与多重不等式 CFG 构造（23–26 期末大题）
 
-> 构造上下文无关文法（CFG），生成语言 $L = \{w w^R a^n b^m c^k : w\in\{a,b\}^*,\ n > m \text{ 或 } m = k\}$（其中 $w^R$ 表示将 $w$ 倒序书写）。
+> Construct a context-free grammar (CFG) generating $L = \{w w^R a^n b^m c^k : w\in\{a,b\}^*,\ n > m \text{ or } m = k\}$ (where $w^R$ denotes the reversal of $w$).
 
 **三步拆解**：
 1. **按拼接切段**：前后两段互不干扰，令 $S \to WX$，其中 $W \to aWa \mid bWb \mid e$ 专管偶长度回文段 $ww^R$；
 2. **按 `或` 拆两条分支**：$X \to X_1 \mid X_2$：
    - $X_1$（$n > m$，$k$ 自由）：$X_1 \to A_1 C$，$A_1 \to aA_1b \mid aA_1 \mid a$（末尾 `a` 强制至少多 1 个 `a`），$C \to cC \mid e$；
    - $X_2$（$m = k$，$n$ 自由）：$X_2 \to A B_2$，$A \to aA \mid e$，$B_2 \to bB_2c \mid e$；
-3. **核对边界**：检查空串、$n=1, m=0$ 均合法且不漏出 $n=m$ 且 $m\neq k$ 的非法串（分步演练见 [专题刷题页 · 回文与多重不等式 CFG 分步题](./practice#sg-cfl)）。
+3. **核对边界**：检查空串、$n=1, m=0$ 均合法且不漏出 $n=m$ 且 $m\neq k$ 的非法串。
 
 ### 23–24 与 24–25 期末大题 · 奇偶约束 CFG 与整题 PDA 构造
 
 #### 1. 23–24 期末第 4 题：奇偶与严格不等式同时约束的 CFG
 
-> 构造 CFG 生成 $L = \{ww^R c a^n b^m : w\in\{a,b\}^*,\ n > m,\ n\text{ 为偶数},\ m\text{ 为奇数}\}$。
+> Construct a CFG generating $L = \{ww^R c a^n b^m : w\in\{a,b\}^*,\ n > m,\ n\text{ is even},\ m\text{ is odd}\}$.
 
 **拆解方法（先保底满足奇偶和 $n>m$，再每次增 2 保持奇偶）**：
 - $S \to R c T$，$R \to aRa \mid bRb \mid e$（负责偶回文 $ww^R$）。
@@ -238,7 +234,7 @@ $L_2$ 的条件同时绑住了三段。例如 `abbccc` 中 $i=1,j=2,k=3$，$\max
 
 #### 2. 24–25 期末第 3 题：同一语言同时构造 CFG 与 PDA
 
-> 字母表 $\{a,b,c\}$，令 $L_3 = \{a^m b^n c x y^R : x,y\in\{a,b\}^*,\ n\le m\le 3n,\ \lvert x\rvert=\lvert y\rvert\text{ 为奇数},\ x\text{ 与 }y\text{ 仅首字母不同}\}$。分别构造生成 $L_3$ 的 CFG 与接受 $L_3$ 的 PDA。
+> Over $\Sigma = \{a, b, c\}$, let $L_3 = \{a^m b^n c x y^R : x,y\in\{a,b\}^*,\ n\le m\le 3n,\ \lvert x\rvert=\lvert y\rvert\text{ is odd},\ x\text{ and }y\text{ differ only in their first symbol}\}$. Construct both a CFG generating $L_3$ and a PDA accepting $L_3$.
 
 **先翻译结构**：设 $x = d_1 u$、$y = d_2 u$（$d_1\ne d_2$，且 $\lvert u\rvert = 2k$ 为偶数），则 $x y^R = d_1 u u^R d_2$——**外层首尾两字母相异，内层 $u u^R$ 是每半段长度为偶数的偶回文**。
 
@@ -306,13 +302,15 @@ $L_2$ 的条件同时绑住了三段。例如 `abbccc` 中 $i=1,j=2,k=3$，$\max
    - **法二（四态 CFG）**：从两端向中间成对生成，$S_{ad} \to aS_{ad}d \mid S_{ac} \mid S_{bd}$，过渡到 $S_{ac} \to aS_{ac}c \mid S_{bc}$、$S_{bd} \to bS_{bd}d \mid S_{bc}$，底层 $S_{bc} \to bS_{bc}c \mid e$；
    - **法三（线性 PDA）**：`a, b` 阶段统统压入 `a`，`c, d` 阶段统统弹出 `a`，最后弹栈底 `Z`！
 
-### 第 10 题：正则语言能把非上下文无关的部分藏在哪里？
+### 正则语言与非 CFL 做并、差、交运算
 
-设 $K$ 不是上下文无关语言，$R$ 是正则语言。把 $K$ 按是否落在 $R$ 内分成两块，得到 $K=(K-R)\cup(K\cap R)$。
+> Let $K$ be a non-CFL and $R$ be a regular language. If $K \cup R$ is a CFL, determine whether $K - R$ and $K \cap R$ can be context-free languages.
 
-若 $K\cup R$ 是上下文无关语言，就可以减去正则语言 $R$ 得到 $K-R$。如果 $K\cap R$ 也是上下文无关语言，两块取并就会推出 $K$ 也是，产生矛盾。因此 $K\cap R$ 必定不是上下文无关语言。
+把 $K$ 按是否落在 $R$ 内分成两块，得到 $K=(K-R)\cup(K\cap R)$。
 
-反过来，只要 $K-R$ 是上下文无关语言，加回 $R$ 就得到 $K\cup R$。这解释了为什么 $K-R$ 和 $K\cup R$ 的分类总是一致。
+若 $K\cup R$ 是上下文无关语言，由于 CFL 减去正则语言仍为 CFL，从 $K\cup R$ 减去 $R$ 即得 $K-R \in \text{CFL}$。此时如果 $K\cap R$ 也是上下文无关语言，两块取并（CFL 对并封闭）就会推出 $K$ 也是 CFL，与题设矛盾。因此 $K\cap R$ 必定**不是**上下文无关语言。
+
+反过来，只要 $K-R$ 是上下文无关语言，再并回正则语言 $R$ 就得到 $K\cup R$ 也是 CFL。这说明 $K-R$ 与 $K\cup R$ 的分类总是一致。
 
 ::: details 模型比较 · 多一个栈能做什么？
 确定性下推自动机（DPDA）在每一步至多有一种选择，非确定性下推自动机（NPDA）可以尝试多条路线。后者恰好能识别 CFG 生成的语言。按语言类比较，有限自动机、DPDA、NPDA 的识别能力依次严格增强。

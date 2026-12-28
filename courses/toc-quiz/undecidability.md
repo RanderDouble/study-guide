@@ -4,12 +4,12 @@
 
 ### 真题引入 · 给定一台图灵机的代码，能提前判断它会走超 100 格吗？（Quiz 2 第 15 题）
 
-> 给定任意图灵机编码 $\langle M\rangle$，是否存在一台总停机的图灵机，能判定“$M$ 在空输入上运行期间**是否会访问超过 100 个纸带格子**”？
+> Given the encoding $\langle M\rangle$ of an arbitrary Turing machine $M$, does there exist a decider (an always-halting Turing machine) that determines whether $M$ visits more than 100 tape cells when run on the empty input?
 >
-> - **A.** 可以，对任意 $M$ 都能判定
-> - **B.** 不能判定
-> - **C.** 只能半判定（正例可停机确认，反例无法判定）
-> - **D.** 仅在保证 $M$ 停机时可判定
+> - **A.** Yes, it is decidable for every $M$.
+> - **B.** No, it is undecidable.
+> - **C.** It is only semidecidable (R.E. but not REC).
+> - **D.** It is decidable only if $M$ is guaranteed to halt.
 
 #### 先逐项读懂题干里的四个概念
 
@@ -56,8 +56,6 @@
 3. 模拟监控机最多模拟 $N$ 步：由 **鸽巢原理（pigeonhole principle）**，走 $N$ 步共经过 $N + 1$ 个时刻的配置，若既未踏入第 101 格也未停机，必有两个不同时刻配置完全相同并进入死循环，因此出口 ①、②、③ **三者必发生其一**。
 
 因此无论原机器 $M$ 自己停不停机，这台判断机都保证在有限步内停机并给出正确答案，**答案选 A**。
-
-> 对应[本页第 9 题](#q9)与[第二次小测第 15 题](./quiz2#q15)。
 
 ### 图灵机编码 $\langle M\rangle$ 与三带通用图灵机（UTM）
 
@@ -231,145 +229,208 @@ $$H = \{\langle M, w\rangle : \text{图灵机 } M \text{ 在输入 } w \text{ �
 
 ### 真题引入 · 如何判断两台图灵机有没有共同接受的串？（24–25 / 25–26 期末大题）
 
-> 不使用 Rice 定理（见下文第 3 节），证明语言 $L = \{\langle M_1, M_2\rangle : M_1, M_2\text{ 是 TM 且 } L(M_1)\cap L(M_2)\neq\emptyset\}$ 是 R.E. 但非 REC。
+> Without using Rice's Theorem (see Section 3 below), prove that $L = \{\langle M_1, M_2\rangle : M_1, M_2\text{ are TMs and } L(M_1)\cap L(M_2)\neq\emptyset\}$ is recursively enumerable (R.E. / semidecidable) but not recursive (not REC / undecidable).
 
-**先读懂题干**：
-- $\langle M_1, M_2\rangle$ 表示把两台图灵机的编码拼在一起作为输入。
-- $L(M_1)\cap L(M_2)\neq\emptyset$ 问的是：是否存在**至少一个字符串 $x$**，同时被 $M_1$ 和 $M_2$ 接受。
-- 题目要求证明两件事：① 存在半判定器，当存在共同接受串时能在有限步内找到并停机接受（$L\in\text{R.E.}$）；② 不存在总停机判定器，能对所有图灵机对都在有限步内回答“有还是没有”（$L\notin\text{REC}$）。
+**先读懂题干（含英文关键术语）**：
+- $\langle M_1, M_2\rangle$ 表示两台图灵机（Turing machine, TM）的**编码对（encoded pair）**。
+- $L(M_1)\cap L(M_2)\neq\emptyset$ 问的是：是否存在**至少一个字符串 $x$**，同时被 $M_1$ 和 $M_2$ **接受（accept）**。
+- 题目要求证明两件事：① 存在**半判定器（semidecider）**，只要存在共同接受串就能在有限步内找到并停机接受（$L\in\text{R.E.}$）；② 不存在总停机**判定器（decider）**，能对所有图灵机对都在有限步内停机回答“有还是没有”（$L\notin\text{REC}$）。
 
-#### 借这道题理解映射归约 $A \le B$ 与辅助机构造
+#### 先搞清楚：映射归约（Mapping Reduction）到底要干什么？
 
-<div class="dia"><svg viewBox="0 0 560 142" xmlns="http://www.w3.org/2000/svg">
-  <defs><marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
-  <rect x="8" y="36" width="106" height="62" rx="8" class="node"/>
-  <text x="61" y="61" text-anchor="middle" font-size="12" font-weight="bold">归约输入</text>
-  <text x="61" y="80" text-anchor="middle" font-size="11.5">⟨M, w⟩</text>
-  <line x1="114" y1="67" x2="156" y2="67" class="arrow" marker-end="url(#arr-red)"/>
-  <text x="135" y="57" text-anchor="middle" font-size="10.5">拼装 f</text>
-  <rect x="158" y="14" width="234" height="114" rx="10" class="box"/>
-  <text x="275" y="34" text-anchor="middle" font-size="11.5" font-weight="bold">造出的新机器 M₁（接收任意输入 x）</text>
-  <rect x="174" y="46" width="202" height="32" rx="6" class="node hl"/>
-  <text x="275" y="66" text-anchor="middle" font-size="11">① 忽略 x，运行写死的 M(w)</text>
-  <rect x="174" y="86" width="202" height="30" rx="6" class="node"/>
-  <text x="275" y="105" text-anchor="middle" font-size="11">② 若 M(w) 停机 → 接受 x</text>
-  <line x1="392" y1="50" x2="432" y2="40" class="arrow" marker-end="url(#arr-red)"/>
-  <line x1="392" y1="88" x2="432" y2="98" class="arrow" marker-end="url(#arr-red)"/>
-  <rect x="434" y="16" width="118" height="46" rx="8" class="node"/>
-  <text x="493" y="36" text-anchor="middle" font-size="11" font-weight="bold">M(w) 停机</text>
-  <text x="493" y="53" text-anchor="middle" font-size="10.5">L(M₁) = Σ*（非空）</text>
-  <rect x="434" y="76" width="118" height="46" rx="8" class="node wn"/>
-  <text x="493" y="96" text-anchor="middle" font-size="11" font-weight="bold">M(w) 不停机</text>
-  <text x="493" y="113" text-anchor="middle" font-size="10.5">L(M₁) = ∅（空）</text>
+第 1 节用对角线法证明了停机问题 $H$ 不可判定。但如果每遇到一个新语言都要从头构造一个对角线反证，会非常麻烦。
+
+**映射归约（mapping reduction）的核心目的**：借用**已经证明不可解的旧问题 $A$**，直接推出**新问题 $B$ 也同样不可解**。
+
+具体做法是构造一个**对所有输入都必定停机**的转换函数 $f$（教材也记作 $\tau$），把问题 $A$ 的任意输入串 $x$ 改写成问题 $B$ 的输入串 $f(x)$，并保证两边的“是 / 否”答案完全一致：
+$$x \in A \iff f(x) \in B.$$
+只要这样的总停机转换函数 $f$ 存在，就记作 **$A \le B$**（读作“$A$ 可映射归约到 $B$”，意思是问题 $A$ 的难度不超过问题 $B$）。
+
+下图画出映射归约 $A \le B$ 怎么用“假设存在 $B$ 的判定器 $D_B$”推出矛盾：
+
+<div class="dia"><svg viewBox="0 0 620 140" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="8" y="34" width="94" height="58" rx="8" class="node"/>
+  <text x="55" y="58" text-anchor="middle" font-size="11.5" font-weight="bold">问题 A 输入</text>
+  <text x="55" y="77" text-anchor="middle" font-size="12">x</text>
+  <line x1="102" y1="63" x2="136" y2="63" class="arrow" marker-end="url(#arr-mr)"/>
+  <rect x="138" y="10" width="356" height="106" rx="10" class="box"/>
+  <text x="316" y="29" text-anchor="middle" font-size="11" font-weight="bold">首尾相接，拼出问题 A 的判定器</text>
+  <rect x="154" y="42" width="132" height="54" rx="7" class="node hl"/>
+  <text x="220" y="64" text-anchor="middle" font-size="11.5" font-weight="bold">转换函数 f</text>
+  <text x="220" y="82" text-anchor="middle" font-size="10">总停机，算出 f(x)</text>
+  <line x1="286" y1="69" x2="334" y2="69" class="arrow" marker-end="url(#arr-mr)"/>
+  <text x="310" y="60" text-anchor="middle" font-size="10.5">f(x)</text>
+  <rect x="336" y="42" width="142" height="54" rx="7" class="node"/>
+  <text x="407" y="64" text-anchor="middle" font-size="11.5" font-weight="bold">假设的判定器 D<tspan dy="3" font-size="8.5">B</tspan></text>
+  <text x="407" y="82" text-anchor="middle" font-size="10">判断 f(x) ∈ B ?</text>
+  <line x1="478" y1="69" x2="516" y2="69" class="arrow" marker-end="url(#arr-mr)"/>
+  <rect x="518" y="34" width="94" height="58" rx="8" class="node wn"/>
+  <text x="565" y="58" text-anchor="middle" font-size="11.5" font-weight="bold">直接输出</text>
+  <text x="565" y="77" text-anchor="middle" font-size="10.5">x ∈ A 的答案</text>
+  <text x="316" y="132" text-anchor="middle" font-size="10.5" class="atxt">因为 x ∈ A ⇔ f(x) ∈ B，若右边 B 能被解决，左边 A 就立刻能被解决</text>
 </svg></div>
 
-**映射归约（mapping reduction）$A\le B$** 是指存在一个**对所有输入都总停机可计算**的转换函数 $f$（教材也记作 $\tau$），满足 $x\in A\iff f(x)\in B$。
+**为什么 $A \le B$ 必须把已知更难的语言放在左边 $A$、把要证的未知语言放在右边 $B$？** 按三步逆否推理看清方向：
+1. 如上图，如果右边的 $B$ 可判定（存在判定器 $D_B$），那么对任意输入 $x$，先用总停机的 $f$ 算出 $f(x)$，再把 $f(x)$ 交给 $D_B$ 运行，就得到了 $A$ 的总停机判定器——即 **$B \in \text{REC} \implies A \in \text{REC}$**（同理 **$B \in \text{R.E.} \implies A \in \text{R.E.}$**）。
+2. 取逆否命题，立刻得到 **$A \notin \text{REC} \implies B \notin \text{REC}$**，以及 **$A \notin \text{R.E.} \implies B \notin \text{R.E.}$**。
+3. 结论：要证右边 $B$ 不可判定，左边的 $A$ 必须取一个已知非 REC 的语言；要证右边 $B$ 不可半判定，左边的 $A$ 必须取一个已知非 R.E. 的语言。
 
-**为什么一定要把已知难题（如 $H$）放在左边，构造 $H \le L$？** 按三步逆否推理看清方向：
-1. 如果右边的 $B$ 可判定（有判定器 $D_B$），那么对任意输入 $x$，先用总停机的 $f$ 算出 $f(x)$、再把 $f(x)$ 交给 $D_B$ 运行，就得到了 $A$ 的总停机判定器——即 **$B \in \text{REC} \implies A \in \text{REC}$**（同理 $B \in \text{R.E.} \implies A \in \text{R.E.}$）。
-2. 取逆否命题，立刻得到 **$A \notin \text{REC} \implies B \notin \text{REC}$**（以及 $A \notin \text{R.E.} \implies B \notin \text{R.E.}$）。
-3. 因此要证目标语言 $L$ 不可判定，必须把**已知不可判定的 $H$ 放左边**（构造 $H \le L$）；要证 $L$ 不可半判定，必须把**已知非 R.E. 的 $\overline{H}$ 放左边**（构造 $\overline{H} \le L$）。
+此外，因为 $x \in A \iff f(x) \in B$ 与 $x \notin A \iff f(x) \notin B$ 完全等价，同一个转换函数 $f$ 自动满足**归约保补**：
+$$A \le B \iff \overline{A} \le \overline{B}.$$
 
-**证明分两部分**：
-  1. **证 $L \in \text{R.E.}$（交错半判定 / dovetailing）**：按**长度递增、同长按字典序**（shortlex）列出 $\Sigma^* = \{x_1, x_2, \dots\}$。外层枚举步数上限 $t = 1, 2, \dots$，第 $t$ 轮对前 $t$ 个串 $x_1,\dots,x_t$ 分别模拟 $M_1, M_2$ 各至多 $t$ 步。只要有串同时被接受即停机接受。
-  2. **证 $H\le L$（造转换函数 $f$）**：给定 $\langle M,w\rangle$，转换函数 $f$ 输出一对新机器的编码 $\langle M_1, M_2\rangle$：
-     - $M_1$ 的规则定义为：收到任意输入 $x$ 后忽略 $x$，改为模拟写死在代码里的 $M(w)$，一旦模拟停机就接受 $x$；
-     - $M_2$ 固定为接受所有字符串的图灵机（$L(M_2)=\Sigma^*$）。
-  3. **双向验证与 $f$ 的可计算性**：
-     - 若 $\langle M,w\rangle \in H$（$M(w)$ 停机），则 $M_1$ 接受每个 $x$，即 $L(M_1)=\Sigma^*$，交集 $L(M_1)\cap L(M_2)=\Sigma^*\neq\emptyset$，故 $\langle M_1, M_2\rangle \in L$；
-     - 若 $\langle M,w\rangle \notin H$（$M(w)$ 不停机），则 $M_1$ 对每个 $x$ 都死循环，即 $L(M_1)=\emptyset$，交集为空，故 $\langle M_1, M_2\rangle \notin L$；
-     - **为什么 $f$ 一定总停机？** $f$ 只负责把 $\langle M, w\rangle$ 的字符文本拼进新机器 $M_1$ 的编码模板里并输出，**绝不在转换阶段实际运行 $M(w)$**，因此 $f$ 必然有限步停机。由 $H\notin\text{REC}$ 推得 $L\notin\text{REC}$。
+#### 回到真题：令 $A = H,\ B = L$，构造映射归约 $H \le L$
 
-::: details 归约方向与题目变式
-- 同一个转换也满足 $x\notin A\iff f(x)\notin B$，因此 $\overline A\le\overline B$。若 $B$ 可判定或可半判定，先做转换就给出 $A$ 的相应算法。反过来，若 $A$ 不可判定或不可半判定，$B$ 也做不到相应的事。
-- 若第二台机器必须是 DFA，用一个状态、对每个字符自环且接受的 DFA 即可。
-- 若 $A=\{a^n b^n c^n:n\ge0\}$，$B=\{a\}$，也有 $A\le B$。先判定输入是否属于 $A$，属于就输出 `a`，否则输出 `b`。这种归约允许先解决原问题，所以无法据此比较两个算法的速度。
+下面先看转换函数 $f$ 如何把停机问题 $H$ 的输入 $\langle M, w\rangle$ 拼装成目标语言 $L$ 的输入 $\langle M_1, M_2\rangle$：
+
+<div class="dia"><svg viewBox="0 0 624 144" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="8" y="38" width="96" height="62" rx="8" class="node"/>
+  <text x="56" y="62" text-anchor="middle" font-size="11.5" font-weight="bold">H 的输入</text>
+  <text x="56" y="81" text-anchor="middle" font-size="11.5">⟨M, w⟩</text>
+  <line x1="104" y1="69" x2="144" y2="69" class="arrow" marker-end="url(#arr-red)"/>
+  <text x="124" y="59" text-anchor="middle" font-size="10.5">转换 f</text>
+  <rect x="146" y="12" width="268" height="120" rx="10" class="box"/>
+  <text x="280" y="32" text-anchor="middle" font-size="11" font-weight="bold">输出 ⟨M<tspan dy="3" font-size="8">1</tspan><tspan dy="-3">, M</tspan><tspan dy="3" font-size="8">2</tspan><tspan dy="-3">⟩（固定 L(M</tspan><tspan dy="3" font-size="8">2</tspan><tspan dy="-3">) = Σ*）</tspan></text>
+  <rect x="162" y="44" width="236" height="34" rx="6" class="node hl"/>
+  <text x="280" y="65" text-anchor="middle" font-size="11">M<tspan dy="3" font-size="8">1</tspan><tspan dy="-3">(x)：① 忽略 x，运行写死的 M(w)</tspan></text>
+  <rect x="162" y="86" width="236" height="32" rx="6" class="node"/>
+  <text x="280" y="106" text-anchor="middle" font-size="11">② 若 M(w) 停机 → 接受 x</text>
+  <line x1="414" y1="50" x2="450" y2="40" class="arrow" marker-end="url(#arr-red)"/>
+  <line x1="414" y1="90" x2="450" y2="100" class="arrow" marker-end="url(#arr-red)"/>
+  <rect x="452" y="14" width="164" height="48" rx="8" class="node"/>
+  <text x="534" y="34" text-anchor="middle" font-size="11" font-weight="bold">若 M(w) 停机</text>
+  <text x="534" y="52" text-anchor="middle" font-size="10.5">L(M<tspan dy="3" font-size="8">1</tspan><tspan dy="-3">) = Σ*（交集非空）</tspan></text>
+  <rect x="452" y="76" width="164" height="48" rx="8" class="node wn"/>
+  <text x="534" y="96" text-anchor="middle" font-size="11" font-weight="bold">若 M(w) 不停机</text>
+  <text x="534" y="114" text-anchor="middle" font-size="10.5">L(M<tspan dy="3" font-size="8">1</tspan><tspan dy="-3">) = ∅（交集为空）</tspan></text>
+</svg></div>
+
+**完整证明分三步**：
+1. **证 $L \in \text{R.E.}$（交错半判定 / dovetailing）**：按**长度递增、同长按字典序**（shortlex）列出全部字符串 $\Sigma^* = \{x_1, x_2, \dots\}$。外层枚举步数上限 $t = 1, 2, \dots$，第 $t$ 轮对前 $t$ 个串 $x_1, \dots, x_t$ 分别模拟 $M_1, M_2$ 各至多 $t$ 步。只要存在某个串同时被两台机器接受，立刻停机接受。
+2. **证 $H \le L$（造转换函数 $f$）**：给定 $\langle M, w\rangle$，转换函数 $f$ 输出一对新机器的编码 $\langle M_1, M_2\rangle$：
+   - $M_1$ 把 $M$ 和 $w$ 当作常量直接 **写死（hardcode）** 在转移规则里。当 $M_1$ 收到任意外部输入 $x$ 时，忽略 $x$（例如擦掉 $x$、在纸带写上 $w$），只模拟 $M(w)$；若 $M(w)$ 停机，则接受 $x$。
+   - $M_2$ 固定为接受所有字符串的图灵机（$L(M_2) = \Sigma^*$）。
+   - **为什么 $M_1$ 要接收 $x$ 又忽略 $x$，而不是拿 $x$ 去跑 $M(x)$？** 因为目标语言 $L$ 问的是图灵机的接受语言 $L(M_1)$，按定义任何图灵机 $M_1$ 都必须接收任意输入串 $x$ 才能定义出 $L(M_1)$。但归约要求结果**只取决于 $M$ 在给定串 $w$ 上停不停机**。忽略 $x$ 并只跑写死的 $M(w)$，就能把 $L(M_1)$ 锁死在 $\Sigma^*$ 和 $\emptyset$ 两种极端结果之间；如果改成运行 $M(x)$，那么 $L(M_1)\neq\emptyset$ 只代表“存在某个串让 $M$ 停机”，和“$M$ 在给定串 $w$ 上停机”不等价（例如 $M$ 在 `0` 上停机但在 $w=\texttt{1}$ 上死循环时就会错判）。
+3. **双向验证与 $f$ 的总停机性**：
+   - **正向**：若 $\langle M, w\rangle \in H$（$M(w)$ 停机），则无论给 $M_1$ 什么输入 $x$，$M_1$ 都能跑完 $M(w)$ 并接受 $x$，于是 $L(M_1) = \Sigma^*$，交集 $L(M_1)\cap L(M_2) = \Sigma^* \neq \emptyset$，故 $\langle M_1, M_2\rangle \in L$。
+   - **反向**：若 $\langle M, w\rangle \notin H$（$M(w)$ 不停机），则无论给 $M_1$ 什么输入 $x$，$M_1$ 都卡死在模拟 $M(w)$ 这一步，于是 $L(M_1) = \emptyset$，交集为空，故 $\langle M_1, M_2\rangle \notin L$。
+   - **$f$ 必停机**：$f$ 只负责把 $\langle M, w\rangle$ 的编码文本拼进 $M_1$ 的模板里输出，**绝不在转换阶段实际运行 $M(w)$**，因此对所有输入都在有限步停机。
+   - **结论**：因为 $H \le L$ 且 $H \notin \text{REC}$，推得 $L \notin \text{REC}$。
+
+::: details 补充 · 归约的常见追问（DFA 变式与递归语言之间的归约）
+- **若题目要求第二台机器 $M_2$ 必须是 DFA**：把 $M_2$ 固定为 1 个状态、对所有字符自环且该状态为接受态的 DFA 即可，依然满足 $L(M_2) = \Sigma^*$。
+- **为什么复杂的递归语言 $A = \{a^n b^n c^n : n\ge 0\}$ 也能映射归约到极简语言 $B = \{a\}$？** 映射归约 $A \le B$ 只要求转换函数 $f$ 是**总停机可计算函数**，并不限制 $f$ 的运行时间。既然 $A$ 本身可判定，$f(w)$ 可以直接先运行 $A$ 的判定器判断 $w$ 是否属于 $A$：属于就输出串 `a`（属于 $B$），不属于就输出串 `b`（不属于 $B$）。因此映射归约只用来比较**可判定 / 可半判定性**，不能用来比较算法的时间快慢（比较时间快慢需要第 5 节的多项式归约 $\le_P$）。
 :::
 
-> 对应练习：页底[第 2 题](#q2)、[第 4 题](#q4)、[第 8 题](#q8)、[第 10 题](#q10)、[第 11 题](#q11)、[第 12 题](#q12) + [专题刷题页 · 交错模拟与 $H \le L$ 分步题](./practice#sg-undec)。
+### 停机问题三大变体（$A_1, A_2, A_3$）与有界输入长度陷阱
 
-### 停机问题三大变体（朋辈 1.6 核心构造）
+#### 辨析：限制步数可判定，只限制输入长度为什么不可判定？
 
-#### 只限制输入长度，能否像限制纸带格数那样判定？
+对比下面两个看似相似的问题：
+1. **限制步数**：$L_{\text{step}} = \{\langle M\rangle : \text{存在输入 }w\text{ 使 }M\text{ 在 }1000\text{ 步内停机}\}$ $\implies$ **可判定（REC）**。因为运行 1000 步最多读取输入的前 1000 个字符，只需枚举全部有限个长度 $\le 1000$ 的前缀、每个模拟 1000 步即可在有限时间内得出确定答案。
+2. **只限制输入长度**：$L_{\text{len}} = \{\langle M\rangle : \text{存在长度 }\le 100\text{ 的输入 }w\text{ 使 }M\text{ 停机}\}$ $\implies$ **R.E. 但非 REC**。虽然候选输入只有有限个，但题目**没有规定运行步数上限**。用交错模拟可以半判定（只要其中某个短输入停机就能发现）；但如果存在判定器，给定任意 $\langle M, w\rangle$，构造忽略自身输入 $u$、只运行写死的 $M(w)$ 的新机器 $M'$，空串 $e$（长度 $0 \le 100$）就足以触发 $M(w)$，从而 $M(w)$ 停机 $\iff \langle M'\rangle \in L_{\text{len}}$，推出 $H \le L_{\text{len}}$，故不可判定。
 
-“1000 步内是否停机”只要模拟 1000 步就能回答。“有没有长度不超过 100 的输入让机器停机”却没有给出运行步数上限。可以轮流模拟这些输入，找到一个停机的就回答“是”。
+#### 停机问题三大标准变体与完整证明
 
-若还能保证回答“否”，就能解决一般停机问题。给定 $M,w$，构造一台忽略自身输入、只运行 $M(w)$ 的机器。连空串也足够触发模拟，所以存在短输入让它停机，当且仅当 $M(w)$ 停机。这正是下面前两行共用的构造。
-
-| 变体语言 | 准确分类 | 构造精髓 |
+| 变体语言 | 准确分类 | 半判定 / 归约核心思路 |
 | :--- | :---: | :--- |
-| **$A_1 = H_e$**（$M$ 在空串 $e$ 上停机） | **R.E. 非 REC** | 显然 R.E.；归约 $H \le A_1$：对 `"M""w"` 构造 $M'(u)$ 忽略 $u$ 直接运行 $M(w)$。 |
-| **$A_2 = \text{SOME}_{\text{TM}}$**（存在某输入使 $M$ 停机） | **R.E. 非 REC** | 交错模拟证 R.E.：第 $i$ 轮对前 $i$ 个串 $w_1,\dots,w_i$ 各跑 $i$ 步，任一停机就停机；同上 $H \le A_2$ 证非 REC。 |
-| **$A_3=\text{TOT}_{\text{TM}}$**（每个输入都停机） | 既非 R.E. 也非 co-R.E. | 用下方“按输入长度 $|u|$ 截断步数”构造证 $\overline{H}\le \text{TOT}_{\text{TM}}$（非 R.E.），再配“擦输入跑 $M(w)$”证 $\overline{H}\le \overline{\text{TOT}_{\text{TM}}}$（非 co-R.E.）。 |
+| **$A_1 = H_e = \{\langle M\rangle : M\text{ 在空串 }e\text{ 上停机}\}$** | **R.E. 非 REC** | **证 R.E.**：直接模拟 $M(e)$，停机则接受。<br>**证非 REC（$H \le H_e$）**：对 $\langle M, w\rangle$ 构造 $M'(u)$ 忽略 $u$ 运行 $M(w)$。$M(w)$ 停机 $\iff M'(e)$ 停机 $\iff \langle M'\rangle \in H_e$。 |
+| **$A_2 = \text{SOME}_{\text{TM}} = \{\langle M\rangle : \exists w,\ M(w)\text{ 停机}\}$** | **R.E. 非 REC** | **证 R.E.**：用交错模拟，第 $t$ 轮对前 $t$ 个串 $w_1,\dots,w_t$ 各模拟 $t$ 步，任一停机即接受。<br>**证非 REC（$H \le \text{SOME}_{\text{TM}}$）**：同上构造 $M'(u)$ 忽略 $u$ 运行 $M(w)$。$M(w)$ 停 $\implies M'$ 对所有输入停机（属 $A_2$）；$M(w)$ 不停 $\implies M'$ 对任何输入都不停（不属 $A_2$）。 |
+| **$A_3 = \text{TOT}_{\text{TM}} = \{\langle M\rangle : \forall u,\ M(u)\text{ 停机}\}$** | **既非 R.E. 也非 co-R.E.** | 下文分两侧完整证明：先证 $\overline{H} \le \text{TOT}_{\text{TM}}$（非 R.E.），再证 $\overline{H} \le \overline{\text{TOT}_{\text{TM}}}$（非 co-R.E.）。 |
 
-**如何证明 $A_3 = \text{TOT}_{\text{TM}} = \{\langle M\rangle : M\text{ 对所有输入 }u\text{ 都停机}\}$ 不是 R.E.（构造 $\overline{H} \le \text{TOT}_{\text{TM}}$）？**
-- **目标**：给定任意 $\langle M, w\rangle$，构造新机器 $M'$，使 **$M(w)$ 不停机 $\iff M'$ 对所有输入 $u$ 都停机**。
-- **正确构造（按输入长度 $|u|$ 截断步数）**：$M'$ 收到任意输入 $u$ 后，模拟 $M(w)$ **至多 $|u|$ 步**：
-  - 若 $M(w)$ 在 $|u|$ 步内停机 $\implies M'$ 故意进入死循环；
-  - 若 $M(w)$ 在 $|u|$ 步内未停机 $\implies M'$ 立刻停机。
-- **双向核对**：
-  - 若 $M(w)$ 永不停机，则对**每个**输入 $u$，$M(w)$ 都不可能在 $|u|$ 步内停机，于是 $M'$ 对所有 $u$ 都停机（$\langle M'\rangle \in \text{TOT}_{\text{TM}}$）；
-  - 若 $M(w)$ 在第 $k$ 步停机，则对所有长度 $|u| \ge k$ 的输入，$M'$ 都会在模拟到第 $k$ 步时发现停机并转入死循环，因此 $M'$ 不是全停机（$\langle M'\rangle \notin \text{TOT}_{\text{TM}}$）。
+**完整证明 $A_3 = \text{TOT}_{\text{TM}}$ 既非 R.E. 也非 co-R.E.**：
 
-::: danger 经典排错：构造 $M'(u)$ 时为什么不能写成 `if M halts on w: loop else: halt`？
-上面的截断写法把“等 $M(w)$ 停不停”变成了“只跑有限的 $|u|$ 步”，每一步检查必停机。如果直接写朴素的 `if M halts on w: loop else: halt`，由于“$M(w)$ 是否停机”本身不可判定，$M'$ 只能亲自去跑 $M(w)$：一旦 $M(w)$ 真的不停机，$M'$ 自己就会卡死在 `if` 条件里，永远走不到 `else: halt`，结果连一个输入都没法停机！
+1. **证 $\text{TOT}_{\text{TM}} \notin \text{R.E.}$（构造 $\overline{H} \le \text{TOT}_{\text{TM}}$，使用“按输入长度 $|u|$ 截断步数”）**：
+   - **目标**：给定任意 $\langle M, w\rangle$，构造新机器 $M'$，使 **$M(w)$ 永不停机 $\iff M'$ 对所有输入 $u$ 都停机**。
+   - **构造 $M'(u)$**：收到输入 $u$ 后，测出长度 $|u|$，模拟写死的 $M(w)$ **至多 $|u|$ 步**：
+     - 若 $M(w)$ 在 $|u|$ 步内停机 $\implies M'$ 故意进入死循环；
+     - 若 $M(w)$ 在 $|u|$ 步内未停机 $\implies M'$ 立刻停机。
+   - **双向核对**：
+     - 若 $\langle M, w\rangle \in \overline{H}$（$M(w)$ 永不停机），则对**任意**输入 $u$，$M(w)$ 都不可能在有限的 $|u|$ 步内停机，于是 $M'$ 对所有 $u$ 都停机（$\langle M'\rangle \in \text{TOT}_{\text{TM}}$）；
+     - 若 $\langle M, w\rangle \notin \overline{H}$（$M(w)$ 在第 $k$ 步停机），则对任意长度 $|u| \ge k$ 的输入，$M'$ 都会在第 $k$ 步发现停机并转入死循环，因此 $M'$ 不是全停机（$\langle M'\rangle \notin \text{TOT}_{\text{TM}}$）。
+   - 因为 $\overline{H} \notin \text{R.E.}$ 且 $\overline{H} \le \text{TOT}_{\text{TM}}$，得 $\text{TOT}_{\text{TM}} \notin \text{R.E.}$。
+
+2. **证 $\text{TOT}_{\text{TM}} \notin \text{co-R.E.}$（构造 $\overline{H} \le \overline{\text{TOT}_{\text{TM}}}$，等价于 $H \le \text{TOT}_{\text{TM}}$）**：
+   - **思路**：按定义，$\text{TOT}_{\text{TM}} \in \text{co-R.E.} \iff \overline{\text{TOT}_{\text{TM}}} \in \text{R.E.}$。所以只需证明补集 $\overline{\text{TOT}_{\text{TM}}} \notin \text{R.E.}$，即构造 $\overline{H} \le \overline{\text{TOT}_{\text{TM}}}$。由归约保补（$A \le B \iff \overline{A} \le \overline{B}$），这完全等价于构造 **$H \le \text{TOT}_{\text{TM}}$**。
+   - **构造 $M''(u)$**：忽略 $u$，直接运行写死的 $M(w)$。
+   - **双向核对**：
+     - 若 $\langle M, w\rangle \in H$（$M(w)$ 停机），则 $M''$ 对所有输入 $u$ 都停机，即 $\langle M''\rangle \in \text{TOT}_{\text{TM}}$；
+     - 若 $\langle M, w\rangle \notin H$（$M(w)$ 不停机），则 $M''$ 对所有输入 $u$ 都不停机，即 $\langle M''\rangle \notin \text{TOT}_{\text{TM}}$。
+   - 由此得 $H \le \text{TOT}_{\text{TM}}$，等价于 $\overline{H} \le \overline{\text{TOT}_{\text{TM}}}$。因 $\overline{H} \notin \text{R.E.}$，故 $\overline{\text{TOT}_{\text{TM}}} \notin \text{R.E.}$，即 $\text{TOT}_{\text{TM}} \notin \text{co-R.E.}$。
+
+::: danger 经典排错：证 $\overline{H} \le \text{TOT}_{\text{TM}}$ 时，为什么不能直接写 `if M halts on w: loop else: halt`？
+上面的截断写法每次只模拟有限的 $|u|$ 步，所以判断条件本身必在有限步内结束。如果写成朴素的 `if M halts on w: loop else: halt`，由于没有能判定 $M(w)$ 是否停机的子程序，$M'$ 只能亲自去跑 $M(w)$：一旦 $M(w)$ 真的不停机，$M'$ 自己就会卡死在 `if` 条件里，永远走不到 `else: halt`，结果对每个输入都死循环，完全无法让 $\overline{H}$ 落进 $\text{TOT}_{\text{TM}}$。
 :::
 
-### 期末压轴归约 4 大高频构造招式与真题证明补丁
+### 归约大题的 4 种常用构造模式（禁用 Rice 定理时直接选用）
 
-写不可判定性大题（尤其**禁用 Rice 定理**时），按目标语言特征直接选用下表 4 种构造之一，每题写全“$\tau$ 可计算 + 正向蕴含 + 反向蕴含 + 结论”四句即可拿满步骤分：
+写归约证明大题时，统一写出四句话即可拿满步骤分：① 说明转换函数 $f$ 只拼装机器编码、绝不实际运行 $M(w)$，故总停机可计算；② 写清辅助机 $M'(x)$ 的运行规则；③ 分别核对 $M(w)$ 停机与不停机两种情形下 $L(M')$ 的结果；④ 由 $H \notin \text{REC}$ 或 $\overline{H} \notin \text{R.E.}$ 得出目标结论。
 
-| 构造招式 | 适用目标语言（代表真题） | 辅助机 $M'(x)$ 的核心写法 | 为什么能把 $M(w)$ 停机/不停机分开 |
+| 构造模式 | 适用目标语言 | 辅助机 $M'(x)$ 写法 | $M(w)$ 停机 vs 不停机时的 $L(M')$ |
 | :--- | :--- | :--- | :--- |
-| **① 直接擦输入法** | $L(M)$ 有限（23–24 大题 7b）、$L(M_1)\cap L(M_2)\neq\emptyset$（24–25 大题 6b）、$\lvert L(M)\rvert \le 3$ vs $\ge 3$ | 忽略 $x$，在纸带写 $w$ 并运行 $M(w)$，停机则接受 | $M(w)$ 停 $\Rightarrow L(M')=\Sigma^*$（无穷）；不停 $\Rightarrow L(M')=\emptyset$（有限）。按目标在 $\emptyset$ 还是 $\Sigma^*$ 为真，决定从 $H$ 还是 $\overline{H}$ 归约 |
-| **② 按 $\lvert x\rvert$ 截断步数法** | $\text{TOT}_{\text{TM}}$、$L(M)$ 无限、接受所有偶数 / 回文串 | 模拟 $M(w)$ 至多 $\lvert x\rvert$ 步；步内停机则循环/拒收，否则立即停机接受 | $M(w)$ 第 $k$ 步停 $\Rightarrow$ 仅接受 $\lvert x\rvert < k$ 的有限个串；不停 $\Rightarrow$ 接受全部 $\Sigma^*$（含所有偶数/回文串），得 $\overline{H} \le L$ |
-| **③ 分输入域拼装法** | $\lvert L(M)\rvert$ 为素数、$L(M)$ 与 $\overline{L(M)}$ 均无穷、$R_{\text{TM}}$（正则性） | **素数例**：$x\in\{a,b\}$ 直接接受，$x\in\{c,d\}$ 模拟 $M(w)$，其余拒绝。<br>**双无穷例**：$\lvert x\rvert$ 奇数直接接受，偶数模拟 $M(w)$ | 素数例：$M(w)$ 不停得 2 个串（素数），停得 4 个串（合数）；双无穷例：不停得所有奇长串（补为所有偶长串，双无穷），停得 $\Sigma^*$（补为空），均得 $\overline{H} \le L$ |
-| **④ 固定陪衬双机法** | $e\in L(M_1)-L(M_2)$、$L(M_1)=L(M_2)\cup L(M_3)$ | 让其中一台机器固定成常量机（如 $M_1$ 只接受 $e$，或 $M_2,M_3$ 恒不停机），另一台按招式 ① 模拟 $M(w)$ | 把多机比较退化为单机停机与否的判定，直接建立 $\overline{H} \le L$ |
+| **① 忽略输入法** | $L(M)$ 有限、$L(M_1)\cap L(M_2)\neq\emptyset$、$\lvert L(M)\rvert \le 3$ vs $\ge 3$ | 忽略 $x$，运行写死的 $M(w)$，停机则接受 | 停机 $\Rightarrow L(M') = \Sigma^*$（无穷）；不停机 $\Rightarrow L(M') = \emptyset$（有限）。按目标语言对 $\emptyset$ 还是 $\Sigma^*$ 为真，决定从 $\overline{H}$ 还是 $H$ 归约 |
+| **② 按 $\lvert x\rvert$ 截断步数法** | $\text{TOT}_{\text{TM}}$、$L(M)$ 无限、接受所有偶数 / 回文串 | 模拟 $M(w)$ 至多 $\lvert x\rvert$ 步；步内停机则循环或拒收，步内未停机则停机接受 | 第 $k$ 步停机 $\Rightarrow$ 仅接受 $\lvert x\rvert < k$ 的有限个串；不停机 $\Rightarrow$ 接受全部 $\Sigma^*$（无穷，且含全部偶数/回文串），得 $\overline{H} \le B$ |
+| **③ 分输入域拼装法** | $\lvert L(M)\rvert$ 为素数、$L(M)$ 与 $\overline{L(M)}$ 均无穷、$R_{\text{TM}}$（正则性） | 对部分输入直接决定，对其余输入先跑 $M(w)$ 再决定。<br>• **素数例**：$x\in\{a,b\}$ 直接接受，$x\in\{c,d\}$ 跑 $M(w)$ 后接受，其余拒收。<br>• **双无穷例**：$\lvert x\rvert$ 奇数直接接受，$\lvert x\rvert$ 偶数跑 $M(w)$ 后接受。 | • **素数例**：不停机得 $\{a,b\}$（基数 2，素数）；停机得 $\{a,b,c,d\}$（基数 4，合数）。<br>• **双无穷例**：不停机得所有奇长串（补集为所有偶长串，双无穷）；停机得 $\Sigma^*$（补集为空）。均得 $\overline{H} \le B$ |
+| **④ 固定陪衬双机法** | $e\in L(M_1)-L(M_2)$、$L(M_1)=L(M_2)\cup L(M_3)$ | 把多台机器中除一台以外的机器全部固定为常量机（如固定接受 $e$，或固定恒不停机），剩下那台按模式 ① 跑 $M(w)$ | 把多机关系退化为单机接受 $\Sigma^*$ 还是 $\emptyset$，直接建立 $H \le B$ 或 $\overline{H} \le B$ |
 
-::: details 23–24 / 24–25 高频判断题完整推导（$D_{\text{DFA}}$、对称归约与补集恒等式）
-1. **$D_{\text{DFA}} = \{\langle D\rangle : D\text{ 是 DFA 且 }\langle D\rangle \notin L(D)\}$ 递归但非正则（24–25 判断题）**：
-   - **递归**：任意 DFA 必在输入读完时停机，图灵机模拟 $D(\langle D\rangle)$ 并在 $D$ 拒绝时接受、接受时拒绝即可判定。
-   - **非正则（对角线）**：若 $D_{\text{DFA}}$ 正则，设 DFA $D^*$ 识别它，则 $\langle D^*\rangle \in D_{\text{DFA}} \iff \langle D^*\rangle \notin L(D^*) = D_{\text{DFA}}$，矛盾。
-2. **$A \le \overline{A}$ 且 $A \in \text{R.E.} \implies A \in \text{REC}$（23–24 判断题）**：由归约保补得 $\overline{A} \le A$；又 $A\in\text{R.E.}$ 且 R.E. 沿归约向左传递，故 $\overline{A}\in\text{R.E.}$，从而 $A$ 与 $\overline{A}$ 皆为 R.E. $\implies A\in\text{REC}$。
-3. **$A, B \in \text{R.E.}$、$\overline{A\cup B}\in\text{REC}$、$A\cap B = \emptyset \implies A, B \in \text{REC}$（24–25 判断题）**：因为 $A, B$ 不交，有 $\overline{B} = \overline{A\cup B} \cup A$；已知 $\overline{A\cup B}$ 是 REC（亦为 R.E.），$A$ 是 R.E.，而 R.E. 对并封闭，故 $\overline{B}\in\text{R.E.}$，于是 $B$ 与 $\overline{B}$ 皆为 R.E. $\implies B\in\text{REC}$（同理 $A\in\text{REC}$）。
+::: details 延伸 · 三道高频概念判断题完整推导（$D_{\text{DFA}}$、对称归约与补集恒等式）
+1. **$D_{\text{DFA}} = \{\langle D\rangle : D\text{ 是 DFA 且 }\langle D\rangle \notin L(D)\}$ 是 REC 但非正则（24–25 判断题）**：
+   - **可判定（REC）**：任意 DFA 必在输入读完时停机，构造图灵机模拟 $D(\langle D\rangle)$，若 $D$ 拒绝就接受、$D$ 接受就拒绝，必停机。
+   - **非正则（对角线反证）**：假设存在 DFA $D^*$ 识别 $D_{\text{DFA}}$，把 $\langle D^*\rangle$ 喂给 $D^*$，得到 $\langle D^*\rangle \in D_{\text{DFA}} \iff \langle D^*\rangle \notin L(D^*) = D_{\text{DFA}}$，矛盾。
+2. **$A \le \overline{A}$ 且 $A \in \text{R.E.} \implies A \in \text{REC}$（23–24 判断题）**：由归约保补得 $\overline{A} \le A$；已知 $A \in \text{R.E.}$，而 R.E. 沿归约向左传递，故 $\overline{A} \in \text{R.E.}$；$A$ 与 $\overline{A}$ 同属 R.E.，因此 $A \in \text{REC}$。
+3. **$A, B \in \text{R.E.}$、$\overline{A\cup B}\in\text{REC}$、$A\cap B = \emptyset \implies A, B \in \text{REC}$（24–25 判断题）**：因为 $A, B$ 不相交，画维恩图可见 $\overline{B} = \overline{A\cup B} \cup A$；已知 $\overline{A\cup B} \in \text{REC} \subseteq \text{R.E.}$ 且 $A \in \text{R.E.}$，R.E. 对并封闭，故 $\overline{B} \in \text{R.E.}$；于是 $B$ 与 $\overline{B}$ 皆为 R.E. $\implies B \in \text{REC}$（同理 $A \in \text{REC}$）。
 :::
 
-## 3. 证明方法、Rice 定理与 Rice–Shapiro 定理 {#可枚举性、rice-定理与判定问题全景}
+## 3. Rice 定理与 Rice–Shapiro 定理 {#可枚举性、rice-定理与判定问题全景}
 
-### 真题引入 · 判断图灵机性质能不能被判定（23–25 期末 & 12/22 课堂）
+### 真题引入 · 哪些关于图灵机的性质能用定理直接判？（23–25 期末 & 12/22 课堂）
 
-> 判断以下三句话的正误：
+> Determine whether each of the following three statements is True or False:
 >
-> 1. 语言 $L_1 = \{\langle M\rangle : M\text{ 的状态数}\le 10\}$ 是非平凡性质，可用 Rice 定理证不可判定；
-> 2. 语言 $L_2 = \{\langle M\rangle : M\text{ 是唯一能半判定 } L(M)\text{ 的图灵机}\}$ 不可判定；
-> 3. 若某图灵机语义性质单调且具有有限见证，则对应的图灵机索引集必为 R.E.。
+> 1. $L_1 = \{\langle M\rangle : M\text{ has at most }10\text{ states}\}$ is a nontrivial property, so Rice's Theorem proves it is undecidable.
+> 2. $L_2 = \{\langle M\rangle : M\text{ is the unique Turing machine that semidecides } L(M)\}$ is undecidable.
+> 3. If a semantic property of Turing machines is monotone and has finite witnesses, then its index set must be recursively enumerable (R.E.).
 
-**先解释题干里的四个关键术语**：
-- **非平凡性质（Nontrivial Property）**：既不是所有 R.E. 语言都满足，也不是没有任何 R.E. 语言满足的性质（至少有一个满足、至少有一个不满足）。
-- **索引集（Index Set）**：满足同一语言性质 $\mathcal{C}$ 的全部图灵机编码组成的集合，写作 $\{\text{“}M\text{”} : L(M) \in \mathcal{C}\}$。
-- **单调性（Monotonicity）**：如果一个语言 $L$ 已经满足性质 $\mathcal{C}$，往 $L$ 里再加入更多字符串（变成超集 $L' \supseteq L$）后，依然满足 $\mathcal{C}$。例如“至少含 3 个串”满足单调性，“至多含 3 个串”不满足。
-- **有限见证（Finite Witness）**：要确认 $L$ 满足性质 $\mathcal{C}$，只需在 $L$ 中找到某个**有限子集** $F \subseteq L$ 本身就满足 $\mathcal{C}$。例如找出 3 个被接受的串就足以确认“至少含 3 个串”；而“包含无穷多个串”找不到任何有限见证。
+#### 先分清两组基础概念
 
-**三句全错！顺着错因掌握两大定理的精确边界**：
-1. **Rice 定理（朋辈 2.3）**：设 $\mathcal{C}$ 是 R.E. 语言的**非空真子集**（即**非平凡的语言语义性质**，只依赖 $L(M)$ 不依赖机器写法），则 $\{\text{“}M\text{”} : L(M) \in \mathcal{C}\}$ **不可判定（Not REC）**。
-   - **第 1 句错在语法性质**：状态数 $\le 10$ 依赖机器写法，直接数编码里的状态数即可判定（REC），不适用 Rice；
-   - **第 2 句错在平凡性质**：任何图灵机加个废状态都能造出另一台等价机，所以不存在“唯一”的机器，$L_2 = \emptyset$（平凡空集，必为 REC）！
-   - **能力上限**：Rice 定理**只能证非 REC，绝不能用来证非 R.E.**！
-2. **Rice–Shapiro 定理（精确充要条件，第 3 句漏了第 ② 条！）**：
-   语义索引集 $\{\text{“}M\text{”} : L(M) \in \mathcal{C}\}$ 是 **R.E.**，**当且仅当同时满足**：
-   - ① **单调且有限支撑（必要条件）**：对任意 R.E. 语言 $L$，$L \in \mathcal{C} \iff \text{存在有限语言 } F \subseteq L \text{ 使 } F \in \mathcal{C}$；
-   - ② **有限见证族可有效枚举（补齐充分性）**：满足性质的所有有限语言编码集合 $\mathcal{F}_{\mathcal{C}} = \{\langle F\rangle : F\text{ 有限且 } F\in\mathcal{C}\}$ 本身是 **R.E.** 的！
-   - **缺第 ② 条的反例**：$\mathcal{C} = \{L : L\cap \overline{H}\neq\emptyset\}$ 单调且有单点有限见证 $\{w\}\ (w\in\overline{H})$，但有限见证族不可有效枚举，故索引集**并非 R.E.**！
+1. **语法性质（Syntactic Property） vs 语义性质（Semantic Property）**：
+   - **语法性质**：依赖图灵机**代码/结构本身**的性质。两台接受完全相同语言的图灵机，可能一台满足、另一台不满足。例如“状态数 $\le 10$”：给一台 5 状态的图灵机加上 20 个用不到的废状态，它接受的语言 $L(M)$ 一点没变，但状态数变成了 25。
+   - **语义性质**：只依赖图灵机接受的**语言 $L(M)$**，不依赖机器怎么写。只要 $L(M_1) = L(M_2)$，两台机器必然同真同假。例如“$L(M) = \emptyset$”、“$L(M)$ 是正则语言”、“`01` $\in L(M)$”。
+2. **平凡性质（Trivial Property） vs 非平凡性质（Nontrivial Property）**：
+   - 设 $\mathcal{C}$ 是一类 R.E. 语言的集合，对应的 **索引集（index set）** 写作 $I_{\mathcal{C}} = \{\langle M\rangle : L(M) \in \mathcal{C}\}$。
+   - 如果**所有** R.E. 语言都满足（$\mathcal{C} = \text{R.E.}$），或者**没有任何** R.E. 语言满足（$\mathcal{C} = \emptyset$），就叫**平凡性质**；否则（至少有一个 R.E. 语言满足、且至少有一个 R.E. 语言不满足）才叫**非平凡性质**。
+3. **单调性（Monotonicity）与有限见证（Finite Witness）**：
+   - **单调性**：若语言 $L$ 满足性质 $\mathcal{C}$，往 $L$ 里再加入更多字符串变成超集 $L' \supseteq L$ 后，依然满足 $\mathcal{C}$。例如“至少含 3 个串”满足单调性；“至多含 3 个串”不满足（多加 1 个串就失效）。
+   - **有限见证**：要确认 $L$ 满足 $\mathcal{C}$，只需在 $L$ 中找到某个**有限子集** $F \subseteq L$ 本身就满足 $\mathcal{C}$。例如找出 3 个被接受的串就构成“至少含 3 个串”的有限见证；而“含无穷多个串”找不到任何有限子集满足它。
 
-::: details 应用 · 有限见证能确认哪些性质？
-要证明语言至少有三个串，只需找出三个不同的被接受串。所有三元组都能依次列出，轮流模拟即可。这个性质可半判定，由 Rice 定理又知它不可判定。
+#### 三句全错！顺着错因看清两大定理的结论与原理
 
-如果性质是“至多三个串”，已观察到的三个串不能排除第四个。空语言、有限语言、正则语言这些性质都可能在加入其他串后失效，不满足单调性。“包含无穷多个串”虽然单调，却没有任何有限子集满足这个性质。
+**1. Rice 定理（只能判“非 REC”，不能判“非 R.E.”）**
+- **定理内容**：若 $\mathcal{C}$ 是 R.E. 语言的**非平凡语义性质**（既非空集也不是全部 R.E. 语言），则索引集 $I_{\mathcal{C}} = \{\langle M\rangle : L(M) \in \mathcal{C}\}$ **不可判定（$\notin \text{REC}$）**。
+- **4 步证明思路（和第 2 节“忽略输入法”完全一样）**：
+  - 不妨设空语言 $\emptyset \notin \mathcal{C}$（若 $\emptyset \in \mathcal{C}$，就改对补性质 $\overline{\mathcal{C}}$ 证，因 REC 对补封闭）。
+  - 因为 $\mathcal{C}$ 非平凡，必存在某个 R.E. 语言 $L_0 \in \mathcal{C}$，设半判定它的图灵机为 $M_0$。
+  - 构造映射归约 $H \le I_{\mathcal{C}}$：给定 $\langle M, w\rangle$，造新机器 $M'(x)$——先运行写死的 $M(w)$；若 $M(w)$ 停机，再运行 $M_0(x)$ 并按 $M_0$ 的结果接受或拒绝。
+  - 核对：若 $M(w)$ 停机，则 $L(M') = L(M_0) = L_0 \in \mathcal{C}$；若 $M(w)$ 不停机，则 $L(M') = \emptyset \notin \mathcal{C}$。由 $H \notin \text{REC}$ 立刻得 $I_{\mathcal{C}} \notin \text{REC}$。
+- **对照题干第 1、2 句为何错**：
+  - **第 1 句错在“语法性质”**：状态数 $\le 10$ 看编码直接数状态就能在有限步内回答（属于 **REC**），Rice 定理根本不适用。
+  - **第 2 句错在“平凡性质”**：给任意图灵机加一个不可达的废状态就能得到另一台识别同一语言的不同机器，所以不存在“唯一”的图灵机，$L_2 = \emptyset$（平凡空集，恒输出“否”即可判定，属于 **REC**）。
+
+**2. Rice–Shapiro 定理（判断语义索引集是不是 R.E. 的精确充要条件）**
+- **为什么半判定语义性质会受这两个条件限制？** 设想一台半判定器在有限时间内模拟输入的图灵机 $M$：在任何有限步内，它最多只能观察到 $M$ 接受了**有限个字符串**（构成有限子集 $F \subseteq L(M)$），而且它永远无法确定 $M$ 后面还会不会接受更多串。因此，半判定器要想仅凭看到的有限集合 $F$ 就敢立刻停机说“是”，必须同时做到两件事：
+  1. **单调且具有限见证（条件 ①）**：对任意 R.E. 语言 $L$，$L \in \mathcal{C} \iff \text{存在有限子集 } F \subseteq L \text{ 使 } F \in \mathcal{C}$。这样只要观察到一个合法有限见证 $F$，无论 $M$ 以后再接受什么串，结论都不会被推翻。
+  2. **有限见证族本身可有效枚举（条件 ②）**：所有满足性质的有限语言的编码集合 $\mathcal{F}_{\mathcal{C}} = \{\langle F\rangle : F\text{ 有限且 } F\in\mathcal{C}\}$ 必须是 **R.E.** 的——否则半判定器就算看到了有限集合 $F$，也算不出来“这个 $F$ 算不算合法见证”。
+- **对照题干第 3 句为何错**：第 3 句漏掉了条件 ②！反例：取 $\mathcal{C} = \{L : L \cap \overline{H} \neq \emptyset\}$。它显然单调，而且只要 $L$ 含某个串 $w \in \overline{H}$，单元素集 $\{w\}$ 就是有限见证；但因为 $\overline{H} \notin \text{R.E.}$，半判定器根本无法有效枚举哪些 $\{w\}$ 落在 $\overline{H}$ 里，因此对应的索引集**不是 R.E.**。
+
+::: details 举例对照 · 常见语义性质如何套用 Rice–Shapiro 定理？
+- **“$\lvert L(M)\rvert \ge 3$”（至少接受 3 个串）**：单调；有限见证是任意 3 元串集 $\{w_1, w_2, w_3\}$；所有 3 元串集显然可枚举 $\implies$ **R.E. 非 REC**（交错模拟找齐 3 个被接受串就停机）。
+- **“$\lvert L(M)\rvert \le 3$”（至多接受 3 个串）**：不单调（已有 3 个串，再多接受第 4 个串就失效） $\implies$ **非 R.E.**。
+- **“$L(M)$ 无穷”**：虽然单调（无穷集加串还是无穷），但没有任何有限子集是无穷的（无有限见证） $\implies$ **非 R.E.**。
+- **“$L(M)$ 是正则语言 / 空语言 / 有限语言”**：全都不单调（给有限语言或正则语言不断加串可以变成非正则或无穷语言） $\implies$ **全非 R.E.**。
 :::
 
-> 对应练习：页底[第 3 题](#q3)、[第 7 题](#q7)、[第 14 题](#q14)。
-
-### 不可判定题一图秒杀决策树（高清 SVG）
+### 不可判定题一图秒杀决策树
 
 <div class="dia"><svg viewBox="0 0 760 286" xmlns="http://www.w3.org/2000/svg">
   <defs><marker id="arr-ud" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
@@ -410,74 +471,94 @@ $$H = \{\langle M, w\rangle : \text{图灵机 } M \text{ 在输入 } w \text{ �
 
 ### 真题引入 · 不同机器模型的判定问题分类（24–25 / 25–26 期末）
 
-> 判定以下四个语言的准确分类，并证明第 4 个语言 $R_{\text{TM}}$ 既非 R.E. 也非 co-R.E.：
+> Classify each of the following four languages precisely (REC / R.E. but not REC / co-R.E. but not R.E. / neither R.E. nor co-R.E.), and prove that the fourth language $R_{\text{TM}}$ is neither R.E. nor co-R.E.:
 >
-> 1. $L_1 = \{\langle D\rangle : D\text{ 是 DFA},\ \lvert L(D)\rvert = 2025\}$；
-> 2. $L_2 = \{\langle G\rangle : G\text{ 是 CFG},\ L(G) = \Sigma^*\}$；
-> 3. $\text{TOT}_{\text{TM}}$（全停机，$A_3$）与 $\text{ALL}_{\text{TM}}$（$L(M)=\Sigma^*$）；
-> 4. $R_{\text{TM}} = \{\langle M\rangle : M\text{ 是 TM},\ L(M)\text{ 是正则语言}\}$。
+> 1. $L_1 = \{\langle D\rangle : D\text{ is a DFA and }\lvert L(D)\rvert = 2025\}$;
+> 2. $L_2 = \{\langle G\rangle : G\text{ is a CFG and } L(G) = \Sigma^*\}$;
+> 3. $\text{TOT}_{\text{TM}}$ (total halting, $A_3$) and $\text{ALL}_{\text{TM}} = \{\langle M\rangle : L(M) = \Sigma^*\}$;
+> 4. $R_{\text{TM}} = \{\langle M\rangle : M\text{ is a TM and } L(M)\text{ is regular}\}$.
 
-先明确记号：$\langle D\rangle, \langle G\rangle, \langle M\rangle$ 分别表示一台 DFA、CFG 或图灵机的编码；**co-R.E.** 表示补集可半判定；**既非 R.E. 也非 co-R.E.**（简称双非）表示原语言和它的补集都没有半判定器。
+**先明确记号与英文术语**：
+- $\langle D\rangle, \langle G\rangle, \langle M\rangle$ 分别表示一台 DFA、CFG 或图灵机的**编码（encoding）**。
+- $A_{\text{TM}} = \{\langle M, w\rangle : M\text{ accepts }w\}$ 表示图灵机的**成员性问题（membership / acceptance problem）**，和停机问题 $H$（halting problem）一样属于 **R.E. 非 REC**（semidecidable but undecidable）。
+- **co-R.E.** 表示 **补集（complement）** 可半判定；**双非**（neither R.E. nor co-R.E.）表示原语言和补集都没有半判定器（semidecider）。
 
-#### 逐项判断
+#### 逐项判断与关键证明
 
-1. **$L_1$ 可判定。** 只保留从初态可达且还能到达接受态的状态。若其中有环，绕环任意多次会得到无穷多个被接受串。若无环，从没有出边的末端状态倒着往前累加（逆拓扑序），统计每个状态能接受的后缀个数：接受态先计入空串，再把各字符对应后继的计数相加，检查初态结果是否等于 2025。
-2. **$L_2$ 属于 co-R.E. 且不可判定。** 逐个枚举串并检查文法能否生成它。找到漏掉的串就能确认“不等于全集”，因此补集可以半判定。不可判定性用 **计算历史归约（computation history reduction）** 证明：把图灵机运行 $M(w)$ 的每一步配置拼成计算历史串 $C_1\#C_2^R\#C_3\#C_4^R\cdots$（偶数步反转是因为栈后进先出：把 $C_1$ 压栈后弹出时为倒序，恰好与倒写的 $C_2^R$ 逐字符对齐，使单栈 PDA 能核对相邻两步是否违背转移规则），于是所有“不合法的接受计算历史”构成一个 CFL（对应一个 CFG $G$）；$M(w)$ 不接受 $\iff$ 不存在合法接受历史 $\iff L(G)=\Sigma^*$，从而把 $\overline{A_{\text{TM}}}$ 归约到 $\text{ALL}_{\text{CFG}}$。
-3. **全停机与全接受都既非 R.E. 也非 co-R.E.。** 前者允许拒绝，后者不允许。第 2 节的有界模拟构造让所有停机分支都接受，就同时证明了两者非 R.E.。反方向，让新机器忽略输入，等 $M(w)$ 停机才接受。若 $M(w)$ 不停机，新机器既不能全停也不能全接受。因此 $\overline H$ 也能归约到这两个问题各自的补集。
-4. **$R_{\text{TM}}$ 的两边都不能半判定。** 下面分别构造两台机器，一台在原机不停时识别正则语言，另一台恰好相反。
-
-### 关键证明备忘（朋辈 2.6 · 证 $R_{\text{TM}}$ 与 $\overline{R_{\text{TM}}}$ 均非 R.E.）
-
-- **证 $R_{\text{TM}} \notin \text{R.E.}$（归约 $\overline{H} \le R_{\text{TM}}$）**：
-  - 构造 $M'(x)$：先运行 $M(w)$；若 $M(w)$ 停机，再检查 $x \in \{0^n 1^n\}$ 并据此接受或拒收。
-  - 若 $M(w)$ 不停机，则 $L(M') = \emptyset$（正则）；若 $M(w)$ 停机，则 $L(M') = \{0^n 1^n\}$（非正则）。
-- **证 $R_{\text{TM}} \notin \text{co-R.E.}$（归约 $\overline{H} \le \overline{R_{\text{TM}}}$，等价于 $H \le R_{\text{TM}}$）**：
-  - 构造 $M''(x)$：先检查 $x$ 是否形如 $0^n 1^n$（不是则拒收）；若是，则模拟 $M(w)$ 至多 $n$ 步，步内停机就拒收、未停机则接受。（等价写法：若 $x\in\{0^n1^n\}$ 直接接受，否则等 $M(w)$ 停机后接受。）
-  - 若 $M(w)$ 不停机，则 $L(M'') = \{0^n 1^n\}$（非正则）；若 $M(w)$ 停机，则 $L(M'')$ 为有限集或 $\Sigma^*$（正则）。
-
-> 对应练习：页底[第 5 题](#q5)、[第 13 题](#q13) + [专题刷题页 · 非 R.E. 归约分步题](./practice#sg-undec-ext)。
+1. **$L_1$ 可判定（REC）**：
+   - 先删去从初态不可达的状态，以及永远走不到任何接受态的废状态。
+   - 检查剩余状态图是否有环：有环就能绕环任意多次，接受无穷多个串，数量不可能等于 2025，直接拒绝。
+   - 无环时，按从末端往初态的顺序累加计数：每个接受态自身先贡献 1（代表空串），每个状态的总接受后缀数等于它所有出边指向的后继状态计数之和。最后检查初态的计数是否恰好等于 2025 即可。
+2. **$L_2 = \text{ALL}_{\text{CFG}}$ 属于 co-R.E. 非 R.E.**：
+   - **为什么在 co-R.E. 里？** 补集问“是否存在至少一个串 $w \notin L(G)$”。依次枚举所有字符串 $w$，用下文可判定的 $A_{\text{CFG}}$ 算法检查 $w \in L(G)$ 是否成立；一旦找到漏掉的串就停机接受，因此补集可半判定。
+   - **为什么不可判定（计算历史归约 / computation history reduction，$\overline{A_{\text{TM}}} \le \text{ALL}_{\text{CFG}}$）？**
+     - 把图灵机 $M$ 在输入 $w$ 上每一步的配置（纸带内容 + 读写头位置 + 当前状态）写成字符串 $C_1, C_2, \dots, C_k$，拼成**合法接受计算历史** $C_1\#C_2^R\#C_3\#C_4^R\cdots\#C_k$（要求：$C_1$ 是 $w$ 的初始配置，$C_k$ 是接受配置，且每对相邻配置 $C_i \to C_{i+1}$ 合法）。
+     - **为什么把偶数步反转（$C_2^R, C_4^R, \dots$）？** 因为单栈 PDA 是后进先出的：把 $C_1$ 压进栈后再弹出，弹出顺序正好是倒序，刚好与倒写的 $C_2^R$ 逐字符对齐比对。
+     - **为什么构造 CFG 去生成“不合法”历史，而不是“合法”历史？** 验证“所有相邻对都合法”需要同时满足任意多条约束（相当于多次取交，单栈做不到）；但验证“**至少有一处不合法**”（起点错 **或** 终点非接受 **或** 某一对 $C_i, C_{i+1}^R$ 违背转移规则）只需非确定地猜哪一处出错并用栈核对那一对，这是若干 CFL 的**并**，因而所有不合法计算历史构成一个 CFL（可构造出对应的 CFG $G$）。
+     - 于是：$M$ 不接受 $w \iff$ 不存在合法接受历史 $\iff$ 所有串都是不合法历史 $\iff L(G) = \Sigma^*$。即 $\overline{A_{\text{TM}}} \le \text{ALL}_{\text{CFG}}$，故 $\text{ALL}_{\text{CFG}} \notin \text{R.E.}$（也必不可判定）。
+3. **$\text{TOT}_{\text{TM}}$ 与 $\text{ALL}_{\text{TM}}$ 均既非 R.E. 也非 co-R.E.**：
+   - 第 2 节已经完整证完 $\text{TOT}_{\text{TM}}$。把第 2 节构造里的“停机”全部改成“停机并接受”，同样得到 $\overline{H} \le \text{ALL}_{\text{TM}}$（非 R.E.）与 $H \le \text{ALL}_{\text{TM}}$（等价于 $\overline{H} \le \overline{\text{ALL}_{\text{TM}}}$，非 co-R.E.）。
+4. **完整证明 $R_{\text{TM}}$ 既非 R.E. 也非 co-R.E.**（利用第 2 章已知结论：$\emptyset$ 和 $\Sigma^*$ 是正则语言，$\{0^n 1^n : n\ge 0\}$ 非正则且可由图灵机判定）：
+   - **证 $R_{\text{TM}} \notin \text{R.E.}$（构造 $\overline{H} \le R_{\text{TM}}$）**：
+     - 给定 $\langle M, w\rangle$，构造 $M'(x)$：先运行写死的 $M(w)$；若 $M(w)$ 停机，再检查输入 $x$ 是否形如 $0^n 1^n$，是则接受、否则拒绝。
+     - 双向核对：若 $\langle M, w\rangle \in \overline{H}$（$M(w)$ 不停机），$M'$ 卡死在第一步，$L(M') = \emptyset$（正则 $\implies \langle M'\rangle \in R_{\text{TM}}$）；若 $\langle M, w\rangle \notin \overline{H}$（$M(w)$ 停机），$L(M') = \{0^n 1^n\}$（非正则 $\implies \langle M'\rangle \notin R_{\text{TM}}$）。由 $\overline{H} \notin \text{R.E.}$ 得 $R_{\text{TM}} \notin \text{R.E.}$。
+   - **证 $R_{\text{TM}} \notin \text{co-R.E.}$（构造 $H \le R_{\text{TM}}$，等价于 $\overline{H} \le \overline{R_{\text{TM}}}$）**：
+     - 给定 $\langle M, w\rangle$，构造 $M''(x)$：先检查 $x$ 是否形如 $0^n 1^n$，若是则**直接接受**；若不是，再运行写死的 $M(w)$，等 $M(w)$ 停机后接受 $x$。
+     - 双向核对：若 $\langle M, w\rangle \in H$（$M(w)$ 停机），无论 $x$ 是不是 $0^n 1^n$ 都会被接受，故 $L(M'') = \Sigma^*$（正则 $\implies \langle M''\rangle \in R_{\text{TM}}$）；若 $\langle M, w\rangle \notin H$（$M(w)$ 不停机），只有 $0^n 1^n$ 能在第一步被接受，其余全死循环，故 $L(M'') = \{0^n 1^n\}$（非正则 $\implies \langle M''\rangle \notin R_{\text{TM}}$）。
+     - 由此得 $H \le R_{\text{TM}}$，由归约保补即 $\overline{H} \le \overline{R_{\text{TM}}}$，故 $\overline{R_{\text{TM}}} \notin \text{R.E.}$，即 $R_{\text{TM}} \notin \text{co-R.E.}$。
 
 ### 按机器模型查判定结果
 
-表中“成员性”问某个串是否被接受，“空性”问有没有任何串被接受。两者各自需要不同的算法。
+表中“成员性”问某个具体串 $w$ 是否被接受，“空性”问语言是否一个串也没有。两者算法不同，必须区分。
 
 | 问题类型 | DFA / 正则（**全可判定**） | CFG / PDA（**三可三不可**） | 图灵机 / 无限制文法 |
 | :--- | :--- | :--- | :--- |
-| **成员性** $w\in L$ | $A_{\text{DFA}}, A_{\text{NFA}}, A_{\text{REX}}$ → **REC** | $A_{\text{CFG}}, A_{\text{PDA}}$ → **REC** | $A_{\text{TM}}$ / 无限制文法成员性 → **R.E. 非 REC** |
-| **空性** $L=\emptyset$ | $E_{\text{DFA}}$（可达 BFS）→ **REC** | $E_{\text{CFG}}, E_{\text{PDA}}$（标可产终结符）→ **REC** | $\text{EMPTY}_{\text{TM}}$ → **co-R.E. 非 R.E.**（$\text{SOME}_{\text{TM}}$ 在 R.E.） |
-| **有限性** $\lvert L\rvert <\infty$ | 检查从初态到接受态的路径上是否有环 → **REC** | CNF 去无用符判环 → **REC** | $\text{FIN}_{\text{TM}}, \text{INF}_{\text{TM}}$ → **双非**（既非 R.E. 也非 co-R.E.） |
-| **全集性 / 全停机** | $\text{ALL}_{\text{DFA}}$（取补判空）→ **REC** | $\text{ALL}_{\text{CFG}}$（$L=\Sigma^*$）→ **co-R.E. 非 R.E.**（借交替反转计算历史串 $\overline{L_M}$ 证 $\overline{A_{\text{TM}}}\le \text{ALL}_{\text{CFG}}$） | 全接受 $\text{ALL}_{\text{TM}}$（$L=\Sigma^*$）与全停机 $\text{TOT}_{\text{TM}}$（$A_3$）均 **双非** |
-| **等价性** $L_1=L_2$ | $\text{EQ}_{\text{DFA}}$（对称差判空）→ **REC** | $\text{EQ}_{\text{CFG}}$（$\text{ALL}_{\text{CFG}}\le \text{EQ}_{\text{CFG}}$）→ **co-R.E. 非 R.E.** | $\text{EQ}_{\text{TM}}$ → **双非** |
-| **交集空性 / 正则性** | 交集空性 → **REC** | $L(G_1)\cap L(G_2)=\emptyset$ → **co-R.E. 非 R.E.** | $R_{\text{TM}}, \text{CF}_{\text{TM}}, \text{REC}_{\text{TM}}$ → **双非**（均满足 $\overline{H}\le L$ 且 $\overline{H}\le \overline{L}$！） |
+| **成员性** $w\in L$ | $A_{\text{DFA}}, A_{\text{NFA}}, A_{\text{REX}}$ → **REC**（直接模拟运行） | $A_{\text{CFG}}, A_{\text{PDA}}$ → **REC**（转 CNF 查 $2n-1$ 步） | $A_{\text{TM}}$ / 无限制文法成员性 → **R.E. 非 REC** |
+| **空性** $L=\emptyset$ | $E_{\text{DFA}}$ → **REC**（从初态做图搜索 BFS/DFS 看能否到达接受态） | $E_{\text{CFG}}, E_{\text{PDA}}$ → **REC**（自底向上标可产终结串的符号） | $\text{EMPTY}_{\text{TM}}$ → **co-R.E. 非 R.E.**（$\text{SOME}_{\text{TM}}$ 在 R.E.） |
+| **有限性** $\lvert L\rvert <\infty$ | $\text{FIN}_{\text{DFA}}$ → **REC**（检查从初态到接受态的路径上是否有环） | $\text{FIN}_{\text{CFG}}$ → **REC**（转 CNF 去无用符后判依赖图有无环） | $\text{FIN}_{\text{TM}}, \text{INF}_{\text{TM}}$ → **双非**（既非 R.E. 也非 co-R.E.） |
+| **全集性 / 全停机** | $\text{ALL}_{\text{DFA}}$ → **REC**（互换终态与非终态得补 DFA，再判空） | $\text{ALL}_{\text{CFG}}$（$L=\Sigma^*$）→ **co-R.E. 非 R.E.**（计算历史归约 $\overline{A_{\text{TM}}}\le \text{ALL}_{\text{CFG}}$） | $\text{ALL}_{\text{TM}}$ 与 $\text{TOT}_{\text{TM}}$（$A_3$）均 **双非** |
+| **等价性** $L_1=L_2$ | $\text{EQ}_{\text{DFA}}$ → **REC**（构造对称差 DFA $(L_1-L_2)\cup(L_2-L_1)$ 再判空） | $\text{EQ}_{\text{CFG}}$ → **co-R.E. 非 R.E.**（配全集文法 $G_{\Sigma^*}$ 得 $\text{ALL}_{\text{CFG}}\le \text{EQ}_{\text{CFG}}$） | $\text{EQ}_{\text{TM}}$ → **双非** |
+| **交集空性 / 正则性** | 交集空性 → **REC**（乘积构造交集 DFA 再判空） | $L(G_1)\cap L(G_2)=\emptyset$ → **co-R.E. 非 R.E.**（补集可逐串用 $A_{\text{CFG}}$ 半判定） | $R_{\text{TM}}, \text{CF}_{\text{TM}}, \text{REC}_{\text{TM}}$ → **双非**（均满足 $\overline{H}\le L$ 且 $\overline{H}\le \overline{L}$） |
 
 **CFG 三个可判定问题的标准算法（大题可直接写出）**：
-- **$A_{\text{CFG}}$（判定 $w \in L(G)$）**：先将 $G$ 转为 CNF（见[第 2 讲](./cfl#cfl-泵引理-pumping-theorem-for-cfl)）。若 $w = e$，直接检查规则集是否含 $S_0 \to e$；若 $\lvert w\rvert = n \ge 1$，任何 CNF 推导恰好需要 $2n-1$ 步，穷举全部有限条 $2n-1$ 步推导检查能否推出 $w$（必停机）。
+- **$A_{\text{CFG}}$（判定 $w \in L(G)$）**：先将 $G$ 转为乔姆斯基范式 CNF（Chomsky Normal Form，每条规则形如 $A\to BC$ 或 $A\to a$，见[第 3 章](./cfl#cfl-泵引理-pumping-theorem-for-cfl)）。若 $w = e$，直接检查规则集是否含 $S_0 \to e$；若 $\lvert w\rvert = n \ge 1$，任何 CNF 推导恰好需要 $2n-1$ 步，穷举全部有限条 $2n-1$ 步推导检查能否推出 $w$（必停机）。
 - **$E_{\text{CFG}}$（判定 $L(G) = \emptyset$）**：自底向上标记“能推出终结串的符号”——先标所有终结符与 $e$；只要某条规则 $A \to X_1\cdots X_k$ 右侧全部符号已被标记，就标记 $A$；重复直至不再有新符号被标记。检查起始符 $S$ 是否被标记即可。
-- **$\text{FIN}_{\text{CFG}}$（判定 $\lvert L(G)\rvert < \infty$）**：先转为 CNF，删去不产终结串与从 $S$ 不可达的无用非终结符；对剩余非终结符画有向依赖图（$A \to BC$ 连边 $A\to B,\ A\to C$），$L(G)$ 无穷当且仅当该依赖图含环。
+- **$\text{FIN}_{\text{CFG}}$（判定 $\lvert L(G)\rvert < \infty$）**：先转为 CNF，删去不能产生终结串以及从 $S$ 不可达的无用非终结符；对剩余非终结符画有向依赖图（$A \to BC$ 连边 $A\to B,\ A\to C$），$L(G)$ 无穷当且仅当该依赖图含环。
 
 ## 5. 【课堂与前瞻补充】可枚举性与计算复杂性概览
 
-### 枚举器（Enumerator）能告诉我们什么？
+### 枚举器（Enumerator）与两类可枚举语言
 
-**枚举器（enumerator）** 是一台带专用只写输出纸带的图灵机：从空输入启动后，不断在输出带上打印字符串（用分隔符隔开），它打印出来的全部字符串组成其枚举的语言 $L$（成员最终都会被打印，允许重复打印，若语言无穷则永不停机）。想知道 `01` 是否属于这个语言，可以等枚举器输出它。没有顺序保证时，等多久都无法仅凭“还没看到”排除它。这给出了半判定算法。反过来，用交错模拟轮流推进半判定器在各个串上的运行，每发现一个被接受的串就打印它。因此可枚举语言恰好是 R.E. 语言。
+**枚举器（enumerator）** 是一台带专用只写输出纸带的图灵机：从空输入启动后，不断在输出带上打印字符串（用分隔符隔开），它最终打印出的全部字符串组成其枚举的语言 $L$（允许重复打印；若语言无穷则永不停机）。
 
-如果按**先长度、同长再按字典序**严格递增输出，情况就不同了。例如 `00` 之后直接输出 `10`，就能确定跳过的 `01` 不属于语言。对于无穷语言，每个目标串前面只有有限个串，最终一定会遇到它或超过它。有限语言则可直接查表判定。
+1. **普通可枚举（Turing-enumerable） $\iff$ R.E. 语言**：
+   - **枚举器 $\implies$ 半判定器**：想知道串 $w$ 是否属于 $L$，就运行枚举器并在输出带上逐个核对；一旦打印出 $w$ 就停机接受（若 $w \notin L$，因为输出没有顺序保证，可能永远等不到也无法提前停机）。
+   - **半判定器 $\implies$ 枚举器**：用交错模拟轮流推进半判定器在 $\Sigma^*$ 各串上的运行，每发现一个被接受的串就打印到输出带上。
+2. **严格递增可枚举（按先长度、同长再按字典序 / shortlex order 输出） $\iff$ REC 语言**：
+   - **严格递增枚举器 $\implies$ 判定器**：若 $L$ 有限，直接查表即可判定；若 $L$ 无穷，想知道串 $w$（如 `01`）是否在 $L$ 中，只需运行枚举器——因为排在 `01` 之前的串只有有限个，必然在有限步内打印出 `01`（接受）或打印出排在 `01` 之后的串（如 `10`，说明跳过了 `01`，立刻拒绝）。
+   - **判定器 $\implies$ 严格递增枚举器**：按 shortlex 顺序逐个生成 $\Sigma^*$ 中的串，交给总停机的判定器检查，接受就打印，拒绝就跳过。
 
-反过来，有判定器就可以按这个顺序逐个检查所有串，只输出成员。因此能按此顺序严格递增枚举的语言恰好是 REC 语言。
-
-::: details 延伸 · 为什么无穷的 R.E. 语言必含无穷的可判定子集？
-从无序输出中保留第一个串，此后只保留比上一个保留串更大的串。每个串之前只有有限多个不同的串，原语言却有无穷多个成员，所以总能等到下一个更大的串。保留下来的序列严格递增，而且无穷，因此可以用刚才的方法判定它所组成的子集。
+::: details 延伸 · 为什么任意无穷的 R.E. 语言必含无穷的可判定子集？
+取该无穷 R.E. 语言的无序枚举器，保留它打印的第 1 个串；此后只保留在 shortlex 顺序下严格排在上一个保留串后面的串。由于每个串前面只有有限个串，而原语言有无穷多个不同成员，因此总能等到下一个排在更后面的串。保留下来的子序列严格递增且无穷，按上面的等价定理，这个无穷子集必然是 REC（可判定）语言。
 :::
 
-### 计算复杂性概览（12 月 1 日课堂与朋辈前瞻）
+### 计算复杂性概览（$P$、$NP$ 与 $NP$-完全）
 
-判定问题先问算法能否给出答案。计算复杂性再问，输入变长时，得到答案要花多少步？
+前面第 1–4 节问的是“**能不能**在有限步内算出来”（可判定性）；**计算复杂性（computational complexity）** 进一步问：对可以判定的问题，输入长度 $n$ 变大时，**需要跑多少步**？
 
-- **$P$**：标准确定性图灵机在**多项式时间**内判定的语言类；对补、连接等封闭（$A,B\in P \Rightarrow AB\in P, \overline{A}\in P$）。
-- **$NP$**：标准**非确定性图灵机（NTM）**在多项式时间内判定的语言类（等价于：DTM 多项式时间**可验证**）；已知 $P \subseteq NP \subseteq \text{REC}$，$P = NP$ 与否尚无定论；且 $A,B\in NP \Rightarrow AB\in NP$。
-- **多项式归约 $A \le_P B$ 与 $NP$-完全（NPC）**：若存在多项式时间可计算归约 $f$ 使 $w\in A \iff f(w)\in B$，记 $A \le_P B$。若 $C \in NP$ 且对所有 $A\in NP$ 有 $A \le_P C$，则称 $C \in \text{NPC}$（代表：**SAT、是否含大小至少为 $k$ 的团、是否有大小至多为 $k$ 的顶点覆盖**）；传递性：$A\in \text{NPC},\ B\in NP,\ A\le_P B \implies B\in \text{NPC}$。
-
-> 对应练习：页底[第 1 题](#q1)、[第 6 题](#q6)。
+- **多项式时间（polynomial time）**：存在常数 $k$，使算法对任意长度为 $n$ 的输入，至多运行 $O(n^k)$ 步就停机（如 $n^2, n^3$；相对地，$2^n$ 属于指数时间）。
+- **语言类 $P$**：能被标准 **确定性图灵机（DTM）** 在多项式时间内判定的全部语言。$P$ 对补、并、交、连接等运算封闭（例如 $A, B \in P \implies AB \in P,\ \overline{A} \in P$）。
+- **语言类 $NP$**：能被 **非确定性图灵机（NTM）** 在多项式时间内判定的全部语言。等价定义是**多项式时间可验证（polynomial-time verifiable）**：虽然直接找出答案可能很难，但只要有人给出一个多项式长度的证据（certificate），确定性图灵机就能在多项式时间内验证它对不对（例如给出一组变量赋值，代进布尔公式很快就能验出公式是不是真）。
+  - 已知包含关系：$P \subseteq NP \subseteq \text{REC}$；$P = NP$ 是否成立仍是未解问题；且 $A, B \in NP \implies AB \in NP$。
+- **多项式时间归约（polynomial-time reduction）$A \le_P B$**：与第 2 节一般映射归约 $A \le B$ 写法相同（$w \in A \iff f(w) \in B$），但额外要求转换函数 $f$ 必须在**多项式时间内**算完（这样才能保证 $B \in P \implies A \in P$）。
+- **$NP$-完全（$NP$-complete, NPC）**：语言 $C$ 属于 NPC，当且仅当同时满足两条：
+  1. $C \in NP$（自身在 $NP$ 内）；
+  2. 对所有 $A \in NP$ 都有 $A \le_P C$（至少和 $NP$ 里每个问题一样难，即 $NP$-hard）。
+  - **证明一个新问题 $B \in \text{NPC}$ 的常用传递性**：只需证明 $B \in NP$，并找一个已知 NPC 问题 $A$ 构造 $A \le_P B$。
+  - **三个经典 NPC 代表问题**：
+    - **SAT（布尔可满足性问题）**：给定一个布尔逻辑公式，问是否存在一组真/假赋值使整个公式取真；
+    - **团问题（Clique）**：给定无向图 $G$ 和整数 $k$，问是否存在 $k$ 个两两之间都有边相连的顶点；
+    - **顶点覆盖（Vertex Cover）**：给定无向图 $G$ 和整数 $k$，问能否选出至多 $k$ 个顶点覆盖图中每一条边（使每条边至少有一个端点在所选集合中）。
 
 ::: tip 本章回听定位（2026-12-12 朋辈辅学 · 1:29:42，主讲可判定性）
 - **证明题优先回听**：`03:45` **规约方向** · `10:16` **可数性与停机问题** · `14:06` **对角线证明** · `23:58` **规约例题**。

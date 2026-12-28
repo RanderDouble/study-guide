@@ -6,7 +6,7 @@
 
 ### 真题引入 1 · 读图题（Quiz 2 第 14 题）
 
-> 纸带输入为 `0w`，其中 $w$ 是正整数 $x$ 的二进制表示（左右两侧均为无限空格 $\sqcup$）。读写头最初停在最左端的 `0` 上、状态为 $q_0$。当下方图灵机运行到停机状态 $h$ 时，纸带上表示的数值是多少？
+> The initial tape content is `0w`, where $w$ is the binary representation of a positive integer $x$ (surrounded by blank symbols $\sqcup$ on both sides). The head starts on the leftmost `0` in initial state $q_0$. When the Turing machine below halts in state $h$, what integer is represented on the tape?
 >
 > - **A.** $x - 1$
 > - **B.** $2x$
@@ -255,12 +255,12 @@ $$
 
 ### 真题引入 2 · 状态图路径 vs 必停机（Quiz 2 第 13 题）
 
-> 设确定性图灵机 $M$ 的初态不是停机态。路径指沿状态图的箭头走出的一串边。下面哪些说法一定成立？
+> Let $M$ be a deterministic Turing machine (DTM) whose initial state is not a halting state. A path means a directed sequence of edges in $M$'s state diagram. Which of the following statements must be true?
 >
-> - **A.** 若从初态到接受态没有路径，则 $M$ 接受的语言为空。
-> - **B.** 若从初态到接受态有路径，则 $M$ 至少接受一个输入。
-> - **C.** 若状态图没有有向环（含自环），则 $M$ 对所有输入都停机。
-> - **D.** 若从每个状态都有路径到某个停机态，则 $M$ 对所有输入都停机。
+> - **A.** If there is no path from the initial state to an accepting state, then $L(M) = \emptyset$.
+> - **B.** If there is a path from the initial state to an accepting state, then $M$ accepts at least one input.
+> - **C.** If the state diagram has no directed cycle (including self-loops), then $M$ halts on every input.
+> - **D.** If every state has a path to some halting state, then $M$ halts on every input.
 
 **A、B 问能否接受，C、D 问运行会不会结束。** 接受和拒绝都会停机。把一次实际运行经过的状态依次写下来，一定能沿图上的箭头走通。反过来，画在图上的箭头只有在读到指定字符时才能走。
 
@@ -299,8 +299,6 @@ $$
 2. **B 不成立。** 左图第一步写 `1` 并停在原格，进入 $q_1$ 时只能读到 `1`。去 $h$ 的边却要求读到 `0`，所以任何输入都走不完这条路径。
 3. **C 成立。** 如果不停机，有限个状态中总有一个会再次出现。从第一次到第二次经过它就形成了环，与题设矛盾。
 4. **D 不成立。** 右图中输入 `0` 时，机器每步都写回 `0`、原地不动并回到 $q_0$。它有一条读 `1` 就停机的边，却永远读不到 `1`。
-
-> 读图练习见第二次小测[第 13 题](./quiz2#q13)、[第 14 题](./quiz2#q14)、[第 19 题](./quiz2#q19)。
 
 ## 1.2 基本组合机与 Copy / Shift（朋辈 1.2） {#basic-machines}
 
@@ -536,7 +534,7 @@ $$
 
 ### 第二次小测第 19 题 · 怎样从状态图读出倍增？
 
-> 下方图灵机从 $q_0$ 启动，读写头位于输入 $X^k a$ 的最左端符号上（两侧为空白 $\sqcup$）。当它在 $h$ 停机时，纸带上恰有 $32$ 个 `a`（其余为空白），求整数 $k$。
+> The Turing machine below starts in state $q_0$ with the head on the leftmost symbol of input $X^k a$ (surrounded by blanks $\sqcup$). When it halts in state $h$, the tape contains exactly $32$ copies of `a` (and blanks elsewhere). Find the integer $k$.
 
 <div class="dia"><svg viewBox="0 0 415 308" style="max-width:440px" xmlns="http://www.w3.org/2000/svg">
   <defs><marker id="tm-q2-19-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="currentColor"/></marker></defs>
@@ -578,8 +576,6 @@ $$
 2. 遇右空格后进 $q_2$ 从右往左扫：每看到一个 `a` 就改为 `b` 并进 $q_3$；$q_3$ 向右越过所有 `b`，在尾部空格补写一个 `b` 并返回 $q_2$。两个新 `b` 都不会再被当成本轮的 `a`。
 3. 扫回左空格后沿 `⊔ → ⊔, R` 回到 $q_0$。每轮结束后未擦的 `X` 少一个，数据长度翻倍：例 `XXa` 先剩 `Xbb`，再剩 `bbbb`，没有 `X` 时 $q_0$ 把 `b` 全部改回 `a` 并停机。由 $N_0=1,\ N_{i+1}=2N_i$ 得 $N_k=2^k=32$，所以 $k=5$。
 
-> 对应 11 月 17 日课堂左移与组合机演示、12 月 8 日讲评[第二次小测第 19 题](./quiz2#q19)（95:27 起），以及 23–24 期末回忆第 1(f) 题。
-
 ## 2. 无限制文法、REC vs R.E. 与经典 $a^n b^n c^n$ 排错 {#判定-recursive-与半判定-r-e-的核心边界}
 
 ### 判定和半判定各要求机器做到什么？
@@ -599,10 +595,10 @@ $$
 
 ### 真题引入 · 已知长度计数函数能否把半判定升级为判定？（Quiz 2 第 16 题）
 
-> 图灵机 $M$ 恰好在语言 $L\subseteq\{0,1\}^*$ 的成员上停机。记 $c(n)$ 为 $L$ 中长度为 $n$ 的串的个数。以下两条推论是否成立？
+> A Turing machine $M$ halts on an input $w \in \{0, 1\}^*$ if and only if $w \in L$. Let $c(n)$ denote the number of strings of length $n$ in $L$. Determine whether each of the following implications holds:
 >
-> 1. 若 $L$ 可判定（REC），则 $c(n)$ 可计算；
-> 2. 若 $c(n)$ 可计算，则 $L$ 可判定（REC）。
+> 1. If $L$ is decidable (recursive, REC), then $c(n)$ is computable.
+> 2. If $c(n)$ is computable, then $L$ is decidable (recursive, REC).
 
 #### 先读懂题干里的四个关键概念
 
@@ -681,11 +677,9 @@ $$
 
 **结论：推论 1 与推论 2 都成立。**
 
-> 对应练习见[第二次小测第 16 题](./quiz2#q16)。
-
 ### 独立例题：对所有输入都不停机，能识别什么语言？ {#empty-language}
 
-> 有一台机器，对每个输入都原地循环。它能半判定某个语言吗？
+> Suppose a Turing machine loops forever on every input. Does it semidecide any language?
 
 先写出它接受的所有串，记作 $L(M)=\{w:M\text{ 接受 }w\}$。输入 `0`、`1` 或空串 $\varepsilon$，它都不接受。题设保证其他输入也一样，所以这个集合里一个串都没有，即 $L(M)=\emptyset$。
 
@@ -694,9 +688,7 @@ $$
 - **成员必须被接受。** 空语言没有成员，找不到一个本该被接受却没被接受的串。
 - **非成员不能被接受。** 所有输入都是非成员，机器对它们都一直运行，符合要求。
 
-所以这台机器**能半判定空语言**。它不能判定空语言，因为连输入 `0` 都等不到拒绝的答复。换一台对所有输入立即拒绝的机器，就能判定空语言。
-
-> 对应[本页随堂练习第 2 题](#q2)。题中问的是机器接受哪些串，即使一个串都没有，这个集合也有明确的值。
+所以这台机器**能半判定空语言**。它不能判定空语言，因为连输入 `0` 都等不到拒绝的答复。换一台对所有输入立即拒绝的机器，就能判定空语言。注意题目问的是机器接受哪些串，即使一个串都没有，这个集合也有明确的值（$\emptyset$）。
 
 ### 两台机器怎样一起识别一个语言？
 
@@ -719,11 +711,9 @@ $$
 反过来，若有 $L$ 的判定器，交换接受、拒绝就能判定补集。两边自然都能半判定。
 :::
 
-> 对应练习见[第二次小测第 17 题](./quiz2#q17)。
-
 ### 2.1 判定 $a^n b^n c^n$ 的图灵机设计与经典排错（例 4.2.1）
 
-> **设计任务**：构造一台**判定器（decider）**，判定语言 $L = \{a^n b^n c^n : n \ge 0\}$（输入字母表 $\{a, b, c\}$，初始配置为 $\triangleright\underline{\sqcup}w\sqcup$）。合法串必须同时满足两条要求：① 字符顺序严格为所有 `a` 在前、所有 `b` 在中、所有 `c` 在后；② 三种字符的数量完全相等。机器对任何输入都必须停机，合法进接受态 $y$，非法进拒绝态 $n$。
+> **Design Task**: Construct a **decider** (always-halting Turing machine) for $L = \{a^n b^n c^n : n \ge 0\}$ over input alphabet $\{a, b, c\}$, starting from configuration $\triangleright\underline{\sqcup}w\sqcup$. It must halt in accept state $y$ if $w \in L$, and in reject state $n$ if $w \notin L$.
 
 #### 完整构造思路（用辅助标记 `d` 逐轮配对）
 
@@ -755,14 +745,12 @@ $$
 | **错误版**（划 `c` 立刻 $L_\sqcup$） | $\triangleright\underline{\sqcup}dddabc\sqcup$（没检查后半段就回头了） | $\triangleright\underline{\sqcup}dddddd\sqcup$（又把后半段 `abc` 当成一轮划完） | 全是 `d` $\to$ **误接受 $y$** |
 | **修正版**（第 4 步扫尾检查） | 划掉第 3 格 `c` 得 $ddd\underline{a}bc$，继续右扫立刻撞见后面的 `a` | — | 第 1 轮直接**拒绝 $n$** |
 
-> 对应[页底第 8 题](#q8)。
-
 ### 从检查一个串到生成一个串：无限制文法（Unrestricted Grammar）
 
 上面的图灵机拿到一个输入串，检查它是否属于语言；**文法（grammar）** 则从起始符 $S$ 出发，用产生式规则把语言里的串生成出来。前面第 3 章的上下文无关文法（CFG）每条规则左部只能放单个非终结符，无法同时协调 `a`、`b`、`c` 三段数量；**无限制文法（unrestricted grammar）** 放宽了规则左部的限制，允许同时改写或交换相邻的多个符号：
 
 - **定义**：四元组 $G = (V, \Sigma, R, S)$，其中 $V$ 为全部符号集，$\Sigma \subseteq V$ 为终结符集，$S \in V - \Sigma$ 为起始符，$R$ 为产生式集。每条规则 $\alpha \to \beta$ 允许左部 $\alpha$ 为任意含**至少一个非终结符**的字符串，右部 $\beta$ 可以为空串 $e$。
-- **等价定理**：语言 $L$ 可由无限制文法生成 $\iff L$ 是 **R.E. 语言（recursively enumerable）**（对应[页底第 1 题](#q1)）。
+- **等价定理**：语言 $L$ 可由无限制文法生成 $\iff L$ 是 **R.E. 语言（recursively enumerable）**。
 
 #### 例 4.6.2 · 用无限制文法生成 $\{a^n b^n c^n : n \ge 1\}$
 
@@ -786,7 +774,7 @@ $$
 
 ### 23–24 期末大题 · 从图灵机 $M$ 反向构造等价无限制文法 $G$ {#tm-to-grammar}
 
-> 设 $M = (K, \Sigma, \delta, s, \{h\})$ 为标准图灵机，且只要 $M$ 停机，停机时的配置必然是 $(h, \triangleright\underline{\sqcup})$。描述如何构造无限制文法 $G$ 使得 $L(G) = L(M)$。
+> Let $M = (K, \Sigma, \delta, s, \{h\})$ be a standard Turing machine such that whenever $M$ halts, its halting configuration is always $(h, \triangleright\underline{\sqcup})$. Describe how to construct an unrestricted grammar $G$ such that $L(G) = L(M)$.
 
 **核心思路：反向模拟（Backward Computation）**。图灵机从输入串 $w$ 出发走到停机配置 $(h, \triangleright\underline{\sqcup})$；无限制文法倒过来，从唯一的停机配置出发，逆着 $M$ 的每条转移规则一步步倒推回初始配置 $(s, \triangleright\underline{\sqcup}w)$，最后擦掉边界标记留下 $w$。
 
@@ -848,10 +836,10 @@ $$S \Rightarrow \triangleright\sqcup h\triangleleft \Rightarrow \triangleright\s
 
 ### 原始递归构造与 $\mu$-递归边界（25–26 开方题回忆、24–25 判断题）
 
-> 完成以下两题：
+> Answer the following two questions:
 >
-> 1. **证明题**：证明 $f(m,n) = \lfloor m^{1/n}\rfloor$（对自然数 $m$ 开 $n$ 次方再向下取整，如 $\lfloor 10^{1/2}\rfloor = 3$；约定 $n=0$ 时取 $0$）是原始递归函数（PR）。
-> 2. **判断题**：任何能被图灵机对所有输入停机计算的自然数函数，都是原始递归函数吗？
+> 1. **Proof**: Prove that $f(m, n) = \lfloor m^{1/n}\rfloor$ (the integer $n$-th root of $m$, with $f(m, 0) = 0$) is primitive recursive (PR).
+> 2. **True / False**: Is every total Turing-computable function $f : \mathbb{N} \to \mathbb{N}$ primitive recursive?
 
 #### 怎样判断一个构造是否属于原始递归？
 
@@ -893,11 +881,14 @@ $E$ 只在同奇偶时为 1。所有辅助函数都由基本函数、复合和�
 2. 给定 $n$，找到第 $n$ 个构造式，照它算出 $f_n(n)$，再加一。因为每个原始递归函数都会停机，所以 $g(n)=f_n(n)+1$ 总能算完。
 3. 对任意 $k$，有 $g(k)\ne f_k(k)$。因此 $g$ 不在这张表内，不能是原始递归函数。
 
-### 有界搜索与无界搜索
+### 有界搜索与无界搜索（$\mu$-递归函数）
 
-开方题事先知道最多试到 $m$。如果只知道答案一定存在，却没有给出上界，可以从 $0$ 起逐个尝试，找到第一个满足条件的 $m$ 就返回它。这叫**无界最小化**，记作 $\mu m[g(\vec{x},m)=1]$。如果某个输入没有解，搜索就不会结束。
+开方题事先知道答案不会超过 $m$，可以在固定区间 $0, 1, \dots, m$ 内搜索，这叫有界最小化，仍在原始递归函数内。
 
-本课讨论全函数时，要求搜索的条件可计算且每个输入都能找到解。允许这种最小化得到的 $\mu$-递归函数，恰好是图灵机能对所有输入停机算出的数值函数。
+如果只知道解存在、却没有预先给出的上界，就需要从 $0$ 起逐个尝试 $m = 0, 1, 2, \dots$，返回第一个满足条件 $g(\vec{x}, m) = 1$ 的自然数 $m$。这种不设上界的搜索称为**无界最小化（unbounded minimalization）**，记作 $\mu m[g(\vec{x}, m) = 1]$。如果对某个输入根本不存在这样的 $m$，搜索就会永不停机。
+
+- **$\mu$-递归函数（$\mu$-recursive function）**：在**三类基本函数 + 复合 + 原始递归**的基础上，再加入**无界最小化 $\mu$** 有限次构造得到的函数类。
+- **与图灵机的等价性**：本课讨论全函数（对所有输入都有定义）时，要求每次调用 $\mu$ 对任意输入都能找到解。全体全 $\mu$-递归函数恰好等于“图灵机对所有输入都能停机算出的数值函数”，而原始递归函数只是它的真子集。
 
 ::: details 查表用 · 常见的原始递归函数与构造
 | 类别 | 可直接调用的 PR 积木 |
@@ -908,35 +899,33 @@ $E$ 只在同奇偶时为 1。所有辅助函数都由基本函数、复合和�
 | **有界求和/积/最小化** | 有界求和 $\sum_{i=0}^{B(\vec{x})} f(\vec{x},i)$、有界求积、有界量词；**有界最小化** $\mu x \le B\,[P(x)]$（在上界 $B$ 内找使条件 $P$ 成立的最小自然数 $x$）；整除 `divides(d,n)`、**素数判断** `prime(n)` |
 :::
 
-> [本页第 3 题](#q3)练习原始递归的能力边界。[本页第 4 题](#q4)涉及[可数性与对角线方法](./foundations)，也可以做[原始递归分步题](./practice#sg-turing)。
-
 ## 4. 图灵机扩展、RAM、NTM 与课堂高频辨析 {#图灵机扩展、ntm-与多带模拟时间代价}
 
 ### 真题引入 · 扩展模型等价性与时间代价（Quiz 2 第 18、20 题 & 25–26 回忆）
 
-> 判断以下关于图灵机变形模型的说法：
+> Evaluate the following three statements about Turing machine variants:
 >
-> 1. 多带图灵机、双向无限带图灵机、单带多读写头图灵机在**计算能力**上都与标准单带图灵机等价；
-> 2. 计算能力等价意味着两台机器的**运行时间**也相同；
-> 3. 如果限制图灵机读写头永远不能向左移动，它还能识别所有递归语言吗？
+> 1. Multi-tape TMs, two-way infinite-tape TMs, and multi-head single-tape TMs are all equivalent in **computational power** to standard single-tape TMs.
+> 2. Equivalence in computational power implies that their **running times** are also the same.
+> 3. If a Turing machine's head is never allowed to move left (write-once / right-only head), can it still decide every recursive language?
 
 **第 1 句成立。** 单带机可以在同一格中记录多条带对应位置的符号，用额外标记指出各个读写头。来回扫描就能读出它们看到的符号，再更新纸带和标记。双向带可以从原点对折成两条轨道，多头只需多记几个位置。
 
-**第 2 句不成立。** 多带机一步就能读到各个头下的符号，单带机可能要扫遍整个使用区。第 20 题按课堂的逐步扫描算法计算，跑满 $n^2$ 步、每步扫描 $\Theta(n^3)$ 格时，总耗时为 $\Theta(n^5)$。若扫描范围限在前 $n$ 格，最坏只需 $\Theta(n^3)$。
+**第 2 句不成立。** 多带机一步就能读到各个头下的符号，单带机可能要扫遍整个使用区。如下面 2 带图灵机模拟例题所示，原机跑满 $n^2$ 步、每步扫描 $\Theta(n^3)$ 格时，单带模拟器耗时升至 $\Theta(n^5)$；若扫描范围限在前 $n$ 格，最坏耗时为 $\Theta(n^3)$。
 
 **第 3 问的答案是不能。** 一旦向右移动，机器再也读不到刚离开的格子。停留在同一格时，状态和当前符号只有有限种组合，重复一次就会无限循环。因此每格的处理结果可以写成一张有限的转移表，识别能力与有限自动机相同。
 
 ### 第二次小测第 20 题 · 每一步到底要扫多远？
 
-> 一台 2 带图灵机 $M$（至多 $k$ 个状态，$k\ge 6$ 为常数）在最多 $n^2$ 步内停机。用单带模拟器 $M'$ 按轨道法模拟，每模拟 $M$ 的一步都需扫描目前所有访问过的格子（含完整输入）。分别求以下两种情形下 $M'$ 的最坏运行时间：
-> - **(I)** 输入长度 $\le n^3$，两个读写头自由移动；
-> - **(II)** 输入长度 $= n$，两个读写头始终停在前 $n$ 格内。
+> A 2-tape Turing machine $M$ (with at most $k$ states, $k \ge 6$ constant) halts within at most $n^2$ steps. A single-tape simulator $M'$ simulates $M$ via the track method, scanning the entire currently visited region (including the full input) for each step of $M$. Find the worst-case running time of $M'$ in each case:
+> - **(I)** Input length $\le n^3$, and both heads move freely;
+> - **(II)** Input length $= n$, and both heads always stay within the first $n$ cells.
 
 **计算公式**：设输入长 $m$，原机运行 $t$ 步，第 $i$ 步扫描的区域长 $s_i$。初始化加每轮来回扫描的总时间为 $\Theta\bigl(m + \sum_{i=1}^{t} s_i\bigr)$（状态数 $k$ 为机器常数，不随输入规模 $n$ 增长，计入 $\Theta$ 的常数因子）。
 
 - **情形 (I)**：最坏取 $m = n^3,\ t = n^2$。因为单步最多向外多走 1 格，第 $i$ 步扫描宽度满足 $n^3 \le s_i \le n^3 + O(n^2) = \Theta(n^3)$。$n^2$ 轮累加得 $\Theta(n^3 + n^2 \cdot n^3) = \mathbf{\Theta(n^5)}$（直接背 $t^2 = n^4$ 会漏掉每轮必须扫过长为 $n^3$ 的原输入）。
 - **情形 (II)**：已知 $m = n$，且两个头都不出前 $n$ 格，故每步 $s_i = \Theta(n)$。跑满 $t = n^2$ 步得 $\Theta(n + n^2 \cdot n) = \mathbf{\Theta(n^3)}$。
-- 拿 $n=10$ 直观核对：两问都是至多跑 100 轮，但情形 (I) 每轮要扫约 1000 格，情形 (II) 每轮只扫 10 格。完整原题与选项见[第二次小测第 20 题](./quiz2#q20)。
+- 拿 $n=10$ 直观核对：两问都是至多跑 100 轮，但情形 (I) 每轮要扫约 1000 格，情形 (II) 每轮只扫 10 格。
 
 ### 扩展模型是什么、怎么模拟回标准单带 TM？
 
@@ -951,8 +940,6 @@ $E$ 只在同奇偶时为 1。所有辅助函数都由基本函数、复合和�
 | **二维纸带** | 纸带是向右下无限延伸的二维方格网格，读写头可上、下、左、右移动 | 从左上角沿**反对角线编号**映射到一维带 | 能力等价 |
 | **随机访问机（RAM）**（朋辈 1.5） | 由带编号的有限指令序列 $\Pi$、$k$ 个寄存器和按地址随机读写的无限内存组成（抽象版现代计算机） | 用 **$k+3$ 带 TM** 模拟（带 1 输入输出、带 2 存内存对 $(i, E(a_i))$、带 3..$k+2$ 存 $k$ 寄存器、带 $k+3$ 临时寄存器） | 证明现代冯·诺依曼计算机的能力上限就是图灵机 |
 | **非确定性 TM（NTM）**（朋辈 1.6） | 同一 `(状态, 当前格字符)` 允许有多条可选转移，运行展开为一棵多分支计算树 | **3-带 DTM + 广度优先枚举（BFS / 迭代加深）**：带 1 存原输入、带 2 作模拟带、带 3 存分支选择序列（按长度递增试 `1, 2, …, 11, 12, …`，每次从带 1 重拷输入到带 2 重跑；**绝不能用 DFS**，防死循环分支卡死） | 区分三种任务：半判定（存一停机）、判定（**全停**且存一接受）、算函数（**全停且输出一致**） |
-
-> 对应练习：页底[第 5 题](#q5)、[第 6 题](#q6)、[第 7 题](#q7)，第二次小测[第 18 题](./quiz2#q18)、[第 20 题](./quiz2#q20)，以及[专题刷题页 · 三带 UTM 与原始递归分步题](./practice#sg-turing)。
 
 ::: tip 本章回听定位（2026-11-28 朋辈辅学 · 1:05:05）
 - `01:05` 图灵机定义 · `05:15` 操作实例（Copy/Shift 等） · `10:02` 无限制文法 · `14:41` 判定、半判定与递归语言 · `18:18` 构造判定器 · `23:24` 原始递归函数 · `34:15` $\mu$-递归函数 · `40:16` 多带机等价性 · `45:36` 其他模型的等价模拟（另见 `2026-10-24` 前瞻 `25:35` 可计算性、`36:21` 等价模型与函数）。

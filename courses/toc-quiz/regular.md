@@ -5,7 +5,7 @@
 - **符号集（字母表）** $\Sigma$：有限符号集合。
 - **字符串（String）** $w$：$\Sigma$ 中符号的有限序列；长度为 0 的唯一串是**空串** $e$（也记作 $\varepsilon$）。
   - $\Sigma^*$：所有有限长串；$\Sigma^+$：所有非空串；$\Sigma^n$：长度为 $n$ 的串。
-  - 串运算：连接 $w_1 w_2$（$w_1 \circ w_2$）、反转 $w^R$、重复 $w^k$、长度 $|w|$。例如对 $w=\text{`ab`}$，有 $w^R=\text{`ba`}$、$w^2=\text{`abab`}$、$|w|=2$。
+  - 串运算：连接 $w_1 w_2$（$w_1 \circ w_2$）、反转 $w^R$、重复 $w^k$、长度 $|w|$。例如对 $w=\texttt{ab}$，有 $w^R=\texttt{ba}$、$w^2=\texttt{abab}$、$|w|=2$。
 - **语言（Language）** $L \subseteq \Sigma^*$：
   - 空语言 $\emptyset$（0 个元素），含空串语言 $\{e\}$（1 个元素）。
   - 语言运算：并 $L_1 \cup L_2$、交 $L_1 \cap L_2$、差 $L_1 - L_2$、连接 $L_1 L_2 = \{w_1 w_2 : w_1 \in L_1, w_2 \in L_2\}$、克林星号 $L^* = \bigcup_{i=0}^\infty L^i$（含 $L^0 = \{e\}$）、正闭包 $L^+ = L L^*$。
@@ -18,11 +18,11 @@
 
 ### 2.1 真题引入：模 3 余 1 自动机与 DFA 五元组（Quiz 1 第 2 题）
 
-> 设计一台 3 状态 DFA（$q_0, q_1, q_2$），从高位到低位读取二进制串（允许前导 0，不含空串），识别“对应自然数模 3 余 1”的语言。下列哪项成立？
+> Design a 3-state DFA ($q_0, q_1, q_2$) that reads binary strings from most-significant bit to least-significant bit (leading `0`s allowed, empty string excluded) and accepts all strings whose integer value is congruent to $1 \pmod 3$. Which statement must hold?
 >
-> - **A.** 初态本身也是接受态
-> - **B.** 对任意固定输入符号，不会有两个不同状态转移到同一个状态
-> - **C.** 从任意状态出发，读入 `00` 与 `11` 会回到不同的状态
+> - **A.** The initial state is also an accepting state.
+> - **B.** For any fixed input symbol, no two distinct states transition to the same state.
+> - **C.** From any state, reading `00` and reading `11` lead to different states.
 
 #### 看图解题并认识 DFA 五元组与配置
 
@@ -80,8 +80,6 @@
 
 要接受所有不含 `bbb` 的串，用 $q_0,q_1,q_2$ 记录末尾连续 `b` 的个数。读到 `a` 就回到 $q_0$。第三个连续的 `b` 出现时，禁用的子串已经出现，后面再接什么都不能消掉它。于是转入非接受态 $q_3$，读 `a` 或 `b` 都留在这里。这样的状态称为吸收死状态。
 
-> 对应本页[第 3 题](#q3)、[第 7 题](#q7)，以及第一次小测[第 2 题](./quiz1#q2)、[第 7 题](./quiz1#q7)、[第 10 题](./quiz1#q10)。
-
 ### 2.2 DFA 最小化与 Myhill–Nerode 等价类（朋辈 2.3 核心）
 
 不同人画出的识别同一个语言的 DFA，状态数可能不同。什么情况下两个前缀对应的状态可以合并？看一个直观例子：对语言 $L = (ab \cup ba)^*$，读完前缀 `ab` 和读完前缀 `ba` 之后，后面不管再拼接任何后缀 $z$，整个串属不属于 $L$ 的结果永远一致——这样的两个前缀就属于同一个等价类，不需要用两个不同状态分别记录。
@@ -121,7 +119,7 @@ $$x \approx_L y \iff \forall z \in \Sigma^*,\ (xz \in L \iff yz \in L).$$
 
 #### 真题引入 · $\varepsilon$-NFA 转完整 DFA（Quiz 1 第 12 题）
 
-> 将下方 $\Sigma=\{0,1\}$ 上的 $\varepsilon$-NFA 通过子集构造法转为等价完整 DFA（无来源箭头指向初态 $q_0$，双圈为接受态 $q_2$）。求等价 DFA 的**初始状态**与**接受状态个数**。
+> Convert the following $\varepsilon$-NFA over $\Sigma = \{0, 1\}$ (initial state $q_0$, accepting state $q_2$) into an equivalent complete DFA using subset construction. Find the initial state and the number of accepting states of the reachable complete DFA.
 
 <div class="dia"><svg viewBox="0 0 560 215" xmlns="http://www.w3.org/2000/svg">
   <defs><marker id="arr-q12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
@@ -195,8 +193,6 @@ flowchart LR
 
 验算 `001`，路线为 $A,B,D,A$，接受。`01` 落入 $F$ 后永远无法接受。若问幂集大小，四状态有 $2^4=16$ 个候选子集。若问可达的完整 DFA，这里只有 6 行。第一次小测第 11 题按完整幂集计数，第 12 题按可达状态计数，答题时写清采用的口径。
 
-> 对应本页[第 4 题](#q4)、[第 5 题](#q5)、[第 6 题](#q6)，第一次小测[第 3 题](./quiz1#q3)、[第 4 题](./quiz1#q4)、[第 9 题](./quiz1#q9)、[第 11 题](./quiz1#q11)、[第 12 题](./quiz1#q12)，以及[子集构造分步题](./practice#sg-regular)。
-
 #### 换一台三状态 NFA 再练一次
 
 这次只有一条空边 $q_0\to q_1$。先猜空串能否被接受，再逐步展开，看为什么这次只产生 3 个可达子集。
@@ -259,10 +255,10 @@ flowchart LR
 
 ### 真题引入 · 正则表达式语义等价与最短区分串（Quiz 1 第 5、19 题）
 
-> 回答以下两题：
+> Answer the following two questions:
 >
-> 1. 字符串 `ba` 是否属于正则表达式 `(a*b*)*`？
-> 2. 设 $r = (a \cup bb)^*$，$s = a^*(ba^*ba^*)^*$，求 $L(r)$ 与 $L(s)$ 之间的最短区分串。
+> 1. Does the string `ba` belong to the language denoted by the regular expression `(a*b*)*`?
+> 2. Let $r = (a \cup bb)^*$ and $s = a^*(ba^*ba^*)^*$. Find the shortest string that distinguishes $L(r)$ from $L(s)$.
 
 **先读懂正则表达式（Regular Expression, RE）的三种基本运算**：
 - **连接（concatenation）** $r_1 r_2$（可写作 $r_1 \circ r_2$）：把 $r_1$ 的串与 $r_2$ 的串先后拼接，如 `ab` 只表示串 `ab`；
@@ -273,8 +269,6 @@ flowchart LR
 用这三条规则逐题求解：
 - **第 1 题，属于。** `(a*b*)*` 外层星号允许重复若干轮，每轮里 `a*` 和 `b*` 都可以取 0 次。第 1 轮取 0 个 `a` 和 1 个 `b` 得 `b`，第 2 轮取 1 个 `a` 和 0 个 `b` 得 `a`，拼起来就是 `ba`。
 - **第 2 题，最短区分串是 `bab`（长度 3）。** $r = (a\cup bb)^*$ 要求每次出现 `b` 都必须成对相邻；$s = a^*(ba^*ba^*)^*$ 只要求 `b` 的总数为偶数，两个 `b` 中间可以夹任意个 `a`。长度 $\le 2$ 时，两者都只接受空串、`a`、`aa` 和 `bb`；长度为 3 时，`bab` 有 2 个不相邻的 `b`，只有 $s$ 接受。
-
-> 对应本页[第 2 题](#q2)、[第 8 题](#q8)，以及第一次小测[第 5 题](./quiz1#q5)、[第 6 题](./quiz1#q6)、[第 8 题](./quiz1#q8)、[第 13 题](./quiz1#q13)、[第 14 题](./quiz1#q14)、[第 15 题](./quiz1#q15)、[第 19 题](./quiz1#q19)、[第 20 题](./quiz1#q20)。
 
 ### 3.1 Thompson 构造（RE → NFA，朋辈 3.2）
 
@@ -288,7 +282,7 @@ flowchart LR
 
 #### 第一次小测第 9 题 · 从正则表达式画 NFA
 
-> 字母表 $\Sigma = \{0, 1\}$，构造一台 NFA 恰好识别正则表达式 $(0(01)^*\cup 11)^*1$（对应[第一次小测第 9 题](./quiz1#q9)四图选一）。
+> Over $\Sigma = \{0, 1\}$, construct an NFA that accepts the language of the regular expression $(0(01)^*\cup 11)^*1$.
 
 <div class="dia"><svg viewBox="0 0 340 194" style="max-width:380px" xmlns="http://www.w3.org/2000/svg">
   <defs><marker id="reg-q1-9-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="currentColor"/></marker></defs>
@@ -320,7 +314,7 @@ $$R_{pr}^{\text{new}} = R_{pr} \cup a_1 (a_3)^* a_2 \quad (\text{其中 } a_3 \t
 
 #### 第一次小测第 8 题 · 一步一步消掉三点 {#eliminate-example}
 
-给定 4 状态 DFA，初态与唯一终态均为 $q_0$，转移表如下（原图见[第一次小测第 8 题](./quiz1#q8)）：
+给定 4 状态 DFA，初态与唯一终态均为 $q_0$，转移表如下：
 
 | 状态 | 读 `0` 去向 | 读 `1` 去向 |
 | :---: | :---: | :---: |
@@ -346,18 +340,18 @@ $$R_{pr}^{\text{new}} = R_{pr} \cup a_1 (a_3)^* a_2 \quad (\text{其中 } a_3 \t
 
 设 $A, B$ 为正则语言，则下列结果**全部保证是正则语言**：
 - **基本与布尔运算**：$A \cup B$、$A \circ B$、$A^*$、补集 $\overline{A}$、逆序 $A^R$、交集 $A \cap B = \overline{\overline{A} \cup \overline{B}}$、差集 $A - B = A \cap \overline{B}$；
-- **同态与逆同态（Homomorphism / Inverse Homomorphism）**：给定字符替换映射 $h: \Sigma \to \Gamma^*$（把每个字符替换成固定字符串再拼接，例如 $h(a)=\text{`01`},\ h(b)=\text{`1`}$ 时 $h(\text{`ab`})=\text{`011`}$），则正向像 $h(A) = \{h(w) : w \in A\}$ 与原像 $h^{-1}(A) = \{w : h(w) \in A\}$ **均是正则语言**。
+- **同态与逆同态（Homomorphism / Inverse Homomorphism）**：给定字符替换映射 $h: \Sigma \to \Gamma^*$（把每个字符替换成固定字符串再拼接，例如 $h(a)=\texttt{01},\ h(b)=\texttt{1}$ 时 $h(\texttt{ab})=\texttt{011}$），则正向像 $h(A) = \{h(w) : w \in A\}$ 与原像 $h^{-1}(A) = \{w : h(w) \in A\}$ **均是正则语言**。
 - **非封闭边界**：**无限次并/交**（如 $\bigcup_{n\ge 0}\{a^n b^n\}$）和**取任意子集**均不保正则！
 
 ## 4. 正则泵引理与判定实战
 
 ### 真题引入 · 哪些语言能用有限自动机识别？（23–25 期末 & Quiz 1 第 16 题）
 
-> 判断以下两问，并证明第 3 题：
+> Answer Questions 1–2 and prove Question 3:
 >
-> 1. 语言 $L_1 = \{w \in \{0,1\}^* : w\text{ 中子串 }01\text{ 与 }10\text{ 出现次数相等}\}$ 是否为正则语言？
-> 2. 若一个语言满足正则泵引理（下文 4.1 节定义）的所有条件，它是否一定是正则语言？
-> 3. **证明题（24–25 期末）**：证明 $L_2 = \{uv : u, v \in a^+b^+,\ \lvert u\rvert = 3\lvert v\rvert\}$ 不是正则语言。
+> 1. Is $L_1 = \{w \in \{0, 1\}^* : w\text{ contains an equal number of occurrences of }01\text{ and }10\}$ a regular language?
+> 2. If a language satisfies all conditions of the Regular Pumping Lemma (defined in Section 4.1 below), must it be regular?
+> 3. **Proof (24–25 Final)**: Prove that $L_2 = \{uv : u, v \in a^+b^+,\ \lvert u\rvert = 3\lvert v\rvert\}$ is not regular.
 
 先读懂题干符号：$a^+b^+$ 表示“至少 1 个 `a` 后面紧跟至少 1 个 `b`”，因此 $L_2$ 中的串由两段 $a^+b^+$ 拼接而成，且前段总长度 $\lvert u\rvert$ 恰好是后段总长度 $\lvert v\rvert$ 的 3 倍（例如 `aaab` 拼 `ab` 得 `aaabab`，$\lvert u\rvert=4$ 不满足；`aaaaab` 拼 `ab` 得 `aaaaabab`，$\lvert u\rvert=6 = 3\times 2$ 满足）。
 
@@ -387,8 +381,6 @@ $$R_{pr}^{\text{new}} = R_{pr} \cup a_1 (a_3)^* a_2 \quad (\text{其中 } a_3 \t
 2. 反设 $L'$ 正则且泵长度为 $p$，选串 $w = a^{3p+2} b a^p b \in L'$（满足 $3p+2+1 = 3(p+1)$ 且 $\lvert w\rvert\ge p$）；
 3. 由 $\lvert xy\rvert\le p$，前 $p$ 个字符全是 `a`，故 $y = a^k\ (k\ge 1)$；取 $i=2$ 得 $xy^2z = a^{3p+2+k} b a^p b$，左侧增加 $k\ge 1$ 而右侧不变，破坏 $i+1=3(j+1)$，矛盾！
 
-> 对应[本页第 1 题](#q1)，第一次小测[第 16 题](./quiz1#q16)、[第 18 题](./quiz1#q18)，以及[正则封闭性及泵引理分步题](./practice#sg-regular-var)。
-
 #### 24–25 期末回忆第 2(b) 题 · 去掉分段格式后结论翻转
 
 仍要求 $\lvert u\rvert=3\lvert v\rvert$，但 $u,v$ 可以是任意二进制字母表上的串。若能切分，总长必为 $4\lvert v\rvert$。反过来，任意长 $4t$ 的串都能取前 $3t$ 位作 $u$、末 $t$ 位作 $v$，包括 $t=0$。因此只需四个余数状态，初态和唯一终态都是 0，每读一个字符从 $r$ 走到 $(r+1)\bmod 4$。上一问限制了每段的字符顺序，无法任意选切点。
@@ -415,8 +407,6 @@ $$R_{pr}^{\text{new}} = R_{pr} \cup a_1 (a_3)^* a_2 \quad (\text{其中 } a_3 \t
 
 若原语言正则，与 $1^+0\,1^*$ 取交后也应正则。取泵长度 $p$ 和串 $1^p0\,1^p$，删去开头非空的一段 `1` 就会变成 $m<n$，矛盾。这个变式因此不正则。
 :::
-
-> 对应 12 月 8 日讲评第 8 题（49:52）与第 12 题（56:51），以及 23–24 期末第 3 题、24–25 期末第 2 题与 25–26 互质证明题。
 
 ::: tip 本章回听定位（2026-11-07 朋辈辅学 · 52:55）
 - `01:03` 正则语言和 DFA · `04:52` DFA 最小化 · `12:58` NFA 和子集构造 · `19:43` 正则表达式与自动机互转 · `32:33` **正则性与泵引理**（另见 `2026-10-24` 前瞻 `09:21` 有限自动机）。

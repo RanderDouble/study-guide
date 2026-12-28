@@ -4,7 +4,7 @@
 
 ### 真题引入 · 空关系满足哪几条性质？（9/20 课堂）
 
-> 设集合 $A = \{1, 2\}$，问 $A$ 上的空关系 $R = \emptyset$ 满足自反、对称、非对称、反对称、传递中的哪几条？
+> Let $A = \{1, 2\}$. Which of the following properties does the empty relation $R = \emptyset$ on $A$ satisfy: reflexive, symmetric, antisymmetric, asymmetric, transitive?
 
 #### 先读懂“二元关系”与五条性质
 
@@ -49,16 +49,14 @@
 - **自反传递闭包（reflexive transitive closure）** $R^*$：补齐所有自环 $(1,1),(2,2),(3,3)$，并补齐所有有限步可达的终点对 $(1,3)$，得到 $R^* = \{(1,1),(2,2),(3,3),(1,2),(2,3),(1,3)\}$。直观含义是“经过 0 步或多步能够到达”。后面章节中自动机和图灵机的“0 步或多步转移 $\vdash_M^*$”都来自这个定义。
 - **自反对称传递闭包**：在 $R^*$ 基础上再补齐所有反向边，把任意关系扩充成等价关系（例如上例补齐后所有顶点互通，归为同一等价类）。
 
-> 对应本页随堂练习[第 4 题](#q4)、[第 5 题](#q5)。
-
 ## 闭包（Closure）与字符串、语言的基本边界
 
 ### 真题引入 · 空字母表上到底有几个语言？（23–24 期末）
 
-> 当字母表 $\Sigma = \emptyset$（不含任何字符）时，回答以下两问：
+> Let the alphabet be $\Sigma = \emptyset$ (containing no symbols). Answer the following two questions:
 >
-> 1. $\Sigma$ 上一共能定义多少个不同的语言？
-> 2. $\emptyset^*$ 等于 $\emptyset$ 还是 $\{e\}$？
+> 1. How many distinct languages can be defined over $\Sigma$?
+> 2. Is $\emptyset^*$ equal to $\emptyset$ or $\{e\}$?
 
 **先找串，再找语言。** 字母表 $\Sigma$ 提供可用的字符。字符串是有限个字符排成的序列。即使没有字符，仍能取零个字符，得到唯一的空串 $e$，也写作 $\varepsilon$。
 
@@ -81,7 +79,7 @@
 
 ### 真题引入 · 对角线构造 $g(n) = f_n(n) + 1$（Quiz 1 第 17 题）
 
-> 设 $f_0, f_1, f_2, \dots$ 是任意一列函数 $f_i: \mathbb{N} \to \mathbb{N}$，以下哪个公式构造出的函数 $g$ 一定不同于列表中的每一个 $f_n$？
+> Let $f_0, f_1, f_2, \dots$ be any enumeration of functions $f_i : \mathbb{N} \to \mathbb{N}$. Which of the following definitions guarantees a function $g$ distinct from every $f_n$ in the list?
 >
 > - **A.** $g(n) = f_n(n) + 1$
 > - **B.** $g(n) = f_0(n) + 1$
@@ -157,8 +155,6 @@
 
 这样，一个语言恰好对应一条无限的 0/1 序列。无限序列与自然数的子集一一对应，所有这些语言构成的集合不可数。
 :::
-
-> 对应[本页第 6 题](#q6)，以及第一次小测[第 1 题](./quiz1#q1)、[第 17 题](./quiz1#q17)。
 
 ::: danger 高频陷阱：$|\Sigma|=1$ 时的语言集合也是不可数的！
 很多同学误以为“只有 $|\Sigma|\ge 2$ 时所有语言才不可数”。其实只要 $|\Sigma|\ge 1$（例如 $\Sigma=\{a\}$），$\Sigma^* = \{e, a, aa, aaa, \dots\}$ 就已经是**可数无穷集**，于是其幂集 $2^{\Sigma^*}$ 与 $2^{\mathbb{N}}$ 等势，依然是**不可数**的！只有当 $\Sigma=\emptyset$ 时，$\Sigma^*=\{e\}$ 是有限集，语言集合才只有 2 个元素（有限）。
