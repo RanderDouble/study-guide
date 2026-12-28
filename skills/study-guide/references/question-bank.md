@@ -42,7 +42,9 @@ If the course publishes official practice questions, the practice bank may inclu
   - for the right option, the reason it's right;
   - for a wrong one, the mistake that produces it ("That is P(+ | D), the other direction"). Name the mistake instead of only saying "wrong".
 - **Parallel options:** similar length and grammar. Don't make the right one the most careful or most complete-sounding.
-- **The question-level `why`** gives the method in one or two sentences ("List the 36 pairs and count").
+- **The question-level `why`** gives the method in one or two sentences ("List the 36 pairs and count"). For real quiz/exam review pages, explicitly separate `<b>【课堂结论（MM:SS）】</b>` from `<b>【补充解释】</b>`.
+- **Graphical questions & graphical options**: When an exam question includes an automaton/diagram or 4-way graphical options, embed theme-adaptive inline `<svg>` (`currentColor`, `var(--vp-c-bg)`, and globally unique `<marker id>` across the page) inside `stem` or `opts[].t`, and pair each graphical option with a short distinct caption (e.g. `DFA 方案 A`) so `has_twin_options` passes without spoiling the answer. Always mathematically verify every counterexample rather than copying slide/note typos blindly.
+- **Backward compatibility when reorganizing**: When grouping existing questions into full-paper review sets (`p-quiz1`, `p-quiz2`), preserve original `id`, `opts` order, `ans`/`accept`, and `storageKey` so student progress and stars are never lost, with zero duplicate questions.
 - Keep numbers easy to work by hand when the exam bans calculators.
 
 ## 3. True/false

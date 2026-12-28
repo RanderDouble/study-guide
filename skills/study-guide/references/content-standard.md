@@ -5,14 +5,19 @@ Write standard, readable Markdown inside `courses/<course-slug>/<chapter>.md`. A
 ## Chapter structure
 
 1. `# 章节真实名称` (no artificial `M1`/`L1`/`Part 1` prefixes).
-2. A concise `::: info 本章核心清单` box listing the 3–5 exam deliverables.
-3. Optional term table (`| 英文原名 | 定义 |`) as a quick-reference glossary—**never rely on the glossary alone**: whenever any technical term or abbreviation appears for the **first time in body prose**, explain its Chinese meaning and role inline right where it appears so a zero-basis student can read top-to-bottom without jumping back and forth.
-4. One `## 知识点名称` per concept, organized in a clear **causal progression** (never dump a diagram or formula cold without explanation):
-   - Each `##` automatically receives a **⭐ 星标** button in the UI.
-   - Start with `> **一句话记住**：...` summarizing the core rule in one sentence.
-   - Follow the flow: **Why this mechanism exists (what problem it solves) → How it works step by step (explaining every state/transition/field in plain technical prose) → Concrete numeric example (always illustrate bit shifts, masks, offsets, and formulas with actual numbers) → Diagram / Formula / Code (use authentic lab/kernel prototypes with clear intermediate variables) → Edge cases (`::: danger 高频陷阱` or `::: warning`)**.
-   - Every Mermaid diagram or SVG must be introduced with what problem it shows and walked through in prose so a reader with zero prior knowledge understands every node and edge.
-5. End the file with `<SectionPractice section="<sec>" />` so the student transitions directly from reading to practice and coding.
+2. **No opening overview boxes**: Do NOT put `::: info 本章核心清单` or `> 一句话记住` summary banners at the top of chapters or sections—go straight into Section 1 with a concrete exam problem or core mechanism.
+3. **Self-contained & immediate definition**: Write each page assuming the reader has **no prior knowledge**, has not read earlier versions, and will not open external slides or ask follow-up questions.
+   - Whenever any technical term, machine name, or symbol appears for the **first time**, define what it is, what each symbol part means, and what it does **immediately in place**. Never forward-reference an undefined concept to explain an earlier step, and never substitute "covered in class" for the definition.
+   - Maintain **uniform notation** across the entire chapter (e.g. if TM head position uses underline $\underline{a}$, use $\underline{a}$ everywhere—never invent ad-hoc `[a]` notation inside inline code spans).
+   - Never add meta-labels like "写给零基础/完全不懂的人看".
+4. One `## 知识点名称` per concept (each automatically receives a **⭐ 星标** button in the UI), organized by **section-level exam-driven teaching (以题引学、题讲一体)**:
+   - Open each major section with a representative real exam/quiz question (with its diagram SVG and bulleted options—never squeeze A/B/C/D into one paragraph).
+   - Explain the key terms and concrete implementation needed to solve that question (name the parts first, then describe each separately; show concrete small-alphabet state diagrams, transition tables, or step-by-step expansions rather than stopping at abstract formulas).
+   - **Visual-first & same-screen context**: When a concept has a diagram or `<Walkthrough>`, put the visual **before** prose explanation, and keep transient conditions (original automaton, tape/stack snapshot, active state highlight) visible in the same frame/screen so the reader never scrolls back and forth.
+   - **Short sentences, zero metaphors, no unexplained parentheticals**: Avoid metaphors ("手指", "墙", "书签", "剥洋葱", "套壳", "草稿纸"); one clear idea per sentence; never drop unexplained parenthetical reasons like `(用于吸收进位)` without walking through why.
+   - **Atomic steps before merging, and separate example check from general proof**: Trace first-time procedures one atomic step at a time before merging steps; do not repeat prose traces already shown in `<Walkthrough>`; explicitly distinguish single-example elimination from a general proof for arbitrary inputs.
+   - **Exam-backtracking depth**: Coverage depth matches exam weight—never shallower than textbook/notes, ensuring a reader can independently write full exam constructions, proofs, or code from the chapter alone.
+5. End the file with `<SectionPractice section="<sec>" />` so the student transitions directly from reading to practice and coding. For full original-order quiz/exam review pages (`quiz1.md`, `quiz2.md`), mount `<SectionPractice section="quizN" :defaultOpen="true" />` directly and place them in `course.json` after `cheatsheet` / `traps` and before `practice`.
 
 ## Exam cheatsheet (`cheatsheet.md`)
 

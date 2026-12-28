@@ -4,7 +4,7 @@ description: Build and iterate a modern VitePress exam review website with light
 license: MIT
 compatibility: Needs Node.js + pnpm (for VitePress at /home/rander/Tools/Agents/study-guide/web) and Python 3 (for validate_course.py, extract_pptx.py, count_exam.py).
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Study guide (VitePress + CodeMirror 6)
@@ -28,7 +28,19 @@ Helper scripts in `<skill-dir>/scripts/`:
 - `extract_pptx.py deck.pptx --output deck.json`: read `.pptx` slides and speaker notes when needed.
 - `count_exam.py sample.pdf`: measure a sample exam's layout without revealing questions.
 
-## 1. Naming Rules (Enforced by `validate_course.py`)
+## 1. Core Principles & Naming Rules
+
+### A. Self-contained, exam-depth pedagogy (hard rules)
+
+- **Self-contained notes**: Write every chapter as the **only** document the student will read. Assume zero prior background, no access to earlier drafts, no separate AI chat context, and no flipping back to external slides.
+- **Define every new term/symbol immediately**: Whenever a new concept, machine name, or symbol (e.g. $R_\sqcup$, Copy machine $C$, quotient automaton, CNF, index set, monotonicity, finite witness) appears for the first time, explain in plain Chinese what it is, what each symbol part means, and what job it does **right next to it**. Never forward-reference an undefined concept to explain an earlier step, and never substitute "covered in class" for the actual definition.
+- **Show concrete implementation, not just abstract formulas**: Never stop at one-line abstract notation (like $\delta_d(s, b)=(h, d)$). For automata, combined machines, algorithms, or constructions, show a concrete small-alphabet / small-input state diagram, full transition table, or step-by-step expansion so the reader sees how it actually works.
+- **Full-source inventory & exam-driven depth**: Before writing or refactoring a course, inventory **all** local materials (textbooks, slides, lecture notes, lecture outlines/transcripts, peer-tutoring notes, quizzes, past exams). Depth is governed strictly by exam relevance: the more heavily a topic is tested, the deeper it must be explained—never shallower than the textbook or lecture notes, and never reduced to a popular-science summary that leaves the student unable to write full answers on the exam.
+- **Exam-backtracking verification**: Before finishing any chapter, audit it backward against every relevant past exam question and quiz item: verify a zero-background reader using **only that chapter** can independently write out the complete construction, transition table, proof, or code. Reconcile notation/convention conflicts across sources with mathematical verification and state both conventions explicitly.
+- **Uniform notation throughout**: Once a chapter establishes standard course notation (e.g. underline $\underline{a}$ for TM head position), use that exact notation in all subsequent prose and tables; never invent ad-hoc substitute notation inside code spans (like `[a]`).
+- **Defect-fix closed loop**: When the student points out an error or blind spot, by default fix the webpage, update this skill if it reflects a general writing rule, audit all other chapters for the same pattern, validate, and push.
+
+### B. Naming Rules (Enforced by `validate_course.py`)
 
 - Use concise, real subject and chapter names directly in `course.json`, Markdown headings, and question groups (e.g. `进程调度`, `Sv39 页表与虚拟内存`). Prefer short sidebar labels and standard course abbreviations (`OS`, `CN`, `ToC`, `概览`, `刷题`).
 - Keep titles free of invented prefix codes (`M1`, `M2`, `L1`, `Part 1`, `00`, `模块一`).
@@ -41,7 +53,7 @@ Helper scripts in `<skill-dir>/scripts/`:
 Create `/home/rander/Tools/Agents/study-guide/courses/<course-slug>/` with:
 1. `course.json`: metadata + ordered `chapters: [{ "slug": "sched", "title": "进程调度", "sec": "sched" }]`.
 2. `index.md`: concise exam info table + chapter links.
-3. `<chapter-slug>.md`: one standard Markdown file per chapter in slide order, plus an optional `cheatsheet.md` (3-part rapid review: `主干逻辑` → `边界条件` → `标准实现`). Every `##` heading gets a **☆ 星标** button automatically; end chapters that have practice items with `<SectionPractice section="<sec>" />`.
+3. `<chapter-slug>.md`: one standard Markdown file per chapter with zero opening summary banners, section-level exam-driven teaching (concrete exam question + immediate term definitions + visual-first derivation), plus an optional `cheatsheet.md` (3-part rapid review: `主干逻辑` → `边界条件` → `标准实现`). Full original-order quiz/exam review pages (e.g. `quiz1.md`, `quiz2.md`) go after `cheatsheet.md` and `traps.md` and before `practice.md`. Every `##` heading gets a **☆ 星标** button automatically; end chapters that have practice items with `<SectionPractice section="<sec>" />`.
 4. `practice.md`: frontmatter `aside: false` + `# 专题刷题与错题星标` + `<PracticeCenter />`.
 5. `practice.json` (ordered easy → hard; objective drills appear before coding tasks in each topic), plus optional `short.json` (tiered by difficulty: `原题` → `变种` → `其他`, with `readonlyPrefix` and optional `stemEn`/`askEn`), `c-tests.json` (local `gcc` blind-test suites with directional hints, verified under `-Wall -Wextra -Werror`), and `mock.json` only when the student requests timed mocks.
 
@@ -83,6 +95,7 @@ pnpm --dir /home/rander/Tools/Agents/study-guide/web dev
 
 The repository ships a GitHub Actions workflow (`.github/workflows/pages.yml`) that builds `web/.vitepress/dist` (bundling static `course-data/<slug>.json` and auto-detecting `VITEPRESS_BASE`) and deploys to `https://randerdouble.github.io/study-guide/` whenever `courses/**` or `web/**` is pushed to `main`.
 
-- **Default behavior (authorized by student):** after every completed course/site edit that passes `validate_course.py --strict`, directly run `git add`, `git commit`, and `git push origin main` without asking for per-push confirmation, keeping commits cleanly separated across `web/`, `skills/`, and `courses/<slug>/`.
+- **Default behavior (authorized by student):** after every completed course/site/skill edit that passes `validate_course.py --strict`, `pnpm --dir web build` (when Markdown/SVG/frontend changes), and browser visual verification (whenever SVGs/diagrams/layouts change), directly run `git add`, `git commit`, and `git push origin main` without asking for per-push confirmation, keeping commits cleanly separated across `web/`, `skills/`, and `courses/<slug>/`.
+- **Verification after push**: read back `origin/main` commit hash (and check recent GitHub Actions status when `gh` is available) and report the actual verified state.
 - Guardrail: before pushing, confirm `git remote -v` points to the student's own repository (`RanderDouble/study-guide`) and never commit `courses/*/progress.json` or credentials.
 - On GitHub Pages (pure static hosting), answers/stars/code persist in browser `localStorage`; any backend-served instance (including `http://127.0.0.1:8770/`) automatically detects `/api/progress/:slug` and syncs `courses/<slug>/progress.json` for AI review.
