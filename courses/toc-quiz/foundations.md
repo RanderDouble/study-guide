@@ -90,7 +90,7 @@
 
 可数集合可以把元素逐个编号列出。如果所有函数都能列在一张表上，A 的构造却总能造出表外的函数，说明任何表都会漏项。这就证明 $\mathbb N\to\mathbb N$ 的全体函数不可数。
 
-下图按能否用有限串唯一编码整理常见集合。上方的对象可以按编码长度逐一列出，下方的例子需要用对角线或幂集证明。
+下图按能否用有限串唯一编码整理常见集合。上方的对象可以按编码长度逐一列出，下方的例子需要用对角线或**幂集**（集合 $A$ 的全部子集组成的集合，记作 $2^A$）证明。
 
 <div class="dia"><svg viewBox="0 0 680 176" xmlns="http://www.w3.org/2000/svg">
   <defs><marker id="arr-fd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>

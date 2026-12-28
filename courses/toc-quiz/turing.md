@@ -304,46 +304,107 @@ $$
 
 ## 1.2 基本组合机与 Copy / Shift（朋辈 1.2） {#basic-machines}
 
-> **先会翻译一个符号。** 看到 $R\,b\,L$，先向右移动一格，在那格写入 `b`，再向左移动一格。写入不会顺便移动，所以最终头回到出发格，右邻格变为 `b`。
+### 基础子机是什么、具体怎么实现？
 
-### 基础子机的五元组和转移函数
+**基础子机（Basic Turing Machine）** 是只执行**一个动作**（把当前格改成某个字符、左移一格、或右移一格）就立刻停机的 **2 状态普通图灵机**。在图灵机模型里，把状态集合与每个纸带字符对应的转移规则写全，就是这台机器的完整实现。
 
-把“只做一个动作就停”的图灵机接起来，可以避免每次都重画相同的状态。令 $B=\Sigma-\{\triangleright\}$ 为可写符号集，**包含空格** $\sqcup$。固定一个动作 $d\in B\cup\{\leftarrow,\rightarrow\}$，定义
+下图左侧以字母表 $\Sigma=\{\triangleright, 0, 1, \sqcup\}$ 画出**写入机 $M_1$**（把当前格写成 `1`）的 2 状态实现，右侧展示把两台子机拼成组合机 $R\,M_1$（先右移一格、再写 `1`）后如何展开为一台 3 状态普通图灵机：
+
+<div class="dia"><svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-basic" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="8" y="8" width="234" height="134" rx="8" class="box"/>
+  <text x="125" y="26" text-anchor="middle" font-size="11.5" font-weight="bold">基础子机 M1（2 状态实现）</text>
+  <line x1="22" y1="92" x2="46" y2="92" class="arrow" marker-end="url(#arr-basic)"/>
+  <circle cx="66" cy="92" r="18" class="node"/><text x="66" y="97" text-anchor="middle" font-size="12.5" font-weight="bold">s</text>
+  <path d="M 55 76 C 44 46, 88 46, 77 76" fill="none" class="arrow" marker-end="url(#arr-basic)"/>
+  <text x="66" y="45" text-anchor="middle" font-size="10">▷ → ▷, R</text>
+  <line x1="84" y1="92" x2="174" y2="92" class="arrow" marker-end="url(#arr-basic)"/>
+  <text x="129" y="83" text-anchor="middle" font-size="10">0, 1, ⊔ → 1, S</text>
+  <circle cx="194" cy="92" r="18" class="node hl"/><circle cx="194" cy="92" r="14" fill="none" stroke="currentColor" stroke-width="1.2"/>
+  <text x="194" y="97" text-anchor="middle" font-size="12.5" font-weight="bold">h</text>
+  <text x="125" y="130" text-anchor="middle" font-size="10" class="atxt">写完 4 条转移即完成整台机器的实现</text>
+  <rect x="256" y="8" width="376" height="134" rx="8" class="box"/>
+  <text x="444" y="26" text-anchor="middle" font-size="11.5" font-weight="bold">顺序拼接 R M1（合并 h1 与 s2 → 3 状态普通 TM）</text>
+  <line x1="270" y1="92" x2="294" y2="92" class="arrow" marker-end="url(#arr-basic)"/>
+  <circle cx="314" cy="92" r="18" class="node"/><text x="314" y="97" text-anchor="middle" font-size="12" font-weight="bold">s1</text>
+  <path d="M 303 76 C 292 46, 336 46, 325 76" fill="none" class="arrow" marker-end="url(#arr-basic)"/>
+  <text x="314" y="45" text-anchor="middle" font-size="9.5">▷→▷, R</text>
+  <line x1="332" y1="92" x2="430" y2="92" class="arrow" marker-end="url(#arr-basic)"/>
+  <text x="381" y="72" text-anchor="middle" font-size="9.5">0, 1, ⊔</text>
+  <text x="381" y="84" text-anchor="middle" font-size="9.5">→ 不改, R</text>
+  <circle cx="450" cy="92" r="18" class="node hl"/><text x="450" y="97" text-anchor="middle" font-size="12" font-weight="bold">q</text>
+  <path d="M 439 76 C 428 46, 472 46, 461 76" fill="none" class="arrow" marker-end="url(#arr-basic)"/>
+  <text x="450" y="45" text-anchor="middle" font-size="9.5">▷→▷, R</text>
+  <line x1="468" y1="92" x2="564" y2="92" class="arrow" marker-end="url(#arr-basic)"/>
+  <text x="516" y="72" text-anchor="middle" font-size="9.5">0, 1, ⊔</text>
+  <text x="516" y="84" text-anchor="middle" font-size="9.5">→ 1, S</text>
+  <circle cx="584" cy="92" r="18" class="node hl"/><circle cx="584" cy="92" r="14" fill="none" stroke="currentColor" stroke-width="1.2"/>
+  <text x="584" y="97" text-anchor="middle" font-size="12" font-weight="bold">h2</text>
+  <text x="444" y="130" text-anchor="middle" font-size="10" class="atxt">中间状态 q 同时充当 R 的出口与 M1 的入口</text>
+</svg></div>
+
+以具体字母表 $\Sigma=\{\triangleright, 0, 1, \sqcup\}$ 展开，**写入机 $M_1$** 与 **左移机 $L$** 的完整转移表如下（每台只有 $K=\{s, h\},\ H=\{h\}$ 两个状态）：
+
+| 子机 | 读 `0` | 读 `1` | 读 `⊔` | 读 `▷`（边界规则） |
+| :--- | :--- | :--- | :--- | :--- |
+| 写入机 $M_1$ | $(h,\ 1)$（写 `1` 不动） | $(h,\ 1)$（写 `1` 不动） | $(h,\ 1)$（写 `1` 不动） | $(s,\ \rightarrow)$（右移留 $s$） |
+| 左移机 $L$ | $(h,\ \leftarrow)$（左移不改字） | $(h,\ \leftarrow)$（左移不改字） | $(h,\ \leftarrow)$（左移不改字） | $(s,\ \rightarrow)$（右移留 $s$） |
+
+右移机 $R$ 和擦除机 $M_\sqcup$ 实现完全相同，只需把前三列的动作分别换成 $\rightarrow$ 和写 $\sqcup$。
+
+把上面四类具体表统一成一般形式化定义：令 $B=\Sigma-\{\triangleright\}$ 为可写符号集（含空格 $\sqcup$）。对任意固定动作 $d\in B\cup\{\leftarrow,\rightarrow\}$，基础子机写作
 
 $$
 M_d=(\{s,h\},\Sigma,\delta_d,s,\{h\}),\qquad
-\delta_d(s,b)=(h,d)\quad(b\in B).
+\delta_d(s,b)=(h,d)\quad(\forall b\in B),\qquad
+\delta_d(s,\triangleright)=(s,\rightarrow).
 $$
 
-$s$ 是入口，$h$ 是出口。$d$ 在造机器时就选好了，$b$ 是运行到这里才读到的字符。以 $\sqcup\underline{a}b\sqcup$ 为起点（沿用前文下划线记号标出读写头所在格），下表每行都从同一个起点出发。
+以 $\sqcup\underline{a}b\sqcup$ 为起点（下划线标出读写头所在格），四类常用基础子机的简写与运行结果如下：
 
-| 子机 | 对任意普通格 $b$ 的转移 | 停机时纸带 |
-| --- | --- | --- |
-| $M_c$，简写 $c$ | $\delta_c(s,b)=(h,c)$ | $\sqcup\underline{c}b\sqcup$ |
-| $M_\sqcup$，简写 $\sqcup$ | $\delta_\sqcup(s,b)=(h,\sqcup)$ | $\sqcup\underline{\sqcup}b\sqcup$ |
-| $M_{\leftarrow}=L$ | $\delta_L(s,b)=(h,\leftarrow)$ | $\underline{\sqcup}ab\sqcup$ |
-| $M_{\rightarrow}=R$ | $\delta_R(s,b)=(h,\rightarrow)$ | $\sqcup a\underline{b}\sqcup$ |
+| 子机与简写 | 对任意普通格 $b\in B$ 的转移 | 从 $\sqcup\underline{a}b\sqcup$ 停机后的纸带 |
+| :--- | :--- | :--- |
+| $M_c$，简写 $c$（写字符 $c$） | $\delta_c(s,b)=(h,c)$ | $\sqcup\underline{c}b\sqcup$ |
+| $M_\sqcup$，简写 $\sqcup$（擦为空格） | $\delta_\sqcup(s,b)=(h,\sqcup)$ | $\sqcup\underline{\sqcup}b\sqcup$ |
+| $M_{\leftarrow}$，简写 $L$（左移一格） | $\delta_L(s,b)=(h,\leftarrow)$ | $\underline{\sqcup}ab\sqcup$ |
+| $M_{\rightarrow}$，简写 $R$（右移一格） | $\delta_R(s,b)=(h,\rightarrow)$ | $\sqcup a\underline{b}\sqcup$ |
 
-**读到左端标记怎么办？** 本学期课堂笔记对这组两状态机统一补 $\delta_d(s,\triangleright)=(s,\rightarrow)$。先右移，仍在 $s$，下一步才做 $d$。按此约定在标记上调用 $L$ 会先右再左，调用 $R$ 会共走两格。若希望 $R$ 在标记上也恰走一格，可写成 $\delta_R(s,\triangleright)=(h,\rightarrow)$。两种写法都满足通用边界规则。下文每个子机都从可写格出发。
+- **关于左端标记 $\triangleright$**：$\delta_d(s,\triangleright)=(s,\rightarrow)$ 保证不覆盖左端标记；若希望 $R$ 在 $\triangleright$ 上也只走一格即停，也可写成 $\delta_R(s,\triangleright)=(h,\rightarrow)$。下文每个子机均从可写格出发。
+- **组合机（Combined Machine）怎么还原为普通图灵机**：
+  1. **状态重命名**：给各子机的状态编不同名字（如 $R$ 用 $\{s_1, h_1\}$，$M_1$ 用 $\{s_2, h_2\}$），避免冲突。
+  2. **顺序拼接 $M_1 M_2$**：取消前一台出口 $h_1$ 的停机身份，把 $h_1$ 与后一台入口 $s_2$ **合并为同一个状态 $q$**（如上方右图 $R\,M_1$）。前一台一跑完，下一步自动按后一台入口规则继续执行。例如 $R\,b\,L$ 就是先把 $R$、$M_b$、$L$ 依次接起来：先右移一格，写入 `b`，再左移回到出发格。
+  3. **按当前字符分支**（例如 $M_1$ 结束后，当前格为 `0` 进 $M_2$、为 `1` 进 $M_3$）：取消 $h_1$ 的停机身份，在合并状态 $h_1$ 上直接借用目标子机入口的第一步规则——令 $\delta(h_1, 0)=\delta_{M_2}(s_2, 0)$、$\delta(h_1, 1)=\delta_{M_3}(s_3, 1)$。这样分支判断既不消耗字符，也不额外移动读写头。
 
-### 从一步移动写出一台扫描机
+### 扫描机（$R_\sqcup, L_\sqcup, R_{\overline{\sqcup}}, L_{\overline{\sqcup}}$）是什么、怎么实现？
 
-$R_\sqcup$ 要找到**严格在右侧**的首个空格。若从空格出发就立即停下，Copy 在临时擦除后将无法离开原位。为此让入口 $s$ 无条件走一步，再交给状态 $q$ 检查。下面给出一种完整实现，$K=\{s,q,h\}$，$H=\{h\}$。
+**扫描机（Scanning / Searching Machine）** 是由基础移动扩展出的复合子机：它从当前格出发，持续向左或向右移动，直到读写头落到指定的目标字符上才停机。四个常用记号的符号拆解与功能如下：
 
-| 当前状态 | 读 $\triangleright$ | 读 $\sqcup$ | 读任意 $c\in B-\{\sqcup\}$ |
-| --- | --- | --- | --- |
-| $s$ | $(q,\rightarrow)$ | $(q,\rightarrow)$ | $(q,\rightarrow)$ |
-| $q$ | $(q,\rightarrow)$ | $(h,\sqcup)$ | $(q,\rightarrow)$ |
+- **$R_\sqcup$（向右找空格机）**：`R` 表示向右移，下标 $\sqcup$ 表示目标是空格。功能为**先向右移一格，再继续向右移，直到停在右侧第一个空格 $\sqcup$ 上**。
+- **$L_\sqcup$（向左找空格机）**：`L` 表示向左移，下标 $\sqcup$ 表示目标是空格。功能为**先向左移一格，再继续向左移，直到停在左侧第一个空格 $\sqcup$ 上**。
+- **$R_{\overline{\sqcup}}$（向右找非空格机）**：`R` 向右移，下标 $\overline{\sqcup}$（空格上加横线表示“非空格”）。功能为**先向右移一格，再继续向右移，直到停在右侧第一个非空字符上**。
+- **$L_{\overline{\sqcup}}$（向左找非空格机）**：`L` 向左移，下标 $\overline{\sqcup}$ 表示非空格。功能为**先向左移一格，再继续向左移，直到停在左侧第一个非空字符上**。
 
-试跑 $\underline{\sqcup}ab\sqcup$。$s$ 右移到 `a`，$q$ 连续越过 `a` 和 `b`，读到右侧空格时写回空格并停机。**共移动三次，执行四次转移**。最后那一次写回保住了头的位置。
+**为什么 $R_\sqcup$ 必须先强制右移一格（找“严格在右侧”的首个空格）？** 设想读写头此刻正停在某个空格 $\sqcup$ 上（例如 $\underline{\sqcup}ab\sqcup$），我们想跳过 `ab` 找到右侧那个空格。如果不先强制右移一格，机器一检查发现当前格就是 $\sqcup$，就会原地直接停机、一步都不动。因此入口状态 $s$ 必须无条件先右移一格，再交给检查状态 $q$ 判断是否为 $\sqcup$。
 
-- $L_\sqcup$ 同理向左找空格。$R_{\overline{\sqcup}}$ 和 $L_{\overline{\sqcup}}$ 向相应方向找非空格。都先移动再检查，使用前确认目标存在。例如右方全空时一直向右找非空符号就不会停。
-- $R^2$ 是走两格，$R_\sqcup^2$ 是连续调用两次扫描机。在 $\underline{\sqcup}ab\sqcup c\sqcup$ 上，前者停在 `b`，后者停在 `c` 右侧的空格。
-- 串联 $M_1M_2$ 时沿用 $M_1$ 停下来的纸带和头位，从 $M_2$ 的入口继续。分支标注 $a\ne\sqcup$ 表示按当前格选路，**检查本身不消耗字符**。需要记住 $a$ 时，给每个可能的值各设一组状态即可，字母表有限。
+下面给出 **$R_\sqcup$ 的 3 状态完整实现**（$K=\{s,q,h\}$，初态 $s$，停机态 $H=\{h\}$）：
 
-### 复制机 C 怎样找回擦掉的位置？ {#copy-shift}
+| 当前状态 | 读 $\triangleright$ | 读 $\sqcup$ | 读任意非空字符 $c\in B-\{\sqcup\}$ |
+| :--- | :--- | :--- | :--- |
+| $s$（强制先走一格） | $(q,\rightarrow)$ | $(q,\rightarrow)$ | $(q,\rightarrow)$ |
+| $q$（检查是否为空格） | $(q,\rightarrow)$ | $(h,\sqcup)$（写回空格并停机） | $(q,\rightarrow)$（继续右移） |
 
-约定 $w$ 内没有空格和左端标记，右边有空闲区，起点在串后第一个空格。目标是 $\sqcup w\underline{\sqcup}\mapsto\sqcup w\sqcup w\underline{\sqcup}$。先看课本与考卷使用的**组合机记号图**（图中 $a$ 代表任意非空字符，分支 $a\ne\sqcup$ 表示对每个可写非空符号各引出一条同名子路）：
+试跑 $\underline{\sqcup}ab\sqcup$：在 $s$ 读 $\sqcup$ 强制右移到 `a` 进入 $q$；在 $q$ 越过 `a` 和 `b` 落到右侧空格 $\sqcup$，写回 $\sqcup$ 并进入停机态 $h$（**共右移 3 格，执行 4 次转移**；最后一次写回 $\sqcup$ 是为了停在原地不越界）。
+
+- 其余三台扫描机只需把 $s$ 与 $q$ 的移动方向换成 $\leftarrow$，或把停机条件换成读非空字符 $c$ 写回 $c$ 停机；调用前须确认目标方向确实存在目标字符（例如右侧全空时调用 $R_{\overline{\sqcup}}$ 会一直右移不停机）。
+- **上标表示重复次数**：$R^2$ 表示连续调用 2 次 $R$（右移两格）；$R_\sqcup^2$ 表示连续调用 2 次 $R_\sqcup$（向右跨过两个空格）。在 $\underline{\sqcup}ab\sqcup c\sqcup$ 上，$R^2$ 停在 `b`，$R_\sqcup^2$ 停在 `c` 右侧的空格。
+
+### 复制机 C（Copy Machine）：把纸带上的串原样复制一份 {#copy-shift}
+
+**复制机（Copy Machine，记作 $C$）做什么？** 给定纸带上一段不含空格和左端标记的字符串 $w$（例如 `ab`），在它右侧隔一个空格原样写出第二份完全相同的 $w$（变成 `ab ⊔ ab`）。约定初始读写头停在原串右侧第一个空格上、右边为无限空格，也就是把 $\sqcup w\underline{\sqcup}$ 变成 $\sqcup w\sqcup w\underline{\sqcup}$。
+
+**为什么不能一口气搬完？** 图灵机只有有限个状态，背不下任意长度的整段 $w$，只能每次记住 1 个字符搬到右边。为了搬完后能准确找回原串的当前位置，每轮先把刚读到的字符临时擦成空格 $\sqcup$ 作记号，写完副本后再退回这个临时空位把原字符写回来。
+
+先看课本与考卷使用的**组合机记号图**（图中 $a$ 代表任意非空字符，分支 $a\ne\sqcup$ 表示对每个可写非空符号各引出一条同名子路）：
 
 <div class="dia"><svg viewBox="0 0 560 128" xmlns="http://www.w3.org/2000/svg">
   <defs><marker id="arr-copy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
@@ -378,18 +439,22 @@ $R_\sqcup$ 要找到**严格在右侧**的首个空格。若从空格出发就�
 
 **写证明时**，设已处理前 $i$ 个字符。每轮结束，原串完整，分隔格右侧恰有长度 $i$ 的原串前缀，头在刚恢复的字符上。下一轮只在副本末尾追加一个字符并恢复原位，故该性质保持。做完 $\lvert w\rvert$ 轮就遇到分隔格。空串直接走退出分支。若初始头已经在左空格，省掉开头的 $L_\sqcup$。
 
-### 左移和右移为什么从相反的方向搬？
+### 移位机（Shift Machine，$S_\rightarrow$ 与 $S_\leftarrow$）：把整段串左右平移一格
 
-11 月 17 日课堂演示了消掉左侧空格，朋辈讲义演示了腾出左侧空格。两题都从 $\sqcup ab\underline{\sqcup}$ 出发。下面的左移只覆盖串前的一个**可写空格**，不能覆盖 $\triangleright$。
+**移位机（Shift Machine）做什么？** 把纸带上一整段不含空格的字符串 $w$ 整体向右或向左挪动一格，常用两台机器：
+- **右移机 $S_\rightarrow$**：把整段 $w$ 整体向右挪一格，在串前面腾出一个空格（从 $\sqcup w\underline{\sqcup}$ 变为 $\sqcup\sqcup w\underline{\sqcup}$）。
+- **左移机 $S_\leftarrow$**：把整段 $w$ 整体向左挪一格，覆盖掉串前面原有的一个**可写空格**（不能覆盖左端标记 $\triangleright$；从 $\sqcup w\underline{\sqcup}$ 变为 $w\underline{\sqcup}\sqcup$）。
 
-| 任务 | 每轮怎么写 | 用 `ab` 验算 |
-| --- | --- | --- |
-| $S_\rightarrow$ 右移一格 | 每轮先 $L$。若读到 $a$，执行 $R\,M_a\,L$，回原位继续。遇左空格则执行 $R\,M_\sqcup\,R_\sqcup$ | 先搬 `b` 得 $\sqcup a\underline{b}b\sqcup$，再搬 `a` 得 $\sqcup\underline{a}ab\sqcup$。擦掉旧首格，停在 $\sqcup\sqcup ab\underline{\sqcup}$ |
-| $S_\leftarrow$ 左移一格 | 先 $L_\sqcup$。每轮 $R$，若读到 $a$，执行 $M_\sqcup\,L\,M_a\,R$，回到刚擦空的位置。读到右端空格时用 $L$ 回到新尾空格 | 先搬 `a` 得 $a\underline{\sqcup}b\sqcup$，再搬 `b` 得 $ab\underline{\sqcup}\sqcup$，检查下一格后退回 |
+**为什么两台机器必须从相反方向开始搬？** 右移时必须从最右端字符搬起（若先向右搬最左的 `a`，会直接覆盖还没读的 `b`）；左移时必须从最左端字符搬起（若先向左搬最右的 `b`，会直接覆盖还没搬走的 `a`）。下面以 $\sqcup ab\underline{\sqcup}$ 为起点对比两者实现：
 
-右移先搬 `a` 会覆盖还没读的 `b`。左移先搬 `b` 同样会丢失 `a`。每轮只改已经读过的区域，未处理部分始终完整。两种退出动作也适用于 $w=\varepsilon$，此时没有字符需要搬。
+| 机器 | 每轮组合动作 | 用 `ab` 验算（从 $\sqcup ab\underline{\sqcup}$ 出发） |
+| :--- | :--- | :--- |
+| $S_\rightarrow$（右移一格） | 每轮先 $L$。若读到非空字符 $a$，执行 $R\,M_a\,L$ 搬到右邻格再回原位继续；遇左侧空格则执行 $R\,M_\sqcup\,R_\sqcup$ 擦掉旧首格并回到尾空格 | 先搬 `b` 得 $\sqcup a\underline{b}b\sqcup$，再搬 `a` 得 $\sqcup\underline{a}ab\sqcup$；遇左空格后擦旧首格，停在 $\sqcup\sqcup ab\underline{\sqcup}$ |
+| $S_\leftarrow$（左移一格） | 先用 $L_\sqcup$ 移到左空格。每轮先 $R$，若读到非空字符 $a$，执行 $M_\sqcup\,L\,M_a\,R$ 擦原格、写左格再回到刚擦空的位置；遇右端空格时用 $L$ 回到新尾空格 | 先搬 `a` 得 $a\underline{\sqcup}b\sqcup$，再搬 `b` 得 $ab\underline{\sqcup}\sqcup$；遇右空格后退回停在 $ab\underline{\sqcup}\sqcup$ |
 
-**组合应用。** $C$ 之后只把第二份串左移，$\sqcup ab\sqcup ab\underline{\sqcup}$ 变成 $\sqcup abab\underline{\sqcup}$。得到 $ww$，要得到 $ww^R$ 还得把第二份倒过来。
+每轮只改写已经读过的区域，未处理部分始终完整；当 $w=\varepsilon$（空串）时，两台机器都会直接走退出分支，不搬运任何字符。
+
+**组合应用示例**：先对 $\sqcup ab\underline{\sqcup}$ 运行复制机 $C$ 得到 $\sqcup ab\sqcup ab\underline{\sqcup}$，再仅对第二份 `ab` 运行左移机 $S_\leftarrow$ 消掉两份之间的分隔空格，就得到紧挨在一起的 $\sqcup abab\underline{\sqcup}$（即 $ww$）。
 
 ### 23–24 期末回忆第 1(f) 题 · 这台机器到底复制了吗？ {#copy-exam}
 
@@ -590,9 +655,9 @@ $E$ 只在同奇偶时为 1。所有辅助函数都由基本函数、复合和�
 #### 第 1 题：把开方改写成有界搜索
 
 以 $\lfloor\sqrt{10}\rfloor$ 为例。依次试 $x=0,1,2,3$，计算 $(x+1)^2$ 得到 $1,4,9,16$。第一次超过 $10$ 时，$x=3$ 就是答案。一般情形只要搜索到 $m$，这给出了预先确定的上界。
-1. 先用 `exp`（对 $n$ 做原始递归：$\text{exp}(x,0)=1,\ \text{exp}(x,n+1)=\text{mult}(\text{exp}(x,n), x)$）搭出 $x^n$；
-2. 用截断减法和 `sgn` 搭出谓词 $P(x,m,n) \equiv [(x+1)^n > m]$（即 $\text{sgn}(\text{exp}(x+1, n) \sim m) = 1$）；
-3. 套用**有界最小化** $g(m,n) = \mu x \le m\,[P(x,m,n)]$：因为 $\lfloor m^{1/n}\rfloor \le m$，在 $0 \dots m$ 内找到的第一个满足 $(x+1)^n > m$ 的 $x$ 恰好就是 $\lfloor m^{1/n}\rfloor$；最后用分段谓词 `iszero(n)` 在 $n=0$ 时置 $0$，全程仅使用 PR 封闭运算，证毕！
+1. 先用幂函数 `exp`（对 $n$ 做原始递归：$\text{exp}(x,0)=1,\ \text{exp}(x,n+1)=\text{mult}(\text{exp}(x,n), x)$）搭出 $x^n$；
+2. 借助两个已证原始递归的算术函数——**截断减法** $a \sim b = \max(a - b, 0)$（不够减时归零）与**符号函数** $\text{sgn}(t)$（$t=0$ 输出 $0$，$t\ge 1$ 输出 $1$）——搭出布尔谓词 $P(x,m,n) \equiv [(x+1)^n > m]$，即 $\text{sgn}(\text{exp}(x+1, n) \sim m) = 1$；
+3. 套用**有界最小化** $\mu x \le m\,[P(x,m,n)]$（含义：在有限区间 $0, 1, \dots, m$ 内从小到大搜索，返回第一个使条件 $P$ 为真的最小自然数 $x$；因上界 $m$ 预先给定，该运算保持原始递归性）。由于 $\lfloor m^{1/n}\rfloor \le m$，找到的第一个满足 $(x+1)^n > m$ 的 $x$ 恰好就是 $\lfloor m^{1/n}\rfloor$；最后用判零函数 `iszero(n)` 在 $n=0$ 时置 $0$，证毕。
 
 #### 第 2 题：每个能算完的函数都是原始递归函数吗？
 
@@ -648,13 +713,13 @@ $E$ 只在同奇偶时为 1。所有辅助函数都由基本函数、复合和�
 
 | 扩展模型 | 模拟回标准单带 TM 的核心构造 | 关键考法 |
 | :--- | :--- | :--- |
-| **$k$-带 TM** | 单带划成 $2k$ 条轨道，其中 $k$ 条存内容，另 $k$ 条标读写头位置 | 模拟 $t\ge1$ 步，每轮至多扫描 $O(\lvert x\rvert+t)$ 格，总计 $O(t(\lvert x\rvert+t))$ |
+| **$k$-带 TM** | 单带划成 $2k$ 条**轨道**（把单带每个格子的符号扩充为 $2k$ 元组）：$k$ 条存各带字符，另 $k$ 条用 `0/1` 标各带读写头位置 | 模拟 $t\ge1$ 步，每轮至多扫描 $O(\lvert x\rvert+t)$ 格，总计 $O(t(\lvert x\rvert+t))$ |
 | **三带通用图灵机（UTM）**（24–25 期末） | **刚收到输入时**：带 1 放 `"M""w"`，带 2、带 3 均为空；<br>**装载完成开始模拟时**：带 1 存左移后的模拟纸带 `"w"`（含头位标记）、带 2 存只读程序 `"M"`、带 3 存当前状态（初始为 `"s"`） | 单步循环：读带 1 当前符号与带 3 当前状态 $\to$ 查带 2 转移表 $\to$ 更新带 1 与带 3；意义：分离程序与硬件机器 |
 | **双向无限带** | 从原点对折，等价于 **2-带 TM** | 能力等价 |
 | **$k$-读写头单带** | 划成 **$k+1$ 条轨道**（1 条数据 + $k$ 条头标记） | 能力等价 |
 | **二维纸带** | 从左上角沿**反对角线编号**映射到一维带 | 能力等价 |
 | **随机访问机（RAM）**（朋辈 1.5） | $k$ 个寄存器 + 指令序列 $\Pi$，用 **$k+3$ 带 TM** 模拟（带 1 输入输出、带 2 存内存对 $(i, E(a_i))$、带 3..$k+2$ 存 $k$ 寄存器、带 $k+3$ 临时寄存器） | 证明现代冯·诺依曼计算机的能力上限就是图灵机 |
-| **非确定性 TM（NTM）**（朋辈 1.6） | **3-带 DTM + 迭代加深 / BFS**（带 1 存原输入、带 2 模拟带、带 3 决策地址带；**绝不能用 DFS**，防死循环分支卡死） | 区分三种任务：半判定（存一停机）、判定（**全停**且存一接受）、算函数（**全停且输出一致**） |
+| **非确定性 TM（NTM）**（朋辈 1.6） | **3-带 DTM + 广度优先枚举（BFS / 迭代加深）**：带 1 存原输入、带 2 作模拟带、带 3 存分支选择序列（按长度递增依次试 `1, 2, …, 11, 12, …`，每换一条序列就从带 1 重拷输入到带 2 重跑；**绝不能用 DFS**，防死循环分支卡死） | 区分三种任务：半判定（存一停机）、判定（**全停**且存一接受）、算函数（**全停且输出一致**） |
 
 > 对应练习：页底第 5、6、7 题、[第二次小测原卷](./quiz2) 第 18、20 题 + [专题刷题页 · 三带 UTM 与原始递归分步题](./practice#sg-turing)。
 

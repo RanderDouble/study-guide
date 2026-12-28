@@ -148,7 +148,7 @@
    - 对每条产生式 $(A, \alpha) \in R$：加 $((f, e, A), (f, \alpha))$（栈顶非终结符展开）；
    - 对每个终结符 $a \in \Sigma$：加 $((f, a, a), (f, e))$（栈顶终结符与输入抵消）。
 2. **PDA → Simple PDA → CFG**：
-   - 先规范化为 **Simple PDA**（引入栈底符 $Z$，除初态外所有转移满足**弹 1 个符号 $\beta \in \Gamma$、压 $\le 2$ 个符号 $|\gamma| \le 2$**：弹出长串拆多步、压入长串拆多步、$\beta=e$ 改为对每个栈符号 $A$ 弹 $A$ 再压 $\gamma A$）；
+   - 先规范化为 **Simple PDA**（引入栈底符 $Z$，除初态外所有转移满足**每次恰好弹 1 个符号 $\beta \in \Gamma$、压 $\le 2$ 个符号 $|\gamma| \le 2$**：弹出长串拆多步、压入长串拆多步；对不弹栈的规则 $\beta=e$，例如不弹栈压 `X`，改为对每个可能的栈顶符号 $A \in \Gamma\cup\{Z\}$ 先弹 $A$ 再压 `XA`，栈顶净效果不变）；
    - 再引入三元组非终结符 $\langle q, A, r\rangle$（从状态 $q$ 栈顶为 $A$ 开始，直到把这枚 $A$ 彻底弹出并落到状态 $r$ 所读的全部输入串）：
      - $S \to \langle s, Z, f\rangle$；$\langle q, e, q\rangle \to e$；
      - 转移 $((q, a, B), (r, C))$（$C \in \Gamma \cup \{e\}$）$\implies \langle q, B, p\rangle \to a\langle r, C, p\rangle$（枚举所有 $p$）；
@@ -283,7 +283,7 @@ $L_2$ 的条件更强。例如 `abbccc` 中 $i=1,j=2,k=3$，要让 `b` 的个数
 ::: details 证明题补丁 · 如何双向证明 $L(G) = L$？（以 $C_a(w)=C_b(w)$ 为例）
 已知 $G: S \to aB \mid bA,\ A \to a \mid aS \mid BAA,\ B \to b \mid bS \mid ABB$，证明 $L(G) = L_{\text{eq}} = \{w \in \{a,b\}^+ : C_a(w) = C_b(w)\}$：
 1. **证 $L(G) \subseteq L_{\text{eq}}$（推导不变量）**：定义权重 $f'(S)=0,\ f'(a)=f'(A)=1,\ f'(b)=f'(B)=-1$，串权重为各符号权重之和。检查全部产生式，每条规则左右两端权重严格相等，故任意推导保持权重不变。由 $S \Rightarrow^* w$ 得 $C_a(w)-C_b(w) = f'(w) = f'(S) = 0$。
-2. **证 $L_{\text{eq}} \subseteq L(G)$（对串长 $\lvert w\rvert$ 强归纳）**：同时归纳三个命题（令 $f(w)=C_a(w)-C_b(w)$）：$f(w)=0\Rightarrow S\Rightarrow^* w$，$f(w)=1\Rightarrow A\Rightarrow^* w$，$f(w)=-1\Rightarrow B\Rightarrow^* w$。长度 $\le 2$ 逐一核对；对长度 $k+1$ 按首字符分类——最难分支是 $f(w)=1$ 且 $w=bw'$（此时 $f(w')=2$）：因为前缀差值从 $0$ 每次仅变 $\pm 1$ 升到 $2$，由离散介值性必存在前缀切分 $w'=u_1 u_2$ 使 $f(u_1)=f(u_2)=1$，于是 $A \Rightarrow BAA \Rightarrow bAA \Rightarrow^* b u_1 u_2 = w$。
+2. **证 $L_{\text{eq}} \subseteq L(G)$（对串长 $\lvert w\rvert$ 强归纳）**：同时归纳三个命题（令 $f(w)=C_a(w)-C_b(w)$）：$f(w)=0\Rightarrow S\Rightarrow^* w$，$f(w)=1\Rightarrow A\Rightarrow^* w$，$f(w)=-1\Rightarrow B\Rightarrow^* w$。长度 $\le 2$ 逐一核对；对长度 $k+1$ 按首字符分类——最难分支是 $f(w)=1$ 且 $w=bw'$（此时 $f(w')=2$）：因为每多读一个字符，前缀差值从 $0$ 每次只加 $1$ 或减 $1$ 走到 $2$，中途不可能跳过 $1$，所以必存在前缀切分 $w'=u_1 u_2$ 使 $f(u_1)=f(u_2)=1$，于是 $A \Rightarrow BAA \Rightarrow bAA \Rightarrow^* b u_1 u_2 = w$。
 :::
 
 ### 三道独立练习：怎样选择证明方法？
