@@ -18,6 +18,7 @@ const props = defineProps<{
   bundle: CourseBundle;
   q: QuestionItem;
   num: number;
+  anchorId?: string;
   mode?: "practice" | "redo" | "mock";
   mockLocked?: boolean;
 }>();
@@ -224,7 +225,7 @@ function showOptWhy(origIdx: number): boolean {
 </script>
 
 <template>
-  <div class="sg-q" :class="{ starred, missed: isMissed }">
+  <div :id="anchorId" class="sg-q" :class="{ starred, missed: isMissed }">
     <div class="sg-q-meta">
       <span>{{ [q.lec, q.src].filter(Boolean).join(" · ") }}</span>
       <span v-if="qTypeLabel" class="sg-badge">{{ qTypeLabel }}</span>

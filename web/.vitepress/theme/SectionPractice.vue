@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useData, useRoute } from "vitepress";
 import QuestionCard from "./QuestionCard.vue";
 import ShortAnswerCard from "./ShortAnswerCard.vue";
@@ -19,12 +19,58 @@ const slug = computed(() => props.course || extractCourseSlug(route.path, site.v
 
 const bundle = computed(() => getBundle(slug.value));
 
-onMounted(() => {
-  if (slug.value) ensureCourseLoaded(slug.value, site.value.base);
-});
-
 const qs = computed(() => bundle.value.practice.items.filter((q) => q.sec === props.section));
 const sas = computed(() => bundle.value.short.items.filter((s) => s.sec === props.section));
+
+async function scrollToQuestionHash(rawHash?: string) {
+  if (typeof window === "undefined") return;
+  const h = (rawHash ?? window.location.hash ?? "").trim();
+  const m = /^#q(\d+)$/.exec(h);
+  if (!m) return;
+  const n = Number(m[1]);
+  if (n < 1 || n > qs.value.length) return;
+  if (!open.value) open.value = true;
+  await nextTick();
+  const el = document.getElementById(`q${n}`);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function onHashChange() {
+  scrollToQuestionHash();
+}
+
+function onDocClick(e: MouseEvent) {
+  const a = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+  if (!a) return;
+  try {
+    const u = new URL(a.href, window.location.href);
+    if (u.pathname === window.location.pathname && /^#q\d+$/.test(u.hash)) {
+      setTimeout(() => scrollToQuestionHash(u.hash), 0);
+    }
+  } catch {
+    // 忽略非法链接
+  }
+}
+
+watch(
+  () => [qs.value.length, route.path],
+  () => {
+    scrollToQuestionHash();
+  },
+  { flush: "post" }
+);
+
+onMounted(() => {
+  if (slug.value) ensureCourseLoaded(slug.value, site.value.base);
+  window.addEventListener("hashchange", onHashChange);
+  document.addEventListener("click", onDocClick);
+  scrollToQuestionHash();
+});
+
+onUnmounted(() => {
+  window.removeEventListener("hashchange", onHashChange);
+  document.removeEventListener("click", onDocClick);
+});
 
 const doneCount = computed(() =>
   qs.value.filter((q) => {
@@ -69,6 +115,7 @@ const pct = computed(() => {
         :bundle="bundle"
         :q="q"
         :num="idx + 1"
+        :anchor-id="`q${idx + 1}`"
         mode="practice"
       />
       <template v-if="sas.length">

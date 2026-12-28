@@ -408,7 +408,13 @@
   border-radius: var(--sg-radius);
   padding: 16px 18px;
   margin: 14px 0;
-  transition: border-color 0.15s;
+  scroll-margin-top: 84px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.sg-q:target {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vp-c-brand-1) 24%, transparent);
 }
 
 .sg-q.starred {
