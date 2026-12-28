@@ -584,33 +584,102 @@ $$
 
 ### 判定和半判定各要求机器做到什么？
 
-给定一个语言 $L$，我们想知道输入串 $w$ 是否属于它。机器可以停机接受、停机拒绝，也可能一直运行。两种任务对结果的要求如下。
+给定一个语言 $L$，我们想知道输入串 $w$ 是否属于它。图灵机运行一个输入时，可能停机接受、停机拒绝，也可能永远不停机（死循环）。“判定”和“半判定”对机器结果的要求如下：
 
-| 输入 | 判定 $L$ | 半判定 $L$（按接受定义） |
-| --- | --- | --- |
-| $w\in L$ | 必须停机接受 | 必须停机接受 |
-| $w\notin L$ | 必须停机拒绝 | 可以停机拒绝，也可以一直运行，但不能接受 |
+| 输入 | 判定 $L$（判定器 / Decider） | 半判定 $L$（半判定器 / Semidecider） |
+| :--- | :--- | :--- |
+| $w\in L$ | 必须有限步停机并回答“接受” | 必须有限步停机并回答“接受” |
+| $w\notin L$ | 必须有限步停机并回答“拒绝” | 可以停机回答“拒绝”，也可以一直运行不停机，但绝不能接受 |
 
-有判定器的语言称为**递归语言（REC）**，有半判定器的语言称为**递归可枚举语言（R.E.）**。例如，要识别只含 `1` 的语言 $\{1\}$，机器可以在输入恰为 `1` 时接受，其余情况一直运行。改成其余情况立即拒绝，就得到了判定器。
+- **递归语言（REC，又称可判定语言）**：存在一台**总停机判定器**的语言——无论输入在不在 $L$ 里，机器都必须在有限步内停机给出明确答复。
+- **递归可枚举语言（R.E.，又称可半判定语言）**：存在一台**半判定器**的语言。
+  - 教材与考题对半判定器有两种等价写法：① **按停机定义**（只设停机态 $h$：属于 $L$ 就停机，不属于 $L$ 就一直循环不停机）；② **按接受态定义**（设接受态 $y$ 与拒绝态 $n$：属于 $L$ 进 $y$，不属于 $L$ 进 $n$ 或不停机）。这两种写法能识别的语言类完全相同，都是 R.E. 语言。
 
-### 真题引入 · 判定 vs 半判定与交错模拟（Quiz 2 第 16 题）
+例如语言 $\{1\}$：输入恰为 `1` 时停机接受、其余输入都死循环，这是一台半判定器；把其余输入改为立即停机拒绝，就得到了一台判定器。
 
-> 图灵机 $M$ 恰好在 $L\subseteq\{0,1\}^*$ 的成员上停机。记 $c(n)$ 为 $L$ 中长度为 $n$ 的串的个数。以下两条推论是否成立？
+### 真题引入 · 已知长度计数函数能否把半判定升级为判定？（Quiz 2 第 16 题）
+
+> 图灵机 $M$ 恰好在语言 $L\subseteq\{0,1\}^*$ 的成员上停机。记 $c(n)$ 为 $L$ 中长度为 $n$ 的串的个数。以下两条推论是否成立？
 >
 > 1. 若 $L$ 可判定（REC），则 $c(n)$ 可计算；
 > 2. 若 $c(n)$ 可计算，则 $L$ 可判定（REC）。
 
-本题特意约定**停机就代表属于 $L$**，所以可以直接统计停机的串。若机器还会停机拒绝，则只能统计接受的串。
+#### 先读懂题干里的四个关键概念
 
-**两条都成立。**
-1. **推论 1 成立**：已知 $L$ 有总停机判定器。输入 $n$ 后，逐一将 $\{0,1\}^n$ 中的全部 $2^n$ 个串交给判定器运行，统计回答“接受”的个数，即为 $c(n)$。
-2. **推论 2 成立（交错模拟 / Dovetailing）**：
-   - 给定待测串 $x$，先计算长度 $n = \lvert x\rvert$ 与目标个数 $k = c(n)$；若 $k = 0$，直接拒收。
-   - 列出 $\{0,1\}^n$ 的全部 $2^n$ 个串。不能依次等待单个串跑完，否则遇到非成员串会死循环卡死。
-   - 改为**交错模拟**。保留每个串当前的配置，每轮让每个尚未停机的模拟各走一步，已经停机的串只记一次。
-   - 凑满 $k$ 个串时，长度为 $n$ 的所有成员就都找到了。检查 $x$ 在不在其中即可。因为这 $k$ 次运行都会在有限步内停机，轮流推进总能等到最后一个。
+1. **“$M$ 恰好在 $L$ 的成员上停机”**：对任意输入串 $w$，如果 $w\in L$，$M$ 一定在有限步内停机；如果 $w\notin L$，$M$ 永远不会停机（死循环）。这说明 $M$ 本身已经是 $L$ 的一台**半判定器**（采用“停机即属于 $L$”的约定），题目已默认 $L$ 是 R.E. 语言。
+2. **$\{0,1\}^n$ 与 $c(n)$**：$\{0,1\}^n$ 表示所有长度为 $n$ 的二进制串，一共只有有限个（$2^n$ 个，例如 $n=2$ 时就是 `00`、`01`、`10`、`11`）。$c(n)$ 就是这 $2^n$ 个串中**属于 $L$ 的个数**（一个在 $0$ 到 $2^n$ 之间的自然数）。
+3. **“函数 $c(n)$ 可计算（Computable）”**：存在一台**对每个自然数 $n$ 都会停机**的图灵机，输入 $n$ 后一定能在有限步内算出准确的整数 $c(n)$ 并停机输出。
+4. **题目真正要问什么**：已知手头有一台半判定器 $M$（对成员会停机，对非成员会死循环）。第 1 问：如果 $L$ 还能被判定（连非成员也能停机拒绝），能否算出每个长度有多少个成员？第 2 问：反过来，如果已知一个能算出每个长度成员个数 $c(n)$ 的机器，能否借助 $M$ 造出一台对任意输入 $x$ 都总停机的**判定器**？
 
-例如 $x=$ `01`，已知 $c(2)=2$。让 `00`、`01`、`10`、`11` 轮流各走一步。如果 `00` 和 `11` 先后停机，两个名额就满了。即使 `01` 仍在运行，也可以确定地拒绝它。
+#### 推论 1：若 $L$ 可判定，则 $c(n)$ 可计算（成立）
+
+因为 $L$ 可判定，手头有一台**总停机判定器** $D$（输任何串都能在有限步内回答“接受”或“拒绝”）。
+
+计算 $c(n)$ 的算法只需 3 步：
+1. 输入自然数 $n$，按顺序生成 $\{0,1\}^n$ 的全部 $2^n$ 个二进制串。
+2. 把这 $2^n$ 个串依次交给判定器 $D$ 运行。因为 $D$ 对每个串都必然在有限步内停机，不会在任何串上卡死。
+3. 统计 $D$ 回答“接受”的总次数并输出，这个数就是 $c(n)$。
+
+全部 $2^n$ 次模拟都在有限步内结束，因此 $c(n)$ 可计算。
+
+#### 推论 2：若 $c(n)$ 可计算，则 $L$ 可判定（成立）
+
+现在手头只有两样工具：能算出 $c(n)$ 的机器，以及半判定器 $M$（对成员停机，对非成员**永远不停机**）。我们要判断给定串 $x$ 是否属于 $L$。
+
+**为什么不能把 $2^n$ 个串挨个交给 $M$ 跑完？** 拿 $n=2$、待测串 $x=$ `01` 举例：先算出 $c(2)=2$，知道 `00`、`01`、`10`、`11` 里**恰好有 2 个成员**。如果你依次先跑完 `00`、再跑完 `01`：万一 `01` 不是成员，$M$ 运行 `01` 时就会**永远死循环**，程序卡死在 `01` 上，永远轮不到跑后面的 `10` 和 `11`，也就永远无法回答“拒绝 `01`”。
+
+**解决办法：交错模拟（Dovetailing）**。不要等一个串跑到停机再换下一个，而是把 $2^n$ 个串并排管理（分别记录每个串当前的图灵机**配置**——即当前状态、纸带内容与读写头位置），**轮流让每个还没停机的串各只往前走 1 步**：第 1 轮全部走第 1 步，第 2 轮还没停的走第 2 步，第 3 轮走第 3 步……
+
+下图演示 $n=2$、已知 $c(2)=2$、待测串 $x=$ `01` 时的交错模拟过程：
+
+<div class="dia"><svg viewBox="0 0 640 224" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-dove" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="8" y="8" width="624" height="208" rx="8" class="box"/>
+  <text x="320" y="27" text-anchor="middle" font-size="11.5" font-weight="bold">交错模拟（Dovetailing）示例：n = 2、已知 c(2) = 2，判断 x = 01</text>
+  <text x="56" y="49" text-anchor="middle" font-size="10.5" font-weight="bold">候选串</text>
+  <text x="163" y="49" text-anchor="middle" font-size="10.5" font-weight="bold">第 1 轮（各走 1 步）</text>
+  <text x="309" y="49" text-anchor="middle" font-size="10.5" font-weight="bold">第 2 轮（各走 1 步）</text>
+  <text x="455" y="49" text-anchor="middle" font-size="10.5" font-weight="bold">第 3 轮（各走 1 步）</text>
+  <text x="572" y="49" text-anchor="middle" font-size="10.5" font-weight="bold">当前结论</text>
+  <line x1="20" y1="57" x2="620" y2="57" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
+  <rect x="24" y="65" width="64" height="26" rx="5" class="node"/><text x="56" y="82" text-anchor="middle" font-size="11.5" font-weight="bold">00</text>
+  <rect x="108" y="65" width="110" height="26" rx="5" class="box"/><text x="163" y="82" text-anchor="middle" font-size="10">走第 1 步（运行）</text>
+  <line x1="220" y1="78" x2="250" y2="78" class="arrow" marker-end="url(#arr-dove)"/>
+  <rect x="254" y="65" width="110" height="26" rx="5" class="node hl"/><text x="309" y="82" text-anchor="middle" font-size="10" font-weight="bold">第 2 步停机 ✓</text>
+  <line x1="366" y1="78" x2="396" y2="78" class="arrow" marker-end="url(#arr-dove)"/>
+  <rect x="400" y="65" width="110" height="26" rx="5" class="ghost"/><text x="455" y="82" text-anchor="middle" font-size="10">已停（跳过）</text>
+  <text x="572" y="82" text-anchor="middle" font-size="10.5" font-weight="bold" class="atxt">成员（1/2）</text>
+  <rect x="24" y="97" width="64" height="26" rx="5" class="node wn"/><text x="56" y="114" text-anchor="middle" font-size="11.5" font-weight="bold">01</text>
+  <rect x="108" y="97" width="110" height="26" rx="5" class="box"/><text x="163" y="114" text-anchor="middle" font-size="10">走第 1 步（运行）</text>
+  <line x1="220" y1="110" x2="250" y2="110" class="arrow" marker-end="url(#arr-dove)"/>
+  <rect x="254" y="97" width="110" height="26" rx="5" class="box"/><text x="309" y="114" text-anchor="middle" font-size="10">走第 2 步（运行）</text>
+  <line x1="366" y1="110" x2="396" y2="110" class="arrow" marker-end="url(#arr-dove)"/>
+  <rect x="400" y="97" width="110" height="26" rx="5" class="box"/><text x="455" y="114" text-anchor="middle" font-size="10">走第 3 步（运行）</text>
+  <text x="572" y="114" text-anchor="middle" font-size="10.5" font-weight="bold" class="wtxt">未停 → 拒绝</text>
+  <rect x="24" y="129" width="64" height="26" rx="5" class="node"/><text x="56" y="146" text-anchor="middle" font-size="11.5" font-weight="bold">10</text>
+  <rect x="108" y="129" width="110" height="26" rx="5" class="box"/><text x="163" y="146" text-anchor="middle" font-size="10">走第 1 步（运行）</text>
+  <line x1="220" y1="142" x2="250" y2="142" class="arrow" marker-end="url(#arr-dove)"/>
+  <rect x="254" y="129" width="110" height="26" rx="5" class="box"/><text x="309" y="146" text-anchor="middle" font-size="10">走第 2 步（运行）</text>
+  <line x1="366" y1="142" x2="396" y2="142" class="arrow" marker-end="url(#arr-dove)"/>
+  <rect x="400" y="129" width="110" height="26" rx="5" class="box"/><text x="455" y="146" text-anchor="middle" font-size="10">走第 3 步（运行）</text>
+  <text x="572" y="146" text-anchor="middle" font-size="10">未停（非成员）</text>
+  <rect x="24" y="161" width="64" height="26" rx="5" class="node"/><text x="56" y="178" text-anchor="middle" font-size="11.5" font-weight="bold">11</text>
+  <rect x="108" y="161" width="110" height="26" rx="5" class="box"/><text x="163" y="178" text-anchor="middle" font-size="10">走第 1 步（运行）</text>
+  <line x1="220" y1="174" x2="250" y2="174" class="arrow" marker-end="url(#arr-dove)"/>
+  <rect x="254" y="161" width="110" height="26" rx="5" class="box"/><text x="309" y="178" text-anchor="middle" font-size="10">走第 2 步（运行）</text>
+  <line x1="366" y1="174" x2="396" y2="174" class="arrow" marker-end="url(#arr-dove)"/>
+  <rect x="400" y="161" width="110" height="26" rx="5" class="node hl"/><text x="455" y="178" text-anchor="middle" font-size="10" font-weight="bold">第 3 步停机 ✓</text>
+  <text x="572" y="178" text-anchor="middle" font-size="10.5" font-weight="bold" class="atxt">成员（2/2 满）</text>
+  <text x="320" y="205" text-anchor="middle" font-size="10" class="atxt">凑满 k = 2 个停机串（00、11）立即终止模拟；01 不在其中，确定拒绝</text>
+</svg></div>
+
+**一般情形的完整判定算法（对任意输入 $x$ 必停机）**：
+1. 测出 $x$ 的长度 $n = \lvert x\rvert$，调用计算 $c(n)$ 的机器得到目标成员数 $k = c(n)$（这一步必在有限步停机）。若 $k = 0$，说明长度为 $n$ 没有成员，直接停机拒绝 $x$。
+2. 列出 $\{0,1\}^n$ 的全部 $2^n$ 个串，用**交错模拟**让 $M$ 在这些串上按轮推进（每轮每个未停机的串只走 1 步；已经停机的串记录一次后不再推进）。
+3. **为什么一定会在有限步内凑满 $k$ 个？** 长度为 $n$ 的串中恰好有 $k$ 个成员，题设保证 $M$ 在这 $k$ 个成员上各自都会在有限步内停机（设步数分别为 $t_1, t_2, \dots, t_k$）。取最大步数 $T = \max(t_1, \dots, t_k)$，交错模拟最多跑到第 $T$ 轮，这 $k$ 个成员就全部停机了，不会被其余死循环的非成员拖住。
+4. 一旦停机计数达到 $k$，立刻停止全部模拟并检查 $x$ 是否在这 $k$ 个停机串里：在就停机接受，不在就停机拒绝。无论 $x$ 属不属于 $L$，整台机器都在有限步内停机并给出正确答案，因此 $L$ 可判定（REC）。
+
+**结论：推论 1 与推论 2 都成立。**
 
 > 对应练习见[第二次小测第 16 题](./quiz2#q16)。
 
