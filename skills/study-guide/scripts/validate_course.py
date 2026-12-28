@@ -253,6 +253,21 @@ def main():
                     for svg_idx, m in enumerate(re.finditer(r"<svg\b.*?</svg>", md_text, re.S), 1):
                         if "\n\n" in m.group(0):
                             errs.append(f"{md_path.name}: inline <svg> #{svg_idx} contains a blank line (breaks Markdown HTML block)")
+                    in_fence = False
+                    for line_no, line in enumerate(md_text.splitlines(), 1):
+                        if line.strip().startswith("```"):
+                            in_fence = not in_fence
+                            continue
+                        if in_fence:
+                            continue
+                        for m in re.finditer(r"(?<!\\)\$(?!\$)([^$\n]+?)(?<!\\)\$", line):
+                            expr = m.group(1)
+                            if "`" in expr:
+                                errs.append(f"{md_path.name}:{line_no}: inline math contains backtick (${expr}$); use \\texttt{{...}} instead")
+                            if re.search(r"(?<!\\)#", expr):
+                                errs.append(f"{md_path.name}:{line_no}: inline math contains unescaped '#' (${expr}$); use \\# instead")
+                        for m in re.finditer(r"\*\*[^*\n]+?[）)】」》]\*\*(?=[\u4e00-\u9fff])", line):
+                            errs.append(f"{md_path.name}:{line_no}: bold closing after CJK punctuation needs a trailing space ({m.group(0)})")
         for lec in cfg.get("lectures") or []:
             if isinstance(lec, str) and AI_PREFIX_RE.search(lec.strip()):
                 warns.append(f"course.json lecture {lec!r}: avoid artificial M1/L1/Part prefix")
