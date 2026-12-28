@@ -802,7 +802,7 @@ $$S \Rightarrow \triangleright\sqcup h\triangleleft \Rightarrow \triangleright\s
 
 > 完成以下两题：
 >
-> 1. **证明题**：证明 $f(m,n) = \lfloor m^{1/n}\rfloor$（$n \ge 1$；$n=0$ 时取 $0$）是原始递归函数（PR）。
+> 1. **证明题**：证明 $f(m,n) = \lfloor m^{1/n}\rfloor$（对自然数 $m$ 开 $n$ 次方再向下取整，如 $\lfloor 10^{1/2}\rfloor = 3$；约定 $n=0$ 时取 $0$）是原始递归函数（PR）。
 > 2. **判断题**：任何能被图灵机对所有输入停机计算的自然数函数，都是原始递归函数吗？
 
 #### 怎样判断一个构造是否属于原始递归？
