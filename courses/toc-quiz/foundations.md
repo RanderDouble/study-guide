@@ -4,92 +4,164 @@
 
 ### 真题引入 · 空关系满足哪几条性质？（9/20 课堂）
 
-> Let $A = \{1, 2\}$. Which of the following properties does the empty relation $R = \emptyset$ on $A$ satisfy: reflexive, symmetric, antisymmetric, asymmetric, transitive?
+> Let $A = \{1, 2\}$, and let $R = \emptyset$ be the empty relation on $A$. Which of the following properties does $R$ satisfy? (Select all that apply.)
+>
+> - **A.** Reflexive（自反）
+> - **B.** Symmetric（对称）
+> - **C.** Antisymmetric（反对称）
+> - **D.** Asymmetric（非对称）
+> - **E.** Transitive（传递）
 
-#### 先读懂“二元关系”与五条性质
+#### 基本记号与二元关系（Binary Relation）
 
-从集合 $A$ 中任取两个元素排成先后顺序，得到**有序对（ordered pair）** $(a, b)$；所有有序对组成的集合记作笛卡尔积 $A \times A$。集合 $A$ 上的一个**二元关系（binary relation）** $R$，就是从 $A \times A$ 中挑出的一个子集（即 $R \subseteq A \times A$）。**空关系（empty relation）** $R = \emptyset$ 表示一个有序对也没有挑出来。
+先明确集合与逻辑的常用记号：
+- **属于与不属于**：$x \in A$ 表示元素 $x$ 属于集合（set）$A$；$x \notin A$ 表示 $x$ 不属于 $A$。
+- **子集（subset）**：$X \subseteq Y$ 表示 $X$ 中的每个元素都在 $Y$ 中。
+- **笛卡尔积（Cartesian product）** $A \times A$：从 $A$ 中依次选两个元素（允许重复）组成**有序对（ordered pair）** $(a, b)$，全部有序对构成 $A \times A$。对 $A = \{1, 2\}$，有
+  $$A \times A = \{(1, 1),\ (1, 2),\ (2, 1),\ (2, 2)\}.$$
+- **二元关系（binary relation）** $R$：从 $A \times A$ 中选出的一个子集（$R \subseteq A \times A$）。**空关系（empty relation）** $R = \emptyset$ 表示一个有序对也没有选出来。
+- **常用逻辑记号**：$\forall a \in A$ 读作“对集合 $A$ 中的任意元素 $a$”；$\land$ 读作“并且（and）”；$P \implies Q$ 读作“如果 $P$ 成立，那么 $Q$ 成立”（蕴含，implication）。
 
-画图时，把 $A$ 的每个元素画成一个顶点；只要 $(a, b) \in R$，就画一条从 $a$ 指向 $b$ 的有向边（箭头）。本题中 $A = \{1, 2\}$ 且 $R = \emptyset$，图上有 `1`、`2` 两个顶点，一条边也没有。
+画关系图时，把 $A$ 的每个元素画成一个**顶点（vertex）**；只要 $(a, b) \in R$，就画一条从 $a$ 指向 $b$ 的**有向边（directed edge）**；当 $(a, a) \in R$ 时，这条指向自身的边称为**自环（self-loop）**。下图左侧给出 $A=\{1,2,3\}$ 上的一个示例关系，右侧给出本题的空关系：
 
-先对照下表逐条看五种性质的定义与判定条件：
+<div class="dia"><svg viewBox="0 0 560 126" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-rel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="8" y="8" width="326" height="110" rx="8" class="box"/>
+  <text x="171" y="27" text-anchor="middle" font-size="11.5" font-weight="bold">示例图：R = {(1,1), (1,2), (2,1), (2,3)}</text>
+  <circle cx="62" cy="76" r="16" class="node"/><text x="62" y="80" text-anchor="middle" font-size="12" font-weight="bold">1</text>
+  <path d="M 52 62 C 42 36, 82 36, 72 62" fill="none" class="arrow" marker-end="url(#arr-rel)"/>
+  <text x="62" y="38" text-anchor="middle" font-size="9.5" class="atxt">自环</text>
+  <path d="M 78 69 Q 124 54, 168 69" fill="none" class="arrow" marker-end="url(#arr-rel)"/>
+  <path d="M 168 83 Q 124 98, 78 83" fill="none" class="arrow" marker-end="url(#arr-rel)"/>
+  <text x="123" y="109" text-anchor="middle" font-size="9.5" class="atxt">双向边</text>
+  <circle cx="184" cy="76" r="16" class="node"/><text x="184" y="80" text-anchor="middle" font-size="12" font-weight="bold">2</text>
+  <line x1="200" y1="76" x2="270" y2="76" class="arrow" marker-end="url(#arr-rel)"/>
+  <text x="235" y="68" text-anchor="middle" font-size="9.5" class="atxt">单向边</text>
+  <circle cx="288" cy="76" r="16" class="node"/><text x="288" y="80" text-anchor="middle" font-size="12" font-weight="bold">3</text>
+  <rect x="348" y="8" width="204" height="110" rx="8" class="box"/>
+  <text x="450" y="27" text-anchor="middle" font-size="11.5" font-weight="bold">本题：A = {1,2}, R = ∅</text>
+  <circle cx="406" cy="76" r="16" class="node hl"/><text x="406" y="80" text-anchor="middle" font-size="12" font-weight="bold">1</text>
+  <circle cx="494" cy="76" r="16" class="node hl"/><text x="494" y="80" text-anchor="middle" font-size="12" font-weight="bold">2</text>
+  <text x="450" y="109" text-anchor="middle" font-size="9.5" class="atxt">两个顶点，一条边也没有</text>
+</svg></div>
 
-| 性质 | 形式化条件 | 图论直觉（顶点为 $A$，有向边为 $R$） | 易错边界 |
+#### 二元关系的五种性质
+
+下表中所有变量 $a, b, c$ 均取自集合 $A$：
+
+| 性质 | 形式化条件 | 关系图特征 | 常见边界 |
 | :--- | :--- | :--- | :--- |
-| **自反（Reflexive）** | $\forall a\in A,\ (a,a)\in R$ | **每个**顶点都有指向自己的自环 | 哪怕少一个顶点没有自环就不自反 |
-| **对称（Symmetric）** | $(a,b)\in R \implies (b,a)\in R$ | 只要有单向边就必须有反向边 | **不要求自反**；空关系 $\emptyset$ 自动对称 |
-| **反对称（Antisymmetric）** | $(a,b)\in R \land (b,a)\in R \implies a=b$ | **不同顶点之间**不能有双向边（允许自环） | 恒等关系 $\{(a,a)\}$ 同时对称且反对称 |
-| **非对称（Asymmetric）** | $(a,b)\in R \implies (b,a)\notin R$ | 既无双向边，也**无自环** | 空关系 $\emptyset$ 同时对称且非对称 |
-| **传递（Transitive）** | $(a,b)\in R \land (b,c)\in R \implies (a,c)\in R$ | 存在 $a\to b$ 且 $b\to c$ 时必有直达边 $a\to c$ | 若找不到可衔接的两条边，则空真满足 |
+| **自反（Reflexive）** | $\forall a\in A,\ (a,a)\in R$ | **每个**顶点都有自环 | 只要有一个顶点缺少自环，就不自反 |
+| **对称（Symmetric）** | $\forall a,b\in A,\ (a,b)\in R \implies (b,a)\in R$ | 每条边都必须有对应的反向边 | 不要求自反；空关系 $\emptyset$ 满足对称 |
+| **反对称（Antisymmetric）** | $\forall a,b\in A,\ (a,b)\in R \land (b,a)\in R \implies a=b$ | 任意两个**不同**顶点之间不能同时有双向边（允许自环） | 恒等关系 $I_A = \{(a,a) : a \in A\}$ 同时满足对称与反对称 |
+| **非对称（Asymmetric）** | $\forall a,b\in A,\ (a,b)\in R \implies (b,a)\notin R$ | 既无双向边，也无任何自环 | 空关系 $\emptyset$ 同时满足对称与非对称 |
+| **传递（Transitive）** | $\forall a,b,c\in A,\ (a,b)\in R \land (b,c)\in R \implies (a,c)\in R$ | 存在 $a\to b$ 且 $b\to c$ 时必有直达边 $a\to c$ | 若不存在可衔接的两条边，此时传递性因空真而成立 |
 
-回到题干，对照上表检查 $A=\{1,2\}$ 上的空关系 $R=\emptyset$：
+回到本题（$A = \{1, 2\},\ R = \emptyset$），逐项核对：
+- **A（自反）不成立**：自反要求对所有 $a \in A$ 都有 $(a, a) \in R$，但 $(1, 1) \notin R$。
+- **B、C、D、E 四条都成立**：这四条都是“如果前提 $P$ 成立，那么结论 $Q$ 成立”的蕴含式（implication）。要推翻一条蕴含式，必须找到一个反例同时使**前提为真且结论为假**。空关系没有任何有序对，四条蕴含式的前提永远无法成立，因此不存在反例。逻辑上，这种因前提永不成立而自动为真的情形称为**空真（vacuous truth）**。
 
-- **自反不成立。** 自反要求对每个 $a\in A$ 都有 $(a,a)\in R$，而这里 $(1,1)\notin R$。
-- **对称、反对称、非对称、传递四条都成立。** 这四条都是“如果前提成立，那么结论必须成立”的蕴含句；空关系中一条边也没有，找不到任何使前提成立的反例。逻辑上，这种因前提永不成立而自动为真的情况称为**空真（vacuous truth）**。
+**答案**：选 **B、C、D、E**。
 
-#### 两种由基本性质组合出的重要结构
-1. **等价关系（Equivalence Relation）** = **自反 + 对称 + 传递**。每个元素 $a$ 的**等价类** $[a] = \{b \in A : (a,b)\in R\}$ 把整个集合 $A$ 切成互不相交且并集为 $A$ 的若干块，即一个**划分（Partition）**。
-2. **偏序（Partial Order）** 要求自反、反对称和传递。例如集合包含关系 $\subseteq$。若任意两个元素都可比较，就称为全序。
+#### 等价关系（Equivalence Relation）与偏序（Partial Order）
 
-::: details 辨析 · 对称与非对称能否同时成立？
-空关系同时满足两者。反过来，在 $\{1,2,3\}$ 上取 $R=\{(1,2),(2,1),(1,3)\}$。因为缺少 $(3,1)$，它不对称。又因为 1 与 2 之间有双向箭头，它也不满足非对称。可见这两个性质并非互为否定。
+1. **等价关系（equivalence relation）** = **自反 + 对称 + 传递**。
+   - 对每个元素 $a \in A$，其**等价类（equivalence class）** 定义为 $[a] = \{b \in A : (a, b) \in R\}$。
+   - 例如在 $A = \{1, 2, 3\}$ 上定义“两数同奇偶”关系 $R = \{(1,1),(2,2),(3,3),(1,3),(3,1)\}$：算得 $[1] = [3] = \{1, 3\}$、$[2] = \{2\}$。可以看到不同元素可以拥有同一个等价类。
+   - 任意两个等价类要么完全相同，要么互不相交；**所有互不相同的等价类合在一起**，构成集合 $A$ 的一个**划分（partition）**（各块非空、两两不相交且并集等于 $A$）。
+2. **偏序（partial order）** = **自反 + 反对称 + 传递**，例如集合包含关系 $\subseteq$。
+   - 若两个元素 $a, b \in A$ 满足 $(a, b) \in R$ 或 $(b, a) \in R$，称它们**可比较（comparable）**。若 $A$ 中任意两个元素都可比较，该偏序称为**全序（total order）**。
 
-恒等关系只含自环，既对称又反对称。在非空集合上，它不满足非对称，因为非对称禁止自环。
+::: details 辨析 · 恒等关系、对称/非对称、极大元与最大元
+- **恒等关系（identity relation）** $I_A = \{(a, a) : a \in A\}$（对 $A=\{1,2\}$ 即 $\{(1,1),(2,2)\}$）：每个顶点恰有一个自环且没有其他边，既对称又反对称；当 $A$ 非空时，因为含有自环，不满足非对称。
+- **对称与非对称互不为否定**：空关系同时满足两者；在 $\{1,2,3\}$ 上取 $R = \{(1,2),(2,1),(1,3)\}$，因缺少 $(3,1)$ 不对称，因含有 $(1,2)$ 与 $(2,1)$ 也不满足非对称。
+- **极大元（maximal element）与最大元（greatest element）**：设偏序记作 $\preceq$，称 $y$ 严格大于 $x$（$x \prec y$）指 $x \preceq y$ 且 $x \neq y$。元素 $m$ 是**极大元**，指不存在元素 $y$ 满足 $m \prec y$；元素 $g$ 是**最大元**，指对所有元素 $x$ 都有 $x \preceq g$。例如在 $\{\{1\}, \{2\}\}$ 上按包含关系 $\subseteq$ 比较（严格大于即真包含 $\subsetneq$）：$\{1\}$ 和 $\{2\}$ 都没有真包含它们的集合，所以两者都是极大元；但 $\{1\} \not\subseteq \{2\}$ 且 $\{2\} \not\subseteq \{1\}$，因此没有最大元。
 :::
 
-::: details 偏序里的极大元和最大元
-在 $\{\{1\},\{2\}\}$ 上按包含关系比较。两个集合都没有更大的元素，所以都是极大元。它们互不包含，因此没有一个元素能大于等于所有元素，也就没有最大元。
-:::
+### 关系的闭包（Closure of a Relation）
 
-### 从一步关系到多步关系：闭包（Closure）
+> Let $A = \{1, 2, 3\}$ and $R = \{(1, 2), (2, 3)\}$. Find the reflexive transitive closure $R^*$ of $R$. Then consider $R' = \{(1, 2), (3, 2)\}$ on $A$, and find the smallest equivalence relation containing $R'$.
 
-给定集合 $A$ 上的关系 $R$，若要把它补成满足某条性质（如自反、对称或传递）的**最小**新关系（即包含原 $R$、且只补必需的有序对），得到的结果称为 $R$ 的**闭包（closure）**。
+给定集合 $A$ 上的关系 $R$，包含 $R$ 且满足某条性质的**最小**关系称为 $R$ 关于该性质的**闭包（closure）**。先画 $R = \{(1, 2), (2, 3)\}$ 与 $R' = \{(1, 2), (3, 2)\}$ 的关系图：
 
-以 $A = \{1, 2, 3\}$、$R = \{(1, 2), (2, 3)\}$（即两条有向边 $1\to 2$、$2\to 3$）为例：
-- **自反传递闭包（reflexive transitive closure）** $R^*$：补齐所有自环 $(1,1),(2,2),(3,3)$，并补齐所有有限步可达的终点对 $(1,3)$，得到 $R^* = \{(1,1),(2,2),(3,3),(1,2),(2,3),(1,3)\}$。直观含义是“经过 0 步或多步能够到达”。后面章节中自动机和图灵机的“0 步或多步转移 $\vdash_M^*$”都来自这个定义。
-- **自反对称传递闭包**：在 $R^*$ 基础上再补齐所有反向边，把任意关系扩充成等价关系（例如上例补齐后所有顶点互通，归为同一等价类）。
+<div class="dia"><svg viewBox="0 0 560 108" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-clo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="8" y="8" width="264" height="92" rx="8" class="box"/>
+  <text x="140" y="26" text-anchor="middle" font-size="11" font-weight="bold">链状关系 R = {(1,2), (2,3)}</text>
+  <circle cx="52" cy="64" r="15" class="node"/><text x="52" y="68" text-anchor="middle" font-size="12" font-weight="bold">1</text>
+  <line x1="67" y1="64" x2="123" y2="64" class="arrow" marker-end="url(#arr-clo)"/>
+  <circle cx="140" cy="64" r="15" class="node"/><text x="140" y="68" text-anchor="middle" font-size="12" font-weight="bold">2</text>
+  <line x1="155" y1="64" x2="211" y2="64" class="arrow" marker-end="url(#arr-clo)"/>
+  <circle cx="228" cy="64" r="15" class="node"/><text x="228" y="68" text-anchor="middle" font-size="12" font-weight="bold">3</text>
+  <rect x="288" y="8" width="264" height="92" rx="8" class="box"/>
+  <text x="420" y="26" text-anchor="middle" font-size="11" font-weight="bold">分叉关系 R' = {(1,2), (3,2)}</text>
+  <circle cx="332" cy="64" r="15" class="node"/><text x="332" y="68" text-anchor="middle" font-size="12" font-weight="bold">1</text>
+  <line x1="347" y1="64" x2="403" y2="64" class="arrow" marker-end="url(#arr-clo)"/>
+  <circle cx="420" cy="64" r="15" class="node hl"/><text x="420" y="68" text-anchor="middle" font-size="12" font-weight="bold">2</text>
+  <line x1="493" y1="64" x2="437" y2="64" class="arrow" marker-end="url(#arr-clo)"/>
+  <circle cx="508" cy="64" r="15" class="node"/><text x="508" y="68" text-anchor="middle" font-size="12" font-weight="bold">3</text>
+</svg></div>
 
-## 闭包（Closure）与字符串、语言的基本边界
+1. **自反传递闭包（reflexive transitive closure）$R^*$**：由所有“从起点经过 $0$ 步或多步沿着 $R$ 的边能到达终点”的有序对组成。
+   - 对左图 $R$：$0$ 步可达给出自环 $(1,1),(2,2),(3,3)$；$1$ 步可达给出原边 $(1,2),(2,3)$；$2$ 步可达给出 $(1,3)$。因此
+     $$R^* = \{(1,1),(2,2),(3,3),(1,2),(2,3),(1,3)\}.$$
+2. **自反对称传递闭包（等价闭包 / equivalence closure）$(R' \cup (R')^{-1})^*$**：
+   - 先定义**逆关系（inverse relation）** $(R')^{-1} = \{(b, a) : (a, b) \in R'\}$（把每条边反向）。
+   - **正确顺序：必须先补齐反向边得到 $R' \cup (R')^{-1}$，再求自反传递闭包**。对右图 $R' = \{(1,2),(3,2)\}$，先补反向边得 $\{(1,2),(2,1),(3,2),(2,3)\}$，此时 $1 \to 2 \to 3$ 与 $3 \to 2 \to 1$ 连通，再取自反传递闭包得到全关系 $A \times A$（包含 $(1,3)$ 与 $(3,1)$）。
+   - **为什么不能先求 $(R')^*$ 再补一次反向边？** 对 $R' = \{(1,2),(3,2)\}$，先求 $(R')^*$ 只补了三个自环（因为原本没有可衔接的两步路径）；随后仅补一次反向边，会得到 $(1,2)$ 与 $(2,3)$，却**缺少 $(1,3)$**，结果不满足传递性！
 
-### 真题引入 · 空字母表上到底有几个语言？（23–24 期末）
+## 字符串、语言与 Kleene 星号的边界
+
+### 真题引入 · 空字母表上的语言与 $\emptyset^*$（23–24 期末）
 
 > Let the alphabet be $\Sigma = \emptyset$ (containing no symbols). Answer the following two questions:
 >
 > 1. How many distinct languages can be defined over $\Sigma$?
 > 2. Is $\emptyset^*$ equal to $\emptyset$ or $\{e\}$?
 
-**先找串，再找语言。** 字母表 $\Sigma$ 提供可用的字符。字符串是有限个字符排成的序列。即使没有字符，仍能取零个字符，得到唯一的空串 $e$，也写作 $\varepsilon$。
+#### 从字母表到语言幂与 Kleene 星号（Kleene Star）
 
-1. 所有有限串组成 $\Sigma^*$。本题 $\Sigma^*=\{e\}$。一个语言是其中的一个子集，可以什么都不取，也可以取走 $e$。所以只有 $\emptyset$ 和 $\{e\}$ **两个语言**。
-2. $L^*$ 表示从 $L$ 取零个或多个串拼起来。取零个串总能得到空串，即 $L^0=\{e\}$。当 $L=\emptyset$ 时没有别的取法，因此 **$\emptyset^*=\{e\}$**。
+上一节的“闭包”作用于集合上的二元关系；在形式语言中，**Kleene 星号（Kleene star）** 作用于字母表或语言，定义如下：
+- **字母表（alphabet）$\Sigma$**：有限个符号组成的集合。
+- **字符串（string）**：从 $\Sigma$ 中选取有限个符号排成的序列。选取 $0$ 个符号得到唯一的**空串（empty string）** $e$（也记作 $\varepsilon$）。
+- **连接（concatenation）** 与**语言幂（language power）** $L^i$：
+  - 两个语言 $A, B$ 的连接定义为 $A \cdot B = \{uv : u \in A,\ v \in B\}$（从 $A$ 选一个串接在前面，从 $B$ 选一个串接在后面）。
+  - $L^i$ 表示从语言 $L$ 中依次选取恰好 $i$ 个串拼在一起；特别约定 $L^0 = \{e\}$。例如当 $L = \{a\}$ 时，$L^0 = \{e\}$、$L^1 = \{a\}$、$L^2 = \{aa\}$。
+  - **Kleene 星号（Kleene star）**：$L^* = \bigcup_{i=0}^{\infty} L^i$，表示从 $L$ 中选 $0$ 个或任意有限个串连接而成的所有串。类似地，$\Sigma^i$ 是长度为 $i$ 的所有串，$\Sigma^* = \bigcup_{i=0}^{\infty} \Sigma^i$ 是 $\Sigma$ 上的全部有限串。
+- **语言（language）**：$\Sigma^*$ 的任意一个子集（$L \subseteq \Sigma^*$）。
 
-#### 连接与重复的边界
+回到本题（$\Sigma = \emptyset$）：
+1. 字母表没有字符，长度为 $i \ge 1$ 的串都不存在（$\Sigma^i = \emptyset$），只剩下长度为 $0$ 的空串，因此 $\Sigma^* = \Sigma^0 = \{e\}$。语言是 $\Sigma^*$ 的子集：可以一个串都不取（$\emptyset$），也可以取走 $e$（$\{e\}$），一共恰好 **$2$ 个语言**。
+2. 按定义 $\emptyset^* = \emptyset^0 \cup \emptyset^1 \cup \emptyset^2 \cup \cdots$。当 $i = 0$ 时 $\emptyset^0 = \{e\}$；当 $i \ge 1$ 时没有可选字符故 $\emptyset^i = \emptyset$。因此 **$\emptyset^* = \{e\}$**。
 
-连接 $A\cdot B$ 要从两边各取一个串。右边若没有串，连一次都做不到。右边若有一个空串，连接后左边的串不会变。
+#### 连接与重复的常见边界
 
-| 表达式 | 结果 | 常见误判 |
+- 若右语言为空（$B = \emptyset$），右边选不出任何串，无法拼出任何结果，因此 $A \cdot \emptyset = \emptyset$。
+- 若右语言**只含空串**（即 $B = \{e\}$），每个左边的串都只能与 $e$ 连接，因此 $A \cdot \{e\} = A$（注意：如果 $B$ 除了 $e$ 还含其他串，例如 $A = \{a\},\ B = \{e, b\}$，则 $AB = \{a, ab\} \neq A$）。
+
+| 表达式 | 结果 | 易混点 |
 | :--- | :--- | :--- |
-| $L \cdot \emptyset$ | $\emptyset$ | 误以为等于 $L$（右侧空集没有可选串，无法拼出任何串） |
-| $L \cdot \{e\}$ | $L$ | 把 $\{e\}$ 和 $\emptyset$ 混为一谈（每个串拼接空串后保持不变） |
-| $\emptyset^*$ | $\{e\}$ | 误以为 $\emptyset^* = \emptyset$（$i=0$ 贡献了 $\{e\}$） |
-| $\{e\}^*$ | $\{e\}$ | 重复拼接空串仍只有空串 |
-| $\Sigma=\emptyset$ 时的语言个数 | $2$ 个（$\emptyset$ 与 $\{e\}$） | 误以为 $\Sigma=\emptyset$ 时不存在非空语言 |
+| $L \cdot \emptyset$ | $\emptyset$ | 易误认为等于 $L$（右侧空集无可选串） |
+| $L \cdot \{e\}$ | $L$ | 仅当右侧恰为单元素集 $\{e\}$ 时拼接后不变 |
+| $\emptyset^*$ | $\{e\}$ | $i = 0$ 项给出 $\emptyset^0 = \{e\}$ |
+| $\{e\}^*$ | $\{e\}$ | 重复拼接空串仍只得到空串 |
+| $\Sigma = \emptyset$ 时的语言个数 | $2$ 个（$\emptyset$ 与 $\{e\}$） | $\Sigma^* = \{e\}$ 非空，故有 $2^1 = 2$ 个子集 |
 
 ## 可数无穷、不可数无穷与对角线方法
 
-### 真题引入 · 对角线构造 $g(n) = f_n(n) + 1$（Quiz 1 第 17 题）
+### 真题引入 · 怎样构造一个与表中每个函数都不同的函数？（Quiz 1 第 17 题）
 
-> Let $f_0, f_1, f_2, \dots$ be any enumeration of functions $f_i : \mathbb{N} \to \mathbb{N}$. Which of the following definitions guarantees a function $g$ distinct from every $f_n$ in the list?
+> Let $\mathbb{N} = \{0, 1, 2, \dots\}$, and let $f_0, f_1, f_2, \dots$ be any enumeration of functions $f_i : \mathbb{N} \to \mathbb{N}$. Which of the following definitions guarantees a function $g : \mathbb{N} \to \mathbb{N}$ distinct from every $f_n$ in the list?
 >
 > - **A.** $g(n) = f_n(n) + 1$
 > - **B.** $g(n) = f_0(n) + 1$
 > - **C.** $g(n) = \max_{0 \le i \le n} f_i(n)$
 
-**答案**：选 **A**。
+#### 读懂 $f_n(n)$ 与 4×4 对角线示例
 
-#### 为什么叫“对角线方法（Diagonalization）”？先看一张 4×4 示例表
+在 $f_n(n)$ 中，下标 $n$ 指**列表中的第 $n$ 个函数（行号）**，括号里的 $n$ 指**喂给这个函数的自然数输入（列号）**。例如 $f_2(2)$ 表示“第 2 行函数在输入 $2$ 处的输出值”。
 
-把列表里的前 4 个函数 $f_0, f_1, f_2, f_3$ 在输入 $0, 1, 2, 3$ 上的取值排成一张二维表。沿着主对角线取出每个函数的**对角线元素** $f_0(0), f_1(1), f_2(2), f_3(3)$，再统一加 $1$，就得到新函数 $g$ 的取值：
+两个函数只要在**某一个**输入上的输出不同，就不是同一个函数。把前 4 个函数 $f_0, f_1, f_2, f_3$ 在输入 $0, 1, 2, 3$ 上的取值排成二维表，沿主对角线取出 $f_0(0), f_1(1), f_2(2), f_3(3)$ 并各自加 $1$，定义新函数 $g$：
 
 | 函数 | 输入 $0$ | 输入 $1$ | 输入 $2$ | 输入 $3$ |
 | :--- | :---: | :---: | :---: | :---: |
@@ -97,67 +169,91 @@
 | $f_1$ | $4$ | **$f_1(1)=0$** | $3$ | $7$ |
 | $f_2$ | $1$ | $1$ | **$f_2(2)=6$** | $2$ |
 | $f_3$ | $9$ | $2$ | $4$ | **$f_3(3)=3$** |
-| **新函数 $g(n)=f_n(n)+1$** | **$2+1=3$**（不同于 $f_0$） | **$0+1=1$**（不同于 $f_1$） | **$6+1=7$**（不同于 $f_2$） | **$3+1=4$**（不同于 $f_3$） |
+| **新函数 $g(n)=f_n(n)+1$** | **$g(0)=3 \neq f_0(0)=2$** | **$g(1)=1 \neq f_1(1)=0$** | **$g(2)=7 \neq f_2(2)=6$** | **$g(3)=4 \neq f_3(3)=3$** |
 
-- **一般性证明（选 A）**：对每个自然数 $n$，定义 $g(n) = f_n(n) + 1$。如果 $g$ 出现在列表中（设它是第 $k$ 行，即 $g = f_k$），把 $n = k$ 代入两侧会得到 $f_k(k) = g(k) = f_k(k) + 1$，矛盾。因此 $g$ 绝不可能等于列表中的任何一行。
-- **排除 B、C**：**B** 只保证与 $f_0$ 不同（若 $f_0$ 恒为 0、$f_1$ 恒为 1，B 恰好得到 $f_1$）；**C** 在所有函数都恒为 0 时恰好得到 $f_0$。
+- **一般性证明（选 A）**：对每个 $n \in \mathbb{N}$，定义 $g(n) = f_n(n) + 1$。反设 $g$ 出现在列表中，设它是第 $k$ 行，即 $g = f_k$。把输入 $n = k$ 代入等式两侧，得到 $f_k(k) = g(k) = f_k(k) + 1$，产生矛盾。因此 $g$ 不同于列表中的每一个函数。
+- **排除 B、C**：选项 **B** 只保证在每个输入上与 $f_0$ 不同（若 $f_0$ 恒为 $0$、$f_1$ 恒为 $1$，则 B 恰好等于 $f_1$）；选项 **C** 在所有函数都恒为 $0$ 时恰好等于 $f_0$。
 
-### 为什么这说明所有数值函数排不成一列？
+**答案**：选 **A**。这种沿列表主对角线逐项取反构造新对象的方法称为**对角线方法（diagonalization）**。
 
-可数集合可以把元素逐个编号列出。如果所有函数都能列在一张表上，A 的构造却总能造出表外的函数，说明任何表都会漏项。这就证明 $\mathbb N\to\mathbb N$ 的全体函数不可数。
+### 可数性（Countability）的判定依据与两种证明路线
 
-下图按能否用有限串唯一编码整理常见集合。上方的对象可以按编码长度逐一列出，下方的例子需要用对角线或**幂集**（集合 $A$ 的全部子集组成的集合，记作 $2^A$）证明。
+#### 基础定义：单射、满射、双射与基数
 
-<div class="dia"><svg viewBox="0 0 680 176" xmlns="http://www.w3.org/2000/svg">
+设 $f : X \to Y$ 是从集合 $X$ 到集合 $Y$ 的函数：
+- **单射（injection / one-to-one）**：不同输入必对应不同输出（$x_1 \neq x_2 \implies f(x_1) \neq f(x_2)$）。例如 $\{1, 2\} \to \{a, b, c\}$ 满足 $1\mapsto a,\ 2\mapsto b$ 是单射。
+- **满射（surjection / onto）**：$Y$ 中每个元素都至少被一个输入映到。例如 $\{1, 2, 3\} \to \{a, b\}$ 满足 $1\mapsto a,\ 2\mapsto b,\ 3\mapsto b$ 是满射。
+- **双射（bijection）**：既是单射又是满射（一一对应）。若两个集合之间存在双射，称它们**等势（equinumerous）**，即具有相同的**基数（cardinality）** $|X| = |Y|$。
+- **可数（countable）**：有限集，或者与自然数集 $\mathbb{N} = \{0, 1, 2, \dots\}$ 等势（可数无穷，countably infinite，能按第 0、第 1、第 2……排成一列）。不能排成一列的无穷集称为**不可数（uncountable）**。
+- **幂集（power set）$2^A$**：集合 $A$ 的全部子集组成的集合。**康托尔定理（Cantor's theorem）** 指出，对任意集合 $A$，都有 $|A| < |2^A|$（幂集的基数严格大于原集合）。
+
+#### 两个最常用的可数构造工具
+
+1. **长度优先字典序（shortlex order）枚举 $\Sigma^*$**：对任意有限字母表 $\Sigma$（如 $\{0, 1\}$），先按串长度从短到长排列，相同长度再按字典序排列：$e,\ 0,\ 1,\ 00,\ 01,\ 10,\ 11,\ 000,\ \dots$。每个有限串都有唯一编号，因此 $\Sigma^*$ 必可数。
+2. **自然数对 $\mathbb{N} \times \mathbb{N}$ 的对角线枚举与可数并**：按两坐标之和 $i + j = 0, 1, 2, \dots$ 分组列出 $(0,0),\ (0,1),(1,0),\ (0,2),(1,1),(2,0),\ \dots$，从而 $\mathbb{N} \times \mathbb{N}$ 可数。同理，可数集的子集仍可数，可数个可数集的并也仍可数（把第 $i$ 个集合的第 $j$ 个元素放在位置 $(i, j)$ 上即可按对角线排成一列）。
+
+下图总结证明一个集合“可数”或“不可数”的两条标准路线：
+
+<div class="dia"><svg viewBox="0 0 712 182" xmlns="http://www.w3.org/2000/svg">
   <defs><marker id="arr-fd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
-  <rect x="12" y="58" width="166" height="60" rx="10" class="node hl"/>
-  <text x="95" y="84" text-anchor="middle" font-size="12.5" font-weight="bold">判断集合 S 可数性</text>
-  <text x="95" y="103" text-anchor="middle" font-size="11">能否有限串唯一编码？</text>
-  <path d="M178,74 C210,74 210,42 242,42" class="arrow" marker-end="url(#arr-fd)"/>
-  <text x="208" y="42" text-anchor="middle" font-size="11" class="atxt">能</text>
-  <path d="M178,102 C210,102 210,132 242,132" class="arrow" marker-end="url(#arr-fd)"/>
-  <text x="208" y="138" text-anchor="middle" font-size="11" class="wtxt">否</text>
-  <rect x="244" y="14" width="422" height="58" rx="8" class="node"/>
-  <text x="260" y="38" font-size="12.5" font-weight="bold">可数（Countable）</text>
-  <text x="260" y="58" font-size="11" class="small">Σ* · DFA / CFG / TM · RL / CFL / REC / R.E. 语言 · 原始递归与 μ-递归函数</text>
-  <rect x="244" y="96" width="422" height="66" rx="8" class="node wn"/>
-  <text x="260" y="120" font-size="12.5" font-weight="bold">不可数（Uncountable）— 等价于无限序列或无穷集幂集</text>
-  <text x="260" y="140" font-size="11">2<tspan dy="-4" font-size="8">Σ*</tspan><tspan dy="4"> (|Σ|≥1) · 所有数值函数 ℕ→ℕ · 实数 ℝ · 前缀封闭单链语言族</tspan></text>
-  <text x="260" y="155" font-size="10.5" class="small">以及“不可数减去可数”：所有非正则 / 非 CFL / 非 REC / 非 R.E. 语言集合</text>
+  <rect x="12" y="60" width="166" height="62" rx="10" class="node hl"/>
+  <text x="95" y="86" text-anchor="middle" font-size="12.5" font-weight="bold">证明集合 S 的可数性</text>
+  <text x="95" y="106" text-anchor="middle" font-size="11">选定证明方向</text>
+  <path d="M178,76 C210,76 210,44 242,44" class="arrow" marker-end="url(#arr-fd)"/>
+  <text x="208" y="42" text-anchor="middle" font-size="10.5" class="atxt">证可数</text>
+  <path d="M178,106 C210,106 210,136 242,136" class="arrow" marker-end="url(#arr-fd)"/>
+  <text x="208" y="142" text-anchor="middle" font-size="10.5" class="wtxt">证不可数</text>
+  <rect x="244" y="12" width="456" height="68" rx="8" class="node"/>
+  <text x="260" y="34" font-size="12" font-weight="bold">可数（Countable）— 构造到 ℕ 或固定有限字母表 Σ<tspan dy="-4" font-size="8.5">*</tspan><tspan dy="4"> 的单射</tspan></text>
+  <text x="260" y="53" font-size="10.5">方法：直接编号，或为每个对象选定唯一有限编码（如最短合法描述）</text>
+  <text x="260" y="70" font-size="10.5" class="small">例子：ℕ、ℚ、ℕ×ℕ、Σ<tspan dy="-3.5" font-size="8">*</tspan><tspan dy="3.5">，以及后续章节用有限串描述的自动机、文法与图灵机</tspan></text>
+  <rect x="244" y="96" width="456" height="74" rx="8" class="node wn"/>
+  <text x="260" y="118" font-size="12" font-weight="bold">不可数（Uncountable）— 对角线法或归约到已知不可数集</text>
+  <text x="260" y="137" font-size="10.5">常见例子：2<tspan dy="-4" font-size="8.5">ℕ</tspan><tspan dy="4">、无限二进制序列 {0,1}</tspan><tspan dy="-4" font-size="8.5">ω</tspan><tspan dy="4">、实数 ℝ、函数 ℕ→ℕ</tspan></text>
+  <text x="260" y="156" font-size="10.5" class="small">以及当 |Σ| ≥ 1 时的全体语言集合 2<tspan dy="-4" font-size="8.5">Σ</tspan><tspan dy="-3" font-size="6.5">*</tspan><tspan dy="7">（与 2</tspan><tspan dy="-4" font-size="8.5">ℕ</tspan><tspan dy="4"> 等势）</tspan></text>
 </svg></div>
 
-#### 判断可数性的常用依据
+#### 可数与不可数的标准证明步骤
 
-1. **等势（Equinumerous）**：两个集合之间存在**双射（Bijection，既单射又满射）**，则基数相等。
-2. **可数（Countable）**：有限集，或者与自然数集 $\mathbb{N}=\{0,1,2,\dots\}$ 等势（可数无穷，能按第 1、第 2、第 3……排成一列）。
-   - **重要判定工具**：可数集的子集仍可数；有限个（乃至可数个）可数集的并仍可数；$\mathbb{N}\times\mathbb{N}$、有理数 $\mathbb{Q}$、任意有限字母表 $\Sigma$ 上的 $\Sigma^*$（按长度递增、同长按字典序排列）均**可数**。
-   - **有限编码**。有限字母表上的所有有限串可以按长度、再按字典序排列。只要每个对象都有不同的有限编码，它们就至多可数。例如图灵机的转移表和原始递归函数的构造式都能写成有限串。
-3. **不可数（Uncountable）** 指无法把所有元素排进一张用自然数编号的表。
-   - **康托尔定理（Cantor's Theorem）**：对任意集合 $A$，$|A| < |2^A|$（幂集基数严格大于原集合）。
-   - **经典不可数集**：实数集 $\mathbb{R}$、区间 $[0,1]$、自然数幂集 $2^{\mathbb{N}}$、所有无限 0/1 序列 $\{0,1\}^\omega$、所有数值函数 $\mathbb{N}\to\mathbb{N}$、字母表非空（$|\Sigma|\ge 1$）时的**所有语言集合** $2^{\Sigma^*}$！
+先统一固定一个**非空有限字母表 $\Sigma$**（即 $|\Sigma| \ge 1$，任取其中一符号 $a \in \Sigma$；空字母表已在上节算得只有 2 个语言）。
 
-#### 期末证明题两种标准写法（直接套用）
+1. **证明集合 $S$ 可数无穷（countably infinite）**：
+   - **上界（至多可数 / at most countable）**：证明每个元素都能用某个固定有限字母表上的有限串来描述（encoding）。全部合法有限描述是可数集 $\Gamma^*$ 的子集，因此可数。即使同一个对象可能有多种不同描述，每条合法描述也只对应唯一一个对象（或为每个对象只保留 length-lexicographical / shortlex 顺序下最早的那一条描述，建立从 $S$ 到 $\Gamma^*$ 的单射），故 $S$ 至多可数。
+   - **下界（无穷多）**：给出 $S$ 中的一个无穷子集（例如对非空 $\Sigma$ 上所有语言中的单串语言族 $\{a^n\}$（$n \ge 0$），或对数值函数中的常函数族 $c_n(x) = n$，或后续章节中具有 $1, 2, 3, \dots$ 个不同状态数的机器），故 $S$ 至少可数无穷。上下界合并即证 $S$ 可数无穷。
 
-1. **证明集合可数无穷**（23–24、24–25 期末：所有正则语言、所有图灵机、所有 $\mu$-递归函数均属此类）：
-   - **上界（至多可数）**：指出每个元素都可以用有限字母表唯一编码成一条有限长字符串（例如正则表达式、图灵机四元组编码），因此该集合可单射到可数集 $\Sigma^*$（按长度递增、同长按字典序排列），从而至多可数。
-   - **下界（无穷多）**：给出一个显然的无穷子集（例如单串正则语言 $\{a^n\}\ (n\ge 0)$，或常函数 $c_n(x)=n$ 均是递归函数），故必为可数无穷。
-2. **证明集合不可数**（所有语言 $2^{\Sigma^*}$、所有数值函数 $\mathbb{N}\to\mathbb{N}$）：
-   - **反设可数**：假设全部对象可排成序列 $L_0, L_1, \dots$（并按长度优先字典序将 $\Sigma^*$ 排成 $w_0, w_1, \dots$）。
-   - **对角构造**：定义 $D = \{w_i : w_i \notin L_i\}$（对函数则令 $g(n) = f_n(n) + 1$）。
-   - **代入导矛盾**：若 $D$ 在表中（设 $D = L_k$），检查第 $k$ 个串即得 $w_k \in D \iff w_k \notin L_k = D$，矛盾；故原集合不可数。
+2. **证明全体语言集合 $2^{\Sigma^*}$（$|\Sigma| \ge 1$）不可数（对角线法）**：
+   - 先用 3×3 小表直观展示如何构造列表之外的语言 $D$：按 shortlex 顺序把 $\Sigma^*$ 排成 $w_0, w_1, w_2, \dots$，假设所有语言排成 $L_0, L_1, L_2, \dots$，规定 $w_i \in D \iff w_i \notin L_i$（反转主对角线的成员关系）：
 
-### 应用：单个语言与所有语言的数量
+   | 语言 | $w_0$ | $w_1$ | $w_2$ |
+   | :--- | :---: | :---: | :---: |
+   | $L_0$ | **在 $L_0$ 中（✓）** | ✗ | ✓ |
+   | $L_1$ | ✓ | **不在 $L_1$ 中（✗）** | ✗ |
+   | $L_2$ | ✗ | ✓ | **在 $L_2$ 中（✓）** |
+   | **新语言 $D$** | **✗（与 $L_0$ 在 $w_0$ 处不同）** | **✓（与 $L_1$ 在 $w_1$ 处不同）** | **✗（与 $L_2$ 在 $w_2$ 处不同）** |
 
-固定一个非空的有限字母表。单个语言只包含有限串，所以它至多可数。而对每个串分别选择“收录”或“不收录”，得到的所有语言组成幂集 $2^{\Sigma^*}$，它不可数。图灵机只有可数多台，每台只能确定一个接受语言，因此总有语言无法被任何图灵机识别。
+   - **一般性反证（proof by contradiction）**：
+     1. 反设 $2^{\Sigma^*}$ 可数，则可列出全部语言 $L_0, L_1, L_2, \dots$；因 $|\Sigma| \ge 1$，将 $\Sigma^*$ 按 shortlex 顺序列为 $w_0, w_1, w_2, \dots$。
+     2. 构造对角语言 $D = \{w_i \in \Sigma^* : w_i \notin L_i\}$。
+     3. 若 $D$ 出现在列表中，则存在下标 $k$ 使 $D = L_k$。按 $D$ 的定义，对第 $k$ 个串有 $w_k \in D \iff w_k \notin L_k$；把 $L_k = D$ 代入右侧，得 $w_k \in D \iff w_k \notin D$，矛盾。因此 $2^{\Sigma^*}$ 不可数。
 
-::: details 第一次小测第 1 题 · 每个长度只保留一个串，为什么还会有不可数多个语言？
-假设语言在每个长度都恰有一个二进制串，并且收录每个串的所有前缀。那么长度为 2 的串必须以长度为 1 的那个串开头，之后每次也只能在末尾再选一位。例如 $e,0,01,010,\dots$。
+### 延伸真题 · 前缀封闭单链语言族（Quiz 1 第 1 题）
 
-这样，一个语言恰好对应一条无限的 0/1 序列。无限序列与自然数的子集一一对应，所有这些语言构成的集合不可数。
-:::
+> Let $\Sigma = \{0, 1\}$. Consider the family $\mathcal{F}$ of all languages $L \subseteq \Sigma^*$ satisfying both conditions:
+>
+> 1. For every length $n \ge 0$, $L$ contains **exactly one** string of length $n$;
+> 2. $L$ is **prefix-closed**: whenever $w \in L$, every prefix of $w$ is also in $L$.
+>
+> Is $\mathcal{F}$ countable or uncountable?
 
-::: danger 高频陷阱：$|\Sigma|=1$ 时的语言集合也是不可数的！
-很多同学误以为“只有 $|\Sigma|\ge 2$ 时所有语言才不可数”。其实只要 $|\Sigma|\ge 1$（例如 $\Sigma=\{a\}$），$\Sigma^* = \{e, a, aa, aaa, \dots\}$ 就已经是**可数无穷集**，于是其幂集 $2^{\Sigma^*}$ 与 $2^{\mathbb{N}}$ 等势，依然是**不可数**的！只有当 $\Sigma=\emptyset$ 时，$\Sigma^*=\{e\}$ 是有限集，语言集合才只有 2 个元素（有限）。
+先明确两个术语：**前缀（prefix）** 指从字符串开头截取的任意连续前段（包括空串 $e$ 和串本身）；**前缀封闭（prefix-closed）** 指只要串 $w$ 在语言 $L$ 中，$w$ 的所有前缀都必须在 $L$ 中。记 $\{0, 1\}^\omega$ 为所有无限长 0/1 序列的集合（上标 $\omega$ 表示与自然数等长的无限序列）。
+
+**结论：$\mathcal{F}$ 不可数。** 在 $\mathcal{F}$ 与无限二进制序列集合 $\{0, 1\}^\omega$ 之间建立双射（两个方向逐一核对）：
+1. **从语言到无限序列**：取任意 $L \in \mathcal{F}$，按长度 $n = 0, 1, 2, \dots$ 唯一取出串 $w_0, w_1, w_2, \dots$（其中 $w_0 = e$）。因为 $L$ 前缀封闭，$w_{n+1}$ 去掉末位字符得到的长为 $n$ 的前缀也必须在 $L$ 中，而 $L$ 中长为 $n$ 的串唯一，所以该前缀必为 $w_n$。因此每个 $w_{n+1}$ 都是在 $w_n$ 末尾追加 1 位 $b_{n+1} \in \{0, 1\}$ 得到，从而唯一确定一条无限 0/1 序列 $b_1 b_2 b_3 \cdots \in \{0, 1\}^\omega$。
+2. **从无限序列到语言**：反过来，给定任意无限序列 $b_1 b_2 b_3 \cdots \in \{0, 1\}^\omega$，取它的全部有限前缀 $L = \{e,\ b_1,\ b_1 b_2,\ b_1 b_2 b_3,\ \dots\}$。这个集合在每个长度 $n \ge 0$ 恰有 1 个串且天然前缀封闭，因此属于 $\mathcal{F}$，且不同序列给出不同语言。
+3. **归约到 $2^{\mathbb{N}}$**：把每条无限序列 $b_1 b_2 b_3 \cdots$ 映到集合 $\{i \ge 1 : b_i = 1\} \subseteq \mathbb{N} \setminus \{0\}$，即得 $\{0, 1\}^\omega$ 与无穷集幂集的双射，故 $\mathcal{F}$ 不可数。
+
+::: danger 单字母表 $|\Sigma| = 1$ 时全体语言集合依然不可数
+即使字母表只有一个字符（如 $\Sigma = \{a\}$），$\Sigma^* = \{e, a, aa, aaa, \dots\}$ 已经是可数无穷集（与 $\mathbb{N}$ 等势）。因此全体语言集合 $2^{\Sigma^*}$ 与 $2^{\mathbb{N}}$ 等势，同样是**不可数**的。只有当 $\Sigma = \emptyset$ 时，$\Sigma^* = \{e\}$ 是有限集，$2^{\Sigma^*}$ 才只有 $2$ 个元素。
 :::
 
 <SectionPractice section="foundations" />
