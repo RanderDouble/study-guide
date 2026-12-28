@@ -238,15 +238,25 @@ $$H = \{\langle M, w\rangle : \text{图灵机 } M \text{ 在输入 } w \text{ �
 
 #### 先搞清楚：映射归约（Mapping Reduction）到底要干什么？
 
-第 1 节用对角线法证明了停机问题 $H$ 不可判定。但如果每遇到一个新语言都要从头构造一个对角线反证，会非常麻烦。
+第 1 节用对角线法证明了停机问题 $H$ 不可判定（undecidable）。但如果每遇到一个新问题都要从头构造一个对角线反证，会非常麻烦。
 
 **映射归约（mapping reduction）的核心目的**：借用**已经证明不可解的旧问题 $A$**，直接推出**新问题 $B$ 也同样不可解**。
 
-具体做法是构造一个**对所有输入都必定停机**的转换函数 $f$（教材也记作 $\tau$），把问题 $A$ 的任意输入串 $x$ 改写成问题 $B$ 的输入串 $f(x)$，并保证两边的“是 / 否”答案完全一致：
-$$x \in A \iff f(x) \in B.$$
-只要这样的总停机转换函数 $f$ 存在，就记作 **$A \le B$**（读作“$A$ 可映射归约到 $B$”，意思是问题 $A$ 的难度不超过问题 $B$）。
+具体分两步理解：先看**转换函数 $f$ 的定义**，再看**如何用反证法（proof by contradiction）推出 $B$ 不可解**。
 
-下图画出映射归约 $A \le B$ 怎么用“假设存在 $B$ 的判定器 $D_B$”推出矛盾：
+**第一步：定义转换函数 $f$ 与记号 $A \le B$**
+构造一个 **对所有输入都必定停机（total computable）** 的转换函数 $f$（教材也记作 $\tau$），把问题 $A$ 的任意输入串 $x$ 改写成问题 $B$ 的输入串 $f(x)$，并保证两边的“是 / 否”答案完全一致：
+$$x \in A \iff f(x) \in B.$$
+只要存在这样的总停机转换函数 $f$，就记作 **$A \le B$**（读作“$A$ 可映射归约到 $B$”）。
+
+**第二步：为什么有了 $f$，就能从“$A$ 不可判定”推出“$B$ 不可判定”？**（反证法 4 步推演）
+1. **已知前提**：旧问题 $A$ 不可判定（不存在能判定 $A$ 的总停机图灵机），且我们已经造好了总停机转换函数 $f$（满足 $x \in A \iff f(x) \in B$）。
+2. **反设（assume for contradiction）**：假设新问题 $B$ **可判定**，即存在一台总停机判定器（decider）$D_B$，能对任意输入在有限步内回答它属不属于 $B$。
+3. **首尾拼接出 $A$ 的判定器**（见下图）：给定问题 $A$ 的任意输入 $x$，先运行总停机的 $f$ 算出 $f(x)$，再把 $f(x)$ 交给 $D_B$ 运行，直接把 $D_B$ 的“是 / 否”当作答案输出。
+   - 因为 $f$ 总停机、$D_B$ 也总停机，整台拼接机对任意 $x$ 都必在有限步内停机；
+   - 又因为 $x \in A \iff f(x) \in B$，$D_B$ 对 $f(x)$ 的回答恰好就是 $x \in A$ 的正确答案。
+   - 这就造出了一台判定 $A$ 的总停机判定器，即推出 **$B \in \text{REC} \implies A \in \text{REC}$**。
+4. **导出矛盾**：第 3 步造出了 $A$ 的判定器，与前提“$A$ 不可判定（$A \notin \text{REC}$）”直接矛盾。因此反设不成立，**$B$ 必然也不可判定（$B \notin \text{REC}$）**。
 
 <div class="dia"><svg viewBox="0 0 620 140" xmlns="http://www.w3.org/2000/svg">
   <defs><marker id="arr-mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
@@ -271,13 +281,12 @@ $$x \in A \iff f(x) \in B.$$
   <text x="316" y="132" text-anchor="middle" font-size="10.5" class="atxt">因为 x ∈ A ⇔ f(x) ∈ B，若右边 B 能被解决，左边 A 就立刻能被解决</text>
 </svg></div>
 
-**为什么 $A \le B$ 必须把已知更难的语言放在左边 $A$、把要证的未知语言放在右边 $B$？** 按三步逆否推理看清方向：
-1. 如上图，如果右边的 $B$ 可判定（存在判定器 $D_B$），那么对任意输入 $x$，先用总停机的 $f$ 算出 $f(x)$，再把 $f(x)$ 交给 $D_B$ 运行，就得到了 $A$ 的总停机判定器——即 **$B \in \text{REC} \implies A \in \text{REC}$**（同理 **$B \in \text{R.E.} \implies A \in \text{R.E.}$**）。
-2. 取逆否命题，立刻得到 **$A \notin \text{REC} \implies B \notin \text{REC}$**，以及 **$A \notin \text{R.E.} \implies B \notin \text{R.E.}$**。
-3. 结论：要证右边 $B$ 不可判定，左边的 $A$ 必须取一个已知非 REC 的语言；要证右边 $B$ 不可半判定，左边的 $A$ 必须取一个已知非 R.E. 的语言。
+把上面第 2–4 步换成半判定器（semidecider），完全同理得到 **$B \in \text{R.E.} \implies A \in \text{R.E.}$**，取逆否命题即 **$A \notin \text{R.E.} \implies B \notin \text{R.E.}$**。
 
-此外，因为 $x \in A \iff f(x) \in B$ 与 $x \notin A \iff f(x) \notin B$ 完全等价，同一个转换函数 $f$ 自动满足**归约保补**：
-$$A \le B \iff \overline{A} \le \overline{B}.$$
+**归约方向结论（全程按 $A \le B$ 记）**：
+- 要证右边 $B$ 不可判定（$B \notin \text{REC}$），左边的 $A$ 必须取一个已知非 REC 的语言；
+- 要证右边 $B$ 不可半判定（$B \notin \text{R.E.}$），左边的 $A$ 必须取一个已知非 R.E. 的语言；
+- 因为 $x \in A \iff f(x) \in B$ 与 $x \notin A \iff f(x) \notin B$ 完全等价，同一个转换函数 $f$ 自动满足**归约保补**：$A \le B \iff \overline{A} \le \overline{B}$。
 
 #### 回到真题：令 $A = H,\ B = L$，构造映射归约 $H \le L$
 
@@ -329,7 +338,9 @@ $$A \le B \iff \overline{A} \le \overline{B}.$$
 
 对比下面两个看似相似的问题：
 1. **限制步数**：$L_{\text{step}} = \{\langle M\rangle : \text{存在输入 }w\text{ 使 }M\text{ 在 }1000\text{ 步内停机}\}$ $\implies$ **可判定（REC）**。因为运行 1000 步最多读取输入的前 1000 个字符，只需枚举全部有限个长度 $\le 1000$ 的前缀、每个模拟 1000 步即可在有限时间内得出确定答案。
-2. **只限制输入长度**：$L_{\text{len}} = \{\langle M\rangle : \text{存在长度 }\le 100\text{ 的输入 }w\text{ 使 }M\text{ 停机}\}$ $\implies$ **R.E. 但非 REC**。虽然候选输入只有有限个，但题目**没有规定运行步数上限**。用交错模拟可以半判定（只要其中某个短输入停机就能发现）；但如果存在判定器，给定任意 $\langle M, w\rangle$，构造忽略自身输入 $u$、只运行写死的 $M(w)$ 的新机器 $M'$，空串 $e$（长度 $0 \le 100$）就足以触发 $M(w)$，从而 $M(w)$ 停机 $\iff \langle M'\rangle \in L_{\text{len}}$，推出 $H \le L_{\text{len}}$，故不可判定。
+2. **只限制输入长度**：$L_{\text{len}} = \{\langle M\rangle : \text{存在长度 }\le 100\text{ 的输入 }w\text{ 使 }M\text{ 停机}\}$ $\implies$ **R.E. 但非 REC**。
+   - 候选输入虽然只有有限个，但题目**没有规定运行步数上限**。用交错模拟（dovetailing）可以半判定（只要某个短输入停机就能发现）。
+   - 证非 REC（构造 $H \le L_{\text{len}}$）：给定 $\langle M, w\rangle$，造新机器 $M'$（忽略自身输入 $u$，只运行写死的 $M(w)$）。若 $M(w)$ 停机，则 $M'$ 在空串 $e$（长度 $0 \le 100$）上就停机，故 $\langle M'\rangle \in L_{\text{len}}$；若 $M(w)$ 不停机，则 $M'$ 在所有输入上都不停机，故 $\langle M'\rangle \notin L_{\text{len}}$。由此得 $H \le L_{\text{len}}$，由 $H \notin \text{REC}$ 推出 $L_{\text{len}} \notin \text{REC}$。
 
 #### 停机问题三大标准变体与完整证明
 
@@ -409,9 +420,9 @@ $$A \le B \iff \overline{A} \le \overline{B}.$$
 **1. Rice 定理（只能判“非 REC”，不能判“非 R.E.”）**
 - **定理内容**：若 $\mathcal{C}$ 是 R.E. 语言的**非平凡语义性质**（既非空集也不是全部 R.E. 语言），则索引集 $I_{\mathcal{C}} = \{\langle M\rangle : L(M) \in \mathcal{C}\}$ **不可判定（$\notin \text{REC}$）**。
 - **4 步证明思路（和第 2 节“忽略输入法”完全一样）**：
-  - 不妨设空语言 $\emptyset \notin \mathcal{C}$（若 $\emptyset \in \mathcal{C}$，就改对补性质 $\overline{\mathcal{C}}$ 证，因 REC 对补封闭）。
+  - 不妨设空语言 $\emptyset \notin \mathcal{C}$（若 $\emptyset \in \mathcal{C}$，就先证明补性质的索引集 $\overline{I_{\mathcal{C}}}$ 不可判定；因为 REC 对补封闭，原索引集 $I_{\mathcal{C}}$ 也必然不可判定）。
   - 因为 $\mathcal{C}$ 非平凡，必存在某个 R.E. 语言 $L_0 \in \mathcal{C}$，设半判定它的图灵机为 $M_0$。
-  - 构造映射归约 $H \le I_{\mathcal{C}}$：给定 $\langle M, w\rangle$，造新机器 $M'(x)$——先运行写死的 $M(w)$；若 $M(w)$ 停机，再运行 $M_0(x)$ 并按 $M_0$ 的结果接受或拒绝。
+  - 构造映射归约 $H \le I_{\mathcal{C}}$：给定 $\langle M, w\rangle$，造新机器 $M'(x)$——先运行写死的 $M(w)$；若 $M(w)$ 停机，再运行 $M_0(x)$ 并按 $M_0$ 的结果接受或拒绝（转换函数只拼装 $M'$ 的编码而不实际运行 $M(w)$，必停机）。
   - 核对：若 $M(w)$ 停机，则 $L(M') = L(M_0) = L_0 \in \mathcal{C}$；若 $M(w)$ 不停机，则 $L(M') = \emptyset \notin \mathcal{C}$。由 $H \notin \text{REC}$ 立刻得 $I_{\mathcal{C}} \notin \text{REC}$。
 - **对照题干第 1、2 句为何错**：
   - **第 1 句错在“语法性质”**：状态数 $\le 10$ 看编码直接数状态就能在有限步内回答（属于 **REC**），Rice 定理根本不适用。
@@ -495,7 +506,7 @@ $$A \le B \iff \overline{A} \le \overline{B}.$$
      - 把图灵机 $M$ 在输入 $w$ 上每一步的配置（纸带内容 + 读写头位置 + 当前状态）写成字符串 $C_1, C_2, \dots, C_k$，拼成**合法接受计算历史** $C_1\#C_2^R\#C_3\#C_4^R\cdots\#C_k$（要求：$C_1$ 是 $w$ 的初始配置，$C_k$ 是接受配置，且每对相邻配置 $C_i \to C_{i+1}$ 合法）。
      - **为什么把偶数步反转（$C_2^R, C_4^R, \dots$）？** 因为单栈 PDA 是后进先出的：把 $C_1$ 压进栈后再弹出，弹出顺序正好是倒序，刚好与倒写的 $C_2^R$ 逐字符对齐比对。
      - **为什么构造 CFG 去生成“不合法”历史，而不是“合法”历史？** 验证“所有相邻对都合法”需要同时满足任意多条约束（相当于多次取交，单栈做不到）；但验证“**至少有一处不合法**”（起点错 **或** 终点非接受 **或** 某一对 $C_i, C_{i+1}^R$ 违背转移规则）只需非确定地猜哪一处出错并用栈核对那一对，这是若干 CFL 的**并**，因而所有不合法计算历史构成一个 CFL（可构造出对应的 CFG $G$）。
-     - 于是：$M$ 不接受 $w \iff$ 不存在合法接受历史 $\iff$ 所有串都是不合法历史 $\iff L(G) = \Sigma^*$。即 $\overline{A_{\text{TM}}} \le \text{ALL}_{\text{CFG}}$，故 $\text{ALL}_{\text{CFG}} \notin \text{R.E.}$（也必不可判定）。
+     - 于是：$M$ 不接受 $w \iff$ 不存在合法接受历史 $\iff$ 所有串都是不合法历史 $\iff L(G) = \Sigma^*$，这就构造出 $\overline{A_{\text{TM}}} \le \text{ALL}_{\text{CFG}}$。因为 $\overline{A_{\text{TM}}} \notin \text{R.E.}$（与 $\overline{H} \notin \text{R.E.}$ 同理），沿归约即推出 $\text{ALL}_{\text{CFG}} \notin \text{R.E.}$，当然也不可判定。
 3. **$\text{TOT}_{\text{TM}}$ 与 $\text{ALL}_{\text{TM}}$ 均既非 R.E. 也非 co-R.E.**：
    - 第 2 节已经完整证完 $\text{TOT}_{\text{TM}}$。把第 2 节构造里的“停机”全部改成“停机并接受”，同样得到 $\overline{H} \le \text{ALL}_{\text{TM}}$（非 R.E.）与 $H \le \text{ALL}_{\text{TM}}$（等价于 $\overline{H} \le \overline{\text{ALL}_{\text{TM}}}$，非 co-R.E.）。
 4. **完整证明 $R_{\text{TM}}$ 既非 R.E. 也非 co-R.E.**（利用第 2 章已知结论：$\emptyset$ 和 $\Sigma^*$ 是正则语言，$\{0^n 1^n : n\ge 0\}$ 非正则且可由图灵机判定）：
@@ -554,7 +565,7 @@ $$A \le B \iff \overline{A} \le \overline{B}.$$
 - **$NP$-完全（$NP$-complete, NPC）**：语言 $C$ 属于 NPC，当且仅当同时满足两条：
   1. $C \in NP$（自身在 $NP$ 内）；
   2. 对所有 $A \in NP$ 都有 $A \le_P C$（至少和 $NP$ 里每个问题一样难，即 $NP$-hard）。
-  - **证明一个新问题 $B \in \text{NPC}$ 的常用传递性**：只需证明 $B \in NP$，并找一个已知 NPC 问题 $A$ 构造 $A \le_P B$。
+  - **证明一个新问题 $B \in \text{NPC}$ 的常用传递性**：只需证明 $B \in NP$，并找一个已知 NPC 问题 $A$ 构造 $A \le_P B$。原因是 $A \in \text{NPC}$ 已保证每个 $X \in NP$ 都满足 $X \le_P A$，再把多项式转换函数与 $A \le_P B$ 的转换函数首尾相接（多项式的复合仍是多项式），立刻得到 $X \le_P B$。
   - **三个经典 NPC 代表问题**：
     - **SAT（布尔可满足性问题）**：给定一个布尔逻辑公式，问是否存在一组真/假赋值使整个公式取真；
     - **团问题（Clique）**：给定无向图 $G$ 和整数 $k$，问是否存在 $k$ 个两两之间都有边相连的顶点；
