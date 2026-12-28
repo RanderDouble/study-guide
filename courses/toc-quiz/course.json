@@ -16,15 +16,15 @@
   "chapters": [
     { "slug": "roadmap", "title": "课程前瞻与全书导图" },
     { "slug": "exam-overview", "title": "小测与期末考情概览" },
-    { "slug": "quiz1", "title": "第一次小测原卷与讲评", "sec": "quiz1" },
-    { "slug": "quiz2", "title": "第二次小测原卷与讲评", "sec": "quiz2" },
     { "slug": "regular", "title": "语言、有限自动机与正则表达式", "sec": "regular" },
     { "slug": "cfl", "title": "上下文无关语言与下推自动机", "sec": "cfl" },
     { "slug": "turing", "title": "图灵机理论基础与可计算函数", "sec": "turing" },
     { "slug": "undecidability", "title": "判定问题、归约与复杂性概览", "sec": "undecidability" },
     { "slug": "foundations", "title": "集合关系与可数性专题", "sec": "foundations" },
     { "slug": "cheatsheet", "title": "考前一张纸速查表" },
-    { "slug": "traps", "title": "高频客观题陷阱清单" }
+    { "slug": "traps", "title": "高频客观题陷阱清单" },
+    { "slug": "quiz1", "title": "第一次小测原卷与讲评", "sec": "quiz1" },
+    { "slug": "quiz2", "title": "第二次小测原卷与讲评", "sec": "quiz2" }
   ],
   "tfLabels": ["正确 (True)", "错误 (False)"],
   "mock": {

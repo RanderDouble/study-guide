@@ -35,9 +35,10 @@
 | **双栈 PDA vs 标准 TM** | **完全等价** | 左栈存头左侧纸带、右栈存右侧纸带 |
 | **单向（不可左移）TM vs DFA** | **完全等价（RL）** | 写下内容无法回头再读，退化为有限状态机 |
 | DTM vs NTM | **完全等价** | 3-带 DTM 按 **BFS / 迭代加深**（非 DFS！）枚举分支 |
-| 无限制文法 vs TM 半判定 | **完全等价（R.E.）** | 2-带 NTM 模拟推导 / TM 转移严格反向构造文法 |
+| 无限制文法 vs TM 半判定 | **完全等价（R.E.）** | 2-带 NTM 模拟推导 / TM 转移严格反向构造文法（$bp\to aq,\ bpa\to baq,\ abp\to aqb$） |
+| 3-带通用图灵机（UTM） | **通用模拟（程序与硬件分离）** | 刚入时：带 1 存 `"M""w"`、带 2/3 空；装载后：带 1 工作、带 2 只读 `"M"`、带 3 存当前状态 `"s"` |
 | 原始递归（PR）vs $\mu$-递归 | **PR $\subsetneq$ $\mu$-递归 $\equiv$ 全可计算** | 仅有限次循环 vs 无界 $\mu$；对角线函数 / Ackermann 非 PR |
-| Turing 可枚举 vs 字典序可枚举 | **可枚举 $\equiv$ R.E.；字典序 $\equiv$ REC** | 交错模拟 vs 超过 $w$ 立刻停机拒绝 |
+| 图灵可枚举与有序枚举 | 无序可枚举对应 R.E.，先按长度、同长按字典序严格递增枚举对应 REC | 无穷语言等到命中或超过目标串，有限语言直接查表 |
 
 ## 表 3：三大自动机 / 文法判定问题总表
 
@@ -205,5 +206,5 @@ flowchart TD
    - **证 R.E.**：按**长度递增、同长按字典序（长度优先字典序 / shortlex）**枚举 $\Sigma^* = \{x_1, x_2, \dots\}$（保证每个有限串都能在有限步内被排到），构造半判定机执行交错模拟（第 $t$ 轮对前 $t$ 个串各模拟 $t$ 步），一旦凑齐有限个正例见证立刻停机接受。
    - **证非 REC（禁 Rice 时）**：以已知不可判定语言 $H$（非 REC）为起点，在题干给定的接受/停机语义约定下构造总可计算映射 $\tau(\langle M, w\rangle) = \langle M'\rangle$（典型构造：$M'$ 擦掉输入 $x$、写入 $w$ 并模拟 $M(w)$），说明 $\tau$ 只做有限文本构造必停机，并逐向验证 $\langle M, w\rangle \in H \iff \tau(\langle M, w\rangle) \in L$，由 $H$ 非 REC 得 $L$ 非 REC。
 2. **证明 $L$ 是 Not R.E.（一步到位）**：
-   - 以已知非 R.E. 语言 $\overline{H}$ 为起点，在题干语义约定下构造总可计算映射 $\tau(\langle M, w\rangle) = \langle M'\rangle$ 使 $\overline{H} \le L$（三大常用机芯：① 擦输入跑 $M(w)$ 区分 $\emptyset$ 与 $\Sigma^*$；② 先跑 $M(w)$ 停后再识别 $0^n 1^n$ 区分正则与非正则；③ 模拟 $M(w)$ 至多 $|x|$ 步停则循环否则接受，区分有限与无穷/全停机）。
+   - 以已知非 R.E. 语言 $\overline{H}$ 为起点，在题干语义约定下构造总可计算映射 $\tau(\langle M, w\rangle) = \langle M'\rangle$ 使 $\overline{H} \le L$（四大常用机芯：① 擦输入跑 $M(w)$ 区分 $\emptyset$ 与 $\Sigma^*$；② 按 $\lvert x\rvert$ 截断步数区分有限与无穷/全停机；③ 分输入域拼装（如素数基数、双无穷、$R_{\text{TM}}$ 拼 $0^n1^n$）；④ 固定陪衬双机法）。
    - 说明 $\tau$ 必停机，严格核对 $\langle M, w\rangle \in \overline{H} \iff \tau(\langle M, w\rangle) \in L$ 两个方向，由 $\overline{H}$ 非 R.E. 得 $L$ 非 R.E.。
