@@ -276,9 +276,29 @@ flowchart LR
 - **星号 $L(M_1)^*$**：把 $F_1$ 中每个状态加空边回连 $s_1$，**并且必须新建初态 $s$（加入 $F$）再连 $(s, e, s_1)$**！
   - **为什么通用构造要新建初态？** 原机从 $s$ 读 `a` 自环、读 `b` 去唯一终态，语言是 $a^*b$。若直接把 $s$ 改成终态，就误收了 `a`，但 $(a^*b)^*$ 的每个非空成员都以 `b` 结尾。
 
-**第一次小测第 9 题。** 要识别 $(0(01)^*\cup 11)^*1$，可以给外层星号设一个分块边界 $s$。从 $s$ 读 `0` 到 $p$，令 $p$ 读 `0` 到 $q$，$q$ 读 `1` 回 $p$，$p$ 可沿空边回 $s$。另设 $s$ 读 `1` 到 $r$，$r$ 读 `1` 回 $s$。最后允许 $s$ 读 `1` 到唯一终态 $f$。未列出的边均不存在。
+#### 第一次小测第 9 题 · 从正则表达式画 NFA
 
-在 $s$ 读 `1` 有两条路，只有输入也刚好耗尽时走到 $f$ 才算成功。`1` 取零块后接受，`11` 走完一块还差最后一位，`0011` 可拆成 `0(01)` 与 `1`。用这些串检查候选图，再核对所有回边。
+> 字母表 $\Sigma = \{0, 1\}$，构造一台 NFA 恰好识别正则表达式 $(0(01)^*\cup 11)^*1$（对应[第一次小测第 9 题](./quiz1#q9)四图选一）。
+
+<div class="dia"><svg viewBox="0 0 340 194" style="max-width:380px" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="reg-q1-9-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="currentColor"/></marker></defs>
+  <line x1="40" y1="82" x2="62.5" y2="82" stroke="currentColor" stroke-width="1.5" marker-end="url(#reg-q1-9-arr)"/>
+  <circle cx="80" cy="82" r="16" class="node"/><text x="80" y="86.5" text-anchor="middle" font-size="13">q0</text>
+  <circle cx="185" cy="82" r="16" class="node"/><text x="185" y="86.5" text-anchor="middle" font-size="13">q1</text>
+  <circle cx="290" cy="82" r="16" class="node"/><text x="290" y="86.5" text-anchor="middle" font-size="13">q2</text>
+  <circle cx="80" cy="166" r="16" class="node"/><text x="80" y="170.5" text-anchor="middle" font-size="13">q3</text>
+  <circle cx="290" cy="166" r="16" class="node hl"/><circle cx="290" cy="166" r="12.4" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="290" y="170.5" text-anchor="middle" font-size="13">q4</text>
+  <path d="M96,82 L167.5,82" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#reg-q1-9-arr)"/><text x="132" y="75" text-anchor="middle" font-size="12">0</text>
+  <path d="M177,68 Q132,44 88,68" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#reg-q1-9-arr)"/><text x="132" y="52" text-anchor="middle" font-size="12">ε</text>
+  <path d="M201,82 L272.5,82" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#reg-q1-9-arr)"/><text x="237" y="75" text-anchor="middle" font-size="12">0</text>
+  <path d="M80,98 L80,148.5" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#reg-q1-9-arr)"/><text x="71" y="127" text-anchor="middle" font-size="12">1</text>
+  <path d="M94,89 L274,159" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#reg-q1-9-arr)"/><text x="185" y="116" text-anchor="middle" font-size="12">1</text>
+  <path d="M66,157 Q34,124 66,91" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#reg-q1-9-arr)"/><text x="40" y="127" text-anchor="middle" font-size="12">1</text>
+  <path d="M282,68 Q237,40 193,68" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#reg-q1-9-arr)"/><text x="237" y="48" text-anchor="middle" font-size="12">1</text>
+</svg></div>
+
+- **按结构读图**：把 $q_0$ 当作外层星号 `(...)*` 的分块起点——上路 `q0 —0→ q1` 接环 `q1 —0→ q2 —1→ q1` 再沿 `ε` 回 $q_0$，对应块 `0(01)*`；下路 `q0 —1→ q3 —1→ q0` 对应块 `11`；最后斜边 `q0 —1→ q4` 读末尾的 `1` 进入唯一接受态 $q_4$。
+- **三个短串核对**：`1` 直接走 `q0 → q4` 接受；`11` 走完 `q0 → q3 → q0` 还没到终态，拒绝；`0011` 拆成 `0(01)`（`q0 → q1 → q2 → q1 → q0`）接末尾 `1`（`q0 → q4`）接受。
 
 ### 3.2 GFA 状态消除法（NFA → RE，朋辈 3.3）
 

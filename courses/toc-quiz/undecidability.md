@@ -138,10 +138,19 @@ $\langle M\rangle$ 就是机器的说明书。读出状态和每条转移规则�
 | :--- | :---: | :--- |
 | **$A_1 = H_e$**（$M$ 在空串 $e$ 上停机） | **R.E. 非 REC** | 显然 R.E.；归约 $H \le A_1$：对 `"M""w"` 构造 $M'(u)$ 忽略 $u$ 直接运行 $M(w)$。 |
 | **$A_2 = \text{SOME}_{\text{TM}}$**（存在某输入使 $M$ 停机） | **R.E. 非 REC** | 交错模拟证 R.E.：第 $i$ 轮对前 $i$ 个串 $w_1,\dots,w_i$ 各跑 $i$ 步，任一停机就停机；同上 $H \le A_2$ 证非 REC。 |
-| **$A_3=\text{TOT}_{\text{TM}}$**（每个输入都停机） | 既非 R.E. 也非 co-R.E. | 给定 $M,w$，让新机器在输入 $u$ 上模拟 $M(w)$ 至多 $\lvert u\rvert$ 步。若期间停机就循环，否则就停机。只有 $M(w)$ 一直运行，新机器才会对每个 $u$ 都停机。 |
+| **$A_3=\text{TOT}_{\text{TM}}$**（每个输入都停机） | 既非 R.E. 也非 co-R.E. | 用下方“按输入长度 $|u|$ 截断步数”构造证 $\overline{H}\le \text{TOT}_{\text{TM}}$（非 R.E.），再配“擦输入跑 $M(w)$”证 $\overline{H}\le \overline{\text{TOT}_{\text{TM}}}$（非 co-R.E.）。 |
 
-::: danger 朋辈 1.6 致命排错：构造 $A_3$（$\text{TOT}_{\text{TM}}$）时为什么绝不能写 `if M halts on w: loop else: halt`？
-因为“$M$ 在 $w$ 上是否停机”本身不可判定！如果 $M(w)$ 不停机，$M'$ 会卡死在 `if` 里永远走不到 `else: halt`。必须把条件改成**有界步数截断** `if M halts on w within |u| steps`——把无限等待拆成无穷多次有限步检查！
+**如何证明 $A_3 = \text{TOT}_{\text{TM}} = \{\langle M\rangle : M\text{ 对所有输入 }u\text{ 都停机}\}$ 不是 R.E.（构造 $\overline{H} \le \text{TOT}_{\text{TM}}$）？**
+- **目标**：给定任意 $\langle M, w\rangle$，构造新机器 $M'$，使 **$M(w)$ 不停机 $\iff M'$ 对所有输入 $u$ 都停机**。
+- **正确构造（按输入长度 $|u|$ 截断步数）**：$M'$ 收到任意输入 $u$ 后，模拟 $M(w)$ **至多 $|u|$ 步**：
+  - 若 $M(w)$ 在 $|u|$ 步内停机 $\implies M'$ 故意进入死循环；
+  - 若 $M(w)$ 在 $|u|$ 步内未停机 $\implies M'$ 立刻停机。
+- **双向核对**：
+  - 若 $M(w)$ 永不停机，则对**每个**输入 $u$，$M(w)$ 都不可能在 $|u|$ 步内停机，于是 $M'$ 对所有 $u$ 都停机（$\langle M'\rangle \in \text{TOT}_{\text{TM}}$）；
+  - 若 $M(w)$ 在第 $k$ 步停机，则对所有长度 $|u| \ge k$ 的输入，$M'$ 都会在模拟到第 $k$ 步时发现停机并转入死循环，因此 $M'$ 不是全停机（$\langle M'\rangle \notin \text{TOT}_{\text{TM}}$）。
+
+::: danger 经典排错：构造 $M'(u)$ 时为什么不能写成 `if M halts on w: loop else: halt`？
+上面的截断写法把“等 $M(w)$ 停不停”变成了“只跑有限的 $|u|$ 步”，每一步检查必停机。如果直接写朴素的 `if M halts on w: loop else: halt`，由于“$M(w)$ 是否停机”本身不可判定，$M'$ 只能亲自去跑 $M(w)$：一旦 $M(w)$ 真的不停机，$M'$ 自己就会卡死在 `if` 条件里，永远走不到 `else: halt`，结果连一个输入都没法停机！
 :::
 
 ### 期末压轴归约 4 大高频构造招式与真题证明补丁
