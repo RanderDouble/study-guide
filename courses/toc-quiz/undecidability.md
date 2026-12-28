@@ -199,7 +199,33 @@ $$H = \{\langle M, w\rangle : \text{图灵机 } M \text{ 在输入 } w \text{ �
   <text x="280" y="256" text-anchor="middle" font-size="11" font-weight="bold">双非：TOT_TM(A₃)、ALL_TM、EQ_TM、FIN_TM、REG_TM、CFL_TM、REC_TM</text>
 </svg></div>
 
-- **图中记号速解**：**co-R.E.** 指补集属于 R.E. 的语言类；**$H_e$**（空串停机）、**$\text{SOME}_{\text{TM}}$**（存在输入停机）、**$\text{TOT}_{\text{TM}}$**（对所有输入停机）、**$\text{ALL}_{\text{TM}}$**（接受所有串，$L(M)=\Sigma^*$）、**$\text{EMPTY}_{\text{TM}}$**（$L(M)=\emptyset$）、**$\text{EQ}_{\text{TM}}$**（两机等价）、**$\text{FIN}_{\text{TM}}$**（语言有限）、**$R_{\text{TM}}$**（语言正则），下文第 2–4 节将逐一证明其位置。
+整张图把所有语言 $2^{\Sigma^*}$ 划分为 4 块区域，下面逐区列出图中每一个符号的含义（具体证明分布在下文第 2–5 节，这里先作总索引对照）：
+
+#### ① 中间交集区域：REC（可判定 / decidable，同时属于 R.E. 与 co-R.E.）
+- **$P \subseteq NP \subseteq \text{REC}$**：多项式时间可判定类 $P$、非确定性多项式时间可判定类 $NP$，都落在可判定语言类 REC 内（见第 5 节）。
+- **$\text{RL} \subset \text{CFL}$**：所有正则语言（regular language）和上下文无关语言（context-free language）都是可判定的。
+- **$A_{\text{DFA}}$ / $E_{\text{DFA}}$**：DFA 成员性问题（判断串 $w$ 是否被 DFA $D$ 接受）与 DFA 空性问题（判断 $L(D) = \emptyset$）。
+- **$A_{\text{CFG}}$ / $E_{\text{CFG}}$**：CFG 成员性问题（判断串 $w$ 能否由 CFG $G$ 生成）与 CFG 空性问题（判断 $L(G) = \emptyset$）。
+
+#### ② 左侧区域：R.E. 非 REC（可半判定但不可判定 / semidecidable but undecidable）
+- **$H$**：停机问题（halting problem），$\{\langle M, w\rangle : M\text{ 在输入 }w\text{ 上停机}\}$。
+- **$H_1$**：自停机问题，$\{\langle M\rangle : M\text{ 在自身编码 }\langle M\rangle\text{ 上停机}\}$。
+- **$H_e$**：空串停机问题（变体 $A_1$），$\{\langle M\rangle : M\text{ 在空串 }e\text{ 上停机}\}$。
+- **$\text{SOME}_{\text{TM}}$**：存在停机问题（变体 $A_2$），$\{\langle M\rangle : \text{存在至少一个输入 }w\text{ 使 }M\text{ 停机}\}$。
+- **$L(M_1) \cap L(M_2) \neq \emptyset$**：判断两台图灵机是否存在共同接受的字符串。
+
+#### ③ 右侧区域：co-R.E. 非 R.E.（补集可半判定，自身不可半判定）
+- **$\overline{H},\ \overline{H_1},\ \overline{H_e}$**：分别是左侧 $H, H_1, H_e$ 的补集（例如 $\overline{H} = \{\langle M, w\rangle : M\text{ 在 }w\text{ 上永不停机}\}$）。
+- **$\text{EMPTY}_{\text{TM}}$**：图灵机空语言问题，$\{\langle M\rangle : L(M) = \emptyset\}$（不接受任何串）。
+- **$\text{ALL}_{\text{CFG}}$**：CFG 全集性问题，$\{\langle G\rangle : L(G) = \Sigma^*\}$（能生成全部字符串）。
+- **$\text{EQ}_{\text{CFG}}$**：CFG 等价性问题，$\{\langle G_1, G_2\rangle : L(G_1) = L(G_2)\}$。
+
+#### ④ 两个椭圆之外：双非区域（既非 R.E. 也非 co-R.E.）
+- **$\text{TOT}_{\text{TM}}$（变体 $A_3$）**：全停机问题，$\{\langle M\rangle : M\text{ 对所有输入都停机}\}$。
+- **$\text{ALL}_{\text{TM}}$**：全接受问题，$\{\langle M\rangle : L(M) = \Sigma^*\}$（接受所有字符串）。
+- **$\text{EQ}_{\text{TM}}$**：图灵机等价性问题，$\{\langle M_1, M_2\rangle : L(M_1) = L(M_2)\}$。
+- **$\text{FIN}_{\text{TM}}$**：图灵机语言有限性问题，$\{\langle M\rangle : L(M)\text{ 只含有限个串}\}$。
+- **$\text{REG}_{\text{TM}}$（也写作 $R_{\text{TM}}$）、$\text{CFL}_{\text{TM}}$（$\text{CF}_{\text{TM}}$）、$\text{REC}_{\text{TM}}$**：分别判断图灵机接受的语言 $L(M)$ 是否为正则语言、上下文无关语言、可判定语言。
 
 ## 2. 映射归约 $A \le B$ 与停机三大变体 {#映射归约-mapping-reduction-与方向铁律}
 
