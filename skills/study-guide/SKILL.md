@@ -4,7 +4,7 @@ description: Build and iterate a modern VitePress exam review website with light
 license: MIT
 compatibility: Needs Node.js + pnpm (for VitePress at /home/rander/Tools/Agents/study-guide/web) and Python 3 (for validate_course.py, extract_pptx.py, count_exam.py).
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Study guide (VitePress + CodeMirror 6)
@@ -30,27 +30,18 @@ Helper scripts in `<skill-dir>/scripts/`:
 
 ## 1. Core Principles & Naming Rules
 
-### A. Self-contained, exam-depth pedagogy (hard rules)
+### A. Self-contained, zero-background pedagogy
 
-- **Self-contained notes**: Write every chapter as the **only** document the student will read. Assume zero prior background, no access to earlier drafts, no separate AI chat context, and no flipping back to external slides.
-- **Define every new term/symbol immediately & unpack every exam prompt first**: Never put an undefined concept into a section or example heading before explaining it. Right below every opening exam question, unpack every unfamiliar symbol, convention, or term in the prompt in plain Chinese (what it means and what the question is actually asking) before explaining why a naive attempt fails and presenting the solution. Never forward-reference an undefined concept to explain an earlier step, and never substitute "covered in class" for the actual definition.
-- **Show concrete implementation, not just abstract formulas**: Never stop at one-line abstract notation (like $\delta_d(s, b)=(h, d)$). For automata, combined machines, algorithms, or constructions, show a concrete small-alphabet / small-input state diagram, full transition table, or step-by-step expansion so the reader sees how it actually works.
-- **Complete task & construction before pitfall/debugging**: Never jump straight into a "classic pitfall / bug fix" box (e.g. "why the naive version mistakenly accepts `abcabc`") or refer to "Part (I) / Part (II)" of an exam question without **first** stating the full problem prompt, input/alphabet conventions, and complete working construction with a concrete traced example. Only after the student sees the full setup and working solution, contrast the buggy naive version against it.
-- **Build/use before reduce/simulate**: Whenever introducing a higher-level abstraction, composite notation, or extended model (e.g. combined Turing machines, GFA, Simple PDA, $k$-tape TM / RAM / NTM), **first** define what it is and teach how to build, combine, read, or use it with a concrete diagram and trace; **only after that** explain how to expand, reduce, convert, or simulate it back into the lower-level model. Never show the reduction/expansion before teaching how to construct the higher-level object itself.
-- **Distinguish definitions/conventions from necessity, and write without defensive revision prose**: State textbook definitions or conventions directly (never dress them up as forced "why it must be..." proofs), and when revising a note after feedback, rewrite it cleanly for a first-time reader—never leave defensive justification sentences explaining why an earlier phrasing was wrong.
-- **Full-source inventory & exam-driven depth**: Before writing or refactoring a course, inventory **all** local materials (textbooks, slides, lecture notes, lecture outlines/transcripts, peer-tutoring notes, quizzes, past exams). Depth is governed strictly by exam relevance: the more heavily a topic is tested, the deeper it must be explained—never shallower than the textbook or lecture notes, and never reduced to a popular-science summary that leaves the student unable to write full answers on the exam.
-- **Exam-backtracking verification**: Before finishing any chapter, audit it backward against every relevant past exam question and quiz item: verify a zero-background reader using **only that chapter** can independently write out the complete construction, transition table, proof, or code. Reconcile notation/convention conflicts across sources with mathematical verification and state both conventions explicitly.
-- **Visual-first inline figures & exact question anchors**: Whenever a chapter explains a problem that has a diagram, embed that diagram directly beside the explanation—never tell the student to jump to another page to see the figure. Whenever linking to specific quiz or practice questions, link to the exact question anchor (`./quiz2#q19`, `#q3`) rather than a bare page link (`./quiz2`).
-- **Match exam language for new questions & keep English key terms in Chinese explanations**: When a course's quizzes or exams are written in English (such as Theory of Computation), write newly authored question stems and options in authentic exam-style English, while writing explanations and chapter prose in Chinese with the exact English technical terms preserved alongside (e.g. `可判定（decidable / recursive, REC）`, `半判定（semidecidable / R.E.）`, `映射归约（mapping reduction）`, `交错模拟（dovetailing）`).
-- **Uniform notation throughout**: Once a chapter establishes standard course notation (e.g. underline $\underline{a}$ for TM head position), use that exact notation in all subsequent prose and tables; never invent ad-hoc substitute notation inside code spans (like `[a]`).
-- **Defect-fix closed loop**: When the student points out an error or blind spot, by default fix the webpage, update this skill if it reflects a general writing rule, audit all other chapters for the same pattern, validate, and push.
+- **Standalone from Chapter 1 to the end**: Order `chapters` and `lectures` strictly by conceptual prerequisite / textbook order (foundational chapters first). Write every chapter as the **only** document a zero-background student will read—no flipping to external slides, no prior drafts, and no follow-up chat needed. Inventory all local materials up front and audit each finished chapter backward against every relevant quiz and past exam question so depth never falls below exam requirements.
+- **Concrete-first teaching order**: Follow the 4-step cadence documented in `references/content-standard.md` (exam prompt with zero undefined terms in the heading → plain unpacking of prompt symbols → diagram + tiny concrete example → general formula/proof). Always teach how to build and use an abstraction or full construction *before* showing how to reduce, simulate, or debug it; state textbook conventions directly without defensive revision prose.
+- **Visuals, notation, and exact links**: Embed figures directly beside worked examples (visual before prose, transient conditions in the same frame), link specific exercises with exact `#qN` anchors (`./quiz2#q19`, `#q3`), keep course notation uniform across the chapter, and guard CommonMark bold boundaries around CJK punctuation (`**中文（EN）** 中文`) so raw `**` never leaks into rendered pages.
+- **Exam language & clear Chinese prose**: When the course's quizzes/exams are in English, author new stems and options in authentic exam English while keeping explanations in clear, short, metaphor-free Chinese with English technical terms preserved alongside. Run a final clarity pass (checking subject-verb-object alignment, modifier scope, and missing prerequisites) so every paragraph reads cleanly on the first pass.
+- **Fix-and-propagate loop**: When a general writing or structural defect surfaces, fix the chapter, sweep sibling chapters for the same pattern, refine this skill only when needed, validate, and push.
 
 ### B. Naming Rules (Enforced by `validate_course.py`)
 
 - Use concise, real subject and chapter names directly in `course.json`, Markdown headings, and question groups (e.g. `进程调度`, `Sv39 页表与虚拟内存`). Prefer short sidebar labels and standard course abbreviations (`OS`, `CN`, `ToC`, `概览`, `刷题`).
-- Keep titles free of invented prefix codes (`M1`, `M2`, `L1`, `Part 1`, `00`, `模块一`).
-- **Prerequisite-first chapter ordering**: Order `course.json -> chapters` and `lectures` strictly by conceptual prerequisite / textbook order (foundational chapter first—e.g. sets, relations, and countability before finite automata). Never push a prerequisite chapter to the end just because tutoring slides omitted it.
-- Keep `course.json` lean (`title`, `subject`, `subtitle`, `examDate`, `storageKey`, `lectures`, `chapters`, `tfLabels`; `mock` is optional).
+- Keep titles free of invented prefix codes (`M1`, `M2`, `L1`, `Part 1`, `00`, `模块一`), and keep `course.json` lean (`title`, `subject`, `subtitle`, `examDate`, `storageKey`, `lectures`, `chapters`, `tfLabels`; `mock` is optional).
 
 ## 2. Three Standard Workflows
 

@@ -2,25 +2,32 @@
 
 Write standard, readable Markdown inside `courses/<course-slug>/<chapter>.md`. Avoid raw HTML layout wrappers unless drawing an inline SVG or `<Walkthrough>`.
 
-## Chapter structure
+## Chapter structure & writing flow
 
-1. `# 章节真实名称` (no artificial `M1`/`L1`/`Part 1` prefixes).
-2. **No opening overview boxes**: Do NOT put `::: info 本章核心清单` or `> 一句话记住` summary banners at the top of chapters or sections—go straight into Section 1 with a concrete exam problem or core mechanism.
-3. **Self-contained & immediate definition**: Write each page assuming the reader has **no prior knowledge**, has not read earlier versions, and will not open external slides or ask follow-up questions.
-   - Whenever any technical term, machine name, or symbol appears for the **first time**, define what it is, what each symbol part means, and what it does **immediately in place**. Never put an undefined term into a section or worked-example heading, never forward-reference an undefined concept to explain an earlier step, and never substitute "covered in class" for the definition.
-   - Maintain **uniform notation** across the entire chapter (e.g. if TM head position uses underline $\underline{a}$, use $\underline{a}$ everywhere—never invent ad-hoc `[a]` notation inside inline code spans).
-   - Never add meta-labels like "写给零基础/完全不懂的人看".
-4. One `## 知识点名称` per concept (each automatically receives a **⭐ 星标** button in the UI), organized by **section-level exam-driven teaching (以题引学、题讲一体)**:
-   - Open each major section with a representative real exam/quiz question (with its diagram SVG and bulleted options—never squeeze A/B/C/D into one paragraph). **Unpack the exam prompt first**: right below the question, explain every unfamiliar symbol, convention, or term in the prompt and clarify what the question is actually asking, then show why a naive attempt fails (when applicable) before giving the full derivation/proof.
-   - Explain the key terms and concrete implementation needed to solve that question (name the parts first, then describe each separately; show concrete small-alphabet state diagrams, transition tables, or step-by-step expansions rather than stopping at abstract formulas).
-   - **Build/use before reduce/simulate (先教构造与用法，再讲等价还原)**: Whenever introducing a composite notation or higher-level/extended model (such as combined Turing machines, GFA, Simple PDA, multi-tape TM, RAM, or NTM), **first** explain what it is and how to build, combine, or run it (with diagram + concrete example); **only then** explain how to expand, reduce, convert, or simulate it back to the lower-level model. Never present the reduction/expansion before the student learns how to build the object itself.
-   - **Complete task & construction before pitfalls (先给完整题目与正确构造，再讲排错)**: Never open a subsection directly with a "classic mistake / bug fix" warning or reference "Part (I) / (II)" of an omitted prompt. Always state the full task/prompt, alphabet/input conventions, and complete working design with a traced example first, then contrast the buggy version against it.
-   - **State definitions directly, with zero defensive revision prose (直接写定义，不留防御性纠错句)**: State textbook definitions or conventions plainly (do not dress them up as "why it must be..." proofs). When revising after feedback, rewrite the passage cleanly and concisely for a first-time reader—never insert defensive disclaimers justifying what changed.
-   - **Visual-first & same-screen context**: When a concept or worked example has a diagram or `<Walkthrough>`, put the visual **before** prose explanation directly in the same section—never tell the reader to jump to another page just to view the figure. Keep transient conditions (original automaton, tape/stack snapshot, active state highlight) visible in the same frame/screen. When linking to specific exercises on a quiz or chapter page, always link to exact question anchors (`./quiz2#q19`, `#q3`), never a bare page link (`./quiz2`).
-   - **Short sentences, zero metaphors, no unexplained parentheticals**: Avoid metaphors ("手指", "墙", "书签", "剥洋葱", "套壳", "草稿纸"); one clear idea per sentence; never drop unexplained parenthetical reasons like `(用于吸收进位)` without walking through why.
-   - **Atomic steps before merging, and separate example check from general proof**: Trace first-time procedures one atomic step at a time before merging steps; do not repeat prose traces already shown in `<Walkthrough>`; explicitly distinguish single-example elimination from a general proof for arbitrary inputs.
-   - **Exam-backtracking depth**: Coverage depth matches exam weight—never shallower than textbook/notes, ensuring a reader can independently write full exam constructions, proofs, or code from the chapter alone.
-5. End the file with `<SectionPractice section="<sec>" />` so the student transitions directly from reading to practice and coding. For full original-order quiz/exam review pages (`quiz1.md`, `quiz2.md`), mount `<SectionPractice section="quizN" :defaultOpen="true" />` directly and place them in `course.json` after `cheatsheet` / `traps` and before `practice`.
+Write every chapter so a student starting from Chapter 1 can read straight through without external slides or follow-up explanations (and without meta-labels like "写给零基础看").
+
+### 1. Page skeleton
+
+1. `# 章节真实名称` (no artificial `M1`/`L1`/`Part 1` prefixes; order chapters in `course.json` by prerequisite/textbook order).
+2. **No opening summary banners**: Skip `::: info 本章核心清单` or `> 一句话记住` blocks at the top of chapters or sections—enter Section 1 directly.
+3. One `## 知识点名称` per concept (auto-receives a **☆ 星标** button in the UI), ending with `<SectionPractice section="<sec>" />`. Full original-order quiz/exam review pages (`quiz1.md`, `quiz2.md`) mount `<SectionPractice section="quizN" :defaultOpen="true" />` after `cheatsheet` / `traps` and before `practice`.
+
+### 2. Four-step teaching cadence (per major section)
+
+1. **Concrete exam prompt first**: Open with a real quiz/exam question (diagram SVG embedded directly if it has one; options bulleted, never squeezed into one line). Keep the heading free of terms not yet introduced.
+2. **Unpack terms and setup immediately**: Right below the prompt, define every unfamiliar symbol, convention, or technical term in plain Chinese with its English name alongside, and clarify what the question asks. Never forward-reference an undefined concept or say "covered in class".
+3. **Visual + tiny concrete example**: Place the diagram or `<Walkthrough>` *before* prose explanation, keeping transient conditions (original automaton, tape/stack snapshot, active state) in the same frame. Trace a tiny concrete case (e.g. 2-state, 2-cell, 1-rule) one atomic step at a time before merging steps; do not repeat prose traces already shown in `<Walkthrough>`.
+4. **Generalize, then reduce or debug**: Elevate to the formal definition, general formula, or full proof (clearly distinguishing single-example elimination from a general proof). Always follow natural dependency order:
+   - Teach how to **build and use** a higher-level model or composite notation (combined TM, GFA, Simple PDA, multi-tape TM/RAM/NTM) *before* explaining how to expand, reduce, or simulate it back to the lower-level model.
+   - Present the **complete working construction and traced example** *before* contrasting a buggy naive version or classic pitfall.
+   - Match coverage depth to exam weight so a reader can write complete constructions, tables, proofs, or code from the chapter alone.
+
+### 3. Prose, notation, and rendering polish
+
+- **Plain, direct Chinese**: Short sentences with one clear idea each; zero metaphors ("手指", "墙", "书签", "说明书", "俄罗斯套娃", "草稿纸"); no unexplained parenthetical reasons like `(用于吸收进位)`. State textbook definitions and conventions plainly without dressing them up as forced proofs, and never leave defensive revision disclaimers after edits.
+- **Clarity audit**: Check subject-verb-object pairing, modifier/negation scope, and missing logical steps so a first-time reader never has to guess which noun an action or condition attaches to.
+- **Uniform notation & exact anchors**: Keep course notation consistent throughout (e.g. underline $\underline{a}$ for TM head position, never ad-hoc `[a]`). Link specific exercises with exact `#qN` anchors (`./quiz2#q19`, `#q3`) rather than bare page links.
+- **CommonMark bold spacing**: Always leave a space after `**` when closing bold around CJK punctuation (`**中文（English）** 中文`) so VitePress never renders literal `**`.
 
 ## Exam cheatsheet (`cheatsheet.md`)
 
