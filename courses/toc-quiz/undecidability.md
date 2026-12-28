@@ -1,8 +1,8 @@
 # 判定问题、归约与复杂性概览
 
-## 1. 判定问题基础、UTM 与停机问题对角线 {#church–turing-论题与通用图灵机-utm}
+## 1. 把图灵机当成输入：有界检测、通用图灵机与停机问题 {#church–turing-论题与通用图灵机-utm}
 
-### 真题引入 · 有界空间为何反而可判定？（Quiz 2 第 15 题）
+### 真题引入 · 给定一台图灵机的代码，能提前判断它会走超 100 格吗？（Quiz 2 第 15 题）
 
 > 给定任意图灵机编码 $\langle M\rangle$，是否存在一台总停机的图灵机，能判定“$M$ 在空输入上运行期间**是否会访问超过 100 个纸带格子**”？
 >
@@ -11,39 +11,158 @@
 > - **C.** 只能半判定（正例可停机确认，反例无法判定）
 > - **D.** 仅在保证 $M$ 停机时可判定
 
-#### 为什么只模拟有限步就能回答？
+#### 先逐项读懂题干里的四个概念
 
-$\langle M\rangle$ 就是机器的说明书。读出状态和每条转移规则后，我们可以在另一台机器上模拟 $M$。本题只要记住当前状态、读写头的位置和已经访问的格子内容，这三者合起来叫**配置**。
+1. **图灵机编码（encoding）$\langle M\rangle$**：把一台图灵机 $M$ 的全部状态和转移规则按固定格式写成一串普通字符（例如二进制串）。因为编码本身就是普通字符串，所以**另一台图灵机可以把 $\langle M\rangle$ 当作输入读进纸带，再按里面的规则一步步模拟 $M$ 的运行**。
+2. **空输入（empty input）**：纸带初始除了左端标记 $\triangleright$ 外全是空格 $\sqcup$，只让 $M$ 从初始状态开始运行。
+3. **总停机的图灵机 / 可判定（decider / decidable, REC）**：无论收到哪台机器的编码 $\langle M\rangle$，这台判断机都必须在**有限步内停机**，给出明确的“是（accept）”或“否（reject）”，绝不能自己卡进死循环。
+4. **只能半判定（semidecidable, R.E.）**：答案是“是”时必在有限步停机回答“是”；答案是“否”时允许一直运行不停机。
 
-1. 在本题的单向无限带上，从左端起至多使用 100 格。若有 $|K|$ 个状态、$|\Sigma|$ 种纸带符号，配置数至多为 $|K|\cdot100\cdot|\Sigma|^{100}$。三个因子分别对应状态、位置和纸带内容。
-2. 模拟时，只要访问第 101 格就回答“是”。如果机器先停机，就回答“否”。
-3. 若机器既没越界也没停机，继续记录配置。第一次遇到完整配置重复时就回答“否”。因为相同配置的下一步完全相同，以后只会重复刚才那段运行。
+#### 怎么构造这台判断机？先看监控流程与极小样例
 
-配置数量有限，所以三种情况必有一种会发生。**选 A。** 这个判定器保证自己会停机，无需原机器保证停机。
+判断 $M$ 会不会踏入第 101 格，核心是盯住 $M$ 每一步的**配置（configuration）**——即三样东西合在一起：`(当前状态, 读写头所在格号, 已使用格子里的全部字符)`。
+
+<div class="dia"><svg viewBox="0 0 640 182" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-u1-100" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="8" y="8" width="624" height="166" rx="8" class="box"/>
+  <text x="320" y="27" text-anchor="middle" font-size="11.5" font-weight="bold">判断机如何总停机：一步步模拟 M，并记录每步配置</text>
+  <rect x="20" y="72" width="76" height="44" rx="7" class="node"/>
+  <text x="58" y="91" text-anchor="middle" font-size="11.5" font-weight="bold">输入 ⟨M⟩</text>
+  <text x="58" y="106" text-anchor="middle" font-size="10">空输入启动</text>
+  <line x1="96" y1="94" x2="124" y2="94" class="arrow" marker-end="url(#arr-u1-100)"/>
+  <rect x="126" y="64" width="184" height="60" rx="8" class="node hl"/>
+  <text x="218" y="85" text-anchor="middle" font-size="11.5" font-weight="bold">模拟监控机（逐步执行 M）</text>
+  <text x="218" y="102" text-anchor="middle" font-size="10">记录每步配置：</text>
+  <text x="218" y="116" text-anchor="middle" font-size="10">(状态, 头位, 前 100 格内容)</text>
+  <path d="M 310 78 L 354 56" fill="none" class="arrow" marker-end="url(#arr-u1-100)"/>
+  <path d="M 310 94 L 354 94" fill="none" class="arrow" marker-end="url(#arr-u1-100)"/>
+  <path d="M 310 110 L 354 132" fill="none" class="arrow" marker-end="url(#arr-u1-100)"/>
+  <rect x="356" y="40" width="264" height="30" rx="6" class="node hl"/>
+  <text x="488" y="59" text-anchor="middle" font-size="10.5" font-weight="bold">① 头踏入第 101 格 → 停机答「是」</text>
+  <rect x="356" y="79" width="264" height="30" rx="6" class="node"/>
+  <text x="488" y="98" text-anchor="middle" font-size="10.5">② M 在前 100 格内先停机 → 停机答「否」</text>
+  <rect x="356" y="118" width="264" height="30" rx="6" class="node wn"/>
+  <text x="488" y="137" text-anchor="middle" font-size="10.5" font-weight="bold">③ 配置第 2 次重复 → 必死循环，答「否」</text>
+  <text x="320" y="165" text-anchor="middle" font-size="10" class="atxt">确定性图灵机在相同配置下必走相同下一步，重复一次即永不出前 100 格</text>
+</svg></div>
+
+**先看一个极小例子理解出口 ③**：把“100 格”缩小成 **2 格**，设机器只有 2 个状态 $\{q_0, q_1\}$、2 种符号 $\{0, \sqcup\}$。前 2 格里一共只有 $2$ 种状态 $\times$ $2$ 种头位 $\times$ $2^2$ 种纸带填法 $= 16$ 种不同配置。如果 $M$ 既不踏入第 3 格、也不停机，最多走 **16 步**后，第 17 步必然撞回前面出现过的某一个完整配置；而确定性图灵机（DTM）在完全相同的配置下，下一步动作完全一样，此后只会一遍遍重复刚才那段循环，**永远不可能再走出前 2 格**。
+
+**推回本题的 100 格（一般性证明）**：
+1. 设 $M$ 有 $|K|$ 个状态、$|\Sigma|$ 种纸带符号。只要读写头还没越过第 100 格，所有可能的不同配置总数至多为
+   $$N = |K| \cdot 100 \cdot |\Sigma|^{100}.$$
+   三个因子分别对应：当前状态（$|K|$ 种）、读写头位置（第 1–100 格共 100 种）、前 100 格的符号组合（每格 $|\Sigma|$ 种，共 $|\Sigma|^{100}$ 种）。
+2. 虽然 $N$ 很大，但对一台给定的机器 $M$ 来说，$N$ 是一个**有限常数**。
+3. 模拟监控机最多模拟 $N$ 步：由**鸽巢原理（pigeonhole principle）**，在这 $N$ 步之内，出口 ①（踏入第 101 格）、出口 ②（先停机）、出口 ③（配置重复，确认永不越界）**三者必发生其一**。
+
+因此无论原机器 $M$ 自己停不停机，这台判断机都保证在有限步内停机并给出正确答案，**答案选 A**。
 
 > 对应[本页第 9 题](#q9)与[第二次小测第 15 题](./quiz2#q15)。
 
-### 没有空间上界，怎样研究停机问题？
+### 图灵机编码 $\langle M\rangle$ 与三带通用图灵机（UTM）
 
-**图灵机的标准编码 $\text{“}M\text{”}$**：把任意图灵机的所有转移规则写成四元组 $(q, a, p, b)$（当前状态、扫描符号、下一状态、动作），状态用 `q` 接等长二进制串编码（$2^i \ge \lvert K\rvert$），符号与移动用 `a` 接等长二进制串编码（$2^j \ge \lvert\Sigma\rvert + 2$），全部四元组按字典序拼成一条有限字符串（未出现在第一分量的状态即为停机态，若 $H=\{y,n\}$ 约定 $y$ 字典序更小）。
+上一题用到了“把图灵机 $M$ 编码成字符串，交给另一台图灵机来模拟”。下面看具体的编码写法和专门负责模拟的通用图灵机（Universal Turing Machine, UTM）。
 
-**三带通用图灵机（UTM）两个关键时刻**（24–25 期末第 5 题必区分）：
-- **刚收到输入、尚未装载时**（遵循多带 TM 通用约定）：**带 1** 存放完整编码输入 `"M""w"`，**带 2** 为空，**带 3** 为空。
-- **初始化装载完成、进入模拟循环时**：UTM 将 `"M"` 复制到**带 2（程序带，只读）**，将带 1 剩余的 `"w"` 左移回左端作为**带 1（工作带，含头位标记）**，并在**带 3（状态带）**写入起始状态编码 `"s"`。此后每步循环读带 1 符号与带 3 状态 $\to$ 查带 2 转移表 $\to$ 更新带 1 与带 3。其计算机科学意义是**实现程序与硬件机器的分离**。
+#### 1. 图灵机标准编码 $\text{“}M\text{”}$ 怎么写？（先看单条规则样例，再看一般规则）
 
-停机问题问给定的 $M$ 会不会在 $w$ 上停机，记作 $H=\{\langle M,w\rangle:M\text{ 在 }w\text{ 上停机}\}$。模拟到 $M$ 停机就接受，哪怕 $M$ 停机时给出的答案是拒绝。这样能半判定 $H$。如果 $M$ 一直运行，模拟器也会一直等。
+把图灵机的每一条转移规则 $\delta(q, a) = (p, b)$ 写成四元组 $(q, a, p, b)$（依次为：当前状态、扫描符号、下一状态、动作）。
 
-#### 能不能换个算法，保证总能回答？
+- **具体小例子**：设某台小机器只有 2 个状态 $\{q_0, q_1\}$（1 位二进制即可区分，编为 `q0`、`q1`），符号与移动共 4 种 $\{0, \sqcup, \leftarrow, \rightarrow\}$（2 位二进制即可区分，依次编为 `a00`、`a01`、`a10`、`a11`）。那么规则 $\delta(q_0, 0) = (q_1, \rightarrow)$ 就编码为串 `q0 a00 q1 a11`。把这台机器的所有规则按字典序拼在一起，就得到整台机器的编码串 $\text{“}M\text{”}$（也常写作 $\langle M\rangle$）。
+- **一般编码规则**：
+  - 状态用字母 `q` 接等长二进制串编码（位数 $i$ 满足 $2^i \ge |K|$）；
+  - 纸带符号与左右移动用字母 `a` 接等长二进制串编码（位数 $j$ 满足 $2^j \ge |\Sigma| + 2$）；
+  - 全部转移四元组按字典序拼成一条有限字符串；未出现在第一分量的状态即为停机态（若 $H=\{y,n\}$，约定 $y$ 字典序更小）。
 
-假设有一个总能回答的判定器。构造机器 $D$，让它把收到的机器编码同时当作程序和输入，询问判定器“这台机器读自己的编码会停机吗？”
+#### 2. 三带通用图灵机（UTM）怎么运行 $\text{“}M\text{”}$？（24–25 期末必考两个时刻）
 
-- 若判定器说会，$D$ 就一直循环。
-- 若判定器说不会，$D$ 就立即停机。
+**通用图灵机（Universal Turing Machine, UTM）** 是一台硬件固定的 3-带图灵机：输入任何一台图灵机的编码 $\text{“}M\text{”}$ 和输入串 $\text{“}w\text{”}$，它就能按 $\text{“}M\text{”}$ 里的规则逐步模拟 $M(w)$ 的完整运行。
 
-现在让 $D$ 读自己的编码。两种回答都与实际行为矛盾，所以这样的判定器不存在。$H$ 可以半判定却不可判定。把“读自己的编码会停机”的集合记作 $H_1$，它可半判定。其补集 $H_d$ 不可半判定，否则交错运行两边的识别器，就能判定自停机问题，与刚才的构造矛盾。
+<div class="dia"><svg viewBox="0 0 640 202" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-u1-utm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="8" y="8" width="268" height="186" rx="8" class="box"/>
+  <text x="142" y="27" text-anchor="middle" font-size="11.5" font-weight="bold">时刻 ①：刚收到输入（尚未装载）</text>
+  <text x="24" y="61" font-size="10.5" font-weight="bold">带 1</text>
+  <rect x="58" y="44" width="202" height="28" rx="5" class="node hl"/>
+  <text x="159" y="62" text-anchor="middle" font-size="11" font-weight="bold">▷ ⊔ "M" "w" ⊔ …</text>
+  <text x="24" y="105" font-size="10.5" font-weight="bold">带 2</text>
+  <rect x="58" y="88" width="202" height="28" rx="5" class="cell"/>
+  <text x="159" y="106" text-anchor="middle" font-size="11">▷ ⊔ …（全空）</text>
+  <text x="24" y="149" font-size="10.5" font-weight="bold">带 3</text>
+  <rect x="58" y="132" width="202" height="28" rx="5" class="cell"/>
+  <text x="159" y="150" text-anchor="middle" font-size="11">▷ ⊔ …（全空）</text>
+  <text x="142" y="182" text-anchor="middle" font-size="10" class="atxt">遵循多带机约定：输入全在带 1</text>
+  <line x1="278" y1="102" x2="328" y2="102" class="arrow" marker-end="url(#arr-u1-utm)"/>
+  <text x="303" y="92" text-anchor="middle" font-size="10" font-weight="bold">装载</text>
+  <rect x="330" y="8" width="302" height="186" rx="8" class="box"/>
+  <text x="481" y="27" text-anchor="middle" font-size="11.5" font-weight="bold">时刻 ②：装载完成（进入模拟循环）</text>
+  <text x="344" y="61" font-size="10.5" font-weight="bold">带 1</text>
+  <rect x="378" y="44" width="240" height="28" rx="5" class="node"/>
+  <text x="498" y="62" text-anchor="middle" font-size="10.5">工作带：左移后的 "w"（含头位标记）</text>
+  <text x="344" y="105" font-size="10.5" font-weight="bold">带 2</text>
+  <rect x="378" y="88" width="240" height="28" rx="5" class="node hl"/>
+  <text x="498" y="106" text-anchor="middle" font-size="10.5" font-weight="bold">程序带（只读）：复制来的 "M"</text>
+  <text x="344" y="149" font-size="10.5" font-weight="bold">带 3</text>
+  <rect x="378" y="132" width="240" height="28" rx="5" class="node"/>
+  <text x="498" y="150" text-anchor="middle" font-size="10.5">状态带：当前状态（初始写 "s"）</text>
+  <text x="481" y="182" text-anchor="middle" font-size="10" class="atxt">单步循环：读带 1+3 → 查带 2 规则 → 更新带 1+3</text>
+</svg></div>
 
-::: details 背景 · Church–Turing 论题讨论什么？
-它主张凡是能用有效算法计算的函数，都能由图灵机计算。“有效算法”原本是直观概念，因此这是一项论题。上面的矛盾证明只使用图灵机的形式定义。
+- **两个时刻务必区分**（24–25 期末第 5 题）：刚收到输入时，只有带 1 放 `"M""w"`，带 2、带 3 均为空；装载完成后，带 1 模拟原机纸带、带 2 只读存放程序 `"M"`、带 3 记录当前状态。
+- **意义**：UTM 证明不需要为每个任务重造一台新硬件，一台通用硬件读入不同程序编码即可完成任何图灵机的计算，实现了**程序与硬件机器的分离**。
+
+### 去掉 100 格空间限制：停机问题（Halting Problem）为什么不可判定？
+
+刚才把纸带限死在 100 格以内时，配置总数有限，监控机总能抓出死循环。现在**去掉空间限制**，问一个更根本的问题——**停机问题（Halting Problem）**：
+
+$$H = \{\langle M, w\rangle : \text{图灵机 } M \text{ 在输入 } w \text{ 上会在有限步内停机}\}.$$
+
+1. **$H$ 是可半判定的（$H \in \text{R.E.}$）**：直接用通用图灵机 UTM 模拟 $M(w)$。只要 $M(w)$ 在有限步内停机（哪怕 $M$ 是停机拒绝），UTM 就立刻停机接受；如果 $M(w)$ 死循环，UTM 也一直模拟不停机。
+2. **$H$ 不可判定（$H \notin \text{REC}$）**：去掉空间上限后，配置总数变成无穷多，不能再靠“查重复配置”保证停机。那能不能换一种更聪明的算法，造出一台对所有 $\langle M, w\rangle$ 都总停机的**停机判定器（halting decider）** $H_{\text{dec}}$？
+
+**答案是绝对不可能。** 下面用**反证法与对角线构造**（diagonalization）证明：假设存在一台总停机判定器 $H_{\text{dec}}$，利用它立刻可以拼出下面这台“唱反调机器” $D$：
+
+<div class="dia"><svg viewBox="0 0 640 176" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-u1-diag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="8" y="8" width="624" height="160" rx="8" class="box"/>
+  <text x="320" y="26" text-anchor="middle" font-size="11.5" font-weight="bold">反证构造：借假设存在的判定器 H_dec 拼出唱反调机器 D</text>
+  <rect x="18" y="70" width="70" height="40" rx="7" class="node"/>
+  <text x="53" y="94" text-anchor="middle" font-size="11.5" font-weight="bold">输入 ⟨M⟩</text>
+  <line x1="88" y1="90" x2="112" y2="90" class="arrow" marker-end="url(#arr-u1-diag)"/>
+  <rect x="114" y="38" width="504" height="104" rx="8" fill="none" stroke="currentColor" stroke-dasharray="5 3" stroke-opacity="0.55"/>
+  <text x="126" y="53" font-size="10.5" font-weight="bold" class="atxt">新机器 D 内部步骤</text>
+  <rect x="126" y="70" width="110" height="40" rx="7" class="node"/>
+  <text x="181" y="87" text-anchor="middle" font-size="10.5" font-weight="bold">复制为成对输入</text>
+  <text x="181" y="102" text-anchor="middle" font-size="10.5">⟨M, ⟨M⟩⟩</text>
+  <line x1="236" y1="90" x2="262" y2="90" class="arrow" marker-end="url(#arr-u1-diag)"/>
+  <rect x="264" y="64" width="134" height="52" rx="8" class="node hl"/>
+  <text x="331" y="84" text-anchor="middle" font-size="11" font-weight="bold">假设判定器 H_dec</text>
+  <text x="331" y="101" text-anchor="middle" font-size="10">问：M(⟨M⟩) 会停吗？</text>
+  <path d="M 398 78 L 470 64" fill="none" class="arrow" marker-end="url(#arr-u1-diag)"/>
+  <text x="432" y="58" text-anchor="middle" font-size="9.5" font-weight="bold">答「会停」</text>
+  <rect x="472" y="48" width="136" height="32" rx="6" class="node wn"/>
+  <text x="540" y="68" text-anchor="middle" font-size="10.5" font-weight="bold">故意死循环（不停机）</text>
+  <path d="M 398 102 L 470 116" fill="none" class="arrow" marker-end="url(#arr-u1-diag)"/>
+  <text x="432" y="128" text-anchor="middle" font-size="9.5" font-weight="bold">答「不停」</text>
+  <rect x="472" y="100" width="136" height="32" rx="6" class="node"/>
+  <text x="540" y="120" text-anchor="middle" font-size="10.5" font-weight="bold">立刻停机</text>
+  <text x="320" y="160" text-anchor="middle" font-size="10.5" font-weight="bold" class="wtxt">关键一步：把 D 自己的编码 ⟨D⟩ 输入给 D，检查 D(⟨D⟩) 会怎样！</text>
+</svg></div>
+
+因为 $D$ 是一台合法的图灵机，它自己也有编码 $\langle D\rangle$。现在**把 $\langle D\rangle$ 输入给 $D$ 自己**（运行 $D(\langle D\rangle)$），逐一检查仅有的两种可能：
+
+| 假设 $D(\langle D\rangle)$ 的实际结果 | 总停机判定器 $H_{\text{dec}}(\langle D, \langle D\rangle\rangle)$ 必须回答 | 按上面框图，$D(\langle D\rangle)$ 实际会走哪条路 | 结论 |
+| :--- | :--- | :--- | :--- |
+| 会停机 | 回答「会停机」 | 走上方分支 $\to$ **故意死循环（不停机）** | 矛盾 |
+| 不停机 | 回答「不停机」 | 走下方分支 $\to$ **立刻停机** | 矛盾 |
+
+两种可能全都直接自相矛盾。因此最初的假设不成立：**不存在**能判定停机问题 $H$ 的总停机图灵机，即 **$H \in \text{R.E.} - \text{REC}$**。
+
+**由停机问题紧跟着推出的两个标准记号**：
+- **自停机问题 $H_1 = \{\langle M\rangle : M\text{ 输入自己的编码 }\langle M\rangle\text{ 时停机}\}$**：直接就是上面 $D$ 询问的问题，同样属于 **R.E. 非 REC**。
+- **其补集 $H_d = \overline{H_1} = \{\langle M\rangle : M\text{ 输入 }\langle M\rangle\text{ 时不停机}\}$**：**不属于 R.E.**（反证：若 $H_d$ 可半判定，把 $H_1$ 与 $H_d$ 的半判定器交错模拟就能判定 $H_1$，与 $H_1 \notin \text{REC}$ 矛盾）。同理，$\overline{H} \notin \text{R.E.}$，它们都落在 **co-R.E. 非 R.E.** 区域。
+
+::: details 背景 · Church–Turing 论题（Church–Turing Thesis）讨论什么？
+它主张：凡是直观上能用“有效算法”计算的函数，都能由图灵机计算。因为“有效算法”不是数学形式定义，所以它是一条论题而非定理；上面的停机问题不可判定证明只依赖图灵机的严格定义，不依赖该论题。
 :::
 
 ### 必背维恩图：REC / R.E. / co-R.E. / 双非区域 {#停机问题与-rec-r-e-co-r-e-维恩图}
@@ -108,15 +227,22 @@ $\langle M\rangle$ 就是机器的说明书。读出状态和每条转移规则�
   <text x="493" y="113" text-anchor="middle" font-size="10.5">L(M₁) = ∅（空）</text>
 </svg></div>
 
-**映射归约 $A\le B$** 是一个总能算完的转换 $f$，满足 $x\in A\iff f(x)\in B$。若有 $B$ 的判定器，就可以先算 $f(x)$ 再调用它来判定 $A$。这解释了为什么要把已知不可判定的 $H$ 放在左边。
+**映射归约（mapping reduction）$A\le B$** 是指存在一个**对所有输入都总停机可计算**的转换函数 $f$（教材也记作 $\tau$），满足 $x\in A\iff f(x)\in B$。
 
-**证明分两部分。**
-  1. **证 $L \in \text{R.E.}$（交错半判定）**：按**长度递增、同长按字典序**（shortlex）列出 $\Sigma^* = \{x_1, x_2, \dots\}$。外层枚举步数上限 $t = 1, 2, \dots$，第 $t$ 轮对前 $t$ 个串 $x_1,\dots,x_t$ 分别模拟 $M_1, M_2$ 各至多 $t$ 步。只要有串同时被接受即停机接受。
-  2. **证明 $H\le L$。** 给定 $\langle M,w\rangle$，输出两台机器的描述。$M_1$ 对任意输入 $x$ 都先模拟固定的 $M(w)$，一旦模拟停机就接受 $x$。$M_2$ 接受所有串。
-  3. **双向验证与可计算性**：
-     - 若 $M(w)$ 停机，则 $L(M_1)=\Sigma^*$，交集为 $\Sigma^*\neq\emptyset$。
-     - 若 $M(w)$ 不停机，则 $L(M_1)=\emptyset$，交集为空。
-     - 构造 $f$ 只做有限文本拼装，不提前运行 $M(w)$，故 $f$ 总停机可计算；由 $H\notin\text{REC}$ 推得 $L\notin\text{REC}$。
+**为什么一定要把已知难题（如 $H$）放在左边，构造 $H \le L$？** 按三步逆否推理看清方向：
+1. 如果右边的 $B$ 可判定（有判定器 $D_B$），那么对任意输入 $x$，先用总停机的 $f$ 算出 $f(x)$、再把 $f(x)$ 交给 $D_B$ 运行，就得到了 $A$ 的总停机判定器——即 **$B \in \text{REC} \implies A \in \text{REC}$**（同理 $B \in \text{R.E.} \implies A \in \text{R.E.}$）。
+2. 取逆否命题，立刻得到 **$A \notin \text{REC} \implies B \notin \text{REC}$**（以及 $A \notin \text{R.E.} \implies B \notin \text{R.E.}$）。
+3. 因此要证目标语言 $L$ 不可判定，必须把**已知不可判定的 $H$ 放左边**（构造 $H \le L$）；要证 $L$ 不可半判定，必须把**已知非 R.E. 的 $\overline{H}$ 放左边**（构造 $\overline{H} \le L$）。
+
+**证明分两部分**：
+  1. **证 $L \in \text{R.E.}$（交错半判定 / dovetailing）**：按**长度递增、同长按字典序**（shortlex）列出 $\Sigma^* = \{x_1, x_2, \dots\}$。外层枚举步数上限 $t = 1, 2, \dots$，第 $t$ 轮对前 $t$ 个串 $x_1,\dots,x_t$ 分别模拟 $M_1, M_2$ 各至多 $t$ 步。只要有串同时被接受即停机接受。
+  2. **证 $H\le L$（造转换函数 $f$）**：给定 $\langle M,w\rangle$，转换函数 $f$ 输出一对新机器的编码 $\langle M_1, M_2\rangle$：
+     - $M_1$ 的规则定义为：收到任意输入 $x$ 后忽略 $x$，改为模拟写死在代码里的 $M(w)$，一旦模拟停机就接受 $x$；
+     - $M_2$ 固定为接受所有字符串的图灵机（$L(M_2)=\Sigma^*$）。
+  3. **双向验证与 $f$ 的可计算性**：
+     - 若 $\langle M,w\rangle \in H$（$M(w)$ 停机），则 $M_1$ 接受每个 $x$，即 $L(M_1)=\Sigma^*$，交集 $L(M_1)\cap L(M_2)=\Sigma^*\neq\emptyset$，故 $\langle M_1, M_2\rangle \in L$；
+     - 若 $\langle M,w\rangle \notin H$（$M(w)$ 不停机），则 $M_1$ 对每个 $x$ 都死循环，即 $L(M_1)=\emptyset$，交集为空，故 $\langle M_1, M_2\rangle \notin L$；
+     - **为什么 $f$ 一定总停机？** $f$ 只负责把 $\langle M, w\rangle$ 的字符文本拼进新机器 $M_1$ 的编码模板里并输出，**绝不在转换阶段实际运行 $M(w)$**，因此 $f$ 必然有限步停机。由 $H\notin\text{REC}$ 推得 $L\notin\text{REC}$。
 
 ::: details 归约方向与题目变式
 - 同一个转换也满足 $x\notin A\iff f(x)\notin B$，因此 $\overline A\le\overline B$。若 $B$ 可判定或可半判定，先做转换就给出 $A$ 的相应算法。反过来，若 $A$ 不可判定或不可半判定，$B$ 也做不到相应的事。
@@ -260,7 +386,7 @@ $\langle M\rangle$ 就是机器的说明书。读出状态和每条转移规则�
 #### 逐项判断
 
 1. **$L_1$ 可判定。** 只保留从初态可达且还能到达接受态的状态。若其中有环，绕环任意多次会得到无穷多个被接受串。若无环，从没有出边的末端状态倒着往前累加（逆拓扑序），统计每个状态能接受的后缀个数：接受态先计入空串，再把各字符对应后继的计数相加，检查初态结果是否等于 2025。
-2. **$L_2$ 属于 co-R.E. 且不可判定。** 逐个枚举串并检查文法能否生成它。找到漏掉的串就能确认“不等于全集”，因此补集可以半判定。不可判定性用**计算历史归约**证明：把图灵机运行 $M(w)$ 的每一步配置拼成计算历史串 $C_1\#C_2^R\#C_3\#C_4^R\cdots$（偶数步反转，使单栈 PDA 能顺着弹出核对相邻两步是否违背转移规则），于是所有“不合法的接受计算历史”构成一个 CFL（对应一个 CFG $G$）；$M(w)$ 不接受 $\iff$ 不存在合法接受历史 $\iff L(G)=\Sigma^*$，从而把 $\overline{A_{\text{TM}}}$ 归约到 $\text{ALL}_{\text{CFG}}$。
+2. **$L_2$ 属于 co-R.E. 且不可判定。** 逐个枚举串并检查文法能否生成它。找到漏掉的串就能确认“不等于全集”，因此补集可以半判定。不可判定性用 **计算历史归约（computation history reduction）** 证明：把图灵机运行 $M(w)$ 的每一步配置拼成计算历史串 $C_1\#C_2^R\#C_3\#C_4^R\cdots$（偶数步反转是因为栈后进先出：把 $C_1$ 压栈后弹出时为倒序，恰好与倒写的 $C_2^R$ 逐字符对齐，使单栈 PDA 能核对相邻两步是否违背转移规则），于是所有“不合法的接受计算历史”构成一个 CFL（对应一个 CFG $G$）；$M(w)$ 不接受 $\iff$ 不存在合法接受历史 $\iff L(G)=\Sigma^*$，从而把 $\overline{A_{\text{TM}}}$ 归约到 $\text{ALL}_{\text{CFG}}$。
 3. **全停机与全接受都既非 R.E. 也非 co-R.E.。** 前者允许拒绝，后者不允许。第 2 节的有界模拟构造让所有停机分支都接受，就同时证明了两者非 R.E.。反方向，让新机器忽略输入，等 $M(w)$ 停机才接受。若 $M(w)$ 不停机，新机器既不能全停也不能全接受。因此 $\overline H$ 也能归约到这两个问题各自的补集。
 4. **$R_{\text{TM}}$ 的两边都不能半判定。** 下面分别构造两台机器，一台在原机不停时识别正则语言，另一台恰好相反。
 
@@ -295,9 +421,9 @@ $\langle M\rangle$ 就是机器的说明书。读出状态和每条转移规则�
 
 ## 5. 【课堂与前瞻补充】可枚举性与计算复杂性概览
 
-### 枚举器能告诉我们什么？
+### 枚举器（Enumerator）能告诉我们什么？
 
-枚举器不断输出一个语言里的串，每个成员最终都要出现。想知道 `01` 是否属于这个语言，可以等枚举器输出它。没有顺序保证时，等多久都无法仅凭“还没看到”排除它。这给出了半判定算法。反过来，轮流模拟半判定器在各个串上的运行，每发现一个被接受的串就输出它。因此可枚举语言恰好是 R.E. 语言。
+**枚举器（enumerator）** 是一台带专用只写输出纸带的图灵机：从空输入启动后，不断在输出带上打印字符串（用分隔符隔开），它打印出来的全部字符串组成其枚举的语言 $L$（成员最终都会被打印，允许重复打印，若语言无穷则永不停机）。想知道 `01` 是否属于这个语言，可以等枚举器输出它。没有顺序保证时，等多久都无法仅凭“还没看到”排除它。这给出了半判定算法。反过来，用交错模拟轮流推进半判定器在各个串上的运行，每发现一个被接受的串就打印它。因此可枚举语言恰好是 R.E. 语言。
 
 如果按**先长度、同长再按字典序**严格递增输出，情况就不同了。例如 `00` 之后直接输出 `10`，就能确定跳过的 `01` 不属于语言。对于无穷语言，每个目标串前面只有有限个串，最终一定会遇到它或超过它。有限语言则可直接查表判定。
 

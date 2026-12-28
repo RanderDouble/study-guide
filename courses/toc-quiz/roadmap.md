@@ -117,7 +117,7 @@
 
 ## 五层语言嵌套与同构对应全景图 {#宏观全景图-五层语言与四种-同构对应}
 
-> **一句话记住**：记牢这张“俄罗斯套娃”，看到任何语言或模型就能立刻定位它的层级。
+> **核心层级**：这五层语言类逐级严格包含（$\text{RL} \subsetneq \text{CFL} \subsetneq \text{REC} \subsetneq \text{R.E.} \subsetneq 2^{\Sigma^*}$），对照下图即可直接定位任何语言或计算模型。
 
 <div class="dia"><svg viewBox="0 0 640 264" xmlns="http://www.w3.org/2000/svg">
   <rect x="8" y="8" width="624" height="248" rx="12" class="box"/>
