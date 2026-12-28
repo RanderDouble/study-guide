@@ -24,10 +24,10 @@ Write every chapter so a student starting from Chapter 1 can read straight throu
 
 ### 3. Prose, notation, and rendering polish
 
-- **Plain, direct Chinese**: Short sentences with one clear idea each; zero metaphors ("手指", "墙", "书签", "说明书", "俄罗斯套娃", "草稿纸"); no unexplained parenthetical reasons like `(用于吸收进位)`. State textbook definitions and conventions plainly without dressing them up as forced proofs, and never leave defensive revision disclaimers after edits.
+- **Plain, direct Chinese**: Short sentences with one clear idea each; zero metaphors ("手指", "墙", "书签", "说明书", "俄罗斯套娃", "草稿纸"); no unexplained parenthetical reasons like `(用于吸收进位)`. State textbook definitions and conventions plainly without dressing them up as forced proofs, weave supplemental takeaways in as concise declarative prose rather than Q&A headings, and never leave defensive revision disclaimers after edits.
 - **Clarity audit**: Check subject-verb-object pairing, modifier/negation scope, and missing logical steps so a first-time reader never has to guess which noun an action or condition attaches to.
 - **Uniform notation & exact anchors**: Keep course notation consistent throughout (e.g. underline $\underline{a}$ for TM head position, never ad-hoc `[a]`). Link specific exercises with exact `#qN` anchors (`./quiz2#q19`, `#q3`) rather than bare page links.
-- **CommonMark bold spacing**: Always leave a space after `**` when closing bold around CJK punctuation (`**中文（English）** 中文`) so VitePress never renders literal `**`.
+- **Markdown & math rendering hygiene**: Leave a space after `**` when closing bold around CJK punctuation (`**中文（English）** 中文`) so VitePress never renders literal `**`; inside `$ ... $` math blocks, always escape `#` as `\#` and never place backticks inside LaTeX.
 
 ## Exam cheatsheet (`cheatsheet.md`)
 
