@@ -315,14 +315,14 @@ M_d=(\{s,h\},\Sigma,\delta_d,s,\{h\}),\qquad
 \delta_d(s,b)=(h,d)\quad(b\in B).
 $$
 
-$s$ 是入口，$h$ 是出口。$d$ 在造机器时就选好了，$b$ 是运行到这里才读到的字符。以 `⊔[a]b⊔` 为起点，方括号圈住读写头所在格。下表每行都从同一个起点出发。
+$s$ 是入口，$h$ 是出口。$d$ 在造机器时就选好了，$b$ 是运行到这里才读到的字符。以 $\sqcup\underline{a}b\sqcup$ 为起点（沿用前文下划线记号标出读写头所在格），下表每行都从同一个起点出发。
 
 | 子机 | 对任意普通格 $b$ 的转移 | 停机时纸带 |
 | --- | --- | --- |
-| $M_c$，简写 $c$ | $\delta_c(s,b)=(h,c)$ | `⊔[c]b⊔` |
-| $M_\sqcup$，简写 $\sqcup$ | $\delta_\sqcup(s,b)=(h,\sqcup)$ | `⊔[⊔]b⊔` |
-| $M_{\leftarrow}=L$ | $\delta_L(s,b)=(h,\leftarrow)$ | `[⊔]ab⊔` |
-| $M_{\rightarrow}=R$ | $\delta_R(s,b)=(h,\rightarrow)$ | `⊔a[b]⊔` |
+| $M_c$，简写 $c$ | $\delta_c(s,b)=(h,c)$ | $\sqcup\underline{c}b\sqcup$ |
+| $M_\sqcup$，简写 $\sqcup$ | $\delta_\sqcup(s,b)=(h,\sqcup)$ | $\sqcup\underline{\sqcup}b\sqcup$ |
+| $M_{\leftarrow}=L$ | $\delta_L(s,b)=(h,\leftarrow)$ | $\underline{\sqcup}ab\sqcup$ |
+| $M_{\rightarrow}=R$ | $\delta_R(s,b)=(h,\rightarrow)$ | $\sqcup a\underline{b}\sqcup$ |
 
 **读到左端标记怎么办？** 本学期课堂笔记对这组两状态机统一补 $\delta_d(s,\triangleright)=(s,\rightarrow)$。先右移，仍在 $s$，下一步才做 $d$。按此约定在标记上调用 $L$ 会先右再左，调用 $R$ 会共走两格。若希望 $R$ 在标记上也恰走一格，可写成 $\delta_R(s,\triangleright)=(h,\rightarrow)$。两种写法都满足通用边界规则。下文每个子机都从可写格出发。
 
@@ -335,10 +335,10 @@ $R_\sqcup$ 要找到**严格在右侧**的首个空格。若从空格出发就�
 | $s$ | $(q,\rightarrow)$ | $(q,\rightarrow)$ | $(q,\rightarrow)$ |
 | $q$ | $(q,\rightarrow)$ | $(h,\sqcup)$ | $(q,\rightarrow)$ |
 
-试跑 `[⊔]ab⊔`。$s$ 右移到 `a`，$q$ 连续越过 `a` 和 `b`，读到右侧空格时写回空格并停机。**共移动三次，执行四次转移**。最后那一次写回保住了头的位置。
+试跑 $\underline{\sqcup}ab\sqcup$。$s$ 右移到 `a`，$q$ 连续越过 `a` 和 `b`，读到右侧空格时写回空格并停机。**共移动三次，执行四次转移**。最后那一次写回保住了头的位置。
 
 - $L_\sqcup$ 同理向左找空格。$R_{\overline{\sqcup}}$ 和 $L_{\overline{\sqcup}}$ 向相应方向找非空格。都先移动再检查，使用前确认目标存在。例如右方全空时一直向右找非空符号就不会停。
-- $R^2$ 是走两格，$R_\sqcup^2$ 是连续调用两次扫描机。在 `[⊔]ab⊔c⊔` 上，前者停在 `b`，后者停在 `c` 右侧的空格。
+- $R^2$ 是走两格，$R_\sqcup^2$ 是连续调用两次扫描机。在 $\underline{\sqcup}ab\sqcup c\sqcup$ 上，前者停在 `b`，后者停在 `c` 右侧的空格。
 - 串联 $M_1M_2$ 时沿用 $M_1$ 停下来的纸带和头位，从 $M_2$ 的入口继续。分支标注 $a\ne\sqcup$ 表示按当前格选路，**检查本身不消耗字符**。需要记住 $a$ 时，给每个可能的值各设一组状态即可，字母表有限。
 
 ### 复制机 C 怎样找回擦掉的位置？ {#copy-shift}
@@ -366,38 +366,38 @@ $R_\sqcup$ 要找到**严格在右侧**的首个空格。若从空格出发就�
 
 | 操作完成后 | 纸带 | 为什么停在这里 |
 | --- | --- | --- |
-| $L_\sqcup R$ | `⊔[a]b⊔⊔` | 对准原串第一个字符 |
-| 记住 `a` 并擦空 | `⊔[⊔]b⊔⊔` | 留下回程要找的空位 |
-| 第一次 $R_\sqcup$ | `⊔⊔b[⊔]⊔` | 原串与副本的分隔格 |
-| 第二次 $R_\sqcup$，写 `a` | `⊔⊔b⊔[a]⊔` | 副本原本为空 |
-| $L_\sqcup^2$，写回 `a` | `⊔[a]b⊔a⊔` | 先遇分隔格，再遇暂擦格 |
-| $R$，记住 `b` 并擦空 | `⊔a[⊔]⊔a⊔` | 暂擦格紧邻分隔格 |
-| $R_\sqcup^2$，写 `b` | `⊔a⊔⊔a[b]⊔` | 越过分隔格和已复制的 `a` |
-| $L_\sqcup^2$，恢复 `b` | `⊔a[b]⊔ab⊔` | 原串恢复完整 |
-| $R$ 读到空格，再做 $R_\sqcup$ | `⊔ab⊔ab[⊔]` | 停在副本右边 |
+| $L_\sqcup R$ | $\sqcup\underline{a}b\sqcup\sqcup$ | 对准原串第一个字符 |
+| 记住 `a` 并擦空 | $\sqcup\underline{\sqcup}b\sqcup\sqcup$ | 留下回程要找的空位 |
+| 第一次 $R_\sqcup$ | $\sqcup\sqcup b\underline{\sqcup}\sqcup$ | 原串与副本的分隔格 |
+| 第二次 $R_\sqcup$，写 `a` | $\sqcup\sqcup b\sqcup\underline{a}\sqcup$ | 副本原本为空 |
+| $L_\sqcup^2$，写回 `a` | $\sqcup\underline{a}b\sqcup a\sqcup$ | 先遇分隔格，再遇暂擦格 |
+| $R$，记住 `b` 并擦空 | $\sqcup a\underline{\sqcup}\sqcup a\sqcup$ | 暂擦格紧邻分隔格 |
+| $R_\sqcup^2$，写 `b` | $\sqcup a\sqcup\sqcup a\underline{b}\sqcup$ | 越过分隔格和已复制的 `a` |
+| $L_\sqcup^2$，恢复 `b` | $\sqcup a\underline{b}\sqcup ab\sqcup$ | 原串恢复完整 |
+| $R$ 读到空格，再做 $R_\sqcup$ | $\sqcup ab\sqcup ab\underline{\sqcup}$ | 停在副本右边 |
 
 **写证明时**，设已处理前 $i$ 个字符。每轮结束，原串完整，分隔格右侧恰有长度 $i$ 的原串前缀，头在刚恢复的字符上。下一轮只在副本末尾追加一个字符并恢复原位，故该性质保持。做完 $\lvert w\rvert$ 轮就遇到分隔格。空串直接走退出分支。若初始头已经在左空格，省掉开头的 $L_\sqcup$。
 
 ### 左移和右移为什么从相反的方向搬？
 
-11 月 17 日课堂演示了消掉左侧空格，朋辈讲义演示了腾出左侧空格。两题都从 `⊔ab[⊔]` 出发。下面的左移只覆盖串前的一个**可写空格**，不能覆盖 $\triangleright$。
+11 月 17 日课堂演示了消掉左侧空格，朋辈讲义演示了腾出左侧空格。两题都从 $\sqcup ab\underline{\sqcup}$ 出发。下面的左移只覆盖串前的一个**可写空格**，不能覆盖 $\triangleright$。
 
 | 任务 | 每轮怎么写 | 用 `ab` 验算 |
 | --- | --- | --- |
-| $S_\rightarrow$ 右移一格 | 每轮先 $L$。若读到 $a$，执行 $R\,M_a\,L$，回原位继续。遇左空格则执行 $R\,M_\sqcup\,R_\sqcup$ | 先搬 `b` 得 `⊔a[b]b⊔`，再搬 `a` 得 `⊔[a]ab⊔`。擦掉旧首格，停在 `⊔⊔ab[⊔]` |
-| $S_\leftarrow$ 左移一格 | 先 $L_\sqcup$。每轮 $R$，若读到 $a$，执行 $M_\sqcup\,L\,M_a\,R$，回到刚擦空的位置。读到右端空格时用 $L$ 回到新尾空格 | 先搬 `a` 得 `a[⊔]b⊔`，再搬 `b` 得 `ab[⊔]⊔`，检查下一格后退回 |
+| $S_\rightarrow$ 右移一格 | 每轮先 $L$。若读到 $a$，执行 $R\,M_a\,L$，回原位继续。遇左空格则执行 $R\,M_\sqcup\,R_\sqcup$ | 先搬 `b` 得 $\sqcup a\underline{b}b\sqcup$，再搬 `a` 得 $\sqcup\underline{a}ab\sqcup$。擦掉旧首格，停在 $\sqcup\sqcup ab\underline{\sqcup}$ |
+| $S_\leftarrow$ 左移一格 | 先 $L_\sqcup$。每轮 $R$，若读到 $a$，执行 $M_\sqcup\,L\,M_a\,R$，回到刚擦空的位置。读到右端空格时用 $L$ 回到新尾空格 | 先搬 `a` 得 $a\underline{\sqcup}b\sqcup$，再搬 `b` 得 $ab\underline{\sqcup}\sqcup$，检查下一格后退回 |
 
 右移先搬 `a` 会覆盖还没读的 `b`。左移先搬 `b` 同样会丢失 `a`。每轮只改已经读过的区域，未处理部分始终完整。两种退出动作也适用于 $w=\varepsilon$，此时没有字符需要搬。
 
-**组合应用。** $C$ 之后只把第二份串左移，`⊔ab⊔ab[⊔]` 变成 `⊔abab[⊔]`。得到 $ww$，要得到 $ww^R$ 还得把第二份倒过来。
+**组合应用。** $C$ 之后只把第二份串左移，$\sqcup ab\sqcup ab\underline{\sqcup}$ 变成 $\sqcup abab\underline{\sqcup}$。得到 $ww$，要得到 $ww^R$ 还得把第二份倒过来。
 
 ### 23–24 期末回忆第 1(f) 题 · 这台机器到底复制了吗？ {#copy-exam}
 
 初始为 $\underline{\sqcup}w\sqcup$。先做 $R$，读到非空 $a$ 就做 $M_\sqcup R_\sqcup M_\sqcup L_\sqcup M_a$，然后回到 $R$。读到空格结束。先独立写出 `ab` 的终态，注意右移扫描的次数和紧随其后的写入符号。
 
 ::: details 展开逐格推导与一般证明
-1. `[⊔]ab⊔` 做 $R$ 后指向 `a`。记住并擦掉它，得到 `⊔[⊔]b⊔`。只找一次右空格，停在 `⊔⊔b[⊔]`。写入空格不改变任何内容。
-2. 左找一次空格，回到刚擦掉的位置，恢复 `a`。现在是 `⊔[a]b⊔`。下一轮同理得到 `⊔a[b]⊔`。最后一次 $R$ 读到空格，停在 `⊔ab[⊔]`。
+1. $\underline{\sqcup}ab\sqcup$ 做 $R$ 后指向 `a`。记住并擦掉它，得到 $\sqcup\underline{\sqcup}b\sqcup$。只找一次右空格，停在 $\sqcup\sqcup b\underline{\sqcup}$。写入空格不改变任何内容。
+2. 左找一次空格，回到刚擦掉的位置，恢复 `a`。现在是 $\sqcup\underline{a}b\sqcup$。下一轮同理得到 $\sqcup a\underline{b}\sqcup$。最后一次 $R$ 读到空格，停在 $\sqcup ab\underline{\sqcup}$。
 3. 每次回到 $R$ 前纸带都恢复原样，头比上轮右移一格。因此第 $\lvert w\rvert+1$ 次执行 $R$ 时停在右端空格。**纸带内容不变，只有头位改变**。Copy 必须再找一次右空格并把数据字符写到副本区，这里两件事都没有做。
 :::
 
@@ -553,10 +553,10 @@ $$S \Rightarrow \triangleright\sqcup h\triangleleft \Rightarrow \triangleright\s
 
 | 阶段 | 组合动作与分支 | 输入 `101;10` 时 |
 | --- | --- | --- |
-| 读 $y$ 末位 | $R_\sqcup L$，按 `0`、`1` 进入两个状态之一 | `▷⊔101;1[0]⊔`，记住偶 |
-| 清除 $y$ | 在这两个状态中分别循环，读数字就 $M_\sqcup L$。遇分号也做一次 $M_\sqcup L$，退出循环 | `▷⊔10[1]⊔`，仍记得偶 |
-| 比较 $x$ 末位 | 现在读 `1`，与记住的 `0` 不同。用 $R$ 到首个可写空格 | `▷⊔101[⊔]`，选异奇偶分支 |
-| 写答案 | 同奇偶用 $M_0 R M_0 R M_0 R$，异奇偶用 $M_0 R M_1 R$ | `▷⊔10101[⊔]`，即 $21$ |
+| 读 $y$ 末位 | $R_\sqcup L$，按 `0`、`1` 进入两个状态之一 | $\triangleright\sqcup 101;1\underline{0}\sqcup$，记住偶 |
+| 清除 $y$ | 在这两个状态中分别循环，读数字就 $M_\sqcup L$。遇分号也做一次 $M_\sqcup L$，退出循环 | $\triangleright\sqcup 10\underline{1}\sqcup$，仍记得偶 |
+| 比较 $x$ 末位 | 现在读 `1`，与记住的 `0` 不同。用 $R$ 到首个可写空格 | $\triangleright\sqcup 101\underline{\sqcup}$，选异奇偶分支 |
+| 写答案 | 同奇偶用 $M_0 R M_0 R M_0 R$，异奇偶用 $M_0 R M_1 R$ | $\triangleright\sqcup 10101\underline{\sqcup}$，即 $21$ |
 
 再试 `101;11`，同为奇数，输出 `101000`，即 $40$。**零的规范表示**要单独检查。在 $x$ 末位为 `0` 时先 $L$ 看一格再 $R$ 回来，若看到左空格就知道 $x=0$。此时同奇偶保留 `0`，异奇偶改写为 `1`，再 $R$ 停机。其余输入才补后缀。每次循环都消去 $y$ 的一位，所以一定停机。
 
