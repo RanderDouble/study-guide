@@ -125,7 +125,7 @@ $$H = \{\langle M, w\rangle : \text{图灵机 } M \text{ 在输入 } w \text{ �
 <div class="dia"><svg viewBox="0 0 640 176" xmlns="http://www.w3.org/2000/svg">
   <defs><marker id="arr-u1-diag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
   <rect x="8" y="8" width="624" height="160" rx="8" class="box"/>
-  <text x="320" y="26" text-anchor="middle" font-size="11.5" font-weight="bold">反证构造：借假设存在的判定器 H_dec 拼出唱反调机器 D</text>
+  <text x="320" y="26" text-anchor="middle" font-size="11.5" font-weight="bold">反证构造：借假设存在的判定器 H<tspan dy="3" font-size="8.5">dec</tspan><tspan dy="-3"> 拼出唱反调机器 D</tspan></text>
   <rect x="18" y="70" width="70" height="40" rx="7" class="node"/>
   <text x="53" y="94" text-anchor="middle" font-size="11.5" font-weight="bold">输入 ⟨M⟩</text>
   <line x1="88" y1="90" x2="112" y2="90" class="arrow" marker-end="url(#arr-u1-diag)"/>
@@ -136,7 +136,7 @@ $$H = \{\langle M, w\rangle : \text{图灵机 } M \text{ 在输入 } w \text{ �
   <text x="181" y="102" text-anchor="middle" font-size="10.5">⟨M, ⟨M⟩⟩</text>
   <line x1="236" y1="90" x2="262" y2="90" class="arrow" marker-end="url(#arr-u1-diag)"/>
   <rect x="264" y="64" width="134" height="52" rx="8" class="node hl"/>
-  <text x="331" y="84" text-anchor="middle" font-size="11" font-weight="bold">假设判定器 H_dec</text>
+  <text x="331" y="84" text-anchor="middle" font-size="11" font-weight="bold">假设判定器 H<tspan dy="3" font-size="8">dec</tspan></text>
   <text x="331" y="101" text-anchor="middle" font-size="10">问：M(⟨M⟩) 会停吗？</text>
   <path d="M 398 78 L 470 64" fill="none" class="arrow" marker-end="url(#arr-u1-diag)"/>
   <text x="432" y="58" text-anchor="middle" font-size="9.5" font-weight="bold">答「会停」</text>
@@ -177,26 +177,26 @@ $$H = \{\langle M, w\rangle : \text{图灵机 } M \text{ 在输入 } w \text{ �
 
 ### 必背维恩图：REC / R.E. / co-R.E. / 双非区域 {#停机问题与-rec-r-e-co-r-e-维恩图}
 
-<div class="dia"><svg viewBox="0 0 560 286" xmlns="http://www.w3.org/2000/svg">
-  <rect x="8" y="8" width="544" height="270" rx="12" class="box"/>
-  <text x="24" y="32" font-size="12" font-weight="bold">所有语言 2^(Σ*)（不可数）</text>
-  <ellipse cx="206" cy="144" rx="152" ry="86" class="node" fill-opacity="0.22" stroke-width="1.8"/>
-  <ellipse cx="354" cy="144" rx="152" ry="86" class="node" fill-opacity="0.14" stroke-dasharray="6 3" stroke-width="1.8"/>
-  <text x="122" y="96" text-anchor="middle" font-size="13" font-weight="bold">R.E.（可半判定）</text>
-  <text x="122" y="124" text-anchor="middle" font-size="12">H, H₁, H_e</text>
-  <text x="122" y="144" text-anchor="middle" font-size="11">SOME_TM</text>
-  <text x="122" y="164" text-anchor="middle" font-size="11">L(M₁) ∩ L(M₂) ≠ ∅</text>
-  <text x="438" y="96" text-anchor="middle" font-size="13" font-weight="bold">co-R.E.（补可半判定）</text>
-  <text x="438" y="124" text-anchor="middle" font-size="12">H̄, H̄₁, H̄_e</text>
-  <text x="438" y="144" text-anchor="middle" font-size="11">EMPTY_TM</text>
-  <text x="438" y="164" text-anchor="middle" font-size="11">ALL_CFG, EQ_CFG</text>
-  <text x="280" y="96" text-anchor="middle" font-size="13" font-weight="bold">REC（可判定）</text>
-  <rect x="228" y="108" width="104" height="82" rx="8" class="node" stroke-width="1.4"/>
-  <text x="280" y="128" text-anchor="middle" font-size="11" font-weight="bold">P ⊆ NP ⊆ REC</text>
-  <text x="280" y="147" text-anchor="middle" font-size="11">RL ⊂ CFL</text>
-  <text x="280" y="165" text-anchor="middle" font-size="11">A_DFA, E_DFA</text>
-  <text x="280" y="182" text-anchor="middle" font-size="11">A_CFG, E_CFG</text>
-  <text x="280" y="256" text-anchor="middle" font-size="11" font-weight="bold">双非：TOT_TM(A₃)、ALL_TM、EQ_TM、FIN_TM、REG_TM、CFL_TM、REC_TM</text>
+<div class="dia"><svg viewBox="0 0 600 290" xmlns="http://www.w3.org/2000/svg">
+  <rect x="8" y="8" width="584" height="274" rx="12" class="box"/>
+  <text x="24" y="34" font-size="12.5" font-weight="bold">所有语言 2<tspan dy="-5" font-size="9">Σ*</tspan><tspan dy="5">（不可数）</tspan></text>
+  <ellipse cx="220" cy="146" rx="164" ry="86" class="node" fill-opacity="0.22" stroke-width="1.8"/>
+  <ellipse cx="380" cy="146" rx="164" ry="86" class="node" fill-opacity="0.14" stroke-dasharray="6 3" stroke-width="1.8"/>
+  <text x="130" y="96" text-anchor="middle" font-size="13" font-weight="bold">R.E.（可半判定）</text>
+  <text x="130" y="124" text-anchor="middle" font-size="12">H, H<tspan dy="3" font-size="8.5">1</tspan><tspan dy="-3">, H</tspan><tspan dy="3" font-size="8.5">e</tspan></text>
+  <text x="130" y="146" text-anchor="middle" font-size="11.5">SOME<tspan dy="3" font-size="8">TM</tspan></text>
+  <text x="130" y="168" text-anchor="middle" font-size="11">L(M<tspan dy="3" font-size="8">1</tspan><tspan dy="-3">) ∩ L(M</tspan><tspan dy="3" font-size="8">2</tspan><tspan dy="-3">) ≠ ∅</tspan></text>
+  <text x="470" y="96" text-anchor="middle" font-size="13" font-weight="bold">co-R.E.（补可半判定）</text>
+  <text x="470" y="124" text-anchor="middle" font-size="12">H̄, H̄<tspan dy="3" font-size="8.5">1</tspan><tspan dy="-3">, H̄</tspan><tspan dy="3" font-size="8.5">e</tspan></text>
+  <text x="470" y="146" text-anchor="middle" font-size="11.5">EMPTY<tspan dy="3" font-size="8">TM</tspan></text>
+  <text x="470" y="168" text-anchor="middle" font-size="11">ALL<tspan dy="3" font-size="8">CFG</tspan><tspan dy="-3">, EQ</tspan><tspan dy="3" font-size="8">CFG</tspan></text>
+  <text x="300" y="96" text-anchor="middle" font-size="13" font-weight="bold">REC（可判定）</text>
+  <rect x="242" y="108" width="116" height="86" rx="8" class="node" stroke-width="1.4"/>
+  <text x="300" y="128" text-anchor="middle" font-size="11" font-weight="bold">P ⊆ NP ⊆ REC</text>
+  <text x="300" y="147" text-anchor="middle" font-size="11">RL ⊂ CFL</text>
+  <text x="300" y="166" text-anchor="middle" font-size="11">A<tspan dy="3" font-size="8">DFA</tspan><tspan dy="-3">, E</tspan><tspan dy="3" font-size="8">DFA</tspan></text>
+  <text x="300" y="185" text-anchor="middle" font-size="11">A<tspan dy="3" font-size="8">CFG</tspan><tspan dy="-3">, E</tspan><tspan dy="3" font-size="8">CFG</tspan></text>
+  <text x="300" y="260" text-anchor="middle" font-size="11" font-weight="bold">双非：TOT<tspan dy="3" font-size="8">TM</tspan><tspan dy="-3">(A</tspan><tspan dy="3" font-size="8">3</tspan><tspan dy="-3">)、ALL</tspan><tspan dy="3" font-size="8">TM</tspan><tspan dy="-3">、EQ</tspan><tspan dy="3" font-size="8">TM</tspan><tspan dy="-3">、FIN</tspan><tspan dy="3" font-size="8">TM</tspan><tspan dy="-3">、REG</tspan><tspan dy="3" font-size="8">TM</tspan><tspan dy="-3">、CFL</tspan><tspan dy="3" font-size="8">TM</tspan><tspan dy="-3">、REC</tspan><tspan dy="3" font-size="8">TM</tspan></text>
 </svg></div>
 
 整张图把所有语言 $2^{\Sigma^*}$ 划分为 4 块区域，下面逐区列出图中每一个符号的含义（具体证明分布在下文第 2–5 节，这里先作总索引对照）：

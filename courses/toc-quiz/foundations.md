@@ -124,7 +124,7 @@
   <text x="260" y="58" font-size="11" class="small">Σ* · DFA / CFG / TM · RL / CFL / REC / R.E. 语言 · 原始递归与 μ-递归函数</text>
   <rect x="244" y="96" width="422" height="66" rx="8" class="node wn"/>
   <text x="260" y="120" font-size="12.5" font-weight="bold">不可数（Uncountable）— 等价于无限序列或无穷集幂集</text>
-  <text x="260" y="140" font-size="11">2^(Σ*) (|Σ|≥1) · 所有数值函数 ℕ→ℕ · 实数 ℝ · 前缀封闭单链语言族</text>
+  <text x="260" y="140" font-size="11">2<tspan dy="-4" font-size="8">Σ*</tspan><tspan dy="4"> (|Σ|≥1) · 所有数值函数 ℕ→ℕ · 实数 ℝ · 前缀封闭单链语言族</tspan></text>
   <text x="260" y="155" font-size="10.5" class="small">以及“不可数减去可数”：所有非正则 / 非 CFL / 非 REC / 非 R.E. 语言集合</text>
 </svg></div>
 

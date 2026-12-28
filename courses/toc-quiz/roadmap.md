@@ -99,7 +99,7 @@
   <rect x="14" y="148" width="732" height="72" rx="8" class="box"/>
   <text x="30" y="170" font-size="11.5" font-weight="bold">贯穿全书的三条暗线（离散数学伏笔回收）：</text>
   <text x="30" y="190" font-size="11">① 推导 ⊢* / ⇒* 来自自反传递闭包；② 机器编码可数 vs 语言幂集不可数 ⇒ 必有非 R.E. 语言；</text>
-  <text x="30" y="208" font-size="11">③ 对角线反转三次登场：实数不可数（第1章）→ 非原始递归（第3讲）→ 停机问题 H_d（第4讲）。</text>
+  <text x="30" y="208" font-size="11">③ 对角线反转三次登场：实数不可数（第1章）→ 非原始递归（第3讲）→ 停机问题 H<tspan dy="3" font-size="8">d</tspan><tspan dy="-3">（第4讲）。</tspan></text>
 </svg></div>
 
 ## 朋辈辅学 vs 课本/课堂章号对照表
@@ -121,7 +121,7 @@
 
 <div class="dia"><svg viewBox="0 0 640 264" xmlns="http://www.w3.org/2000/svg">
   <rect x="8" y="8" width="624" height="248" rx="12" class="box"/>
-  <text x="24" y="30" font-size="12" font-weight="bold">所有语言 2^(Σ*)（不可数 · 绝大多数连半判定都做不到）</text>
+  <text x="24" y="30" font-size="12" font-weight="bold">所有语言 2<tspan dy="-4" font-size="8.5">Σ*</tspan><tspan dy="4">（不可数 · 绝大多数连半判定都做不到）</tspan></text>
   <rect x="24" y="42" width="592" height="202" rx="10" class="node" fill-opacity="0.14"/>
   <text x="38" y="64" font-size="12" font-weight="bold">R.E.（递归可数 / 半可判定 / 部分可计算）= TM 半判定 = 无限制文法    [典型：停机问题 H]</text>
   <rect x="42" y="78" width="556" height="154" rx="10" class="node" fill-opacity="0.18"/>
