@@ -308,42 +308,37 @@ $$
 
 **基础子机（Basic Turing Machine）** 是只执行**一个动作**（把当前格改成某个字符、左移一格、或右移一格）就立刻停机的 **2 状态普通图灵机**。在图灵机模型里，把状态集合与每个纸带字符对应的转移规则写全，就是这台机器的完整实现。
 
-下图左侧以字母表 $\Sigma=\{\triangleright, 0, 1, \sqcup\}$ 画出**写入机 $M_1$**（把当前格写成 `1`）的 2 状态实现，右侧展示把两台子机拼成组合机 $R\,M_1$（先右移一格、再写 `1`）后如何展开为一台 3 状态普通图灵机：
+下图以字母表 $\Sigma=\{\triangleright, 0, 1, \sqcup\}$ 分别画出**写入机 $M_1$**（把当前格改成 `1` 后停机）和**左移机 $L$**（向左移一格不改字后停机）的 2 状态完整状态图：
 
-<div class="dia"><svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+<div class="dia"><svg viewBox="0 0 600 156" xmlns="http://www.w3.org/2000/svg">
   <defs><marker id="arr-basic" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
-  <rect x="8" y="8" width="234" height="134" rx="8" class="box"/>
-  <text x="125" y="26" text-anchor="middle" font-size="11.5" font-weight="bold">基础子机 M1（2 状态实现）</text>
-  <line x1="22" y1="92" x2="46" y2="92" class="arrow" marker-end="url(#arr-basic)"/>
-  <circle cx="66" cy="92" r="18" class="node"/><text x="66" y="97" text-anchor="middle" font-size="12.5" font-weight="bold">s</text>
-  <path d="M 55 76 C 44 46, 88 46, 77 76" fill="none" class="arrow" marker-end="url(#arr-basic)"/>
-  <text x="66" y="45" text-anchor="middle" font-size="10">▷ → ▷, R</text>
-  <line x1="84" y1="92" x2="174" y2="92" class="arrow" marker-end="url(#arr-basic)"/>
-  <text x="129" y="83" text-anchor="middle" font-size="10">0, 1, ⊔ → 1, S</text>
-  <circle cx="194" cy="92" r="18" class="node hl"/><circle cx="194" cy="92" r="14" fill="none" stroke="currentColor" stroke-width="1.2"/>
-  <text x="194" y="97" text-anchor="middle" font-size="12.5" font-weight="bold">h</text>
-  <text x="125" y="130" text-anchor="middle" font-size="10" class="atxt">写完 4 条转移即完成整台机器的实现</text>
-  <rect x="256" y="8" width="376" height="134" rx="8" class="box"/>
-  <text x="444" y="26" text-anchor="middle" font-size="11.5" font-weight="bold">顺序拼接 R M1（合并 h1 与 s2 → 3 状态普通 TM）</text>
-  <line x1="270" y1="92" x2="294" y2="92" class="arrow" marker-end="url(#arr-basic)"/>
-  <circle cx="314" cy="92" r="18" class="node"/><text x="314" y="97" text-anchor="middle" font-size="12" font-weight="bold">s1</text>
-  <path d="M 303 76 C 292 46, 336 46, 325 76" fill="none" class="arrow" marker-end="url(#arr-basic)"/>
-  <text x="314" y="45" text-anchor="middle" font-size="9.5">▷→▷, R</text>
-  <line x1="332" y1="92" x2="430" y2="92" class="arrow" marker-end="url(#arr-basic)"/>
-  <text x="381" y="72" text-anchor="middle" font-size="9.5">0, 1, ⊔</text>
-  <text x="381" y="84" text-anchor="middle" font-size="9.5">→ 不改, R</text>
-  <circle cx="450" cy="92" r="18" class="node hl"/><text x="450" y="97" text-anchor="middle" font-size="12" font-weight="bold">q</text>
-  <path d="M 439 76 C 428 46, 472 46, 461 76" fill="none" class="arrow" marker-end="url(#arr-basic)"/>
-  <text x="450" y="45" text-anchor="middle" font-size="9.5">▷→▷, R</text>
-  <line x1="468" y1="92" x2="564" y2="92" class="arrow" marker-end="url(#arr-basic)"/>
-  <text x="516" y="72" text-anchor="middle" font-size="9.5">0, 1, ⊔</text>
-  <text x="516" y="84" text-anchor="middle" font-size="9.5">→ 1, S</text>
-  <circle cx="584" cy="92" r="18" class="node hl"/><circle cx="584" cy="92" r="14" fill="none" stroke="currentColor" stroke-width="1.2"/>
-  <text x="584" y="97" text-anchor="middle" font-size="12" font-weight="bold">h2</text>
-  <text x="444" y="130" text-anchor="middle" font-size="10" class="atxt">中间状态 q 同时充当 R 的出口与 M1 的入口</text>
+  <rect x="8" y="8" width="284" height="140" rx="8" class="box"/>
+  <text x="150" y="27" text-anchor="middle" font-size="11.5" font-weight="bold">写入机 M1（写 1 不动后停机）</text>
+  <line x1="26" y1="94" x2="54" y2="94" class="arrow" marker-end="url(#arr-basic)"/>
+  <circle cx="74" cy="94" r="18" class="node"/><text x="74" y="99" text-anchor="middle" font-size="12.5" font-weight="bold">s</text>
+  <path d="M 63 78 C 52 50, 96 50, 85 78" fill="none" class="arrow" marker-end="url(#arr-basic)"/>
+  <text x="74" y="47" text-anchor="middle" font-size="10">▷ → ▷, R</text>
+  <line x1="92" y1="94" x2="204" y2="94" class="arrow" marker-end="url(#arr-basic)"/>
+  <text x="148" y="75" text-anchor="middle" font-size="10">0, 1, ⊔</text>
+  <text x="148" y="87" text-anchor="middle" font-size="10">→ 1, S</text>
+  <circle cx="224" cy="94" r="18" class="node hl"/><circle cx="224" cy="94" r="14" fill="none" stroke="currentColor" stroke-width="1.2"/>
+  <text x="224" y="99" text-anchor="middle" font-size="12.5" font-weight="bold">h</text>
+  <text x="150" y="135" text-anchor="middle" font-size="10" class="atxt">共 2 个状态，写全 4 条转移即完成实现</text>
+  <rect x="308" y="8" width="284" height="140" rx="8" class="box"/>
+  <text x="450" y="27" text-anchor="middle" font-size="11.5" font-weight="bold">左移机 L（左移不改字后停机）</text>
+  <line x1="326" y1="94" x2="354" y2="94" class="arrow" marker-end="url(#arr-basic)"/>
+  <circle cx="374" cy="94" r="18" class="node"/><text x="374" y="99" text-anchor="middle" font-size="12.5" font-weight="bold">s</text>
+  <path d="M 363 78 C 352 50, 396 50, 385 78" fill="none" class="arrow" marker-end="url(#arr-basic)"/>
+  <text x="374" y="47" text-anchor="middle" font-size="10">▷ → ▷, R</text>
+  <line x1="392" y1="94" x2="504" y2="94" class="arrow" marker-end="url(#arr-basic)"/>
+  <text x="448" y="75" text-anchor="middle" font-size="10">0, 1, ⊔</text>
+  <text x="448" y="87" text-anchor="middle" font-size="10">→ 不改, L</text>
+  <circle cx="524" cy="94" r="18" class="node hl"/><circle cx="524" cy="94" r="14" fill="none" stroke="currentColor" stroke-width="1.2"/>
+  <text x="524" y="99" text-anchor="middle" font-size="12.5" font-weight="bold">h</text>
+  <text x="450" y="135" text-anchor="middle" font-size="10" class="atxt">右移机 R 与擦除机 M⊔ 结构相同，只换动作</text>
 </svg></div>
 
-以具体字母表 $\Sigma=\{\triangleright, 0, 1, \sqcup\}$ 展开，**写入机 $M_1$** 与 **左移机 $L$** 的完整转移表如下（每台只有 $K=\{s, h\},\ H=\{h\}$ 两个状态）：
+按同一字母表 $\Sigma=\{\triangleright, 0, 1, \sqcup\}$ 展开，**写入机 $M_1$** 与 **左移机 $L$** 的完整转移表如下（每台只有 $K=\{s, h\},\ H=\{h\}$ 两个状态）：
 
 | 子机 | 读 `0` | 读 `1` | 读 `⊔` | 读 `▷`（边界规则） |
 | :--- | :--- | :--- | :--- | :--- |
@@ -370,10 +365,82 @@ $$
 | $M_{\rightarrow}$，简写 $R$（右移一格） | $\delta_R(s,b)=(h,\rightarrow)$ | $\sqcup a\underline{b}\sqcup$ |
 
 - **关于左端标记 $\triangleright$**：$\delta_d(s,\triangleright)=(s,\rightarrow)$ 保证不覆盖左端标记；若希望 $R$ 在 $\triangleright$ 上也只走一格即停，也可写成 $\delta_R(s,\triangleright)=(h,\rightarrow)$。下文每个子机均从可写格出发。
-- **组合机（Combined Machine）怎么还原为普通图灵机**：
-  1. **状态重命名**：给各子机的状态编不同名字（如 $R$ 用 $\{s_1, h_1\}$，$M_1$ 用 $\{s_2, h_2\}$），避免冲突。
-  2. **顺序拼接 $M_1 M_2$**：取消前一台出口 $h_1$ 的停机身份，把 $h_1$ 与后一台入口 $s_2$ **合并为同一个状态 $q$**（如上方右图 $R\,M_1$）。前一台一跑完，下一步自动按后一台入口规则继续执行。例如 $R\,b\,L$ 就是先把 $R$、$M_b$、$L$ 依次接起来：先右移一格，写入 `b`，再左移回到出发格。
-  3. **按当前字符分支**（例如 $M_1$ 结束后，当前格为 `0` 进 $M_2$、为 `1` 进 $M_3$）：取消 $h_1$ 的停机身份，在合并状态 $h_1$ 上直接借用目标子机入口的第一步规则——令 $\delta(h_1, 0)=\delta_{M_2}(s_2, 0)$、$\delta(h_1, 1)=\delta_{M_3}(s_3, 1)$。这样分支判断既不消耗字符，也不额外移动读写头。
+
+### 怎样把基础子机拼成组合机（Combined Machine）？
+
+如果每次写复杂图灵机都要逐个状态、逐条转移边去画，图会很快变得难以阅读。**组合机（Combined Machine）** 就是把已经造好的小图灵机当成方框模块，用箭头连成流程图：执行到哪个方框，就运行那台子机直到它停机；停机时保留当前的纸带内容和读写头位置，再沿箭头进入下一台子机。
+
+组合机只有 **3 种拼法**，下图横向对比这三种结构：
+
+<div class="dia"><svg viewBox="0 0 640 166" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-comb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="8" y="8" width="200" height="150" rx="8" class="box"/>
+  <text x="108" y="28" text-anchor="middle" font-size="11.5" font-weight="bold">① 顺序串联（如 R M1）</text>
+  <line x1="18" y1="86" x2="38" y2="86" class="arrow" marker-end="url(#arr-comb)"/>
+  <rect x="40" y="68" width="44" height="36" rx="7" class="node"/><text x="62" y="91" text-anchor="middle" font-size="12.5" font-weight="bold">R</text>
+  <line x1="84" y1="86" x2="126" y2="86" class="arrow" marker-end="url(#arr-comb)"/>
+  <text x="105" y="77" text-anchor="middle" font-size="9.5" class="atxt">无条件</text>
+  <rect x="128" y="68" width="48" height="36" rx="7" class="node hl"/><text x="152" y="91" text-anchor="middle" font-size="12.5" font-weight="bold">M1</text>
+  <text x="108" y="130" text-anchor="middle" font-size="10" class="atxt">先跑完 R，保留纸带与头位</text>
+  <text x="108" y="145" text-anchor="middle" font-size="10" class="atxt">再紧接着运行 M1</text>
+  <rect x="220" y="8" width="200" height="150" rx="8" class="box"/>
+  <text x="320" y="28" text-anchor="middle" font-size="11.5" font-weight="bold">② 按当前字符分支</text>
+  <line x1="228" y1="86" x2="244" y2="86" class="arrow" marker-end="url(#arr-comb)"/>
+  <rect x="246" y="68" width="46" height="36" rx="7" class="node"/><text x="269" y="91" text-anchor="middle" font-size="12" font-weight="bold">M1</text>
+  <path d="M 292 78 L 348 58" fill="none" class="arrow" marker-end="url(#arr-comb)"/>
+  <text x="316" y="59" text-anchor="middle" font-size="11" font-weight="bold">0</text>
+  <rect x="350" y="42" width="52" height="30" rx="7" class="node hl"/><text x="376" y="62" text-anchor="middle" font-size="12" font-weight="bold">M2</text>
+  <path d="M 292 94 L 348 110" fill="none" class="arrow" marker-end="url(#arr-comb)"/>
+  <text x="316" y="114" text-anchor="middle" font-size="11" font-weight="bold">1</text>
+  <rect x="350" y="94" width="52" height="30" rx="7" class="node"/><text x="376" y="114" text-anchor="middle" font-size="12" font-weight="bold">M3</text>
+  <text x="320" y="145" text-anchor="middle" font-size="10" class="atxt">看当前格选路，不改字、不移动</text>
+  <rect x="432" y="8" width="200" height="150" rx="8" class="box"/>
+  <text x="532" y="28" text-anchor="middle" font-size="11.5" font-weight="bold">③ 循环（箭头指回前面）</text>
+  <line x1="442" y1="92" x2="468" y2="92" class="arrow" marker-end="url(#arr-comb)"/>
+  <rect x="470" y="74" width="48" height="36" rx="7" class="node hl"/><text x="494" y="97" text-anchor="middle" font-size="12.5" font-weight="bold">R</text>
+  <path d="M 480 74 C 468 50, 520 50, 508 74" fill="none" class="arrow" marker-end="url(#arr-comb)"/>
+  <text x="494" y="47" text-anchor="middle" font-size="10">a ≠ ⊔</text>
+  <line x1="518" y1="92" x2="568" y2="92" class="arrow" marker-end="url(#arr-comb)"/>
+  <text x="543" y="84" text-anchor="middle" font-size="11">⊔</text>
+  <rect x="570" y="76" width="48" height="32" rx="16" class="node"/><text x="594" y="96" text-anchor="middle" font-size="11" font-weight="bold">停机</text>
+  <text x="532" y="130" text-anchor="middle" font-size="10" class="atxt">非空就回 R 继续右移</text>
+  <text x="532" y="145" text-anchor="middle" font-size="10" class="atxt">遇 ⊔ 退出停机（即下文 R⊔）</text>
+</svg></div>
+
+1. **顺序串联 $M_1 M_2$**（无标签箭头，简写直接并排）：先完整跑完 $M_1$，从 $M_1$ 停机时的纸带与头位直接开始跑 $M_2$。连续写 $k$ 次同一子机可简写为上标（如 $R^2$ 表示 $RR$）。
+   - **例 1（$R\,M_1$）**：从 $\sqcup\underline{a}b\sqcup$ 出发，先执行 $R$ 到 $\sqcup a\underline{b}\sqcup$，再执行 $M_1$ 把当前格改写成 `1`，停在 $\sqcup a\underline{1}\sqcup$。
+   - **例 2（$R\,c\,L$）**：从 $\sqcup\underline{a}b\sqcup$ 出发，先右移得 $\sqcup a\underline{b}\sqcup$，再把当前格改写成 `c` 得 $\sqcup a\underline{c}\sqcup$，最后左移回原位，停在 $\sqcup\underline{a}c\sqcup$。
+2. **按当前格字符分支**（带字符标签的箭头）：$M_1$ 停机后，检查读写头此刻所在格的字符。如果是 `0` 就沿标 `0` 的箭头进 $M_2$，如果是 `1` 就沿标 `1` 的箭头进 $M_3$；多个符号走同一分支可用条件简写（如 `a ≠ ⊔` 表示所有非空字符）。**选路动作本身不改写字符，也不移动读写头。**
+3. **循环**（带标签的箭头指回前面的方框）：在分支的基础上把箭头连回先前的模块，只要满足条件就重复执行同一段子机，直到遇到退出条件沿另一条箭头离开（或没有出边即停机）。
+
+#### 为什么这种组合图合法？——把组合机展开还原为普通图灵机
+
+组合机并不是比标准图灵机更强的新机器，只是**模块化简写**：任意组合机图都可以按固定规则机械展开成一台标准图灵机。下图展示把上面 ① 中的 $R\,M_1$ 展开为一台 3 状态普通图灵机的结果：
+
+<div class="dia"><svg viewBox="0 0 560 144" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-exp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="10" y="8" width="540" height="128" rx="8" class="box"/>
+  <text x="280" y="27" text-anchor="middle" font-size="11.5" font-weight="bold">顺序组合机 R M1 展开为 3 状态普通图灵机</text>
+  <line x1="34" y1="88" x2="67" y2="88" class="arrow" marker-end="url(#arr-exp)"/>
+  <circle cx="88" cy="88" r="19" class="node"/><text x="88" y="93" text-anchor="middle" font-size="12" font-weight="bold">s1</text>
+  <path d="M 76 71 C 64 49, 112 49, 100 71" fill="none" class="arrow" marker-end="url(#arr-exp)"/>
+  <text x="88" y="45" text-anchor="middle" font-size="9.5">▷ → ▷, R</text>
+  <line x1="107" y1="88" x2="257" y2="88" class="arrow" marker-end="url(#arr-exp)"/>
+  <text x="182" y="78" text-anchor="middle" font-size="10">0, 1, ⊔ → 不改, R</text>
+  <circle cx="278" cy="88" r="19" class="node hl"/><text x="278" y="93" text-anchor="middle" font-size="12" font-weight="bold">q</text>
+  <path d="M 266 71 C 254 49, 302 49, 290 71" fill="none" class="arrow" marker-end="url(#arr-exp)"/>
+  <text x="278" y="45" text-anchor="middle" font-size="9.5">▷ → ▷, R</text>
+  <line x1="297" y1="88" x2="447" y2="88" class="arrow" marker-end="url(#arr-exp)"/>
+  <text x="372" y="78" text-anchor="middle" font-size="10">0, 1, ⊔ → 1, S</text>
+  <circle cx="468" cy="88" r="19" class="node hl"/><circle cx="468" cy="88" r="15" fill="none" stroke="currentColor" stroke-width="1.2"/>
+  <text x="468" y="93" text-anchor="middle" font-size="12" font-weight="bold">h2</text>
+  <text x="278" y="124" text-anchor="middle" font-size="10" class="atxt">中间态 q = 合并 R 的出口 h1 与 M1 的入口 s2</text>
+</svg></div>
+
+展开还原只需要 3 条规则：
+1. **状态重命名**：给各子机的状态编不同名字（如 $R$ 用 $\{s_1, h_1\}$，$M_1$ 用 $\{s_2, h_2\}$），避免冲突。
+2. **顺序串联 $M_1 M_2$**：取消前一台出口 $h_1$ 的停机身份，把 $h_1$ 与后一台入口 $s_2$ **合并为同一个普通状态 $q$**（如上图）。前一台刚走到原出口，下一步自动按后一台入口规则继续执行。
+3. **条件分支与循环**：同样取消 $h_1$ 的停机身份，让 $h_1$ 按当前格字符直接借用目标子机入口的第一步规则——例如 `0` 去 $M_2$、`1` 去 $M_3$，就令 $\delta(h_1, 0)=\delta_{M_2}(s_2, 0)$、$\delta(h_1, 1)=\delta_{M_3}(s_3, 1)$；循环时目标子机就是前面的 $M_1$ 自己。这样选路本身既不消耗字符，也不额外移动读写头。
 
 ### 扫描机（$R_\sqcup, L_\sqcup, R_{\overline{\sqcup}}, L_{\overline{\sqcup}}$）是什么、怎么实现？
 
@@ -707,19 +774,19 @@ $E$ 只在同奇偶时为 1。所有辅助函数都由基本函数、复合和�
 - 第一问中最坏取 $m=n^3,t=n^2$，每次至少扫 $n^3$，至多扫 $n^3+O(n^2)$。代入得 $\Theta(n^5)$。直接背 $t^2$ 会漏掉原输入。
 - 第二问中 $m=n$，两个头都不出前 $n$ 格，故 $s_i=\Theta(n)$。跑满 $n^2$ 步得 $\Theta(n^3)$。例如 $n=10$，两问都是至多 100 轮，但每轮要扫的基准长度分别是 1000 与 10。
 
-### 扩展模型的模拟方法速查
+### 扩展模型是什么、怎么模拟回标准单带 TM？
 
-下表把各模型需要保存的信息分开列出。比较时间时还要看一次模拟需要扫描多远。
+下表先说明每种扩展模型本身的硬件结构与运行方式，再说明如何用标准单带图灵机等价模拟它。
 
-| 扩展模型 | 模拟回标准单带 TM 的核心构造 | 关键考法 |
-| :--- | :--- | :--- |
-| **$k$-带 TM** | 单带划成 $2k$ 条**轨道**（把单带每个格子的符号扩充为 $2k$ 元组）：$k$ 条存各带字符，另 $k$ 条用 `0/1` 标各带读写头位置 | 模拟 $t\ge1$ 步，每轮至多扫描 $O(\lvert x\rvert+t)$ 格，总计 $O(t(\lvert x\rvert+t))$ |
-| **三带通用图灵机（UTM）**（24–25 期末） | **刚收到输入时**：带 1 放 `"M""w"`，带 2、带 3 均为空；<br>**装载完成开始模拟时**：带 1 存左移后的模拟纸带 `"w"`（含头位标记）、带 2 存只读程序 `"M"`、带 3 存当前状态（初始为 `"s"`） | 单步循环：读带 1 当前符号与带 3 当前状态 $\to$ 查带 2 转移表 $\to$ 更新带 1 与带 3；意义：分离程序与硬件机器 |
-| **双向无限带** | 从原点对折，等价于 **2-带 TM** | 能力等价 |
-| **$k$-读写头单带** | 划成 **$k+1$ 条轨道**（1 条数据 + $k$ 条头标记） | 能力等价 |
-| **二维纸带** | 从左上角沿**反对角线编号**映射到一维带 | 能力等价 |
-| **随机访问机（RAM）**（朋辈 1.5） | $k$ 个寄存器 + 指令序列 $\Pi$，用 **$k+3$ 带 TM** 模拟（带 1 输入输出、带 2 存内存对 $(i, E(a_i))$、带 3..$k+2$ 存 $k$ 寄存器、带 $k+3$ 临时寄存器） | 证明现代冯·诺依曼计算机的能力上限就是图灵机 |
-| **非确定性 TM（NTM）**（朋辈 1.6） | **3-带 DTM + 广度优先枚举（BFS / 迭代加深）**：带 1 存原输入、带 2 作模拟带、带 3 存分支选择序列（按长度递增依次试 `1, 2, …, 11, 12, …`，每换一条序列就从带 1 重拷输入到带 2 重跑；**绝不能用 DFS**，防死循环分支卡死） | 区分三种任务：半判定（存一停机）、判定（**全停**且存一接受）、算函数（**全停且输出一致**） |
+| 扩展模型 | 模型结构（是什么、怎么工作） | 如何模拟回标准单带 TM | 关键考法 |
+| :--- | :--- | :--- | :--- |
+| **$k$-带 TM** | 拥有 $k$ 条独立纸带与 $k$ 个读写头；单步同时读取 $k$ 个头下的符号，各自改写并独立移动 | 单带划成 $2k$ 条**轨道**（把单带每格符号扩充为 $2k$ 元组）：$k$ 条存各带字符，另 $k$ 条用 `0/1` 标各带头位 | 模拟 $t\ge1$ 步，每轮至多扫 $O(\lvert x\rvert+t)$ 格，总计 $O(t(\lvert x\rvert+t))$ |
+| **三带通用图灵机（UTM）**（24–25 期末） | 一台固定硬件的 3-带 TM，把待运行机器的编码 `"M"` 与输入 `"w"` 一并当作输入，按 `"M"` 的规则逐步模拟 $M(w)$ | **刚收到输入时**：带 1 放 `"M""w"`，带 2、3 均为空；<br>**装载完成开始模拟时**：带 1 存左移后的 `"w"`（含头位标记）、带 2 存只读程序 `"M"`、带 3 存当前状态（初始为 `"s"`） | 单步循环：读带 1 符号与带 3 状态 $\to$ 查带 2 转移表 $\to$ 更新带 1、3；意义：分离程序与硬件机器 |
+| **双向无限带** | 纸带没有左端标记 $\triangleright$，向左与向右均可无限延伸 | 从原点对折成上下两段，等价于 **2-带 TM** | 能力等价 |
+| **$k$-读写头单带** | 只有 1 条纸带，但装有 $k$ 个可独立移动和改写的读写头 | 划成 **$k+1$ 条轨道**（1 条数据 + $k$ 条头标记） | 能力等价 |
+| **二维纸带** | 纸带是向右下无限延伸的二维方格网格，读写头可上、下、左、右移动 | 从左上角沿**反对角线编号**映射到一维带 | 能力等价 |
+| **随机访问机（RAM）**（朋辈 1.5） | 由带编号的有限指令序列 $\Pi$、$k$ 个寄存器和按地址随机读写的无限内存组成（抽象版现代计算机） | 用 **$k+3$ 带 TM** 模拟（带 1 输入输出、带 2 存内存对 $(i, E(a_i))$、带 3..$k+2$ 存 $k$ 寄存器、带 $k+3$ 临时寄存器） | 证明现代冯·诺依曼计算机的能力上限就是图灵机 |
+| **非确定性 TM（NTM）**（朋辈 1.6） | 同一 `(状态, 当前格字符)` 允许有多条可选转移，运行展开为一棵多分支计算树 | **3-带 DTM + 广度优先枚举（BFS / 迭代加深）**：带 1 存原输入、带 2 作模拟带、带 3 存分支选择序列（按长度递增试 `1, 2, …, 11, 12, …`，每次从带 1 重拷输入到带 2 重跑；**绝不能用 DFS**，防死循环分支卡死） | 区分三种任务：半判定（存一停机）、判定（**全停**且存一接受）、算函数（**全停且输出一致**） |
 
 > 对应练习：页底第 5、6、7 题、[第二次小测原卷](./quiz2) 第 18、20 题 + [专题刷题页 · 三带 UTM 与原始递归分步题](./practice#sg-turing)。
 

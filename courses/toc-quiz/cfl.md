@@ -148,8 +148,9 @@
    - 对每条产生式 $(A, \alpha) \in R$：加 $((f, e, A), (f, \alpha))$（栈顶非终结符展开）；
    - 对每个终结符 $a \in \Sigma$：加 $((f, a, a), (f, e))$（栈顶终结符与输入抵消）。
 2. **PDA → Simple PDA → CFG**：
-   - 先规范化为 **Simple PDA**（引入栈底符 $Z$，除初态外所有转移满足**每次恰好弹 1 个符号 $\beta \in \Gamma$、压 $\le 2$ 个符号 $|\gamma| \le 2$**：弹出长串拆多步、压入长串拆多步；对不弹栈的规则 $\beta=e$，例如不弹栈压 `X`，改为对每个可能的栈顶符号 $A \in \Gamma\cup\{Z\}$ 先弹 $A$ 再压 `XA`，栈顶净效果不变）；
-   - 再引入三元组非终结符 $\langle q, A, r\rangle$（从状态 $q$ 栈顶为 $A$ 开始，直到把这枚 $A$ 彻底弹出并落到状态 $r$ 所读的全部输入串）：
+   - **什么是 Simple PDA（简单下推自动机）**：一种格式统一的特化 PDA——在栈底放专用底符 $Z$，且除初态压入 $Z$ 外，每条转移都满足**恰好弹出 1 个符号（$\beta \in \Gamma$）、压入至多 2 个符号（$|\gamma| \le 2$）**。
+   - **怎样把任意 PDA 改写成 Simple PDA**：弹出多于 1 个或压入多于 2 个符号的规则，拆成多步连续转移并补充中间状态；不弹栈的规则（$\beta=e$，如直接压 `X`），改为对每个可能的栈顶符号 $A \in \Gamma\cup\{Z\}$ 先弹 $A$ 再压 `XA`（栈顶净效果不变）。
+   - **怎样把 Simple PDA 转成 CFG**：引入三元组非终结符 $\langle q, A, r\rangle$（从状态 $q$ 栈顶为 $A$ 开始，直到把这枚 $A$ 彻底弹出并落到状态 $r$ 所读的全部输入串）：
      - $S \to \langle s, Z, f\rangle$；$\langle q, e, q\rangle \to e$；
      - 转移 $((q, a, B), (r, C))$（$C \in \Gamma \cup \{e\}$）$\implies \langle q, B, p\rangle \to a\langle r, C, p\rangle$（枚举所有 $p$）；
      - 转移 $((q, a, B), (r, C_1 C_2))$ $\implies \langle q, B, p\rangle \to a\langle r, C_1, p'\rangle\langle p', C_2, p\rangle$（枚举所有 $p, p'$）。
