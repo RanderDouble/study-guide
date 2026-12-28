@@ -300,7 +300,7 @@ $$
 3. **C 成立。** 如果不停机，有限个状态中总有一个会再次出现。从第一次到第二次经过它就形成了环，与题设矛盾。
 4. **D 不成立。** 右图中输入 `0` 时，机器每步都写回 `0`、原地不动并回到 $q_0$。它有一条读 `1` 就停机的边，却永远读不到 `1`。
 
-> 读图练习见[第二次小测原卷](./quiz2)第 13、14、19 题。
+> 读图练习见第二次小测[第 13 题](./quiz2#q13)、[第 14 题](./quiz2#q14)、[第 19 题](./quiz2#q19)。
 
 ## 1.2 基本组合机与 Copy / Shift（朋辈 1.2） {#basic-machines}
 
@@ -531,17 +531,54 @@ $$
 1. $\underline{\sqcup}ab\sqcup$ 做 $R$ 后指向 `a`。记住并擦掉它，得到 $\sqcup\underline{\sqcup}b\sqcup$。只找一次右空格，停在 $\sqcup\sqcup b\underline{\sqcup}$。写入空格不改变任何内容。
 2. 左找一次空格，回到刚擦掉的位置，恢复 `a`。现在是 $\sqcup\underline{a}b\sqcup$。下一轮同理得到 $\sqcup a\underline{b}\sqcup$。最后一次 $R$ 读到空格，停在 $\sqcup ab\underline{\sqcup}$。
 3. 每次回到 $R$ 前纸带都恢复原样，头比上轮右移一格。因此第 $\lvert w\rvert+1$ 次执行 $R$ 时停在右端空格。**纸带内容不变，只有头位改变**。Copy 必须再找一次右空格并把数据字符写到副本区，这里两件事都没有做。
+4. **追问：如果仅把中间的 $M_\sqcup$ 改成 $M_a$（即 $M_\sqcup R_\sqcup M_a L_\sqcup M_a$），能变成复制机吗？** 不能。只找一次右空格时，副本紧贴原串末尾写入（无分隔空格）：对 `ab` 先变成 $\sqcup\underline{a}ba\sqcup$，再变成 $\sqcup a\underline{b}ab\sqcup$；下一轮执行 $R$ 不会遇到空格，而是直接踩进刚写出的副本 `a` 继续向后复制，形成 $w \to ww \to www \to \cdots$ **永不停机**（仅空串 $w=\varepsilon$ 停机）。因此复制机必须留出分隔空格并用 $R_\sqcup^2 / L_\sqcup^2$。
 :::
 
 ### 第二次小测第 19 题 · 怎样从状态图读出倍增？
 
-对照[原图](./quiz2)第 19 题。初始是 $X^k a$。跟踪一轮，分别数剩余的 `X` 和右侧数据字符。
+> 下方图灵机从 $q_0$ 启动，读写头位于输入 $X^k a$ 的最左端符号上（两侧为空白 $\sqcup$）。当它在 $h$ 停机时，纸带上恰有 $32$ 个 `a`（其余为空白），求整数 $k$。
 
-1. $q_0$ 擦掉一个 `X`，$q_1$ 向右扫到末尾，途中把上一轮的 `b` 恢复成 `a`。
-2. $q_2$ 从右往左，每看到一个 `a` 就改为 `b`。$q_3$ 向右越过所有 `b`，在尾部补一个 `b`，返回 $q_2$。两个新 `b` 都不会再被当成本轮的 `a`。
-3. 一轮结束后，未擦的 `X` 少一个，数据长度翻倍。例 `XXa` 先剩 `Xbb`，再剩 `bbbb`，没有 `X` 时 $q_0$ 把 `b` 全部改回 `a` 并停机。由 $N_0=1,N_{i+1}=2N_i$ 得 $N_k=2^k=32$，所以 $k=5$。
+<div class="dia"><svg viewBox="0 0 415 308" style="max-width:440px" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="tm-q2-19-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,1.2 L9,5 L0,8.8 z" fill="currentColor"/></marker></defs>
+  <line x1="39" y1="112" x2="61.5" y2="112" stroke="currentColor" stroke-width="1.5" marker-end="url(#tm-q2-19-arr)"/>
+  <circle cx="80" cy="112" r="17" class="node"/><text x="80" y="116.5" text-anchor="middle" font-size="13">q0</text>
+  <circle cx="225" cy="112" r="17" class="node"/><text x="225" y="116.5" text-anchor="middle" font-size="13">q1</text>
+  <circle cx="80" cy="222" r="17" class="node hl"/><circle cx="80" cy="222" r="13.4" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="80" y="226.5" text-anchor="middle" font-size="13">h</text>
+  <circle cx="225" cy="222" r="17" class="node"/><text x="225" y="226.5" text-anchor="middle" font-size="13">q2</text>
+  <circle cx="350" cy="222" r="17" class="node"/><text x="350" y="226.5" text-anchor="middle" font-size="13">q3</text>
+  <path d="M73,96.5 C56,57 104,57 87,96.5" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#tm-q2-19-arr)"/>
+  <text x="80" y="45" text-anchor="middle" font-size="12">a → a, R</text>
+  <text x="80" y="59" text-anchor="middle" font-size="12">b → a, R</text>
+  <path d="M97,112 L206.5,112" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#tm-q2-19-arr)"/>
+  <text x="152" y="104" text-anchor="middle" font-size="12">X → ⊔, R</text>
+  <path d="M80,129 L80,203.5" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#tm-q2-19-arr)"/>
+  <text x="48" y="171" text-anchor="middle" font-size="12">⊔ → ⊔, L</text>
+  <path d="M218,96.5 C201,55 249,55 232,96.5" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#tm-q2-19-arr)"/>
+  <text x="225" y="29" text-anchor="middle" font-size="12">X → X, R</text>
+  <text x="225" y="43" text-anchor="middle" font-size="12">a → a, R</text>
+  <text x="225" y="57" text-anchor="middle" font-size="12">b → a, R</text>
+  <path d="M225,129 L225,203.5" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#tm-q2-19-arr)"/>
+  <text x="256" y="171" text-anchor="middle" font-size="12">⊔ → ⊔, L</text>
+  <path d="M211,212 L94,123" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#tm-q2-19-arr)"/>
+  <text x="134" y="192" text-anchor="middle" font-size="12">⊔ → ⊔, R</text>
+  <path d="M232,237.5 C249,275 201,275 218,237.5" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#tm-q2-19-arr)"/>
+  <text x="225" y="285" text-anchor="middle" font-size="12">b → b, L</text>
+  <text x="225" y="299" text-anchor="middle" font-size="12">X → X, L</text>
+  <path d="M240,213 Q288,191 335,213" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#tm-q2-19-arr)"/>
+  <text x="288" y="195" text-anchor="middle" font-size="12">a → b, R</text>
+  <path d="M335,231 Q288,253 240,231" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#tm-q2-19-arr)"/>
+  <text x="288" y="255" text-anchor="middle" font-size="12">⊔ → b, L</text>
+  <path d="M343,206.5 C326,167 374,167 357,206.5" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#tm-q2-19-arr)"/>
+  <text x="350" y="169" text-anchor="middle" font-size="12">b → b, R</text>
+</svg></div>
 
-> 对应 11 月 17 日课堂左移与组合机演示、12 月 8 日讲评第 19 题（95:27 起），以及 23–24 期末回忆第 1(f) 题。
+跟踪一轮，分别数剩余的 `X` 和右侧数据字符：
+
+1. $q_0$ 擦掉一个 `X`（`X → ⊔, R`），$q_1$ 向右扫到末尾空格，途中把上一轮的 `b` 恢复成 `a`。
+2. 遇右空格后进 $q_2$ 从右往左扫：每看到一个 `a` 就改为 `b` 并进 $q_3$；$q_3$ 向右越过所有 `b`，在尾部空格补写一个 `b` 并返回 $q_2$。两个新 `b` 都不会再被当成本轮的 `a`。
+3. 扫回左空格后沿 `⊔ → ⊔, R` 回到 $q_0$。每轮结束后未擦的 `X` 少一个，数据长度翻倍：例 `XXa` 先剩 `Xbb`，再剩 `bbbb`，没有 `X` 时 $q_0$ 把 `b` 全部改回 `a` 并停机。由 $N_0=1,\ N_{i+1}=2N_i$ 得 $N_k=2^k=32$，所以 $k=5$。
+
+> 对应 11 月 17 日课堂左移与组合机演示、12 月 8 日讲评[第二次小测第 19 题](./quiz2#q19)（95:27 起），以及 23–24 期末回忆第 1(f) 题。
 
 ## 2. 无限制文法、REC vs R.E. 与经典 $a^n b^n c^n$ 排错 {#判定-recursive-与半判定-r-e-的核心边界}
 
@@ -575,7 +612,7 @@ $$
 
 例如 $x=$ `01`，已知 $c(2)=2$。让 `00`、`01`、`10`、`11` 轮流各走一步。如果 `00` 和 `11` 先后停机，两个名额就满了。即使 `01` 仍在运行，也可以确定地拒绝它。
 
-> 对应练习见[第二次小测原卷](./quiz2)第 16 题。
+> 对应练习见[第二次小测第 16 题](./quiz2#q16)。
 
 ### 独立例题：对所有输入都不停机，能识别什么语言？ {#empty-language}
 
@@ -590,7 +627,7 @@ $$
 
 所以这台机器**能半判定空语言**。它不能判定空语言，因为连输入 `0` 都等不到拒绝的答复。换一台对所有输入立即拒绝的机器，就能判定空语言。
 
-> 对应本页随堂练习第 2 题。题中问的是机器接受哪些串，即使一个串都没有，这个集合也有明确的值。
+> 对应[本页随堂练习第 2 题](#q2)。题中问的是机器接受哪些串，即使一个串都没有，这个集合也有明确的值。
 
 ### 两台机器怎样一起识别一个语言？
 
@@ -608,13 +645,13 @@ $$
 反过来，若有 $L$ 的判定器，交换接受、拒绝就能判定补集。两边自然都能半判定。
 :::
 
-> 对应练习见[第二次小测原卷](./quiz2)第 17 题。
+> 对应练习见[第二次小测第 17 题](./quiz2#q17)。
 
 ### 2.1 例 4.2.1 判定 $a^n b^n c^n$ 经典排错 & 无限制文法（朋辈 1.3）
 
 ::: warning 朋辈例 4.2.1 经典排错：判定 $a^n b^n c^n$ 为什么初版会误接受 `abcabc`？
 - **初版错误思路**：每轮从左扫一个 `a` 改成 `d`、扫一个 `b` 改成 `d`、扫一个 `c` 改成 `d`，然后立刻 $L_\sqcup$ 回到最左开启下一轮。对 **`abcabc`**，第一轮划掉前三个 `abc` 后没检查后面就回去了，第二轮又划掉后三个 `abc`，结果错误接受！
-- **修正方法**：每轮划掉一个 `c` 后**不能马上回头**，必须继续向右扫描检查剩余部分只能含 `c` 和 `d`（一旦遇到 `a` 或 `b` 立刻进拒绝态 `n`），扫到右端 $\sqcup$ 后才 $L_\sqcup$ 回到最左！（对应页底第 8 题。）
+- **修正方法**：每轮划掉一个 `c` 后**不能马上回头**，必须继续向右扫描检查剩余部分只能含 `c` 和 `d`（一旦遇到 `a` 或 `b` 立刻进拒绝态 `n`），扫到右端 $\sqcup$ 后才 $L_\sqcup$ 回到最左！（对应[页底第 8 题](#q8)。）
 :::
 
 ### 从检查一个串到生成一个串
@@ -624,7 +661,7 @@ $$
 - **无限制文法（Unrestricted Grammar）**：由四元组 $G = (V, \Sigma, R, S)$ 定义。
   - $V$ 为全部符号集，$\Sigma \subseteq V$ 为终结符集，$S \in V - \Sigma$ 为起始符，$R$ 为产生式集。
   - 每条规则 $\alpha \to \beta$ 允许左部 $\alpha$ 为任意含至少一个非终结符的字符串，右部 $\beta$ 可以为空串 $e$。
-- **等价定理**：语言 $L$ 可由无限制文法生成 $\iff L$ 是 **R.E. 语言**（对应页底第 1 题）。
+- **等价定理**：语言 $L$ 可由无限制文法生成 $\iff L$ 是 **R.E. 语言**（对应[页底第 1 题](#q1)）。
 - **例 4.6.2（生成 $\{a^n b^n c^n : n\ge 1\}$ 三步走）**：
   1. 生成等量大写串：$S \to ABCS \mid T_c$；
   2. 冒泡调序：$CA \to AC,\ BA \to AB,\ CB \to BC$（把所有 $A$ 排前、$B$ 排中、$C$ 排后）；
@@ -749,7 +786,7 @@ $E$ 只在同奇偶时为 1。所有辅助函数都由基本函数、复合和�
 | **有界求和/积/最小化** | 有界求和 $\sum_{i=0}^{B(\vec{x})} f(\vec{x},i)$、有界求积、有界量词；**有界最小化** $\mu x \le B\,[P(x)]$（在上界 $B$ 内找使条件 $P$ 成立的最小自然数 $x$）；整除 `divides(d,n)`、**素数判断** `prime(n)` |
 :::
 
-> 本页第 3 题练习原始递归的能力边界。第 4 题涉及[可数性与对角线方法](./foundations)，也可以做[原始递归分步题](./practice#sg-turing)。
+> [本页第 3 题](#q3)练习原始递归的能力边界。[本页第 4 题](#q4)涉及[可数性与对角线方法](./foundations)，也可以做[原始递归分步题](./practice#sg-turing)。
 
 ## 4. 图灵机扩展、RAM、NTM 与课堂高频辨析 {#图灵机扩展、ntm-与多带模拟时间代价}
 
@@ -788,7 +825,7 @@ $E$ 只在同奇偶时为 1。所有辅助函数都由基本函数、复合和�
 | **随机访问机（RAM）**（朋辈 1.5） | 由带编号的有限指令序列 $\Pi$、$k$ 个寄存器和按地址随机读写的无限内存组成（抽象版现代计算机） | 用 **$k+3$ 带 TM** 模拟（带 1 输入输出、带 2 存内存对 $(i, E(a_i))$、带 3..$k+2$ 存 $k$ 寄存器、带 $k+3$ 临时寄存器） | 证明现代冯·诺依曼计算机的能力上限就是图灵机 |
 | **非确定性 TM（NTM）**（朋辈 1.6） | 同一 `(状态, 当前格字符)` 允许有多条可选转移，运行展开为一棵多分支计算树 | **3-带 DTM + 广度优先枚举（BFS / 迭代加深）**：带 1 存原输入、带 2 作模拟带、带 3 存分支选择序列（按长度递增试 `1, 2, …, 11, 12, …`，每次从带 1 重拷输入到带 2 重跑；**绝不能用 DFS**，防死循环分支卡死） | 区分三种任务：半判定（存一停机）、判定（**全停**且存一接受）、算函数（**全停且输出一致**） |
 
-> 对应练习：页底第 5、6、7 题、[第二次小测原卷](./quiz2) 第 18、20 题 + [专题刷题页 · 三带 UTM 与原始递归分步题](./practice#sg-turing)。
+> 对应练习：页底[第 5 题](#q5)、[第 6 题](#q6)、[第 7 题](#q7)，第二次小测[第 18 题](./quiz2#q18)、[第 20 题](./quiz2#q20)，以及[专题刷题页 · 三带 UTM 与原始递归分步题](./practice#sg-turing)。
 
 ::: tip 本章回听定位（2026-11-28 朋辈辅学 · 1:05:05）
 - `01:05` 图灵机定义 · `05:15` 操作实例（Copy/Shift 等） · `10:02` 无限制文法 · `14:41` 判定、半判定与递归语言 · `18:18` 构造判定器 · `23:24` 原始递归函数 · `34:15` $\mu$-递归函数 · `40:16` 多带机等价性 · `45:36` 其他模型的等价模拟（另见 `2026-10-24` 前瞻 `25:35` 可计算性、`36:21` 等价模型与函数）。
