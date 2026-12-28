@@ -35,7 +35,7 @@ If the course publishes official practice questions, the practice bank may inclu
 
 ## 2. Writing a good choice question
 
-- **Stem:** one clear question in the exam's language and style. If the real exam groups questions under a scenario ("A team's git history…"), do the same: a group `desc` holds the scenario.
+- **Stem:** one clear question in the exam's language and style. When the real quiz/exam is in English (e.g. Theory of Computation), write all newly authored stems and options in authentic exam-style English; write `why` explanations in Chinese while keeping the exact English technical terms (e.g. `decidable`, `semidecidable`, `mapping reduction`, `dovetailing`, `pumping lemma`, `unrestricted grammar`). If the real exam groups questions under a scenario ("A team's git history…"), do the same: a group `desc` holds the scenario.
 - **Ground the answer in the material.** Put the slide or page the answer rests on in `src` and check the answer against it. For a new calculation, cite the rule it uses and work it out yourself. If the slides don't settle a point, leave the question out rather than filling the gap from memory.
 - **Distractors are real misconceptions.** Each wrong option should be what a student who misunderstands one specific thing would pick: the other direction of a conditional, forgetting to square, the number from one branch only. A distractor nobody would pick is wasted.
 - **Every option gets a `why`:**
