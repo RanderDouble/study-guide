@@ -48,6 +48,13 @@
       "sec": "quiz2",
       "title": "第二次小测原卷（第 1–20 题）",
       "desc": "按 2026 秋冬原卷顺序编排全部 20 题，含 PDA 与图灵机状态图，每题附 12 月 8 日课堂讲评结论与补充解释。"
+    },
+    {
+      "id": "p-quiz3",
+      "lec": "第三次小测（2026秋冬）",
+      "sec": "quiz3",
+      "title": "第三次小测原卷（第 1–22 题）",
+      "desc": "按 2026 秋冬第三次小测（期末综合卷）原卷顺序编排全部 22 题，含 PDA 与 FA 状态图，每题区分官方评讲结论与补充解释。"
     }
   ],
   "items": [
@@ -3423,6 +3430,517 @@
       ],
       "ans": 1,
       "why": "For a DFA, prune states unreachable from <code>q₀</code> or unable to reach <code>F</code>; reject if a cycle remains (infinite language) or <code>q₀</code> was pruned; otherwise compute exact accepting-path counts on the resulting DAG in reverse topological order."
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-1",
+      "type": "single",
+      "src": "第三次小测 · 第 1 题",
+      "stem": "Which CFG generates exactly the language accepted by this PDA?<svg viewBox=\"0 0 420 176\" style=\"display:block;width:100%;max-width:420px;height:auto;margin:8px 0;color:var(--vp-c-text-1)\" role=\"img\" aria-label=\"PDA for Quiz 3 Q1\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q3-1-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"16\" y1=\"92\" x2=\"48\" y2=\"92\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q3-1-arr)\"/><line x1=\"86\" y1=\"92\" x2=\"178\" y2=\"92\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q3-1-arr)\"/><text x=\"132\" y=\"83\" text-anchor=\"middle\" font-size=\"12\" fill=\"currentColor\">ε, ε → Z</text><path d=\"M 186 76 C 166 56, 166 44, 186 30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q3-1-arr)\"/><text x=\"136\" y=\"57\" text-anchor=\"middle\" font-size=\"12\" fill=\"currentColor\">a, ε → X</text><path d=\"M 214 30 C 234 44, 234 56, 214 76\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q3-1-arr)\"/><text x=\"266\" y=\"57\" text-anchor=\"middle\" font-size=\"12\" fill=\"currentColor\">ε, ε → X</text><path d=\"M 192 109 C 174 152, 226 152, 208 109\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q3-1-arr)\"/><text x=\"242\" y=\"148\" text-anchor=\"start\" font-size=\"12\" fill=\"currentColor\">b, X → ε</text><line x1=\"218\" y1=\"92\" x2=\"318\" y2=\"92\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q3-1-arr)\"/><text x=\"268\" y=\"83\" text-anchor=\"middle\" font-size=\"12\" fill=\"currentColor\">ε, Z → ε</text><circle cx=\"68\" cy=\"92\" r=\"18\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.6\"/><text x=\"68\" y=\"96\" text-anchor=\"middle\" font-size=\"13\" font-style=\"italic\" fill=\"currentColor\">s</text><circle cx=\"200\" cy=\"92\" r=\"18\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.6\"/><text x=\"200\" y=\"96\" text-anchor=\"middle\" font-size=\"13\" font-style=\"italic\" fill=\"currentColor\">q</text><circle cx=\"200\" cy=\"24\" r=\"17\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.6\"/><text x=\"200\" y=\"28\" text-anchor=\"middle\" font-size=\"13\" font-style=\"italic\" fill=\"currentColor\">r</text><circle cx=\"338\" cy=\"92\" r=\"18\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.6\"/><circle cx=\"338\" cy=\"92\" r=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"/><text x=\"338\" y=\"96\" text-anchor=\"middle\" font-size=\"13\" font-style=\"italic\" fill=\"currentColor\">f</text></svg>",
+      "opts": [
+        {
+          "t": "<code>S → aSbSb | ε</code>",
+          "why": "错误。最右侧永远以 b 结尾，无法生成含满额前缀的串，例如反例 <code>abbabb</code> 无法生成。"
+        },
+        {
+          "t": "<code>S → aSbbS | ε</code>",
+          "why": "错误。强迫每个 a 对应的两个 b 连续出现，漏掉了合法串 <code>ababbb</code>。"
+        },
+        {
+          "t": "<code>S → aSbS | ε</code>",
+          "why": "错误。这是 1 个 a 配 1 个 b 的平衡串文法，而该 PDA 每读 1 个 a 经 r 共压入 2 个 X。"
+        },
+        {
+          "t": "<code>S → aSbSbS | ε</code>",
+          "why": "正确。精确刻画每读 1 个 a 压 2 个 X、每读 1 个 b 弹 1 个 X 且任意前缀满足 #_b ≤ 2#_a、总计 #_b = 2#_a。"
+        }
+      ],
+      "ans": 3,
+      "why": "<b>【官方评讲结论】</b>选 <code>D</code>（<code>S → aSbSbS | ε</code>）。PDA 规则：从 <code>q</code> 经 <code>r</code> 回 <code>q</code> 压入两个 <code>X</code>；每读 <code>b</code> 弹一个 <code>X</code>；无 <code>X</code> 不能读 <code>b</code>；最后弹完所有 <code>X</code> 并弹底标 <code>Z</code>。<br><b>【补充解释】</b>A 漏 <code>abbabb</code>，B 漏 <code>ababbb</code>，C 比例不对（1:1 而非 1:2）；把最左 <code>a</code> 与其对应的两个 <code>b</code> 拆开后，三处空隙各自都是独立的子平衡段 <code>S</code>，即得 <code>aSbSbS</code>。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-2",
+      "type": "single",
+      "src": "第三次小测 · 第 2 题",
+      "stem": "Let <code>A</code> and <code>B</code> be context-free languages and <code>R</code> a regular language over <code>Σ</code>. Write <code><span style=\"text-decoration:overline\">X</span> = Σ* − X</code>. Which of the following languages must be context-free?",
+      "opts": [
+        {
+          "t": "<code>A ∩ B</code>",
+          "why": "错误。CFL 对交（intersection）不封闭；反例 A = {aⁱbⁱcʲ}, B = {aʲbⁱcⁱ}，交集为非 CFL {aⁿbⁿcⁿ}。"
+        },
+        {
+          "t": "<code><span style=\"text-decoration:overline\">A ∪ B</span></code>",
+          "why": "错误。取 B = ∅ 即退化为 A 的补集（complement），而 CFL 对补集不封闭。"
+        },
+        {
+          "t": "<code><span style=\"text-decoration:overline\"><span style=\"text-decoration:overline\">A</span> ∪ R</span></code>",
+          "why": "正确。由德摩根律化简为 A ∩ R̄；正则语言对补封闭故 R̄ 正则，CFL 与正则语言的交必为 CFL。"
+        },
+        {
+          "t": "<code>R ∩ <span style=\"text-decoration:overline\">A</span></code>",
+          "why": "错误。取 R = Σ* 即退化为 A 的补集（R − A），CFL 对补不封闭，故不一定为 CFL。"
+        }
+      ],
+      "ans": 2,
+      "why": "<b>【官方评讲结论】</b>选 <code>C</code>。用德摩根律化简得 <code>A ∩ R̄</code>，正则语言补集仍正则，与 CFL 取交必为 CFL。<br><b>【补充解释】</b>牢记减法不对称性：<code>A − R = A ∩ R̄</code> 必为 CFL，而 <code>R − A = R ∩ Ā</code> 未必为 CFL。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-3",
+      "type": "single",
+      "src": "第三次小测 · 第 3 题",
+      "stem": "On every input <code>w</code>, a deterministic single-tape TM <code>M</code> scans at most <code>|w| + 3</code> distinct tape cells. Let <code>L = {w : M halts on w}</code>. Which must be true?",
+      "opts": [
+        {
+          "t": "L is regular.",
+          "why": "错误。仅用输入区与相邻空白格就能判定非正则语言 {0ⁿ1ⁿ : n ≥ 0}。"
+        },
+        {
+          "t": "L is decidable.",
+          "why": "正确。对给定输入 w，至多访问 |w|+3 格意味着完整配置（状态、头位、带内容）总数有限，边模拟边判重即可总停机判定。"
+        },
+        {
+          "t": "M halts on every input.",
+          "why": "错误。只要多出两格，M 就可以在有限格内来回无限循环，不一定停机。"
+        },
+        {
+          "t": "If M halts on w, it will halt within |w| + 3 steps.",
+          "why": "错误。空间有界不限制来回扫描次数，合法停机步数可达指数级 |K|·(|w|+3)·|Σ|^(|w|+3)。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【官方评讲结论】</b>选 <code>B</code>（<code>L is decidable</code>）。固定输入 <code>w</code> 后，状态、读写头位置与 <code>|w|+3</code> 格内容的组合有限；模拟时记录历史配置，停机则接受、配置重复则拒绝。<br><b>【补充解释】</b>这就是线性有界自动机（Linear Bounded Automaton, LBA）成员问题可判定的核心鸽巢原理（pigeonhole principle）；注意不要把“空间有界”混成“步数有界”或“必停机”。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-4",
+      "type": "single",
+      "src": "第三次小测 · 第 4 题",
+      "stem": "Let <code>H = {\"M\"\"w\" : TM M halts on w}</code> over the TM encoding alphabet <code>Σ</code>. For a semidecidable language <code>L ⊆ Σ*</code>, if <code>L ≤ₘ (Σ* − H)</code> via a total computable reduction, what must be true?",
+      "opts": [
+        {
+          "t": "L must be decidable.",
+          "why": "正确。L ≤ₘ H̄ 等价于 L̄ ≤ₘ H；因 H ∈ R.E. 推出 L̄ ∈ R.E.，再结合 L ∈ R.E. 由双半判定定理得 L ∈ REC。"
+        },
+        {
+          "t": "L must be finite.",
+          "why": "错误。反例：取无穷语言 L = Σ*，令 f(x) 恒映射到同一个永不停机的固定实例，即满足 Σ* ≤ₘ H̄。"
+        },
+        {
+          "t": "L can be semidecidable but undecidable.",
+          "why": "错误。任何同时满足 L ∈ R.E. 与 L̄ ∈ R.E. 的语言必然可判定，不可能留在 R.E. \\ REC。"
+        },
+        {
+          "t": "No such language L exists.",
+          "why": "错误。任意可判定语言（例如 ∅、Σ* 等）都可归约到 H̄（只需按成员性输出停机或不停机的固定实例）。"
+        }
+      ],
+      "ans": 0,
+      "why": "<b>【官方评讲结论】</b>选 <code>A</code>（<code>L must be decidable</code>）。由 <code>x ∈ L ⇔ f(x) ∉ H</code> 取反得 <code>x ∉ L ⇔ f(x) ∈ H</code>，故 <code>L̄</code> 可半判定；把 <code>L</code> 与 <code>L̄</code> 的半判定器交错轮跑即得 <code>L</code> 的总停机判定器。<br><b>【补充解释】</b>一般规律：任何既在 R.E. 中又能归约到任意 co-R.E. 语言的语言，必同时落入 R.E. ∩ co-R.E. = REC。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-5",
+      "type": "tf",
+      "src": "第三次小测 · 第 5 题",
+      "stem": "[True/False] <code>∀ regular L, ∃p ∈ ℤ⁺, ∀w ∈ L (|w| ≥ p), ∀xyz = w (|xy| ≤ p, y ≠ ε), ∀i ∈ ℕ, xyⁱz ∈ L.</code>",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "错误。把正则泵引理中的存在量词 ∃xyz = w 错写成了全称量词 ∀xyz = w。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "正确。正则泵引理只保证存在至少一种（∃xyz = w）可泵拆分，并不要求所有满足 |xy| ≤ p 的拆分都可泵。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【官方评讲结论】</b>False（错误），只需要保证 <code>xyz</code> 的存在性。<br><b>【补充解释】</b>具体反例：正则语言 <code>L = 01*</code>，对任意 <code>p ≥ 1</code> 取 <code>w = 01ᵖ</code>，若按 <code>∀xyz</code> 任选拆分 <code>x = ε, y = 0, z = 1ᵖ</code>，泵 <code>i = 2</code> 得 <code>001ᵖ ∉ L</code>。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-6",
+      "type": "tf",
+      "src": "第三次小测 · 第 6 题",
+      "stem": "[True/False] <code>∀ regular L, ∃p ∈ ℤ⁺, ∀w ∈ L (|w| ≥ p), ∀i ∈ ℕ, ∃xyz = w (|xy| ≤ p, y ≠ ε), xyⁱz ∈ L.</code>",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "正确。正则泵引理给出更强的 ∃xyz ∀i，而一阶逻辑中 (∃u ∀v P(u,v)) ⇒ (∀v ∃u P(u,v)) 恒成立！"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "错误。误以为与标准泵引理量词顺序不同就一定是假命题；这里变弱了而不是变强，因此仍为真命题。"
+        }
+      ],
+      "ans": 0,
+      "why": "<b>【官方评讲结论】</b>True（正确）。正则泵引理保证存在同一种拆分 <code>xyz</code> 对所有 <code>i</code> 都成立；那么对每个单独给出的 <code>i</code>，取这同一个 <code>xyz</code> 自然也成立。<br><b>【补充解释】</b>考场高危题！第 5 题把 <code>∃</code> 变 <code>∀</code>（变强）为 False；第 6 题把 <code>∃xyz ∀i</code> 换成 <code>∀i ∃xyz</code>（变弱）为 True。反过来它不再等价于标准泵引理，但作为命题本身恒真。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-7",
+      "type": "tf",
+      "src": "第三次小测 · 第 7 题",
+      "stem": "[True/False] For the grammar <code>S → SS | T</code>, <code>T → aTb | E</code>, <code>E → ab</code>, the leftmost and rightmost derivations of <code>abab</code> yield distinct parse trees.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "错误。混淆了“不同的推导步骤序列”与“不同的解析树（parse tree）”。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "正确。对 abab，最左推导 S ⇒ SS ⇒ TS ⇒ ES ⇒ abS ⇒ abT ⇒ abE ⇒ abab 与最右推导 S ⇒ SS ⇒ ST ⇒ SE ⇒ Sab ⇒ Tab ⇒ Eab ⇒ abab 对应同一棵解析树。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【官方评讲结论】</b>False（错误），最左推导与最右推导对应同一棵解析树（根节点 <code>S</code> 拆成左右两棵完全相同的 <code>S → T → E → ab</code> 子树）。<br><b>【补充解释】</b>虽然该文法因 <code>S → SS</code> 在更长串 <code>ababab</code> 上确有歧义，但对 <code>abab</code> 只有唯一一棵解析树，且同一棵解析树的最左、最右推导属于相似推导（similar derivations）。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-8",
+      "type": "tf",
+      "src": "第三次小测 · 第 8 题",
+      "stem": "[True/False] In the standard two-state CFG-to-PDA construction for <code>S → aSb | b</code>, the transition for <code>S → aSb</code> puts <code>a</code> on top of the stack without reading any input.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "正确。转移 (q, ε, S) → (q, aSb) 不读取输入字符，将右部 aSb 压栈后最左符号 a 位于栈顶。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "错误。误以为产生式展开会顺带消耗输入符号，或把压栈顺序记反（把 b 放在了栈顶）。"
+        }
+      ],
+      "ans": 0,
+      "why": "<b>【官方评讲结论】</b>True（正确）。转移 <code>ε, S → aSb</code> 不读输入，按 <code>b, S, a</code> 顺序压栈后 <code>a</code> 位于栈顶。<br><b>【补充解释】</b>Lemma 3.4.1 标准 2 状态 PDA 规则：<code>(p, ε, ε)→(q, S)</code>；每条产生式 <code>A→α</code> 加 <code>(q, ε, A)→(q, α)</code>（最左符号落栈顶）；每个终结符 <code>σ</code> 加 <code>(q, σ, σ)→(q, ε)</code>。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-9",
+      "type": "tf",
+      "src": "第三次小测 · 第 9 题",
+      "stem": "[True/False] There is a context-free grammar for the language <code>{a^(n²) | n ≥ 0}</code>, where <code>n</code> is an integer.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "错误。{a^(n²)} 既非正则也非上下文无关（只有无限制文法可以生成它，见总复习 Slide 34）。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "正确。由 CFL 泵引理取 w = a^(p²) 与 i = 2，因 1 ≤ |vy| ≤ |vxy| ≤ p，得 p² < p² + |vy| ≤ p² + p < (p+1)²，非完全平方数。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【官方评讲结论】</b>False（错误）。由 CFL 泵引理取 <code>w = a^(p²)</code>，拆 <code>uvxyz</code> 满足 <code>|vxy| ≤ p, |vy| ≥ 1</code>，泵 <code>i = 2</code> 后长度严格夹在 <code>p²</code> 与 <code>(p+1)²</code> 之间，故非 CFL。<br><b>【补充解释】</b>单字母表上的 CFL 必定是正则语言（Parikh 定理），而平方数间隔递增趋于无穷，不可能最终周期重复。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-10",
+      "type": "tf",
+      "src": "第三次小测 · 第 10 题",
+      "stem": "[True/False] For deterministic TMs <code>M</code>, <code>{\"M\" | M never accepts 0}</code> is recursively enumerable.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "错误。确认 M 永不接受 0 需要排除无限循环，无法在有限步内得出肯定见证。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "正确。其补集（忽略非法编码）{\"M\" | M accepts 0} 是 R.E. 但不可判定；若原语言也 R.E. 则由双半判定定理得该语言可判定，矛盾。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【官方评讲结论】</b>False（错误）。已知 <code>{\"M\" | M accepts 0}</code> 是 R.E. 但不可判定；若“永远不接受 0”也能半判定，则两者联手可得可判定性，矛盾。<br><b>【补充解释】</b>严格写还可直接从 <code>H̄</code> 归约：输入 <code>⟨P, w⟩</code> 构造 <code>M'(x)</code> 忽略 <code>x</code> 模拟 <code>P(w)</code>，则 <code>⟨P, w⟩ ∈ H̄ ⇔ M' never accepts 0</code>，证其属 co-R.E. \\ R.E.。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-11",
+      "type": "tf",
+      "src": "第三次小测 · 第 11 题",
+      "stem": "[True/False] <code>{\"M\" : L(M) is uncountable}</code> is decidable.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "正确。任意字母表 Σ* 可数，故任何 TM 的语言 L(M) ⊆ Σ* 必可数；没有机器满足条件，该集合为空集 ∅（平凡性质），显然可判定！"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "错误。盲套 Rice 定理忘了检查“非平凡性（non-trivial）”——必须同时存在满足和不满足该性质的 R.E. 语言！"
+        }
+      ],
+      "ans": 0,
+      "why": "<b>【官方评讲结论】</b>True（正确）。没有任何一台 TM 满足 <code>L(M)</code> 不可数，该语言为空集 <code>∅</code>，是平凡（trivial）性质，可由恒拒绝判定器判定。<br><b>【补充解释】</b>区分两个经典结论：全体语言集合 <code>2^(Σ*)</code> 不可数，但<b>单个语言</b> <code>L ⊆ Σ*</code> 永远是可数的！"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-12",
+      "type": "tf",
+      "src": "第三次小测 · 第 12 题",
+      "stem": "[True/False] <code>{\"M\" : |L(M)| ≥ 3}</code> is semidecidable, but not decidable.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "正确。交错模拟（dovetailing）找出 3 个不同接受串即停机接受，故 R.E.；∅ 不满足而 Σ* 满足，由 Rice 定理不可判定。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "错误。把 |L(M)| ≥ 3（下界，存在有限见证，属 R.E. \\ REC）与 |L(M)| = 3 或 |L(M)| ≤ 3（均非 R.E.）混为一谈了。"
+        }
+      ],
+      "ans": 0,
+      "why": "<b>【官方评讲结论】</b>True（正确）。按交错模拟（第 1 轮前 1 串跑 1 步、第 2 轮前 2 串跑 1 步……）必能在有限轮内试出 3 个停机接受串，故 R.E.；又 <code>∅</code> 不满足、<code>Σ*</code> 满足，由 Rice 定理不可判定。<br><b>【补充解释】</b>与总复习对比：<code>|L(M)| ≥ k</code>（或 <code>> k</code>）属 R.E. \\ REC；<code>|L(M)| ≤ k</code> 属 co-R.E. \\ R.E.；<code>|L(M)| = k</code>（<code>k ≥ 1</code>）属双非。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-13",
+      "type": "tf",
+      "src": "第三次小测 · 第 13 题",
+      "stem": "[True/False] <code>{\"M\" : L(M) is context-free}</code> is undecidable.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "正确。∅ 是 CFL，{aⁿbⁿcⁿ : n ≥ 0} 是 R.E. 但非 CFL，故为 R.E. 语言的非平凡语义性质，由 Rice 定理不可判定。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "错误。不要把“给定 CFG 判成员性/空性可判定”误推广成“给定 TM 判 L(M) 是否为 CFL 可判定”。"
+        }
+      ],
+      "ans": 0,
+      "why": "<b>【官方评讲结论】</b>True（正确）。空语言 <code>∅</code> 是 CFL，<code>{aⁿbⁿcⁿ}</code> 是 R.E. 但非 CFL，性质非平凡且仅依赖 <code>L(M)</code>，由 Rice 定理不可判定。<br><b>【补充解释】</b>实际上 <code>CF_TM</code> 进一步既不是 R.E. 也不是 co-R.E.（双非）。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-14",
+      "type": "tf",
+      "src": "第三次小测 · 第 14 题",
+      "stem": "[True/False] By Rice's theorem, <code>{\"M\" : L(M) is semidecidable}</code> is undecidable.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "错误。盲套 Rice 定理漏验非平凡性：所有 TM 识别的语言 L(M) 天然都是半判定的（R.E.），该性质对所有合法 TM 恒真！"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "正确。任意 TM 的语言 L(M) 必属 R.E.，因此该性质是平凡性质（包含全部合法 TM 编码），只需检查输入是否为合法 TM 编码即可判定。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【官方评讲结论】</b>False（错误）。只需语法检查输入是否为合法 TM 编码（是则接受，否则拒绝），这是平凡性质。<br><b>【补充解释】</b>严格表述：每台图灵机半判定/识别的语言 <code>L(M)</code> 按定义就是可半判定（semidecidable / R.E.）语言，因此性质集合 <code>𝒞 = R.E.</code>（全集），不满足 Rice 定理要求的 <code>𝒞 ≠ R.E.</code>。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-15",
+      "type": "tf",
+      "src": "第三次小测 · 第 15 题",
+      "stem": "[True/False] <code>{\"M\" : M is a TM that computes f(n) = n² for all n ∈ ℕ}</code> is decidable.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "错误。不能通过测试有限个输入 n = 0, 1, 2, … 就确认机器对所有无穷多个自然数都输出 n²。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "正确。从停机问题 H 归约：给定 ⟨P, w⟩ 构造新机 M(n) 先模拟 P(w)，等 P(w) 停机后再计算并输出 n²。"
+        }
+      ],
+      "ans": 1,
+      "why": "<b>【官方评讲结论】</b>False（错误）。用停机问题归约：输入 <code>⟨P, w⟩</code> 构造 <code>M(n)</code> 先跑 <code>P(w)</code>，若 <code>P(w)</code> 停机再输出 <code>n²</code> 停机；于是 <code>P(w)</code> 停机当且仅当 <code>M</code> 对所有 <code>n</code> 计算 <code>n²</code>。<br><b>【补充解释】</b>该函数语义问题不仅不可判定，还是既非 R.E. 也非 co-R.E. 的经典例子。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-16",
+      "type": "multi",
+      "src": "第三次小测 · 第 16 题",
+      "stem": "Which of the following languages are equal to <code>L(M)</code> for the automaton shown below? (Select all that apply)<svg viewBox=\"0 0 360 132\" style=\"display:block;width:100%;max-width:360px;height:auto;margin:8px 0;color:var(--vp-c-text-1)\" role=\"img\" aria-label=\"Finite Automaton for Quiz 3 Q16\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"q3-16-arr\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9,5 L0,8.8 z\" fill=\"currentColor\"/></marker></defs><line x1=\"16\" y1=\"74\" x2=\"50\" y2=\"74\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q3-16-arr)\"/><path d=\"M 60 57 C 44 18, 96 18, 80 57\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q3-16-arr)\"/><text x=\"70\" y=\"20\" text-anchor=\"middle\" font-size=\"12\" fill=\"currentColor\">0</text><line x1=\"88\" y1=\"74\" x2=\"168\" y2=\"74\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q3-16-arr)\"/><text x=\"128\" y=\"65\" text-anchor=\"middle\" font-size=\"12\" fill=\"currentColor\">1</text><path d=\"M 174 88 Q 128 118 82 88\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q3-16-arr)\"/><text x=\"128\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"currentColor\">0</text><line x1=\"206\" y1=\"74\" x2=\"284\" y2=\"74\" stroke=\"currentColor\" stroke-width=\"1.5\" marker-end=\"url(#q3-16-arr)\"/><text x=\"245\" y=\"65\" text-anchor=\"middle\" font-size=\"12\" fill=\"currentColor\">1</text><circle cx=\"70\" cy=\"74\" r=\"18\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.6\"/><text x=\"70\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" font-style=\"italic\" fill=\"currentColor\">s</text><circle cx=\"188\" cy=\"74\" r=\"18\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.6\"/><text x=\"188\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" font-style=\"italic\" fill=\"currentColor\">p</text><circle cx=\"304\" cy=\"74\" r=\"18\" fill=\"var(--vp-c-bg)\" stroke=\"currentColor\" stroke-width=\"1.6\"/><circle cx=\"304\" cy=\"74\" r=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"/><text x=\"304\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" font-style=\"italic\" fill=\"currentColor\">f</text></svg>",
+      "opts": [
+        {
+          "t": "<code>(0 ∪ 10)*11</code>",
+          "why": "正确。从 s 出发，读 0 或 10 都回到 s，最后读 11 到终态 f，恰好接受所有以首个 11 结尾的串。"
+        },
+        {
+          "t": "<code>(0 ∪ 1)*11</code>",
+          "why": "错误。多接受了 111（该自动机到达终态 f 后没有任何出边，读完首个 11 不能再读 1）。"
+        },
+        {
+          "t": "<code>0*(10)*11</code>",
+          "why": "错误。漏掉了 10011（在读完一次 10 回到 s 后，应允许再读 0 自环）。"
+        },
+        {
+          "t": "<code>(0*10)*0*11</code>",
+          "why": "正确。把回到 s 的任意 0 与 10 序列按 10 分段重写为 (0*10)*0*，与 (0 ∪ 10)* 严格等价。"
+        }
+      ],
+      "ans": [
+        0,
+        3
+      ],
+      "why": "<b>【官方评讲结论】</b>选 <code>A、D</code>。B 多了 <code>111</code>；C 漏了 <code>10011</code>。<br><b>【补充解释】</b>恒等式 <code>(A ∪ B)* = (A*B)*A*</code> 是正则表达式等价变形的高频工具，令 <code>A = 0, B = 10</code> 立刻看出 <code>(0 ∪ 10)* = (0*10)*0*</code>。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-17",
+      "type": "multi",
+      "src": "第三次小测 · 第 17 题",
+      "stem": "For languages <code>A</code> and <code>B</code> over the same alphabet, which identities always hold? (Select all that apply)",
+      "opts": [
+        {
+          "t": "<code>(A ∪ B)* = A*B*</code>",
+          "why": "错误。反例 A = {a}, B = {b}：左边含 ba，右边 a*b* 不含 ba。"
+        },
+        {
+          "t": "<code>(AB)*A = A(BA)*</code>",
+          "why": "正确。对任意 n ≥ 0，(AB)ⁿA 与 A(BA)ⁿ 展开后都是交替拼接的 A B A … B A。"
+        },
+        {
+          "t": "<code>(A ∩ B)* = A* ∩ B*</code>",
+          "why": "错误。反例 A = {a}, B = {aa}：A ∩ B = ∅ 故左边为 {ε}，而右边含 aa。"
+        },
+        {
+          "t": "<code>(A ∪ B)* = (A*B*)*</code>",
+          "why": "正确。A, B ⊆ A*B* 故 (A ∪ B)* ⊆ (A*B*)*；反之 A*B* ⊆ (A ∪ B)* 故 (A*B*)* ⊆ ((A ∪ B)*)* = (A ∪ B)*。"
+        }
+      ],
+      "ans": [
+        1,
+        3
+      ],
+      "why": "<b>【官方评讲结论】</b>选 <code>B、D</code>。A 反例 <code>A={a}, B={b}</code> 漏 <code>ba</code>；C 反例 <code>A={a}, B={aa}</code> 左仅 <code>{ε}</code>、右含 <code>aa</code>。<br><b>【补充解释】</b>一般地 <code>(A ∩ B)* ⊆ A* ∩ B*</code> 恒成立，但反向不一定成立。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-18",
+      "type": "multi",
+      "src": "第三次小测 · 第 18 题",
+      "stem": "For a binary string <code>w</code>, let <code>Nₓ(w)</code> count occurrences of <code>x</code>. Consider <code>L₁ = {w | N₀₁(w) &gt; N₁₀(w)}</code> and <code>L₂ = {w | N₀(w) &gt; N₁(w)}</code>. Choose A or B for <code>L₁</code>, and C or D for <code>L₂</code>.",
+      "opts": [
+        {
+          "t": "L₁ is regular.",
+          "why": "正确。01 与 10 严格交替出现，因此 N₀₁(w) > N₁₀(w) 当且仅当串以 0 开头、以 1 结尾，即 L₁ = 0(0 ∪ 1)*1，正则！"
+        },
+        {
+          "t": "L₁ is not regular.",
+          "why": "错误。误以为出现次数比较就一定非正则，忽略了相邻翻转 01 与 10 的个数差至多为 1、只取决于首末字符。"
+        },
+        {
+          "t": "L₂ is regular.",
+          "why": "错误。0 与 1 的个数差可以任意大，DFA 有限状态无法区分所有前缀 0ⁱ 与 0ʲ（i < j），后接 1ⁱ 即矛盾。"
+        },
+        {
+          "t": "L₂ is not regular.",
+          "why": "正确。反设存在 DFA，由鸽巢原理必有 i < j 使 0ⁱ 与 0ʲ 同状态，后接 1ⁱ 时 0ⁱ1ⁱ ∉ L₂ 而 0ʲ1ⁱ ∈ L₂，矛盾。"
+        }
+      ],
+      "ans": [
+        0,
+        3
+      ],
+      "why": "<b>【官方评讲结论】</b>选 <code>A、D</code>。<code>L₁ = 0(0 ∪ 1)*1</code> 是正则语言；<code>L₂</code> 用 Myhill–Nerode / 鸽巢原理取 <code>0ⁱ, 0ʲ</code> 后接 <code>1ⁱ</code> 证非正则。<br><b>【补充解释】</b>同理：<code>N₀₁ = N₁₀</code> 也是正则语言（首末同字符或空串/单字符），<code>N₁₀ > N₀₁</code> 为 <code>1(0 ∪ 1)*0</code>。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-19",
+      "type": "multi",
+      "src": "第三次小测 · 第 19 题",
+      "stem": "Assume <code>P ≠ NP</code>. Let <code>G</code> be a simple undirected graph, with <code>k</code> given as part of the input. Deciding whether <code>G</code> contains a fully connected group of <code>k</code> vertices (every pair joined by an edge) is NP-complete. Which statements are true? (Select all that apply)",
+      "opts": [
+        {
+          "t": "Deciding whether G contains a fully connected group of size 4 is in P.",
+          "why": "正确。k = 4 是固定常数，枚举全部 C(n, 4) = O(n⁴) 个四元组并逐一检查 6 条边即可，耗时多项式。"
+        },
+        {
+          "t": "Deciding whether a specified vertex of G belongs to a fully connected group of size k is in P.",
+          "why": "错误。若此问题在 P 中，对图中全部 n 个顶点逐一调用一次即可多项式时间解决 Clique，与 P ≠ NP 矛盾！"
+        },
+        {
+          "t": "Deciding whether G has k vertices with no two of them connected to each other is in NP.",
+          "why": "正确。这是独立集问题（Independent Set）：给定 k 个顶点作为证书，O(k²) 时间内即可验证两两无边。"
+        },
+        {
+          "t": "Deciding whether deleting at most k vertices from G can remove all edges is NP-complete.",
+          "why": "正确。这是顶点覆盖问题（Vertex Cover）：既在 NP 中，又可通过补图 Ḡ 与参数 n − k 从 k-Clique 多项式归约得到。"
+        }
+      ],
+      "ans": [
+        0,
+        2,
+        3
+      ],
+      "why": "<b>【官方评讲结论】</b>选 <code>A、C、D</code>。<br><b>【补充解释】</b>本题浓缩了 <code>P / NP / NPC</code> 客观题三大套路：① 把参数 <code>k</code> 锁死为常数（如 <code>k = 4</code>）时暴力枚举退化进 <code>P</code>；② 若固定一个指定元素就能进 <code>P</code>，穷举 <code>n</code> 次就会把原 NPC 问题拉进 <code>P</code>，与 <code>P ≠ NP</code> 矛盾；③ <code>Clique ≤_P Independent Set ≤_P Vertex Cover</code> 靠补图 <code>Ḡ</code> 与补集 <code>V − S</code> 互转。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-20",
+      "type": "multi",
+      "src": "第三次小测 · 第 20 题",
+      "stem": "Assume <code>P ≠ NP</code>. Let <code>F</code> and <code>H</code> be 3-CNF formulas. Which statements are true? (Select all that apply)",
+      "opts": [
+        {
+          "t": "Checking whether a given assignment satisfies F is NP-complete.",
+          "why": "错误。赋值已直接给出，代入逐个子句求值仅需线性时间（属于 P）；在 P ≠ NP 假设下，P 中问题不可能是 NPC。"
+        },
+        {
+          "t": "Deciding whether F has at least two distinct satisfying assignments is NP-complete.",
+          "why": "正确。本身在 NP（给两组不同满足赋值即多项式验证）；从 3-SAT 归约只需构造 F' = F ∧ (x ∨ y ∨ z)（x, y, z 为新变量）。"
+        },
+        {
+          "t": "Deciding whether F and H have a common satisfying assignment is in P.",
+          "why": "错误。令 H = F 即退化为判定 F 是否有满足赋值（3-SAT）；若在 P 中则与 P ≠ NP 矛盾。"
+        },
+        {
+          "t": "Deciding whether F can be satisfied with exactly half of its variables set to true is in NP.",
+          "why": "正确。给出一组赋值作为证书，代入验证 F 为真并统计取真变量个数是否为一半，两步均为多项式时间。"
+        }
+      ],
+      "ans": [
+        1,
+        3
+      ],
+      "why": "<b>【官方评讲结论】</b>选 <code>B、D</code>。把 3-SAT 归约到 B：引入 3 个新变量 <code>x, y, z</code>，令 <code>F' = F ∧ (x ∨ y ∨ z)</code>；若 <code>F</code> 有解则新变量可取 <code>(1,0,0)</code> 或 <code>(0,1,0)</code> 等产生至少 2 个不同解，若 <code>F</code> 无解则 <code>F'</code> 无解。<br><b>【补充解释】</b>注意审题分清“is in P / is in NP / is NP-complete”三个不同强度的判断词，尤其在 <code>P ≠ NP</code> 题设下 <code>P ∩ NPC = ∅</code>。"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-21",
+      "type": "multi",
+      "src": "第三次小测 · 第 21 题",
+      "stem": "A 1-tape NTM <code>M</code> has at most two choices per step. Its shortest accepting branch on <code>w</code> takes <code>t</code> steps (<code>t ≥ |w| ≥ 1</code>). A 3-tape DTM <code>D</code> tries binary choice strings shortest first, restarting <code>M</code> on <code>w</code> each time (one bit per step). A 1-tape DTM <code>S</code> simulates <code>D</code>. Which statements are true? (Select all that apply)",
+      "opts": [
+        {
+          "t": "If M also has an infinite branch, D may never accept w.",
+          "why": "错误。D 按选择串长度从小到大逐层模拟（BFS / 迭代加深），每层仅有有限个分支，必在第 t 层找到最短接受分支。"
+        },
+        {
+          "t": "D can accept w in O(t · 2ᵗ) steps.",
+          "why": "正确。长度 ≤ t 的二进制选择串总数至多 1 + 2 + … + 2ᵗ = O(2ᵗ)；每次复制 w 并模拟至多 t 步花费 O(|w| + t) = O(t)，总计 O(t · 2ᵗ)。"
+        },
+        {
+          "t": "Since D may try exponentially many choice strings, it must use exponentially many tape cells.",
+          "why": "错误。带 1 存原输入 w（O(t) 格），带 2 每次擦除重用（至多 O(t) 格），带 3 只存当前长 ≤ t 的选择串（O(t) 格），总空间仅 O(t)！"
+        },
+        {
+          "t": "S can accept w in O(t² · 2ᵗ) steps.",
+          "why": "正确。单带机 S 模拟 3 带机 D 的每一步只需扫描 D 的活动空间 O(t) 格，故总步数为 O(t) × O(t · 2ᵗ) = O(t² · 2ᵗ)。"
+        }
+      ],
+      "ans": [
+        1,
+        3
+      ],
+      "why": "<b>【官方评讲结论】</b>选 <code>B、D</code>。<br><b>【补充解释】</b>D 选项是极具含金量的考点：如果机械套用“单带模拟多带时间平方”会把 <code>O(t · 2ᵗ)</code> 误平方成 <code>O(t² · 4ᵗ)</code>；正确公式是<b>每步扫描活动空间 × 总步数</b>，因 <code>D</code> 反复复用 <code>O(t)</code> 空间，单带机 <code>S</code> 总时间仅为 <code>O(t · (t · 2ᵗ)) = O(t² · 2ᵗ)</code>！"
+    },
+    {
+      "g": "p-quiz3",
+      "id": "q3-22",
+      "type": "fill",
+      "src": "第三次小测 · 第 22 题",
+      "stem": "Complete the right-linear grammar for all strings over <code>{a, b}</code> without the substring <code>aab</code>:<br><code>(a) S → bS | __________ | T</code> &nbsp;&nbsp;&nbsp; <code>(b) T → __________ | ε</code><br>Enter the two blanks in order, separated by a comma (e.g., <code>aS, bT</code>).",
+      "accept": [
+        "abS, aT",
+        "abS,aT"
+      ],
+      "answer": "abS, aT",
+      "why": "<b>【官方评讲结论】</b><code>22a</code> 填 <code>abS</code>，<code>22b</code> 填 <code>aT</code>。补全后文法为 <code>S → bS | abS | T</code>，<code>T → aT | ε</code>。<br><b>【补充解释】</b>不含 <code>aab</code> 等价于“每个 <code>b</code> 前面紧挨着至多一个 <code>a</code>”，且最后一个 <code>b</code> 之后（串尾）可以出现任意多个 <code>a</code>，对应正则表达式 <code>(b ∪ ab)*a*</code>，直接转右线性文法（right-linear grammar）即得 <code>S → bS | abS | T</code>、<code>T → aT | ε</code>。"
     }
   ]
 }

@@ -9,7 +9,7 @@
 | **大题作答铁律** | ① 题型参考往年真题与总复习题；② **先给明确判断结论（Yes / No, Regular / Non-regular, REC / R.E. / Not R.E.），再写证明**；③ **不要空着** |
 | **必考证明题提醒** | 总复习课件明确提示：**期末必有一道来自 PPT / 课本的标准证明题**（如 Right Quotient $L_1 / L_2$ 自动机构造、FA Containment $L_1 \subseteq L_2$ 可判定性、CFG $\to$ PDA、Halting Problem 对角线、Rice's Theorem、$\text{EQ}_{\text{TM}}$ / $E_{\text{TM}}$ / $\text{INF}_{\text{TM}}$ 归约） |
 | **章节权重** | **Ch 4 Turing Machines 与 Ch 5 Undecidability** 往年占分一半以上 |
-| **第三次小测** | 2026-12-29 第 3–4 节纸质闭卷全客观题（约 20 题 / 20 分钟），当堂讲评后串讲期末重点 |
+| **三次小测原卷** | Quiz 1（Ch 1–2，20 题）、Quiz 2（Ch 3–4，20 题）、Quiz 3（期末综合，22 题）官方逐题评讲均已完整收录 |
 
 ::: tip 复习顺序建议
 先看[全书导图与题型框架](./roadmap)掌握总复习课件的 **Language $\Longleftrightarrow$ Model** 主线和每章固定考法，再按第 1–5 章顺序精读并做页底练习；最后对照[速查表](./cheatsheet)与[陷阱清单](./traps)过一遍两套小测原卷。
@@ -29,8 +29,9 @@
 
 ## 整卷练习与讲评
 
-两套小测按原题顺序排列，先独立作答，再按题号查阅课堂讲评。
+三次小测均按原题顺序排列，先独立作答，再按题号查阅课堂 / 官方评讲。
 
 - [第一次小测原卷与讲评（Quiz 1）](./quiz1) — 20 题，覆盖 Ch 1–Ch 2（Countability, DFA/NFA, Regular Expressions）
 - [第二次小测原卷与讲评（Quiz 2）](./quiz2) — 20 题，覆盖 Ch 3–Ch 4（CFG, PDA, Turing Machines）
-- [本专题刷题与错题（Practice Center）](./practice) — 随堂与小测客观题、分步证明大题、独立模拟题、错题本与星标
+- [第三次小测原卷与讲评（Quiz 3）](./quiz3) — 22 题，期末综合覆盖 Ch 1–Ch 5（PDA↔CFG、LBA 有界空间、泵引理量词、Rice、NTM 模拟时空、$P/NP/\text{NPC}$、右线性文法）
+- [本专题刷题与错题（Practice Center）](./practice) — 随堂与三次小测客观题（167 题）、分步证明大题（18 题）、独立模拟题、错题本与星标

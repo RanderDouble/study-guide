@@ -397,7 +397,7 @@ flowchart LR
 
 ### 3.4 模型等价与正则语言的闭包性质（Closure Properties） {#正则语言的封闭性与证明正则-非正则}
 
-前面 2.3、3.1、3.2 三节建立了 **DFA $\equiv$ NFA $\equiv$ 正则表达式**（三者识别/表示的语言类完全相同，都是正则语言）。固定字母表 $\Sigma$，设 $A, B \subseteq \Sigma^*$ 为正则语言：
+前面 2.3、3.1、3.2 三节建立了 **DFA $\equiv$ NFA $\equiv$ 正则表达式 $\equiv$ 右线性文法（Right-Linear Grammar）**（四者识别/生成的语言类完全相同，都是正则语言；右线性文法的每条产生式形如 $A \to wB$ 或 $A \to w$，例如 Quiz 3 第 22 题中不含子串 `aab` 的语言 $(b \cup ab)^*a^*$ 对应右线性文法 $S \to bS \mid abS \mid T,\ T \to aT \mid \varepsilon$）。固定字母表 $\Sigma$，设 $A, B \subseteq \Sigma^*$ 为正则语言：
 
 **保持正则性的运算（全部封闭）**：
 - **并 $A \cup B$、连接 $A \circ B$、星号 $A^*$**：由正则表达式的定义（或 Thompson 构造）直接成立。
@@ -476,6 +476,12 @@ $$L = \{c a^n b^n : n \ge 0\} \cup a^* b^* \cup c c c^* a^* b^*.$$
    - **恰有 2 个开头 `c`（$w = cc a^n b^m$）**：取 $x = e,\ y = cc,\ z = a^n b^m$（$|xy| = 2 \le 2$）。$i = 0$ 得 $a^n b^m \in a^* b^* \subseteq L$；$i \ge 1$ 得 $c^{2i} a^n b^m \in ccc^* a^* b^* \subseteq L$（不会掉成 1 个 `c`）。
    - **至少 3 个开头 `c`（$w = c^k a^n b^m,\ k \ge 3$）**：取 $x = e,\ y = c,\ z = c^{k-1} a^n b^m$（$|xy| = 1 \le 2$）。对任意 $i \ge 0$，开头 `c` 的个数 $k - 1 + i \ge 2$，仍在 $ccc^* a^* b^* \subseteq L$ 中。
 2. **证明 $L$ 非正则**：反设 $L$ 正则。由第 3.4 节正则语言对交集封闭，得 $L' = L \cap c a^* b^* = \{c a^n b^n : n \ge 0\}$ 也正则；用同态映射 $h(c) = e,\ h(a) = a,\ h(b) = b$ 消去开头 `c`，推出 $h(L') = \{a^n b^n : n \ge 0\}$ 正则，与第 2.2 节已证结论矛盾。
+
+#### 高频量词辨析（Quiz 3 第 5–6 题）
+
+标准正则泵引理的量词顺序是 **$\exists p \in \mathbb{Z}^+\ \forall w \in L\ (\lvert w\rvert \ge p)\ \exists xyz = w\ (\lvert xy\rvert \le p,\ y \neq \varepsilon)\ \forall i \in \mathbb{N},\ xy^i z \in L$**。考试常改动后两段量词：
+- **把 $\exists xyz$ 错改为 $\forall xyz$（Quiz 3 第 5 题）$\longrightarrow$ False**：泵引理只保证存在至少一种可泵切分，不要求所有切分都可泵（反例 $L = 01^*$、$w = 01^p$，切 $x = \varepsilon, y = 0$ 后泵 $i = 2$ 得 $001^p \notin L$）。
+- **把 $\exists xyz\ \forall i$ 调换为 $\forall i\ \exists xyz$（Quiz 3 第 6 题）$\longrightarrow$ True**：因为一阶逻辑中 $(\exists u\ \forall v\ P(u, v)) \implies (\forall v\ \exists u\ P(u, v))$ 恒成立！同一套对所有 $i$ 都管用的切分 $xyz$，对每个单独指定的 $i$ 当然也管用（命题变弱了而非变强，因此仍为真命题，切勿因为看着不像标准写法就误选 False）。
 
 ### 4.2 期末典型真题与反证实战
 

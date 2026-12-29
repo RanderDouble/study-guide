@@ -69,6 +69,8 @@ $$C_0 = (q_0, \triangleright\underline{\sqcup}) \;\vdash\; C_1 = (q_1, \triangle
 
 因此无论原机器 $M$ 自身是否停机，该判定器都保证在有限步内停机并给出正确结论，**答案选 A**。
 
+- **同源推广（Quiz 3 第 3 题，线性有界空间 LBA 思想）**：若确定性单带图灵机 $M$ 对每个输入 $w$ 至多扫描 $|w| + 3$ 个不同纸带格，则其停机语言 $L = \{w : M \text{ halts on } w\}$ **必可判定（REC）**——固定 $w$ 后完整配置总数有限，边模拟边判重即可停机判定。但需注意三点辨析：① $L$ **不一定正则**（仅用输入区与相邻空白格即可识别 $\{0^n 1^n\}$）；② $M$ **不一定总停机**（有限格内可来回死循环）；③ 停机步数**不一定 $\le |w| + 3$**（最坏可达配置总数级，呈指数规模）。
+
 ### 图灵机编码 $\langle M\rangle$ 与三带通用图灵机（UTM）
 
 #### 1. 标准编码 $\text{“}M\text{”}$ 的完整约定与解码实例
@@ -302,6 +304,7 @@ $$x \in A \iff f(x) \in B,$$
 3. **归约保补**：因为 $x \in A \iff f(x) \in B$ 与 $x \notin A \iff f(x) \notin B$ 逻辑等价，同一个全可计算函数 $f$ 同时证明 **$A \le B \iff \overline{A} \le \overline{B}$**。
 
 归约方向要求：证目标语言 $B \notin \text{REC}$ 时，把已知非 REC 的语言（如 $H$）放在左边构造 $A \le B$；证 $B \notin \text{R.E.}$ 时，把已知非 R.E. 的语言（如 $\overline{H}$）放在左边构造 $A \le B$。
+- **高频推论（Quiz 3 第 4 题）**：若已知 $L \in \text{R.E.}$ 且 $L \le_m \overline{H}$，则由归约保补得 $\overline{L} \le_m H$；因 $H \in \text{R.E.}$ 立即推出 $\overline{L} \in \text{R.E.}$，结合 $L \in \text{R.E.}$ 由双半判定定理得 **$L$ 必可判定（$L \in \text{REC}$）**（注意 $L$ 可以是无穷语言，例如取 $L = \Sigma^*$ 将所有串映到同一个永不停机的固定实例）。
 
 #### 回到真题：完整证明 $L \in \text{R.E.} \setminus \text{REC}$
 
@@ -764,6 +767,13 @@ $$A_{\text{TM}} = \{\langle M, w\rangle : M \text{ is a TM and } M \text{ accept
 3. **小图核对与双向等价证明**：
    - 取 4 顶点图 $G$：$V = \{1, 2, 3, 4\}$，$E = \{12, 13, 23, 34\}$，$k = 3$。其补图 $\overline{G}$ 的边集为 $\overline{E} = \{14, 24\}$，目标参数 $k' = 4 - 3 = 1$。在 $G$ 中 $S = \{1, 2, 3\}$ 是 3-团；在 $\overline{G}$ 中其补集 $V \setminus S = \{4\}$ 恰好覆盖所有边 $\{14, 24\}$。
    - **一般双向证明**：$S \subseteq V$（$|S| = k$）是 $G$ 中的 $k$-团 $\iff$ $S$ 中任意两点在 $G$ 中都有边 $\iff$ $S$ 中任意两点在 $\overline{G}$ 中都无边 $\iff$ $\overline{G}$ 的每条边至少有一个端点落在 $U = V \setminus S$ 中 $\iff$ $U = V \setminus S$（大小 $|V| - k$）是 $\overline{G}$ 的顶点覆盖。
+
+#### 第三次小测第 19–20 题 · $P / NP / \text{NPC}$ 高频变形判定技巧（假设 $P \neq NP$）
+
+- **参数锁死为常数 $\implies \in P$**：判断图 $G$ 是否含大小固定为 $4$ 的团（`4-Clique`）只需枚举 $\binom{n}{4} = O(n^4)$ 个四元组检查 6 条边，属于 **$P$**；只有 $k$ 作为输入参数时 `k-Clique` 才为 NPC。
+- **把已知 NPC 问题包装进单元素 / 公共解 $\implies \notin P$**：若“判断指定顶点 $v$ 是否属于某个 $k$-团”在 $P$ 中，对全部 $n$ 个顶点逐一调用一次就能在多项式时间内解 `k-Clique`；若“判断 3-CNF 公式 $F, H$ 是否有公共满足赋值”在 $P$ 中，令 $H = F$ 就解了 `3-SAT`，均与 $P \neq NP$ 矛盾。
+- **给证书就能多项式验 $\implies \in NP$**：`Independent Set`（验 $k$ 点两两无边）、“恰有一半变量取真使 $F$ 满足”（验赋值满足 $F$ 且计数为半）均属于 **$NP$**；若赋值已在输入中给定，仅检验它是否满足 $F$ 属于 **$P$**（在 $P \neq NP$ 下绝非 NPC）。
+- **“至少两个不同满足赋值”（`2-Solutions-3SAT`）$\in \text{NPC}$**：本身在 $NP$（证书为两组不同满足赋值）；从 `3-SAT` 多项式归约时引入 3 个新变量 $x, y, z$ 构造 $F' = F \land (x \lor y \lor z)$——若 $F$ 有解则新子句有 7 种真值赋值产生至少 2 个不同解，若 $F$ 无解则 $F'$ 亦无解。
 
 ### 全章分类总览维恩图
 

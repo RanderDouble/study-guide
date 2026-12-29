@@ -133,4 +133,4 @@ $$\text{RL} \subsetneq \text{CFL} \subsetneq \text{REC} \subsetneq \text{R.E.} \
 
 1. 先看本页掌握 `Languages ⇔ Models` 主线和各章考题清单；
 2. 顺着目录读完 [Ch 1](./foundations) $\to$ [Ch 2](./regular) $\to$ [Ch 3](./cfl) $\to$ [Ch 4](./turing) $\to$ [Ch 5](./undecidability)，每章读完做页底练习；
-3. 对照[考前速查表](./cheatsheet)与[陷阱清单](./traps)，完成 [Quiz 1](./quiz1)、[Quiz 2](./quiz2) 与[刷题中心](./practice)中的分步证明大题。
+3. 对照[考前速查表](./cheatsheet)与[陷阱清单](./traps)，完成 [Quiz 1](./quiz1)、[Quiz 2](./quiz2)、[Quiz 3](./quiz3) 与[刷题中心](./practice)中的分步证明大题。

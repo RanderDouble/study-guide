@@ -30,13 +30,13 @@
 
 | 模型对比 | 能力关系 | 关键原因（朋辈 + 课堂要点） |
 | :--- | :---: | :--- |
-| DFA vs 最小 DFA vs NFA vs RE | **完全等价（RL）** | 子集构造（指数）、Thompson 构造（多项式）、GFA 删节点、Myhill–Nerode 最小化唯一 |
+| DFA vs 最小 DFA vs NFA vs RE vs 右线性文法 | **完全等价（RL）** | 子集构造（指数）、Thompson 构造（多项式）、GFA 删节点、Myhill–Nerode 最小化唯一；右线性文法 $A \to wB \mid w$ 等价 FA |
 | **DPDA vs NPDA** | **DPDA $\subsetneq$ NPDA** | 偶回文 $\{ww^R\}$ 需非确定性猜中点 |
 | NPDA vs CFG（含 CNF） | **完全等价（CFL）** | 2 态最左推导 / Simple PDA 三元组 $\langle q,A,r\rangle$ |
 | 单带 DTM vs $k$-带 vs 双向带 vs 多头 vs 二维带 vs **RAM** | **完全等价（R.E. / REC）** | $2k$ 轨模拟代价 $O(t(\lvert x\rvert +t))$；RAM 用 $k+3$ 带模拟 |
 | **双栈 PDA vs 标准 TM** | **完全等价** | 左栈存头左侧纸带、右栈存右侧纸带 |
 | **单向（不可左移）TM vs DFA** | **完全等价（RL）** | 写下内容无法回头再读，退化为有限状态机 |
-| DTM vs NTM | **完全等价** | 3-带 DTM 按 **BFS / 迭代加深**（非 DFS！）枚举分支 |
+| DTM vs NTM | **完全等价** | 3-带 DTM 按 **BFS / 迭代加深**（非 DFS！）枚举分支：最短接受 $t$ 步时 3-带耗时 $O(t\cdot 2^t)$、空间仅 $O(t)$，1-带再模拟耗时 $O(t^2\cdot 2^t)$ |
 | 无限制文法 vs TM 半判定 | **完全等价（R.E.）** | 2-带 NTM 模拟推导 / TM 转移严格反向构造文法（$bp\to aq,\ bpa\to baq,\ abp\to aqb$） |
 | 3-带通用图灵机（UTM） | **通用模拟（程序与硬件分离）** | 刚入时：带 1 存 `"M""w"`、带 2/3 空；装载后：带 1 工作、带 2 只读 `"M"`、带 3 存当前状态 `"s"` |
 | 原始递归（PR）vs $\mu$-递归 | **PR $\subsetneq$ $\mu$-递归 $\equiv$ 全可计算** | 仅有限次循环 vs 无界 $\mu$；对角线函数 / Ackermann 非 PR |
@@ -71,7 +71,7 @@
 
 - **可数无穷**：$\Sigma^*$、所有 DFA/CFG/TM、所有 RL/CFL/REC/R.E. 语言、所有 PR 与 $\mu$-递归函数。
 - **不可数**：$2^{\Sigma^*}$（$|\Sigma|\ge 1$）、$\mathbb{R}$、所有数值函数 $\mathbb{N}\to\mathbb{N}$、所有非 RL/非 CFL/非 REC/非 R.E. 语言集合。
-- **复杂性**：$P \subseteq NP \subseteq \text{REC}$（$NP$ 是**非确定性**多项式，绝不是非多项式！）；$A,B\in P\Rightarrow AB,\overline{A}\in P$；$A,B\in NP\Rightarrow AB\in NP$；NPC 代表：SAT、极大团、顶点覆盖。
+- **复杂性**：$P \subseteq NP \subseteq \text{REC}$（$NP$ 是**非确定性**多项式，绝不是非多项式！）；$A,B\in P\Rightarrow AB,\overline{A}\in P$；$A,B\in NP\Rightarrow AB\in NP$；NPC 代表：SAT / 3-SAT、2-Solutions-3SAT（$F\land(x\lor y\lor z)$）、$k$-Clique（固定 $k=4\in P$）、Vertex Cover、Independent Set。
 
 ---
 

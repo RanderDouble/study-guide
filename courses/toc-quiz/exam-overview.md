@@ -6,7 +6,7 @@
 | :--- | :--- | :--- |
 | **期末闭卷考（2027-01-12 08:00–10:00）** | **英文命题，可用中文作答**；**客观题（判断 / 选择）+ 证明/构造大题**（注意各题分值） | ① 题型参考往年真题与总复习课件；② **大题务必先写明判断结论**（如 `Decidable` / `Not R.E.` / `Not regular`），再按步骤证明；③ **绝不空题**，写出核心构造或定义也能拿步骤分 |
 | **必考 PPT / 课本证明题** | 期末总复习课件明确说明：**卷面会有一道来自 PPT 或书本的标准证明题** | 重点掌握下文列出的 8 个课本/课件核心证明（构造思想 + 关键步骤），做到合书能默出主干 |
-| **第三次小测（2026-12-29 第 3–4 节）** | 纸质闭卷全客观题（约 20 题 / 20 分钟），覆盖 Ch 1–Ch 5（重点 Ch 4–5），当堂讲评后串讲期末重点 | 平均 1 分钟/题，把封闭性矩阵、可判定性矩阵、最短反例和归约方向练熟 |
+| **三次小测复盘（Quiz 1–3）** | 已全部完成并收录官方逐题评讲（共 62 题：Quiz 1/2 各 20 题 + Quiz 3 期末综合 22 题） | 特别关注 Quiz 3 新考到的：泵引理量词交换、$|w|+3$ 线性有界空间、$L \in \text{R.E.} \land L \le_m \overline{H} \implies L \in \text{REC}$、NTM 1-带模拟 $O(t^2 2^t)$、右线性文法与 $P/NP/\text{NPC}$ 变形 |
 
 ::: warning 章节分值重心
 课堂明确强调：**Ch 4（Turing Machines & Computable Functions）与 Ch 5（Undecidability & Reductions）往年合计占分一半以上**；但 Ch 2（FA/RE/Pumping）和 Ch 3（CFG/PDA/CFL）仍是构造大题与证明题的重要来源。
@@ -25,7 +25,7 @@
 7. **Halting Problem Diagonalization & Rice's Theorem（Ch 5，Slide 10 & 26）**：Prove $H \notin \text{REC}$ via diagonalization machine $D$；prove index sets (e.g., $\{\langle M\rangle : \langle M_0\rangle \in L(M)\}$) are R.E. but not REC via Rice's Theorem（见 [Ch 5](./undecidability#church–turing-论题与通用图灵机-utm)）。
 8. **Mapping Reduction $A \le_\tau B$ Without Rice（Ch 5，Slides 19–25）**：Master all 4 reduction patterns across $E_{\text{TM}}, \overline{E_{\text{TM}}}, \text{FIN}_{\text{TM}}, \text{INF}_{\text{TM}}, L_{2024}, \text{EQ}_{\text{TM}}, \text{NEQ}_{\text{TM}}, R_{\text{TM}}$（见 [Ch 5](./undecidability#映射归约-mapping-reduction-与方向铁律)）。
 
-## 3. 客观题 6 大高频套路（Quiz 1–2 & 总复习课件复盘）
+## 3. 客观题 6 大高频套路（Quiz 1–3 & 总复习课件复盘）
 
 ```markmap
 # Objective Question Patterns (客观题 6 大套路)

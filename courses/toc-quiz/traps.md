@@ -1,7 +1,7 @@
 # 高频客观题陷阱清单
 
 ::: info 本章核心清单
-汇总 2026 秋冬朋辈辅学强调的易错点、本学期 Quiz 1 & 2、12 月 8 日讲评以及 23–26 年回忆卷中最容易让人 1 分钟选反的 **22 条高频陷阱**。
+汇总 2026 秋冬朋辈辅学强调的易错点、本学期 Quiz 1–3 官方评讲、总复习课件以及 23–26 年回忆卷中最容易让人 1 分钟选反的 **28 条高频陷阱**。
 :::
 
 ## 朋辈第 1 讲 & 课本第 1–2 章陷阱（基础、FA 与正则） {#第-1–2-章陷阱-集合、可数性与正则语言}
@@ -67,4 +67,12 @@
 23. **陷阱 23（总复习课件 Slide 30）：“若存在图灵机 $M$ 对每个 $x \in L$ 都停机，则 $L$ 可判定（decidable）或至少可半判定（semidecidable）。”**
     - **错（False）**。半判定必须是**双向充要条件**（Lewis 教材停机式：$x \in L \iff M \text{ halts on } x$，即 $x \notin L$ 时必不停机）。一台对**所有** $x \in \Sigma^*$ 都一步立刻停机的图灵机满足单向“对每个 $x \in L$ 都停机”，却不能区分任何 $x \in L$ 与 $x \notin L$（对不可半判定语言也成立）。
 24. **陷阱 24（总复习课件 Slide 18 & 23）：“$\{\langle M\rangle : \lvert L(M)\rvert = 2024\}$ 是 R.E. 非 REC；若 $H_e \le_\tau \overline{L}$，则 $L$ 是 R.E. 非 REC。”**
-    - **全错（False）**。$\lvert L(M)\rvert = 2024$ 满足 $\overline{H} \le_\tau L_{2024}$，**不是 R.E.**（只有 $\lvert L(M)\rvert > 2024$ 才是 R.E. 非 REC）；由 $H_e \le_\tau \overline{L}$ 得 $\overline{H_e} \le_\tau L$，因 $\overline{H_e} \notin \text{R.E.}$，故 $L$ **不是 R.E.**。
+    - **全错（False）**。$\lvert L(M)\rvert = 2024$ 满足 $\overline{H} \le_\tau L_{2024}$，**不是 R.E.**（只有 $\lvert L(M)\rvert > 2024$ 或 $\ge 3$ 才是 R.E. 非 REC）；由 $H_e \le_\tau \overline{L}$ 得 $\overline{H_e} \le_\tau L$，因 $\overline{H_e} \notin \text{R.E.}$，故 $L$ **不是 R.E.**。
+25. **陷阱 25（Quiz 3 第 6 题）：“正则泵引理把 $\exists xyz\ \forall i$ 换成 $\forall i\ \exists xyz$ 之后变成假命题。”**
+    - **错（False，原命题为 True！）**。一阶逻辑中 $(\exists u\ \forall v\ P(u,v)) \implies (\forall v\ \exists u\ P(u,v))$ 恒成立；同一个对所有 $i$ 都管用的切分 $xyz$ 对任意单个 $i$ 当然也管用（只有把 $\exists xyz$ 改成 $\forall xyz$ 才是 False，见 Quiz 3 第 5 题）。
+26. **陷阱 26（Quiz 3 第 4 & 11 & 14 题）：“若 $L \in \text{R.E.}$ 且 $L \le_m \overline{H}$，则 $L$ 可以是 R.E. 非 REC（或必须有限）；$\{\text{"}M\text{"} : L(M)\text{ is uncountable}\}$ 与 $\{\text{"}M\text{"} : L(M)\text{ is semidecidable}\}$ 由 Rice 定理不可判定。”**
+    - **全错（False）**。$L \le_m \overline{H} \iff \overline{L} \le_m H \implies \overline{L} \in \text{R.E.}$，结合 $L \in \text{R.E.}$ 必得 $L \in \text{REC}$（且可无穷，如 $L = \Sigma^*$）；后两者分别是空集 $\emptyset$ 与全部合法 TM 编码，均为**平凡性质**，直接可判定！
+27. **陷阱 27（Quiz 3 第 3 & 21 题）：“空间限在 $\lvert w\rvert + 3$ 格的 TM 必停机（或步数 $\le \lvert w\rvert + 3$）；1-带 DTM $S$ 模拟 3-带逐层模拟 NTM 的 $D$（$O(t\cdot 2^t)$ 步）耗时 $O(t^2 \cdot 4^t)$。”**
+    - **全错（False）**。$\lvert w\rvert + 3$ 格只保证其停机语言**可判定（REC）**，但仍可死循环、走指数步或识别非正则 $\{0^n 1^n\}$；3-带机 $D$ 反复复用空间仅占 **$O(t)$ 格**，故单带机 $S$ 每步只扫 $O(t)$ 格，总时间为 **$O(t^2 \cdot 2^t)$** 而非平方成 $O(t^2 \cdot 4^t)$！
+28. **陷阱 28（Quiz 3 第 19–20 题）：“假设 $P \neq NP$，判图是否含 4-团是 NPC；检验给定赋值是否满足 3-CNF 是 NPC。”**
+    - **全错（False）**。$k = 4$ 为常数时暴力枚举 $\binom{n}{4} = O(n^4)$ 属于 **$P$**；检验给定赋值也属于 **$P$**（在 $P \neq NP$ 下均不可能是 NPC）。相反，“$F$ 是否至少有 2 个不同满足赋值”通过 $F' = F \land (x \lor y \lor z)$ 归约是 **NPC**。
