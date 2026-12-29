@@ -1,8 +1,8 @@
 ---
-title: 本专题刷题与错题
+title: 专题刷题与错题星标
 aside: false
 ---
 
-# 本专题刷题与错题
+# 专题刷题与错题星标
 
 <PracticeCenter />

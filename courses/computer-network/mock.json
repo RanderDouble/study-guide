@@ -33,7 +33,7 @@
     {
       "id": "m-app",
       "lec": "应用层与网页访问全链路",
-      "title": "应用层与安全模拟池"
+      "title": "应用层模拟池"
     },
     {
       "id": "m-sec",
@@ -184,7 +184,7 @@
       "opts": [
         {
           "t": "True (正确)",
-          "why": "写反了！SIFS（短帧间间隔）最短、优先级最高，专门留给 ACK/CTS；DIFS 更长，用于普通数据帧竞争。"
+          "why": "写反了：SIFS 最短、优先级最高，用于 ACK、CTS、连续分片等；DIFS 更长，用于普通新数据帧竞争。"
         },
         {
           "t": "False (错误)",
@@ -260,7 +260,7 @@
       "opts": [
         {
           "t": "True (正确)",
-          "why": "正确！不同分片可能走不同路径，中间路由器不做重组，全部留到最终目的主机按 ID 和 Offset 重组。"
+          "why": "不同分片可能走不同路径，中间路由器不做重组，仅在最终目的主机按四元组 (源IP, 目的IP, Protocol, ID) 归并并依偏移与 MF 还原。"
         },
         {
           "t": "False (错误)",
@@ -313,11 +313,11 @@
       "id": "cn-m-tf15",
       "type": "tf",
       "src": "ch6 PPT (12/21)",
-      "stem": "DCTCP adjusts its congestion window smoothly in proportion to the fraction of ECN-marked packets rather than always halving cwnd on a single mark.",
+      "stem": "DCTCP adjusts its congestion window smoothly in proportion to a smoothed estimate α of the fraction of ECN-marked bytes rather than always halving cwnd on a single mark.",
       "opts": [
         {
           "t": "True (正确)",
-          "why": "正确！DCTCP 统计窗口内被路由器 ECN 标记的比例 α，按 cwnd ← cwnd × (1 - α/2) 精细控窗，大幅降低数据中心队列延迟。"
+          "why": "DCTCP 按观察窗口统计已标记字节占已确认字节的比例并平滑得到 α，按 cwnd ← cwnd × (1 - α/2) 温和调窗。"
         },
         {
           "t": "False (错误)",
@@ -336,15 +336,15 @@
       "opts": [
         {
           "t": "True (正确)",
-          "why": "FTP 采用带外双连接：端口 21 专跑控制命令，端口 20 另开数据连接传文件！"
+          "why": "FTP 采用带外双连接：TCP 21 传控制命令，另建独立数据连接传文件（主动模式由服务器从 20 发起，被动模式由客户端连服务器临时端口）。"
         },
         {
           "t": "False (错误)",
-          "why": "正确识别错误！FTP 使用分离的控制连接（TCP 21）与数据连接（TCP 20），属于带外控制协议。"
+          "why": "FTP 使用分离的控制连接（TCP 21）与数据连接（主动由服务器 20 发起、被动连临时端口），属于带外控制协议。"
         }
       ],
       "ans": 1,
-      "why": "FTP 控制=21、数据=20；HTTP 才是带内单连接传输。"
+      "why": "FTP 控制连接用 TCP 21，数据连接独立建立（主动端口 20 / 被动临时端口）。"
     },
     {
       "g": "m-intro",
@@ -431,7 +431,7 @@
       "g": "m-intro",
       "id": "cn-m-s4",
       "type": "single",
-      "src": "HW1 #6",
+      "src": "据 HW1 #6 改编",
       "stem": "A client queries a server via a geostationary satellite orbiting at 36,000 km altitude (speed of light = 3.0 × 10^8 m/s). Ignoring processing and transmission delays, what is the minimum response delay?",
       "opts": [
         {
@@ -521,7 +521,7 @@
         },
         {
           "t": "10 Mbaud",
-          "why": "这是 NRZ 编码的波特率，未计入曼彻斯特每比特两次电平跳变。"
+          "why": "这是 NRZ 编码的波特率；曼彻斯特每比特含 2 个半位信号间隔，波特率翻倍。"
         },
         {
           "t": "12.5 Mbaud",
@@ -529,7 +529,7 @@
         },
         {
           "t": "20 Mbaud",
-          "why": "正确！曼彻斯特编码每 1 bit 需要 2 个电平周期，故波特率 = 2 × 10 = 20 Mbaud。"
+          "why": "曼彻斯特编码每 1 bit 占 2 个半位信号间隔，故波特率 = 2 × 10 = 20 Mbaud。"
         }
       ],
       "ans": 3,
@@ -836,12 +836,12 @@
       "g": "m-mac",
       "id": "cn-m-s19",
       "type": "single",
-      "src": "HW4 #8",
+      "src": "据 HW4 #8 改编",
       "stem": "Ten PCs are connected individually to ten ports of a 100 Mbps Ethernet switch. What dedicated data rate is available to each PC?",
       "opts": [
         {
           "t": "10 Mbps",
-          "why": "这是连接在 100 Mbps Hub（共享总线）下 10 台主机的平均带宽。"
+          "why": "若 10 台主机接在 100 Mbps Hub 上并持续竞争满载，平均每台仅约 10 Mbps；交换机各端口独享链路。"
         },
         {
           "t": "20 Mbps",
@@ -857,7 +857,7 @@
         }
       ],
       "ans": 2,
-      "why": "Hub 共享带宽（100/10），Switch 独享每端口全速（每台 100 Mbps）。"
+      "why": "Hub 所有端口共享同一冲突域与总线；Switch 为每个端口提供独立冲突域与全速链路（100 Mbps）。"
     },
     {
       "g": "m-mac",
@@ -926,7 +926,7 @@
         },
         {
           "t": "Hidden terminal problem",
-          "why": "正确！A 和 C 互相“看不见”，同时发给 B 导致在 B 处碰撞，即隐藏终端问题。"
+          "why": "A 与 C 超出彼此监听范围却同时向 B 发送，导致信号在 B 处碰撞，即隐藏终端问题。"
         },
         {
           "t": "Count-to-infinity problem",
@@ -952,8 +952,8 @@
           "why": "Trunk 仍是单根二层物理链路，靠二层标签区分而非物理多线。"
         },
         {
-          "t": "By inserting a 4-byte 12-bit VLAN tag in the frame.",
-          "why": "正确！802.1Q 在源 MAC 后插入 4 字节标签（TPID 0x8100 + 12-bit VID），标识该帧所属 VLAN。"
+          "t": "Inserting a 4-byte tag with a 12-bit VLAN ID.",
+          "why": "802.1Q 在源 MAC 后插入 4 字节标签（TPID 16 位 0x8100 + PCP 3 位 + DEI 1 位 + VID 12 位），标识该帧所属 VLAN。"
         },
         {
           "t": "By encrypting each VLAN with a different RSA key.",
@@ -965,7 +965,7 @@
         }
       ],
       "ans": 1,
-      "why": "802.1Q 在 Trunk 链路上给以太网帧打上 4 字节 VLAN 标签（12 位 VID）。"
+      "why": "802.1Q 在 Trunk 链路上插入 4 字节标签（含 12 位 VID）。"
     },
     {
       "g": "m-network",
@@ -1007,7 +1007,7 @@
         },
         {
           "t": "255.255.0.0",
-          "why": "正确！掩码 /16 下两者网络前缀均为 10.10.0.0/16，属于同一子网。"
+          "why": "在给定选项中，只有 /16 掩码使两者前缀均为 10.10.0.0/16 而同属一子网（最长公共前缀为 /22）。"
         },
         {
           "t": "255.255.255.128",
@@ -1019,14 +1019,14 @@
         }
       ],
       "ans": 1,
-      "why": "HW5 第 8 题：第 3 字节 1 和 2 不同，掩码前两位全 255（255.255.0.0）才能使网络号相同。"
+      "why": "第 3 字节 1 和 2 不同，给定选项中仅 255.255.0.0 (/16) 使两者网络号相同。"
     },
     {
       "g": "m-network",
       "id": "cn-m-s26",
       "type": "single",
       "src": "HW5 #9",
-      "stem": "A router has two Ethernet interfaces using the same /24 subnet mask. If Interface 1 is configured with 192.168.11.25/24, which address is valid for Interface 2?",
+      "stem": "A router has two separate Ethernet interfaces connecting two distinct subnets, both using the /24 subnet mask. If Interface 1 is configured with 192.168.11.25/24, which address is valid for Interface 2?",
       "opts": [
         {
           "t": "192.168.11.26/24",
@@ -1053,7 +1053,7 @@
       "id": "cn-m-s27",
       "type": "single",
       "src": "ch5 PPT",
-      "stem": "When a host wants to send an IP packet to a remote server in a DIFFERENT subnet, what IP address does it query in its ARP Request?",
+      "stem": "When a host sends an IP packet to a remote server in a DIFFERENT subnet whose selected route uses the default gateway, what IP address does it query in its ARP Request?",
       "opts": [
         {
           "t": "The remote server's IP address",
@@ -1073,7 +1073,7 @@
         }
       ],
       "ans": 2,
-      "why": "直接交付 ARP 查目的主机 IP；间接交付（跨网）ARP 查默认网关 IP！"
+      "why": "同子网直接交付时 ARP 解析目的主机 IP；跨网间接交付时 ARP 解析选中下一跳（常见为默认网关）的 IP。"
     },
     {
       "g": "m-network",
@@ -1107,11 +1107,11 @@
       "id": "cn-m-s29",
       "type": "single",
       "src": "ch5 PPT",
-      "stem": "How does the traceroute utility discover the IP address of every router along the path to a destination?",
+      "stem": "How does the traceroute utility discover the IP addresses of responding routers along the path to a destination?",
       "opts": [
         {
           "t": "By incrementing TTL (1, 2, 3...) and collecting ICMP Time Exceeded.",
-          "why": "正确！每跳减 1 使 TTL 在第 k 台路由器归零，路由器丢包并回传 ICMP 超时报文，暴露自身 IP。"
+          "why": "逐跳递增 TTL 使其在第 k 台路由器归零，支持回发 ICMP 的路由器丢包并返回 ICMP 超时报文，从而暴露接口 IP。"
         },
         {
           "t": "By downloading the full OSPF link-state database from the ISP.",
@@ -1254,22 +1254,22 @@
         },
         {
           "t": "20 bytes",
-          "why": "20 字节是 IPv4 和 TCP 的最小固定首部长度。"
+          "why": "20 字节是 IPv4 和 TCP 的最小首部长度（含选项可达 60 B）。"
         },
         {
           "t": "40 bytes",
-          "why": "40 字节是 IPv6 固定首部长度。"
+          "why": "40 字节是 IPv6 固定基本首部长度。"
         }
       ],
       "ans": 1,
-      "why": "固定首部速背：UDP 8B，IPv4 20B，TCP 20B，IPv6 40B。"
+      "why": "首部速查：UDP 固定 8 B，IPv4 20–60 B，TCP 20–60 B，IPv6 基本首部固定 40 B。"
     },
     {
       "g": "m-transport",
       "id": "cn-m-s35",
       "type": "single",
       "src": "24-25回忆 (TCP状态机)",
-      "stem": "When an ESTABLISHED TCP endpoint receives a segment with the FIN flag set from its peer, which state does it immediately enter?",
+      "stem": "When an ESTABLISHED TCP endpoint receives an in-order valid segment with the FIN flag set from its peer, which state does it immediately enter?",
       "opts": [
         {
           "t": "CLOSED",
@@ -1289,7 +1289,7 @@
         }
       ],
       "ans": 2,
-      "why": "24–25 真题高频状态辨析：收到 FIN ⇒ CLOSE_WAIT（被动方）；发出 FIN ⇒ FIN_WAIT_1（主动方）。"
+      "why": "处于 ESTABLISHED 收到按序有效 FIN 进入 CLOSE_WAIT（若在 FIN_WAIT_1/2 收到 FIN 则转入 CLOSING 或 TIME_WAIT）。"
     },
     {
       "g": "m-transport",
@@ -1350,15 +1350,15 @@
       "id": "cn-m-s38",
       "type": "single",
       "src": "ch6 PPT (TCP Reno)",
-      "stem": "A TCP Reno sender has cwnd = 32 KB and ssthresh = 40 KB when it receives 3 duplicate ACKs (no timeout). Under classic Reno fast recovery, what are the new ssthresh and steady-state cwnd?",
+      "stem": "Under the course TCP Reno model (full window in flight before loss), a sender has cwnd = 32 KB and ssthresh = 40 KB when it receives 3 duplicate ACKs (no timeout). What are the new ssthresh and the steady-state cwnd after exiting fast recovery?",
       "opts": [
         {
           "t": "ssthresh = 16 KB, cwnd = 1 KB",
-          "why": "这是超时（Timeout）或 TCP Tahoe 的动作，Reno 遇 3 冗余 ACK 不会摔回 1 MSS。"
+          "why": "这是超时（Timeout）或 TCP Tahoe 的动作，Reno 遇 3 个重复 ACK 不会回到 1 MSS。"
         },
         {
           "t": "ssthresh = 16 KB, cwnd = 16 KB",
-          "why": "正确！TCP Reno 遇 3 冗余 ACK 触发快重传与快恢复，ssthresh = cwnd/2 = 16 KB，cwnd 减半至 16 KB 进入拥塞避免。"
+          "why": "满窗模型下 ssthresh = cwnd/2 = 16 KB；Reno 退出快恢复后将 cwnd 收回 16 KB 进入拥塞避免（快恢复期间按 RFC 5681 临时为 ssthresh + 3 MSS）。"
         },
         {
           "t": "ssthresh = 20 KB, cwnd = 20 KB",
@@ -1370,14 +1370,14 @@
         }
       ],
       "ans": 1,
-      "why": "核心陷阱：ssthresh 永远是当前 cwnd 的一半（不是旧 ssthresh 的一半）；Reno 3-Dup-ACK 减半而非摔回 1。"
+      "why": "课内满窗模型中，新 ssthresh 取当前 cwnd 的一半（RFC 5681 为 max(FlightSize/2, 2SMSS)）；Reno 退出快恢复后从 ssthresh 线性增长。"
     },
     {
       "g": "m-transport",
       "id": "cn-m-s39",
       "type": "single",
-      "src": "HW6 #4",
-      "stem": "In TCP Tahoe with MSS = 2 KB, cwnd is 40 KB when a timeout occurs. What will cwnd be after the next 6 transmission rounds all succeed?",
+      "src": "据 HW6 #4 改编",
+      "stem": "A TCP Tahoe sender (MSS = 2 KB) experiences a retransmission timeout at cwnd = 40 KB. Assuming full-window rounds and capping at ssthresh on crossing, find cwnd after 6 successful RTTs.",
       "opts": [
         {
           "t": "20 KB",
@@ -1404,7 +1404,7 @@
       "id": "cn-m-s40",
       "type": "single",
       "src": "HW6 #2",
-      "stem": "A new TCP connection starts slow start with MSS = 2 KB, RTT = 10 ms, and a fixed receive window rwnd = 24 KB (no congestion). How long does it take before the first full 24 KB window can be sent?",
+      "stem": "A new TCP connection starts slow start with initial cwnd = 1 MSS (MSS = 2 KB), high ssthresh, RTT = 10 ms, and a fixed receive window rwnd = 24 KB (no congestion). How long does it take before the first full 24 KB window can be sent?",
       "opts": [
         {
           "t": "20 ms",
@@ -1458,11 +1458,11 @@
       "id": "cn-m-s42",
       "type": "single",
       "src": "ch6 PPT (12/21)",
-      "stem": "Why do two competing TCP Reno flows sharing a single bottleneck link with equal RTT converge toward equal bandwidth shares?",
+      "stem": "In the idealized model of two long-lived TCP Reno flows with equal RTT, equal MSS, and synchronized congestion feedback sharing one bottleneck link, why do they converge toward equal bandwidth shares?",
       "opts": [
         {
           "t": "AIMD increases equally along slope 1 and halves rates proportionally.",
-          "why": "正确！AIMD 几何轨迹：加性增沿 45° 线平移，乘性减沿原点连线等比缩回，反复锯齿震荡必然收敛到公平线 x = y。"
+          "why": "在同 RTT、同 MSS 且反馈同步的理想模型下，AIMD 沿 45° 线加性增、沿原点连线等比乘性减，逐步收敛至公平线 x = y。"
         },
         {
           "t": "Because routers strictly allocate 50% of link capacity to every TCP port.",
@@ -1493,7 +1493,7 @@
         },
         {
           "t": "MPTCP (Multipath TCP)",
-          "why": "正确！MPTCP 把一条连接拆分成跨多网卡的多个子流并行传输，无缝聚合带宽与切换故障。"
+          "why": "MPTCP 把单条连接拆分为跨多网卡的多个子流，聚合多条路径带宽并在路径故障时切换子流。"
         },
         {
           "t": "ICMP",
@@ -1619,12 +1619,12 @@
       "g": "m-sec",
       "id": "cn-m-s48",
       "type": "single",
-      "src": "24-25回忆 #42 & #46 (安全补丁)",
+      "src": "综合 24-25回忆 #42、#44、#46",
       "stem": "Which statement about network security principles and attacks is INCORRECT?",
       "opts": [
         {
-          "t": "A one-way hash function producing a fixed-length bit string for authentication is called a Message Digest (MD).",
-          "why": "正确：消息摘要（MD）用于完整性校验与认证。"
+          "t": "The fixed-length output of a cryptographic hash function is called a Message Digest (MD).",
+          "why": "消息摘要（MD）是密码学哈希函数的定长输出，可用于完整性校验。"
         },
         {
           "t": "Diffie-Hellman lets two strangers agree on a shared secret key but is vulnerable to a man-in-the-middle attack.",
@@ -1632,11 +1632,11 @@
         },
         {
           "t": "A replay attack authenticates by tricking the target into computing the answer to its own challenge.",
-          "why": "正确选出错误项！诱骗目标自己解答挑战的是反射攻击（Reflection Attack），不是重放攻击（Replay Attack）！"
+          "why": "诱骗目标自己解答挑战的是反射攻击（Reflection Attack），不是重放攻击（Replay Attack）。"
         },
         {
-          "t": "Public-key algorithms use different keys for encryption and decryption, and the private key cannot be derived from the public key.",
-          "why": "正确描述了非对称公钥密码的核心特性。"
+          "t": "Public-key algorithms use different keys for encryption and decryption, and deriving the private key from the public key is computationally infeasible.",
+          "why": "正确描述了安全参数下公钥密码体制的核心性质。"
         }
       ],
       "ans": 2,
@@ -1682,7 +1682,7 @@
         "250 bytes"
       ],
       "answer": "250 bytes",
-      "why": "2τ = 2 × (2000 / 2×10^8) = 20 μs；L_min = 10^8 × 20×10^-6 = 2000 bits = 250 bytes。"
+      "why": "2τ = 2 × 2000 / (2×10^8) = 20 μs；L_min = 10^8 × 20×10^-6 = 2000 bits = 250 bytes。"
     },
     {
       "g": "m-mac",
@@ -1713,7 +1713,7 @@
       "id": "cn-m-f6",
       "type": "fill",
       "src": "ch5 PPT",
-      "stem": "An IPv4 packet carrying 2000 bytes of payload is fragmented across a link with IP MTU = 1000 bytes. What is the Fragment Offset value of the THIRD (last) fragment?",
+      "stem": "An IPv4 packet (no options, H = 20 B, DF = 0, initial Offset = 0) carrying 2000 bytes of payload is fragmented across a link with IP MTU = 1000 bytes (fill non-final fragments maximally). What is the Fragment Offset value of the THIRD (last) fragment?",
       "accept": [
         "244"
       ],

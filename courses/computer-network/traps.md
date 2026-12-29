@@ -1,62 +1,60 @@
-# 全英文与朋辈高频陷阱清单
+# 高频陷阱清单
 
-::: info 本页用途
-融合 **2026 秋冬朋辈辅学讲师反复强调的易错辨析** 与 **近三年计院全英文回忆卷真题陷阱**，共 24 条排雷清单，考前逐条扫一遍可至少挽回 10–15 分冤枉分！
-:::
+以下 24 条整理自朋辈辅学易错辨析与历年回忆题常见失分点，每条保留成立前提与适用边界。
 
-## 概述、物理与链路层高频陷阱（1–10）
+## 概述、物理与链路层（1–10）
 
-1. **Router 不是 Host，联网 Toaster 可以是 Host**
-   - 25–26 回忆题（朋辈首课例题）：`Smart Phone`、`Printer`、`Toaster` 均属运行应用的端系统（Host）；只有 **`Router`** 是核心转发设备，不是主机。
-2. **Data Link Layer ≠ End-to-End Layer；表示层 ≠ 会话层**
-   - 真正的端到端层（*true end-to-end layer*）是 **传输层（Transport Layer）**，负责增强网络层可靠性；看到 *syntax and semantics of the information* 选 **表示层**，看到 *dialogue control / token / sync point* 选 **会话层**。
-3. **Headers Added vs Subtracted；首部开销分母是总量**
-   - Lower → Upper（解封装）是 **subtracted**；算首部开销占比分母必须是 `应用数据 + 全部首部`，不是只除以应用数据！
+1. **Router 不是 Host，联网智能终端可以是 Host**
+   - 朋辈前瞻例题：`Smart Phone`、`Printer`、`Toaster`（联网终端）均属于网络边缘运行应用的端系统（Host）；`Router` 是网络核心的转发设备，不属于主机。
+2. **数据链路层不是端到端层；表示层与会话层分工不同**
+   - 真正的端到端层（*true end-to-end layer*）是 **传输层**；看到 *syntax and semantics of the information* 选 **表示层**，看到 *dialogue control / token / synchronization point* 选 **会话层**。
+3. **解封装是 subtracted；首部开销分母是实际发送总量**
+   - 自底向上（Lower → Upper）是剥除首部（`subtracted`）；首部开销占比的分母必须是 `应用数据 + 全部首部`，而非仅除以应用数据。
 4. **Acknowledged Datagram Service 仍是无连接服务**
-   - 是否面向连接与是否带确认无关，面向连接选 **Virtual circuit service**。
-5. **传输介质 ≠ 物理层；同时给 dB 和 Binary Signal 必须取 $\min$**
-   - 传输介质在物理层之下（“0 层”）。给 8 kHz + 20 dB + binary signal 必须同时算 Nyquist (16 kbps) 与 Shannon (53.3 kbps) 取较小值 **16 kbps**；无噪采样未限制电平数 $V$ 时最大速率 **Can be infinite**！
-6. **FDM 保护带个数是 $N-1$；4B/5B 符号率是 $1.25\times$**
-   - 13 路信号只有 **12 个**保护带；100 Mbps 用 4B/5B 符号率为 **125 Mbaud**（曼彻斯特才是 200 Mbaud）。
-7. **CRC 补不补零看题目在问什么！（朋辈 3.1 P22）**
-   - **生成 CRC 编码帧**：先在数据后 **补 $r$ 个 `0`** 再模 2 除；**直接求多项式 $A(x)$ 除以 $G(x)$ 的余式**：直接除，**不要多补零**！
-8. **GBN 收到跳号 ACK 别忘累计确认，且辨清 ACK 两种编号约定**
-   - 浙大考题“receives ACKs for frame 0, 2 and 3”表示 `0..3` 已全部按序收妥，只需重传 `4..7` 共 **4 帧**！
-9. **以太网起点是 SFD（非 Preamble）；Bridge / Switch 不隔离广播域**
-   - 帧定界靠 **SFD (`10101011`)**；网桥/二层交换机隔离冲突域但 **不缩小广播域**（需靠 VLAN 或路由器）。
-10. **MACA 听到 RTS 没听到 CTS 可以发；802.11 SIFS 短于 DIFS**
-    - 听不到 CTS 说明不在收端干扰区，短等后可发（救暴露终端）；SIFS 最短优先级最高留给 ACK/CTS。
+   - 是否面向连接与是否带确认相互独立；面向连接服务选 **Virtual Circuit Service**。
+5. **传输介质位于物理层之下；双约束同时给出须取最小值**
+   - 物理传输介质常被称为“0 层”，不属于物理层本身。同时给出带宽 `8 kHz`、`SNR = 20 dB` 与 `binary signal` 时，须分别算 Nyquist (`16 kbps`) 与 Shannon (`53.27 kbps`) 取小值 **`16 kbps`**；无噪信道采样未限制电平数 $V$ 且理想无限精度时，理论速率 **Can be infinite**。
+6. **FDM 保护带个数是 $N-1$；4B/5B 编码比特率为 $1.25\times$**
+   - 13 路相邻信道之间只有 **12 个**保护带。100 Mbps 经 4B/5B 块编码后比特率为 `125 Mbit/s`，在每编码比特占 1 信号间隔的课程模型下为 **125 Mbaud**（曼彻斯特每比特两个半位、波特率为 200 Mbaud）。
+7. **CRC 补不补零看题目所问**
+   - **生成 CRC 编码帧**：先在原数据后 **补 $r$ 个 `0`** 再模 2 除；**直接求多项式 $A(x)$ 除以 $G(x)$ 的余式**：直接相除，不再额外补零。
+8. **GBN 累计确认须辨清两种 ACK 编号约定**
+   - 设已发 `0..7` 并在超时前收到 `ACK 0, 2, 3`：**约定 A（最后按序收到，浙大回忆卷常用）** 表示 `0..3` 均已收妥，只需重传 `4..7`（**4 帧**）；**约定 B（期望下一帧，类似 TCP）** 表示正等帧 `3`，需重传 `3..7`（**5 帧**）。
+9. **以太网起点是 SFD（非 Preamble）；普通二层交换机/网桥不隔离广播域**
+   - 帧正式起点是 **SFD (`10101011`)**；二层交换机与网桥按端口隔离冲突域，但同 VLAN 下所有端口仍共享同一广播域（需靠 VLAN 或路由器隔离广播域）。
+10. **MACA 与 802.11 的适用条件**
+    - 在理想对称无线覆盖的 MACA 简化模型中，听到 A 的 RTS 但未听到 B 的 CTS 视为不在 B 的干扰区内，短等后可发送；SIFS 短于 PIFS 和 DIFS，用于 ACK、CTS、连续分片等高优先级回复；802.11 显式 ACK 仅适用于需要确认的单播帧，普通广播/组播帧不逐帧回 ACK。
 
-## 网络层与传输层高频陷阱（11–18）
+## 网络层与传输层（11–18）
 
-11. **Port 不在 IP 首部；ARP 不走 IP（`ARP → Ethernet`）**
-    - 24–25 双考：`Port` 在 TCP/UDP 首部；`ARP → IP → Ethernet` 为 **False**！同理 `DNS → IP → Ethernet` 缺了传输层也是非法栈。
-12. **读十六进制 IPv4 首部先看 `IHL` 和 `DF` 标志！（朋辈网络层 P32）**
-    - 首字节 `0x46` 首部是 24 B 不是 20 B；第 6–7 字节 `0x4000` 表示 **`DF = 1`（禁止分片）**，遇小 MTU 必须直接丢弃而不是强行分片！
-13. **RFC 1918 私有地址 `172.16–31` 止于 31；CIDR 分配须按 $2^k$ 对齐**
-    - `172.32.x.x` 是公网地址！申请 4000 (`/20`) 或 8000 (`/19`) 连续块时，起始地址必须整除块大小（跳过不能对齐的空洞）。
-14. **RIP 收到原下一跳邻居的新距离，哪怕变差（变大/16）也必须更新！**
-    - 只有当旧下一跳是 **其他邻居** 时才“更短才替换”；若本来就靠它转发，路断了也必须跟着改大！
-15. **Inter-AS 只有 BGP；BGP 是 Path Vector 不是传统距离矢量 IGP**
-    - RIP、OSPF、IS-IS 全是 Intra-AS（IGP）；24–25 判断“BGP is one of distance vector routing protocols”选 **False**。
-16. **Jacobson RTT 中 $\alpha$ 乘旧值，且先算 `RTTVAR` 再算 `SRTT`**
-    - 本班与朋辈完全一致：$\text{SRTT}=\alpha\cdot\text{SRTT}+(1-\alpha)R$；RFC 6298 的 `1 s` 是 RTO 建议 **下限**（非上限）。
-17. **TCP 第 3 次握手 `SYN=0, ACK=1`；收到 `FIN` 进 `CLOSE-WAIT`；`LAST-ACK` 等对方 ACK**
-    - 绝不是收到 FIN 就进 `CLOSED`！另注意 **2015 统考坑**：当接收方一直不读缓存时，有效发送窗口 $\min(\text{rwnd},\text{cwnd})$ 会迅速被消耗殆尽的 `rwnd` 卡死！
-18. **UDP 伪首部不随包发送；IPv4 算得全 0 检验和发全 1**
-    - 伪首部只做本地反码求和临时拼接；IPv4 下检验和全 `0` 保留给“省略校验”，所以真实算得全 `0` 必须写成 `0xFFFF` 发出。
+11. **端口号不在 IP 首部；ARP 不经过 IP 层**
+    - 端口号位于 TCP/UDP 首部（且读取 IP 首部后的 TCP 端口须满足 `Protocol = 6` 与 `Offset = 0`）；`ARP → IP → Ethernet` 为 **False**，ARP 直接封装在以太网帧中（`ARP → Ethernet`）。
+12. **十六进制 IPv4 首部先核对 `IHL`、`DF` 与 ICMP 发送前提**
+    - 首字节 `0x46` 对应 `H = 24 B`（不是 20 B）；第 6–7 字节 `0x4000` 表示 **`DF = 1`（禁止分片）**，总长超 MTU 时路由器直接丢弃，在满足 ICMP 差错发送条件时回发 Type 3 Code 4（四类常考豁免：ICMP 差错自身、非首片、广播/多播目的、非合法单播源）。
+13. **RFC 1918 私有地址 `172.16–31` 止于 31；CIDR 起点须能被 $2^k$ 整除**
+    - `172.32.x.x` 不属于 RFC 1918 私有地址段。分配大小为 $2^k$ 的 CIDR 块时，起始地址 $A$ 必须满足 **$A \bmod 2^k = 0$**（若紧接前一块不能整除，须跳过对齐空洞）。
+14. **RIP 收到原下一跳邻居的新距离，即使变大或变为 16 也必须更新**
+    - 按教材单位跳数 RIP 模型：仅当原下一跳是其他邻居时才“严格更短才替换”；若原下一跳就是该邻居，距离增大也必须同步更新。
+15. **在 RIP/OSPF/IS-IS/BGP 中，只有 BGP 是 Inter-AS 协议**
+    - RIP、OSPF、IS-IS 均为 Intra-AS（IGP）；BGP 是路径矢量协议（Path Vector），不是距离矢量协议（24–25 判断“BGP is one of distance vector routing protocols”为 **False**）。
+16. **Jacobson RTT 先算 `RTTVAR` 再算 `SRTT`，区分权重记号**
+    - 本课与朋辈讲义用 $\alpha$ 乘旧值（$\text{SRTT}=\alpha\cdot\text{SRTT}+(1-\alpha)R$），RFC 6298 用 $\alpha=1/8$ 乘新样本，结果一致；RFC 6298 的 `1 s` 是 RTO 建议 **下限**。
+17. **TCP 第 3 次握手 `SYN=0, ACK=1`；收到 `FIN` 视当前状态转移**
+    - 处于 `ESTABLISHED` 收到按序有效 `FIN` 才进入 `CLOSE-WAIT`（不是直接 `CLOSED`）；`FIN-WAIT-1` 收到 `FIN` 进 `CLOSING` 或 `TIME-WAIT`，`FIN-WAIT-2` 收到 `FIN` 进 `TIME-WAIT`；`LAST-ACK` 表示已发本端 `FIN` 等待对方确认。另注意：若题干明确说明接收应用始终不读缓存，每轮需从 `rwnd` 扣减已到达字节；若题干给出固定通告 `rwnd` 则按常数处理。
+18. **UDP 伪首部不随包发送；IPv4 检验和全 0 时改写全 1**
+    - 12 B 伪首部仅参与本地反码求和计算；IPv4 中字段全 `0` 表示发送方省略校验，因此实际算得全 `0` 须填入 `0xFFFF` 发送。
 
-## 应用层与网络安全高频陷阱（19–24）
+## 应用层与网络安全（19–24）
 
-19. **DNS 本地服务器做递归、发查询最少 0 次（缓存命中）**
-    - 主机静态配置填的是 **Local Name Server**；迭代查询全网总数也是 4 次（主机 1 + 本地 3），与全递归的区别在于由谁发出后续查询。
-20. **HTTP/1.1 看到 `Connection: close` 不能复用；持久流水线 1 HTML + 7 图只需 3 RTT**
-    - 非持久串行 `16 RTT`，3 并发非持久 `8 RTT`，持久非流水 `9 RTT`，持久流水线 `3 RTT`！
-21. **Wireshark 捕获过滤器写 `tcp port 25`，不是 `tcp.port == 25`**
-    - 18–19 期末真题（朋辈例题 16）：`tcp port 25` 是 Capture Filter，`tcp.port == 25` 是 Display Filter！
-22. **FTP 主动 vs 被动区别在“谁发起数据连接”，控制连接都在 21**
-    - 主动模式服务器从 20 发起数据连；被动模式客户端连服务器临时端口；下载方向两种模式都是服务器 → 客户端。
-23. **SSH 端口是 22、POP3 是 110、PDF 的 MIME 是 `Application/pdf`、客户端动态是 JavaScript**
-    - 别和 FTP 21 混！
-24. **保密用收方公钥、验签证书用 CA 公钥、诱骗自答叫反射攻击**
-    - Alice 发密文给 Bob 用 **Bob's public key**；浏览器验服务器证书用 **CA's public key**；诱骗目标解答自己挑战是 **Reflection Attack**（不是 Replay Attack）。
+19. **DNS 查询次数须明确统计主体、缓存状态与委派级数**
+    - 主机静态配置的是 **Local Name Server**。缓存全空且经三级委派（根→TLD→权威）时，迭代（主机 1 + 本地 3）与全递归（主机 1 + 本地 1 + 上游 2）的全网总查询均为 4 次；若允许本地 DNS 缓存命中或最多经四级委派（不计别名），本地 DNS 对外发出查询最少 **0 次**、最多 **4 次**。
+20. **HTTP/1.1 的 `Connection: close` 禁止复用；四模式 RTT 须注意 $N \ge 1$ 前提**
+    - 在忽略 DNS、TLS 与发送时延的简化模型下，1 HTML + 7 幅同站小图：非持久串行 `16 RTT`，3 并发非持久 `8 RTT`，持久非流水 `9 RTT`，持久流水线 `3 RTT`（若 $N = 0$ 则为 `2 RTT`）。
+21. **Wireshark 捕获过滤器写 `tcp port 25`，显示过滤器写 `tcp.port == 25`**
+    - 两者语法不可混用（前者为 BPF 抓包前过滤，后者为抓包后筛选）。
+22. **FTP 主动与被动模式均用 TCP 21 控制，区别在数据连接发起方**
+    - 主动模式由服务器从 **TCP 20** 主动连接客户端；被动模式由客户端连接服务器通告的临时端口；下载时文件均从服务器流向客户端。
+23. **SSH 是 22、POP3 是 110、PDF 是 `Application/pdf`、客户端脚本是 JavaScript**
+    - 避免把 SSH 22 与 FTP 控制 21 混淆；在常见动态网页选项中，浏览器端执行的是 JavaScript，PHP/JSP/ASP/CGI 属于服务器端。
+24. **保密用收方公钥、签名用发方私钥、证书链由签发 CA 公钥验签、诱骗自答叫反射攻击**
+    - Alice 发保密消息给 Bob 用 **Bob's public key** 加密；签名者用私钥签名、验证者用公钥验签；浏览器用签发 CA 公钥验证证书签名并追溯至受信任根 CA；诱骗目标亲自算出自己挑战答案的是 **Reflection Attack**（不是 Replay Attack）。

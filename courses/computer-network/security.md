@@ -1,64 +1,101 @@
 # 网络安全基础
 
-::: info 本章定位（对齐朋辈前瞻第 7 模块 + 24–25 / 25–26 计院统考高频安全题 + 本班 1.6 节补充）
-朋辈辅学《课程前瞻》将「网络安全（加密、数字签名、证书、身份认证与 TLS）」列为第 7 部分；同时近两年（24–25 与 25–26）计院统考回忆卷连续出现 **5–8 道网络安全全英文选择题**。本班第 1 章 1.6 节也概览了网络安全威胁与法规。花 15 分钟吃透这一章，即可稳抓这组高性价比考分（若 12/28 末次课确认不考安全计算，以末次课通知为准）。
-:::
+本节对应朋辈辅学《课程前瞻》第 7 模块，并涵盖 24–25 回忆卷 #40–46、25–26 部分回忆 #8 以及本学期第 1 章 1.6 节的网络安全基础考点。
 
-## 对称加密、公钥密码与 RSA 核心参数
+## 对称加密、公钥密码与 RSA 参数
 
-> **一句话记住**：**对称加密** 加解密用同一把密钥、速度快；**公钥（非对称）密码** 用两把不同密钥且私钥不可由公钥推导出——**发保密消息给谁，就用谁的公钥加密**！
+> **考题示例 1（25–26 回忆卷 #8）**
+> Alice wants to send a confidential encrypted message to Bob using public-key cryptography. Which key must Alice use to encrypt the message?
+>
+> - A. Alice's public key
+> - B. Alice's private key
+> - C. Bob's public key
+> - D. Bob's private key
+>
+> **考题示例 2（24–25 回忆卷 #41）**
+> In RSA key generation, let $p = 5$ and $q = 13$. Compute the modulus $n$ and Euler's totient $z = \varphi(n)$.
 
-1. **对称密码（Symmetric-Key，如 AES / DES）**：收发双方共享同一密钥 $K$，适合加密大量业务数据，但密钥安全分发困难。
-2. **公钥密码体制（Public-Key / Asymmetric，24–25 #44）**：加解密使用 **不同的密钥（different keys）**，公钥公开、私钥严密保管，且无法从公钥计算出私钥。
-   - **保密通信方向（25–26 真题 #8 原题！）**：Alice 想给 Bob 发送加密消息，第一步必须 **用 Bob 的公钥加密（use Bob's public key to encrypt data）**，Bob 收到后用自己的私钥解密。
-   - **数字签名方向（反过来！）**：Alice 用 **自己的私钥** 加密报文摘要，任何人都能用 **Alice 的公钥** 解密验证——证明消息确由 Alice 发出且未被篡改。
-3. **RSA 核心参数速算（24–25 真题 #41 原题！）**：
-   - 选两个大素数 $p, q$，计算模数 $n$ 与欧拉函数 $z = \varphi(n)$：
-     $$n = p \cdot q, \qquad z = (p - 1)(q - 1)$$
-   - 选公钥指数 $e$ 满足 $\gcd(e, z) = 1$，求私钥指数 $d$ 满足 $e \cdot d \equiv 1 \pmod{z}$；
-   - 加密 $C = M^e \bmod n$，解密 $M = C^d \bmod n$。
-   - **真题速算**：$p = 5,\ q = 13 \implies n = \mathbf{65},\ z = 4 \times 12 = \mathbf{48}$；$p = 7,\ q = 11 \implies n = \mathbf{77},\ z = \mathbf{60}$。
+1. **对称密码（Symmetric-Key，如 AES / DES）**：通信双方共享同一把密钥完成加解密，加解密速度快，适合批量传输业务数据，难点在于密钥的安全分发。
+2. **公钥密码（Public-Key / Asymmetric，24–25 #44）**：加解密使用 **不同的密钥**（公钥公开、私钥严密保管），在安全参数与常规计算假设下，从公钥推导出私钥在计算上不可行。
+   - **保密通信方向（示例 1 选 C）**：发送方使用 **接收方（Bob）的公钥** 加密明文；只有持有对应私钥的 Bob 才能解密读取。
+   - **身份认证与数字签名方向**：发送方使用 **自己的私钥对消息（或消息摘要）签名（sign）**，接收方使用已确认归属的 **发送方公钥验证签名（verify）**。
+3. **RSA 密钥参数计算（教材双素数模型）**：
+   - 选取两个 **互异奇素数** $p \ne q$，计算：
+     $$n = p \cdot q, \qquad z = \varphi(n) = (p - 1)(q - 1)$$
+   - 选取满足 $1 < e < z$ 且 $\gcd(e, z) = 1$ 的公钥指数 $e$，求私钥指数 $d$ 满足 $e \cdot d \equiv 1 \pmod{z}$；
+   - 对满足 $0 \le M < n$ 的明文整数，加密 $C = M^e \bmod n$，解密 $M = C^d \bmod n$。
+   - **解示例 2（24–25 #41）**：$p = 5,\ q = 13 \implies n = 5 \times 13 = \mathbf{65},\ z = 4 \times 12 = \mathbf{48}$。
+   - **变式算例**：$p = 7,\ q = 11 \implies n = \mathbf{77},\ z = 6 \times 10 = \mathbf{60}$。
 
-## 消息摘要（MD）、数字签名与 CA 证书
+## 消息摘要、MAC、数字签名与 CA 证书
 
-> **一句话记住**：只求认证与完整性不求保密用 **消息摘要（Message Digest, MD）**；**CA 用 CA 私钥签发网站证书，浏览器用内置的 CA 公钥验签证书**！
+> **考题示例（24–25 回忆卷 #42 & #45 改编）**
+> 1. What is the fixed-length output produced by applying a cryptographic hash function to a message called?
+> 2. When a browser receives a website's digital certificate issued by a Certificate Authority (CA), which key does the browser use to verify the certificate's signature?
+>    - A. The website's private key
+>    - B. The website's public key
+>    - C. The CA's private key
+>    - D. The CA's public key
 
-- **消息摘要（Message Digest, MD，24–25 真题 #42）**：单向散列/哈希函数（如 SHA-256、MD5），把任意长度明文映射为固定长度比特串（雪崩效应、不可逆、抗碰撞）。用于 **完整性校验与认证（不需要保密时可单独配合 MAC/签名使用）**。
-- **数字证书与 CA（Certificate Authority，24–25 真题 #45 原题！）**：
-  - 痛点：黑客可以冒充网站给你发一把假公钥（中间人攻击）。
-  - 解法：权威机构 CA 核实网站身份后，用 **CA 自己的私钥** 对「域名 + 网站公钥」签名生成数字证书；
-  - 浏览器访问 HTTPS 网站时，使用操作系统/浏览器预置信任的 **CA 公钥（the public key of CA）** 解开证书签名，确认网站公钥真伪！
+先分清密码学哈希、消息认证码（MAC）和数字签名三者的角色与参与者：
 
-## SSL / TLS 握手密钥切换
+| 机制 | 参与者持有的密钥 | 执行的操作与验证目标 |
+| :--- | :--- | :--- |
+| **哈希函数 / 消息摘要 (Message Digest, MD)** | **无密钥** | 将任意长消息映射为固定长度摘要（示例 1 答案）。接收方可将重算摘要与可信参考摘要比对以检验完整性；**普通消息摘要本身不能独立证明发送者身份** |
+| **消息认证码 (MAC / HMAC)** | 收发双方共享对称密钥 $K$ | 用共享密钥与消息共同生成认证标签，同时验证 **完整性与来源认证**（不提供第三方不可否认性） |
+| **数字签名 (Digital Signature)** | 发方私钥签名、发方公钥验签 | 发方用私钥对消息摘要签名，任何人用经核实的发方公钥验证签名，提供 **完整性、来源认证与不可否认性** |
 
-> **一句话记住**：SSL/TLS 采用 **混合加密**——握手阶段用 **服务器公钥 $E_B$** 安全送出会话密钥材料，随后应用数据传输阶段双方全部改用高速 **对称会话密钥 $K_S$**！
+- **哈希算法安全性区分**：现代哈希函数（如 **SHA-256**）以单向性（不可逆）、雪崩效应与抗碰撞性为设计目标；**MD5** 作为历史算法已被攻破，不再适用于要求抗碰撞性的数字签名与证书等场景（RFC 6151）。
+- **CA 数字证书与信任链（示例 2 选 D）**：
+  - 为防止中间人冒充网站发送假公钥，受信任的 **证书颁发机构（CA）** 核验网站身份后，用 **CA 的私钥** 对「域名 + 网站公钥 + 有效期」签名生成数字证书（常见多级信任链：`受信任根 CA → 中间 CA → 网站证书`）。
+  - 浏览器访问 HTTPS 站点时，使用操作系统/浏览器预置信任锚中的 **CA 公钥（the public key of CA）** 逐级验证证书签名链，同时核对证书中的 **访问域名** 与 **有效期**，确认无误后才信任其中的网站公钥。
+
+## SSL / TLS 握手与密钥切换
+
+> **考题示例（24–25 回忆卷 #40，对照课程 SSL 九步握手原图）**
+> In the 9-step SSL handshake diagram between client Alice and server Bob (where step 5 sends the `premaster key`, step 8 is Bob's `Change cipher`, and step 9 is Bob's `Finished`), which key protects the premaster key in step 5, and how do cipher switching and session-key protection work in steps 6–9?
 
 ```mermaid
 sequenceDiagram
-  participant A as Client A（浏览器）
-  participant B as Server B（公钥 E_B，私钥 D_B）
-  A->>B: ① ClientHello（支持的密码套件 + 随机数）
-  B->>A: ② ServerHello + 数字证书（由 CA 私钥签发，含 E_B）
-  Note over A: 用内置 CA 公钥验证证书，提取 B 的公钥 E_B
-  A->>B: ③ 用 E_B 加密预主密钥/会话密钥材料发给 B
-  Note over B: 用私钥 D_B 解密，双方派生相同对称会话密钥 K_S
-  A<<->>B: ④ 后续所有 HTTP 应用数据均使用对称密钥 K_S 加解密！
+  participant A as Alice (Client)
+  participant B as Bob (Server)
+  A->>B: 1. SSL version, preferences, RA
+  B->>A: 2. SSL version, choices, RB
+  B->>A: 3. X.509 certificate chain
+  B->>A: 4. Server done
+  A->>B: 5. Premaster key (encrypted with Bob public key)
+  A->>B: 6. Change cipher
+  A->>B: 7. Finished
+  B->>A: 8. Change cipher
+  B->>A: 9. Finished
 ```
 
-- **直击 24–25 真题 #40**：题目问 SSL 握手传送密钥及后续双向传数据分别用哪把密钥？答案正是 **`E_B`（传会话密钥）、`K_S`（发加密数据）、`K_S`（收加密数据）**！
+- **九步握手的关键细节与协议差异**：
+  1. **第 1–4 步**：双方交换 SSL/TLS 版本、密码套件偏好及随机数 $R_A, R_B$；Bob 出示 X.509 证书链（Alice 用受信任 CA 公钥验证并提取 Bob 公钥 $E_B$），并以 `Server done` 结束服务端问候。
+  2. **第 5 步（密钥传输）**：在传统静态 RSA 密钥传输模式中，Alice 生成 `premaster key`，使用 **Bob 的公钥 $E_B$** 加密后发给 Bob；Bob 用自己的私钥 $D_B$ 解密，随后双方由 `premaster key` 与 $R_A, R_B$ 派生出对称会话密钥 $K_S$。
+  3. **第 6–9 步（切换密码规范与 Finished 验证）**：第 6 步（Alice → Bob）和第 8 步（Bob → Alice）的 `Change cipher` 通知对方“接下来的报文将启用刚协商的新密钥与算法”；第 7 步和第 9 步的 `Finished` 使用新派生密钥 $K_S$ 加密并校验全部握手摘要。
+  4. **课程简化题与标准规范对照**：24–25 回忆卷 #40 针对第 5、8、9 步给出了 $E_B, K_S, K_S$ 的简化表示（注：按 RFC 5246 §7.1，`ChangeCipherSpec` 本身仍按当前旧连接状态发出，发出后才切换写状态保护 `Finished`；实际 TLS 还会为客户端→服务器和服务器→客户端分别派生独立方向的流量密钥；**TLS 1.3** 已移除静态 RSA 密钥传输，全面改用临时 Diffie-Hellman 协商以提供前向保密）。
 
 ## 密码学原则、Diffie-Hellman 与攻击辨析
 
-> **一句话记住**：密码学两大基本原则是 **冗余（Redundancy）** 与 **新鲜度（Freshness）**；**Diffie-Hellman** 易遭 **中间人攻击**；诱骗目标自己解答挑战叫 **反射攻击（Reflection Attack）**，不是重放攻击！
+> **考题示例（24–25 回忆卷 #46 改编）**
+> An attacker intercepts a challenge sent by a target during mutual authentication and sends that exact challenge back to the target in a parallel session, tricking the target into computing the answer to its own challenge. What is this attack called?
+>
+> - A. Replay attack
+> - B. Reflection attack
+> - C. Traffic analysis
+> - D. Denial-of-service attack
 
-- **两大基本原则**：**冗余（防伪造随机密文解出有意义明文）** 与 **新鲜度（加时间戳或一次性随机数 Nonce 防止截获旧包重放）**。
-- **Diffie-Hellman 密钥交换**：让陌生双方在公开信道协商共享对称密钥，但 **本身不验证对方身份，容易遭受中间人攻击（Man-in-the-Middle Attack）**。
-- **量子密码（Quantum Cryptography）**：可用于在网络上传输一次一密（One-Time Pad），目前设备昂贵复杂。
-- **重放攻击 vs 反射攻击（24–25 真题 #46 陷阱！）**：
-  - **重放攻击（Replay Attack）**：截获合法旧报文，稍后原样重新发送冒充合法用户；
-  - **反射攻击（Reflection Attack）**：在双向挑战-应答认证中，攻击者把目标发来的挑战反手发回给目标，**诱骗目标亲自算出自己挑战的答案**（*tricking the target into providing the answer to its own challenge*）。
-- **【本班第 1 章 1.6 补充】常见网络威胁与法规**：
-  - **数据包嗅探（Packet Sniffing）**：在广播介质上将网卡设为混杂模式（Promiscuous Mode）截获所有帧；**僵尸网络（Botnet）** 常用于发起分布式拒绝服务攻击（**DDoS**）；账号安全三词：拖库、洗库、撞库。
-  - 国内核心法规：《网络安全法》（2017.6 施行）、《数据安全法》（2021.9）、《个人信息保护法》（2021.11）。
+- **密码学协议的两大设计原则**：
+  - **冗余（Redundancy）**：消息中包含收发双方约定的结构化校验信息；接收方解密后检查该结构是否成立，以识别并拒绝攻击者随意伪造的随机密文。
+  - **新鲜度（Freshness）**：消息中携带受认证保护的时间戳或本次会话的一次性随机数（Nonce）；接收方核验时间有效性或随机挑战匹配，以拒绝攻击者重放的过期旧报文。
+- **Diffie-Hellman 密钥交换**：允许未预先共享秘密的双方在公开信道上协商出相同的对称密钥，但 **未附加身份认证的纯 DH 协议无法确认通信对端身份**，容易遭受 **中间人攻击（Man-in-the-Middle Attack）**。
+- **量子密码（Quantum Cryptography）**：可用于在信道上分发一次一密（One-Time Pad）密钥，目前设备成本和部署复杂度较高。
+- **重放攻击 vs 反射攻击（上题选 B）**：
+  - **重放攻击（Replay Attack）**：截获合法旧报文后原样重新发送，试图冒充合法用户重复执行操作。
+  - **反射攻击（Reflection Attack）**：在双向挑战-应答认证中，攻击者把目标发出的挑战原样反射回目标，诱骗目标亲自算出自己挑战的正确应答（*tricking the target into providing the answer to its own challenge*）。
+- **常见网络威胁与国内核心法规（第 1 章 1.6 节）**：
+  - **数据包嗅探（Packet Sniffing）**：在广播介质上将网卡置为混杂模式（Promiscuous Mode）截获链路上的全部帧；**僵尸网络（Botnet）** 常被用来发动分布式拒绝服务攻击（**DDoS**）；账号安全常见术语包括拖库、洗库、撞库。
+  - 国内核心法规：《网络安全法》（2017.6 施行）、《数据安全法》（2021.9 施行）、《个人信息保护法》（2021.11 施行）。
 
 <SectionPractice section="security" />
