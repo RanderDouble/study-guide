@@ -4,7 +4,7 @@ description: Build and iterate a modern VitePress exam review website with light
 license: MIT
 compatibility: Needs Node.js + pnpm (for VitePress at /home/rander/Tools/Agents/study-guide/web) and Python 3 (for validate_course.py, extract_pptx.py, count_exam.py).
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Study guide (VitePress + CodeMirror 6)
@@ -20,6 +20,7 @@ All courses live under `/home/rander/Tools/Agents/study-guide/courses/<course-sl
 | When you are about to... | Read |
 |---|---|
 | write Markdown chapters and visuals | `references/content-standard.md` |
+| audit and revise understanding-heavy major-course chapters (proofs, mechanisms, zero-background continuity, SVG/DOM checks) | `references/deep-chapter-audit.md` |
 | write or audit questions | `references/question-bank.md` |
 | check JSON schema or `progress.json` format | `references/data-format.md` |
 
@@ -36,7 +37,7 @@ Helper scripts in `<skill-dir>/scripts/`:
 - **Concrete-first teaching order**: Follow the 4-step cadence documented in `references/content-standard.md` (exam prompt with zero undefined terms in the heading → plain unpacking of prompt symbols → diagram + tiny concrete example → general formula/proof). Always teach how to build and use an abstraction or full construction *before* showing how to reduce, simulate, or debug it; state textbook conventions directly without defensive revision prose.
 - **Visuals, notation, and self-contained examples**: Embed figures directly beside worked examples (visual before prose, transient conditions in the same frame), keep course notation and derivation symbols uniform, and guard CommonMark bold boundaries around CJK punctuation (`**中文（EN）** 中文`) so raw `**` never leaks into rendered pages. Write worked examples out in full inside the section; never scatter trailing `> 对应练习：第 2 题、第 4 题...` link-dumps (exercises already live at the bottom via `<SectionPractice>`).
 - **Exam language & clear Chinese prose**: When the course's quizzes/exams are in English, author new stems and options in authentic exam English while keeping explanations in clear, short, metaphor-free Chinese with English technical terms preserved alongside. Run a final clarity pass (checking subject-verb-object alignment, modifier scope, and missing prerequisites) so every paragraph reads cleanly on the first pass.
-- **Fix-and-propagate loop**: When a general writing or structural defect surfaces, fix the chapter, sweep sibling chapters for the same pattern, refine this skill only when needed, validate, and push.
+- **Fix-and-propagate & independent audit**: When a general writing or structural defect surfaces, fix the chapter, sweep sibling chapters for the same pattern, refine this skill only when needed, validate, and push. For understanding-heavy major courses (theory, systems, networks, algorithms), run the parallel read-only audit, sequential revision, and headless DOM/SVG verification workflow in `references/deep-chapter-audit.md` rather than relying on author self-review alone.
 
 ### B. Naming Rules (Enforced by `validate_course.py`)
 
