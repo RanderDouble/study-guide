@@ -317,6 +317,462 @@
           "sol": "构造总可计算映射 τ(⟨M, w⟩) = ⟨M'⟩，其中 M' 对输入 x 先模拟 M(w)，若停机再判断 x ∈ {0ⁿ1ⁿ}。<br>• 若 ⟨M, w⟩ ∈ H̄（M 在 w 上不停机）：M' 在第一步永不停机，对任意 x 均不接受，故 L(M') = ∅ 是正则语言 ⇒ ⟨M'⟩ ∈ L；<br>• 若 ⟨M, w⟩ ∉ H̄（M 在 w 上停机）：M' 必完成第一步并转而精确识别 {0ⁿ1ⁿ}，故 L(M') = {0ⁿ1ⁿ} 非正则 ⇒ ⟨M'⟩ ∉ L。<br>由此得 H̄ ≤ L。因 H̄ 不是 R.E. 语言，故 L 亦不是 R.E. 语言（从而也非 REC）。"
         }
       ]
+    },
+    {
+      "k": "sg-regular-var",
+      "id": "sa-reg-quotient",
+      "stem": "证明正则语言类在右商运算（Right Quotient）下封闭：设 <code>L₁</code> 是正则语言，<code>L₂ ⊆ Σ*</code> 是<b>任意</b>语言（不要求正则甚至不要求可判定），定义 <code>L₁ / L₂ = {x ∈ Σ* : ∃y ∈ L₂, xy ∈ L₁}</code>，构造有限自动机证明 <code>L₁ / L₂</code> 必为正则语言，并由此推导 <code>Pref(L₁)</code> 与 <code>Suf(L₁)</code> 的正则性（总复习课件 Slides 46–47）。",
+      "stemEn": "Prove that the class of regular languages is closed under Right Quotient: let <code>L₁</code> be regular and let <code>L₂ ⊆ Σ*</code> be <b>any</b> language (not necessarily regular or decidable). Define <code>L₁ / L₂ = {x ∈ Σ* : ∃y ∈ L₂, xy ∈ L₁}</code>. Construct a finite automaton proving <code>L₁ / L₂</code> is regular, and deduce the regularity of <code>Pref(L₁)</code> and <code>Suf(L₁)</code>.",
+      "note": "右商证明只需改 DFA 接受态集合 F'；注意存在有限子集 F' 即可保证正则（非构造性证明），与 L₂ 是否可判定无关！",
+      "steps": [
+        {
+          "ask": "第 1 步：设确定有限自动机（DFA）<code>M₁ = (K, Σ, δ, s, F)</code> 识别 <code>L₁</code>。如何改造 <code>M₁</code> 得到识别 <code>L₁ / L₂</code> 的 DFA <code>M'</code>？",
+          "askEn": "Step 1: Let DFA <code>M₁ = (K, Σ, δ, s, F)</code> accept <code>L₁</code>. How should we modify <code>M₁</code> to obtain a DFA <code>M'</code> accepting <code>L₁ / L₂</code>?",
+          "pts": 3,
+          "opts": [
+            "Keep (K, Σ, δ, s) unchanged and set F' = {q ∈ K : ∃y ∈ L₂, δ*(q, y) ∈ F}",
+            "Build the product DFA of M₁ and a DFA M₂ for L₂ with accepting set F₁ × F₂",
+            "Reverse every transition of M₁ and swap its start state s with accepting states F",
+            "Keep (K, Σ, δ, s) unchanged and set F' = {q ∈ K : ∀y ∈ L₂, δ*(q, y) ∈ F}"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "L₂ 是任意语言，未必是正则语言，根本不一定存在识别 L₂ 的 DFA M₂！",
+            "2": "翻转转移边得到的是逆转语言 L₁ᴿ（Reversal），不是右商 L₁ / L₂。",
+            "3": "右商定义要求存在某个（∃y ∈ L₂）而非对所有（∀y ∈ L₂）串 y 使 xy ∈ L₁。"
+          },
+          "sol": "保持 <code>M₁</code> 的状态集 <code>K</code>、字母表 <code>Σ</code>、转移函数 <code>δ</code> 和初态 <code>s</code> 完全不变，仅把接受态集合重新定义为 <b><code>F' = {q ∈ K : ∃y ∈ L₂, δ*(q, y) ∈ F}</code></b>（即所有存在后缀 <code>y ∈ L₂</code> 能走到原接受态 <code>F</code> 的状态）。"
+        },
+        {
+          "ask": "第 2 步：严格写出 <code>x ∈ L(M') ⇔ x ∈ L₁ / L₂</code> 的等价推理链，并说明为什么 <code>L₂</code> 即使不可判定（undecidable）也不影响 <code>L₁ / L₂</code> 的正则性。",
+          "askEn": "Step 2: Write the rigorous chain showing <code>x ∈ L(M') ⇔ x ∈ L₁ / L₂</code>, and explain why <code>L₂</code> being undecidable does not break the regularity of <code>L₁ / L₂</code>.",
+          "pts": 4,
+          "sol": "对任意 <code>x ∈ Σ*</code>：<br><code>x ∈ L(M')</code> ⇔ <code>δ*(s, x) ∈ F'</code><br>⇔ <code>∃y ∈ L₂, δ*(δ*(s, x), y) ∈ F</code><br>⇔ <code>∃y ∈ L₂, δ*(s, xy) ∈ F</code><br>⇔ <code>∃y ∈ L₂, xy ∈ L₁</code> ⇔ <code>x ∈ L₁ / L₂</code>。<br><b>关键点（存在性 vs. 可构造性）</b>：因为 <code>K</code> 是有限集，子集 <code>F' ⊆ K</code> 客观上一定存在（属于有限幂集 <code>2^K</code>），故 DFA <code>M' = (K, Σ, δ, s, F')</code> 存在，从而 <code>L₁ / L₂</code> 必为正则语言——即便我们可能没有算法算出 <code>F'</code> 的具体元素（当 <code>L₂</code> 不可判定时）。"
+        },
+        {
+          "ask": "第 3 步：利用右商把前缀语言 <code>Pref(L₁) = {x : ∃y ∈ Σ*, xy ∈ L₁}</code> 写成 <code>L₁ / ?</code> 的形式（写出完整表达式，如 <code>L1/Sigma*</code>），并说明如何推出 <code>Suf(L₁)</code> 正则。",
+          "askEn": "Step 3: Express <code>Pref(L₁) = {x : ∃y ∈ Σ*, xy ∈ L₁}</code> as a right quotient <code>L₁ / ?</code> (enter the full expression, e.g., <code>L1/Sigma*</code>), and explain why <code>Suf(L₁)</code> is also regular.",
+          "pts": 3,
+          "accept": [
+            "L1/Sigma*",
+            "L₁/Σ*",
+            "L1 / Sigma*",
+            "L₁ / Σ*"
+          ],
+          "sol": "取 <code>L₂ = Σ*</code> 即得 <b><code>Pref(L₁) = L₁ / Σ*</code></b>，由右商封闭性立知 <code>Pref(L₁)</code> 正则。<br>对后缀语言 <code>Suf(L₁) = {y : ∃x ∈ Σ*, xy ∈ L₁}</code>，注意到 <code>y ∈ Suf(L₁) ⇔ yᴿ ∈ Pref(L₁ᴿ)</code>，故 <code>Suf(L₁) = (Pref(L₁ᴿ))ᴿ = (L₁ᴿ / Σ*)ᴿ</code>；由正则语言对逆转（Reversal）和右商均封闭，即得 <code>Suf(L₁)</code> 必为正则语言。"
+        }
+      ]
+    },
+    {
+      "k": "sg-regular-var",
+      "id": "sa-reg-uurv",
+      "stem": "证明语言 <code>L = {u uᴿ v : u, v ∈ {a, b}⁺}</code> 不是正则语言（总复习课件 Slides 48–49），并归纳 <code>p!</code>、素数 <code>q</code> 与完全平方 <code>p²</code> 三类经典泵引理（Pumping Lemma）取串技巧。",
+      "stemEn": "Prove that <code>L = {u uᴿ v : u, v ∈ {a, b}⁺}</code> is not regular, and summarize the three canonical Pumping Lemma string choices (<code>p!</code>, prime <code>q</code>, and <code>p²</code>).",
+      "note": "含自由子串 v 的语言直接泵极易失效（可把 u 缩成单个 aa）；与交替串 (ab)⁺(ba)⁺ 取交能把唯一的重复相邻对 bb 锁死为 u uᴿ 的对称中心！",
+      "steps": [
+        {
+          "ask": "第 1 步：为什么不能直接对 <code>L</code> 取 <code>w = aᵖ bᵖ aᵖ</code> 泵，也不能与 <code>a⁺b⁺</code> 取交？应选哪个正则语言 <code>R</code> 与 <code>L</code> 取交？",
+          "askEn": "Step 1: Why does intersecting <code>L</code> with <code>a⁺b⁺</code> fail, and which regular language <code>R</code> cleanly reduces <code>L</code> to a non-regular language?",
+          "pts": 3,
+          "opts": [
+            "Intersect with R = (ab)⁺(ba)⁺, forcing L ∩ R = {(ab)ᵐ(ba)ⁿ : 1 ≤ m < n}",
+            "Intersect with R = a⁺b⁺, forcing L ∩ R = {aᵐbⁿ : m = 2n ≥ 2}",
+            "Pump w = aᵖbᵖaᵖ directly since every split keeps u = aᵖ intact",
+            "Intersect with R = a⁺b⁺a⁺, forcing L ∩ R = {aᵐbⁿaᵐ : m, n ≥ 1}"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "对 aᵐbⁿ（m ≥ 2），只需取 u = a、uᴿ = a、v = aᵐ⁻²bⁿ 即属于 L，故 L ∩ a⁺b⁺ = a²a*b⁺ 反而是正则语言！",
+            "2": "只要串以 aa 开头，令 u = a, uᴿ = a，其余全部归给 v，泵完后依然以 aa 开头，始终留在 L 中！",
+            "3": "同上，只要 m ≥ 2，任意 aᵐbⁿaᵏ 都可令 u = a, uᴿ = a, v = aᵐ⁻²bⁿaᵏ ∈ L，无法锁住对称中心。"
+          },
+          "sol": "任何 <code>u uᴿ</code> 在对称中心处必然出现连续相同字符（<code>aa</code> 或 <code>bb</code>）。在正则语言 <b><code>R = (ab)⁺(ba)⁺</code></b> 的串中，字符严格交替，全串<b>唯一</b>的相邻重复对就是中间的 <code>bb</code>！因此 <code>(ab)ᵐ(ba)ⁿ ∈ L</code> 当且仅当 <code>u = (ab)ᵐ, uᴿ = (ba)ᵐ</code> 且非空剩余后缀 <code>v = (ba)ⁿ⁻ᵐ ∈ {a,b}⁺</code>，即 <b><code>L' = L ∩ R = {(ab)ᵐ(ba)ⁿ : 1 ≤ m < n}</code></b>。"
+        },
+        {
+          "ask": "第 2 步：反设 <code>L' = {(ab)ᵐ(ba)ⁿ : 1 ≤ m < n}</code> 正则且泵长度为 <code>p ≥ 1</code>，选取 <code>w = (ab)ᵖ(ba)ᵖ⁺¹ ∈ L'</code>。满足 <code>|xy| ≤ p, |y| ≥ 1</code> 时，如何对 <code>xy²z</code> 分情况导出矛盾？",
+          "askEn": "Step 2: Assume <code>L' = {(ab)ᵐ(ba)ⁿ : 1 ≤ m < n}</code> is regular with pumping length <code>p ≥ 1</code> and choose <code>w = (ab)ᵖ(ba)ᵖ⁺¹</code>. Under <code>|xy| ≤ p</code> and <code>|y| ≥ 1</code>, how does pumping <code>xy²z</code> yield a contradiction?",
+          "pts": 3,
+          "opts": [
+            "If |y| is odd, xy²z breaks ab-alternation outside R; if |y| = 2k ≥ 2, xy²z = (ab)ᵖ⁺ᵏ(ba)ᵖ⁺¹ violates m < n",
+            "Since |xy| ≤ p, y must equal (ab)ᵏ for some k ≥ 1, so only i = 0 yields a contradiction",
+            "Since |w| = 4p + 2, y can straddle the middle bb, so we must pump i = 0 to eliminate bb",
+            "For any nonempty y inside (ab)ᵖ, xy⁰z = (ab)ᵖ⁻ᵏ(ba)ᵖ⁺¹ directly violates m < n"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "漏掉了 |y| 为奇数的情况（例如 y = a、y = b 或 y = aba），且 i = 0 减少左侧 m 反而仍满足 m < n！",
+            "2": "(ab)ᵖ 的长度是 2p ≥ p，而 |xy| ≤ p，所以 y 严格落在前一半 (ab)ᵖ 内，不可能跨过中间的 bb。",
+            "3": "删掉前缀里的 (ab)ᵏ 只会让 m 变得更小，依然满足 m < n（除非 m 降到 0，但 k 可能严格小于 p）。"
+          },
+          "sol": "因 <code>|(ab)ᵖ| = 2p ≥ p ≥ |xy|</code>，子串 <code>y</code> 完全落在前半段 <code>(ab)ᵖ</code> 内。<br>• <b>情形 1（<code>|y|</code> 为奇数）</b>：<code>y</code> 首尾字符相同（均为 <code>a</code> 或均为 <code>b</code>），故 <code>xy²z</code> 在 <code>yy</code> 交界处出现 <code>aa</code> 或 <code>bb</code>，破坏前半段交替结构，<code>xy²z ∉ (ab)⁺(ba)⁺</code>，从而 <code>∉ L'</code>；<br>• <b>情形 2（<code>|y| = 2k ≥ 2</code> 为偶数）</b>：<code>y</code> 恰为 <code>k</code> 个 <code>ab</code> 或 <code>ba</code> 周期，故 <code>xy²z = (ab)ᵖ⁺ᵏ(ba)ᵖ⁺¹</code>，因 <code>k ≥ 1</code> 有 <code>p + k ≥ p + 1</code>，违反 <code>m < n</code>，故 <code>xy²z ∉ L'</code>。<br>两情形均矛盾，故 <code>L'</code> 非正则；由正则语言对交封闭知 <code>L</code> 非正则。"
+        },
+        {
+          "ask": "第 3 步：写出总复习课件 Slide 48 三道经典泵引理题各自的取串 <code>w</code> 与泵次数 <code>i</code>：<br>(a) <code>{aⁿ bᵐ : n ≠ m}</code>；(b) <code>{a^q : q is prime}</code>；(c) <code>{a^(n²) : n ≥ 0}</code>。",
+          "askEn": "Step 3: State the pumping string <code>w</code> and pumping exponent <code>i</code> for each of the three classic languages on Slide 48: (a) <code>{aⁿ bᵐ : n ≠ m}</code>; (b) <code>{a^q : q is prime}</code>; (c) <code>{a^(n²) : n ≥ 0}</code>.",
+          "pts": 4,
+          "sol": "• <b>(a) <code>{aⁿbᵐ : n ≠ m}</code></b>：可直接对补集 <code>L̄ ∩ a*b* = {aⁿbⁿ}</code> 证明；若直接泵，取 <b><code>w = aᵖ b^(p + p!)</code></b>，设 <code>y = aᵏ</code>（<code>1 ≤ k ≤ p</code>），因 <code>k | p!</code>，令 <b><code>i = 1 + p!/k</code></b> 得 <code>a^(p + p!) b^(p + p!) ∉ L</code>；<br>• <b>(b) <code>{a^q : q is prime}</code></b>：取任一素数 <code>q ≥ p</code> 与 <b><code>w = a^q</code></b>，设 <code>|y| = k ≥ 1</code>，令 <b><code>i = q + 1</code></b>，得 <code>|xy^(q+1)z| = q + qk = q(k + 1)</code> 为合数（因 <code>q ≥ 2, k + 1 ≥ 2</code>），矛盾；<br>• <b>(c) <code>{a^(n²) : n ≥ 0}</code></b>：取 <b><code>w = a^(p²)</code></b>，设 <code>|y| = k</code>（<code>1 ≤ k ≤ p</code>），令 <b><code>i = 2</code></b>，得 <code>p² < p² + k ≤ p² + p < (p + 1)²</code>，夹在相邻两平方数之间必非平方数，矛盾。"
+        }
+      ]
+    },
+    {
+      "k": "sg-cfl",
+      "id": "sa-cfl-rev40",
+      "stem": "针对上下文无关语言 <code>L = {a bᵐ cⁿ a^(m+2n) c : m, n ≥ 0}</code>（总复习课件 Slide 40），完成：(1) 写出精确等价的 CFG；(2) 构造 5 状态空栈兼终态接受的下推自动机（PDA）；(3) 写出该 PDA 在输入 <code>abcaaac</code> 上的接受配置序列。",
+      "stemEn": "For the context-free language <code>L = {a bᵐ cⁿ a^(m+2n) c : m, n ≥ 0}</code> (review-ex Slide 40): (1) construct an equivalent CFG; (2) construct a 5-state PDA accepting by final state and empty stack; (3) trace the accepting configuration sequence on <code>abcaaac</code>.",
+      "note": "线性嵌套指数 a^(m+2n) = a^(2n)·aᵐ：外层 b 配末尾 a（1:1），内层 c 配内侧 aa（1:2），顺序天然满足后进先出（LIFO）栈结构！",
+      "steps": [
+        {
+          "ask": "第 1 步：写出生成 <code>L = {a bᵐ cⁿ a^(m+2n) c : m, n ≥ 0}</code> 的等价 CFG，哪一组产生式完全正确？",
+          "askEn": "Step 1: Which CFG below generates exactly <code>L = {a bᵐ cⁿ a^(m+2n) c : m, n ≥ 0}</code>?",
+          "pts": 3,
+          "opts": [
+            "S → aTc,  T → bTa | U,  U → cUaa | e",
+            "S → aTc,  T → cTaa | U,  U → bUa | e",
+            "S → aTUc,  T → bTa | e,  U → cUaa | e",
+            "S → aTc,  T → bTa | cTaa | e"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "外层放 c、内层放 b 会生成 a cⁿ bᵐ a^(m+2n) c，b 和 c 的顺序反了！",
+            "2": "并列拼接 TU 会生成 a bᵐ aᵐ cⁿ a^(2n) c，中间插进了 aᵐ！",
+            "3": "同一个非终结符 T 混用 bTa 和 cTaa 会允许 b 和 c 任意交错（如 abcb…）。"
+          },
+          "sol": "因为所有 <code>b</code> 必须在 <code>c</code> 之前、所有 <code>a^(2n)</code> 紧贴 <code>cⁿ</code> 右侧、<code>aᵐ</code> 在最外侧，所以外层 <code>T</code> 先配对 <code>b…a</code>，再切换到内层 <code>U</code> 配对 <code>c…aa</code>：<b><code>S → aTc, T → bTa | U, U → cUaa | e</code></b>。"
+        },
+        {
+          "ask": "第 2 步：在 5 状态 PDA（<code>q₀→q₁→q₂→q₃→q₄</code>）中，<code>q₁</code> 每读一个 <code>b</code> 应压入什么栈串，<code>q₂</code> 每读一个 <code>c</code> 应压入什么栈串？（按“q₁ 压栈串, q₂ 压栈串”顺序填写）",
+          "askEn": "Step 2: In the 5-state PDA (<code>q₀→q₁→q₂→q₃→q₄</code>), what stack string is pushed on each <code>b</code> in <code>q₁</code> and on each <code>c</code> in <code>q₂</code>? Enter both separated by a comma.",
+          "pts": 3,
+          "accept": [
+            "a, aa",
+            "a,aa"
+          ],
+          "sol": "每读一个 <code>b</code> 压入 <b><code>a</code></b>，每读一个 <code>c</code> 压入 <b><code>aa</code></b>；进入 <code>q₃</code> 后，栈内恰好存有 <code>m + 2n</code> 个 <code>a</code>，随后每读一个输入 <code>a</code> 弹出一个栈顶 <code>a</code> 即可精确核对数量。"
+        },
+        {
+          "ask": "第 3 步：写出该 5 状态 PDA 的全部 7 条转移规则，并写出它在输入 <code>abcaaac</code>（<code>m=1, n=1</code>）上的完整接受配置推导。",
+          "askEn": "Step 3: List all 7 transitions of the 5-state PDA (<code>F = {q₄}</code>) and trace its accepting configuration sequence on <code>abcaaac</code>.",
+          "pts": 4,
+          "sol": "<b>7 条转移规则</b>（状态 <code>{q₀, q₁, q₂, q₃, q₄}</code>，初态 <code>q₀</code>，终态 <code>F = {q₄}</code>，输入耗尽且空栈接受）：<br>① <code>(q₀, a, e) → (q₁, e)</code>（读首 <code>a</code>）；<br>② <code>(q₁, b, e) → (q₁, a)</code>（读 <code>b</code> 压 <code>a</code>）；<br>③ <code>(q₁, e, e) → (q₂, e)</code>（切入 <code>c</code> 段）；<br>④ <code>(q₂, c, e) → (q₂, aa)</code>（读 <code>c</code> 压 <code>aa</code>）；<br>⑤ <code>(q₂, e, e) → (q₃, e)</code>（切入匹配 <code>a</code> 段）；<br>⑥ <code>(q₃, a, a) → (q₃, e)</code>（读 <code>a</code> 弹 <code>a</code>）；<br>⑦ <code>(q₃, c, e) → (q₄, e)</code>（读尾 <code>c</code>，仅当此时输入完且栈空时接受）。<br><b>追踪 <code>abcaaac</code></b>：<br><code>(q₀, abcaaac, e) ⊢ (q₁, bcaaac, e) ⊢ (q₁, caaac, a) ⊢ (q₂, caaac, a) ⊢ (q₂, aaac, aaa) ⊢ (q₃, aaac, aaa) ⊢ (q₃, aac, aa) ⊢ (q₃, ac, a) ⊢ (q₃, c, e) ⊢ (q₄, e, e)</code>（终态且空栈，接受！）。"
+        }
+      ]
+    },
+    {
+      "k": "sg-cfl",
+      "id": "sa-cfl-2425",
+      "stem": "24–25 期末回忆第 3 题：设 <code>L = {aᵐ bⁿ c x yᴿ : m, n ≥ 1, n ≤ m ≤ 3n, x, y ∈ {a, b}⁺, |x| = |y| 为奇数，且 x 与 y 仅在第一个字符不同}</code>。构造生成 <code>L</code> 的 CFG，并写出等价 PDA 的运行阶段设计。",
+      "stemEn": "24–25 Final Exam Problem 3: Let <code>L = {aᵐ bⁿ c x yᴿ : m, n ≥ 1, n ≤ m ≤ 3n, x, y ∈ {a, b}⁺, |x| = |y| is odd, and x, y differ ONLY in their first symbol}</code>. Construct a CFG for <code>L</code> and outline an equivalent PDA.",
+      "note": "遇到“仅在首字符不同且同奇长”的 x yᴿ，先把 x = αu、y = βu 代入，立刻化简成 α u uᴿ β（α ≠ β 且 |u| 为偶数），从对称结构一键写文法！",
+      "steps": [
+        {
+          "ask": "第 1 步：把后半段 <code>x yᴿ</code> 按定义拆解（<code>|x| = |y|</code> 为奇数且 <code>x, y</code> 仅首字符不同），等价形式是什么？",
+          "askEn": "Step 1: Simplify the suffix <code>x yᴿ</code> when <code>x, y ∈ {a,b}⁺</code> have the same odd length and differ only in their first symbol.",
+          "pts": 3,
+          "opts": [
+            "x yᴿ = α u uᴿ β where {α, β} = {a, b} and |u| is even",
+            "x yᴿ = α u uᴿ β where {α, β} = {a, b} and |u| is odd",
+            "x yᴿ = u α β uᴿ where {α, β} = {a, b} and |u| is even",
+            "x yᴿ = α u v β where {α, β} = {a, b} and |u| = |v|"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "|x| = 1 + |u| 要求为奇数，故 |u| 必须是偶数（0, 2, 4, …）而非奇数！",
+            "2": "把 y = βu 逆转得到的是 yᴿ = uᴿβ（β 在最右端，不是在中间）！",
+            "3": "x 与 y 除首字符外完全相同，所以两段必为同一个 u 和它的逆转 uᴿ，不能是任意等长的 u, v。"
+          },
+          "sol": "设 <code>x = αu, y = βu</code>，其中 <code>{α, β} = {a, b}</code>，且由 <code>|x| = 1 + |u|</code> 为奇数知 <code>|u|</code> 为偶数（可为 0）。于是 <code>yᴿ = (βu)ᴿ = uᴿβ</code>，故 <b><code>x yᴿ = α u uᴿ β</code></b>（<code>α ≠ β, |u|</code> 为偶数）。"
+        },
+        {
+          "ask": "第 2 步：写出完整的 CFG <code>S → A c V</code>（同时覆盖 <code>n ≤ m ≤ 3n</code> 与偶长回文 <code>u uᴿ</code> 奇偶交替控制）。",
+          "askEn": "Step 2: Write the complete CFG <code>S → A c V</code> covering both <code>n ≤ m ≤ 3n</code> (<code>m,n ≥ 1</code>) and the even-length palindrome core <code>u uᴿ</code>.",
+          "pts": 4,
+          "sol": "拆成独立前缀 <code>A</code> 与后缀 <code>V</code>：<b><code>S → A c V</code></b>。<br>• <b>前缀 <code>A = {aᵐbⁿ : n ≥ 1, n ≤ m ≤ 3n}</code></b>：每加 1 个 <code>b</code> 允许在左侧配 1、2 或 3 个 <code>a</code>，底部保底 <code>n = 1</code>：<br><code>A → aAb | aaAb | aaaAb | ab | aab | aaab</code>。<br>• <b>后缀 <code>V = {α u uᴿ β : α ≠ β, |u| even}</code></b>：用两个非终结符 <code>W</code>（剩余偶长）与 <code>W_odd</code>（剩余奇长）交替包裹：<br><code>V → a W b | b W a</code>，<br><code>W → a W_odd a | b W_odd b | e</code>，<br><code>W_odd → a W a | b W b</code>。<br>核验边界：<code>|u| = 0</code> 得 <code>ab, ba</code>（<code>|x|=|y|=1</code> 奇数）；<code>|u| = 2</code> 得 <code>a(ab)(ba)b = (aab)(bab)ᴿ</code>，精确无误！"
+        },
+        {
+          "ask": "第 3 步：写出接受 <code>L</code> 的非确定下推自动机（NPDA）四阶段栈操作方案。",
+          "askEn": "Step 3: Outline the four-phase stack operations of an NPDA accepting <code>L</code> by empty stack.",
+          "pts": 3,
+          "sol": "① <b>压 <code>a</code> 阶段</b>：读 <code>a⁺</code>（至少 1 个）并逐个压栈 <code>a</code>；<br>② <b>配 <code>b</code> 阶段</b>：读 <code>b⁺</code>（至少 1 个），每读 1 个 <code>b</code> 非确定地从栈顶弹出 1、2 或 3 个 <code>a</code>；<br>③ <b>读 <code>c</code> 与首字符 <code>α</code></b>：仅当栈空时（保证 <code>a</code> 恰好耗尽，即 <code>n ≤ m ≤ 3n</code>）经 <code>c</code> 进入后半段；读首个符号 <code>α ∈ {a,b}</code> 时把期望的尾符号 <code>β ≠ α</code> 压入栈底（标记为底符号 <code>B_a</code> 或 <code>B_b</code>）；<br>④ <b>偶长 <code>u uᴿ</code> 与尾字符 <code>β</code></b>：用两个状态 <code>q_even, q_odd</code> 交替压入 <code>u</code> 的每个字符，仅允许在 <code>q_even</code> 状态非确定猜中点转入弹栈状态 <code>q_pop</code> 逐个匹配 <code>uᴿ</code>；最后读入与栈底标记匹配的 <code>β</code> 弹出底标记，栈空且输入完即接受！"
+        }
+      ]
+    },
+    {
+      "k": "sg-cfl",
+      "id": "sa-cfl-induct",
+      "stem": "补充习题（形式化归纳证明）：<br>(1) 给定 CFG <code>G: S → aSb | bSa | SS | ab | ba</code>，用归纳法严格证明 <code>L(G) = L = {w ∈ {a, b}⁺ : #_a(w) = #_b(w)}</code>；<br>(2) 对识别 <code>L₂ = {x a y : x, y ∈ {a, b}*, |x| = |y|}</code> 的 PDA，写出双向正确性所需的栈循环不变量（Loop Invariant）。",
+      "stemEn": "Supplementary Exercises (Formal Induction Proofs):<br>(1) Given CFG <code>G: S → aSb | bSa | SS | ab | ba</code>, prove rigorously by induction that <code>L(G) = L = {w ∈ {a, b}⁺ : #_a(w) = #_b(w)}</code>;<br>(2) For a PDA accepting <code>L₂ = {x a y : x, y ∈ {a, b}*, |x| = |y|}</code>, state the stack invariant used in both soundness and completeness.",
+      "note": "证明 L(G) = L 必须写满双向：L(G) ⊆ L 对推导步数 n 归纳（找产生式不变量）；L ⊆ L(G) 对串长 |w| 做强归纳（用前缀差函数 f(i) 分类讨论）！",
+      "steps": [
+        {
+          "ask": "第 1 步：证明正向 <code>L(G) ⊆ L</code> 时，对推导步数 <code>n ≥ 1</code> 归纳应该选用哪条不变量？",
+          "askEn": "Step 1: When proving <code>L(G) ⊆ L</code> by induction on derivation length <code>n ≥ 1</code>, which inductive invariant holds for every sentential form <code>α</code> with <code>S ⇒ⁿ α</code>?",
+          "pts": 3,
+          "opts": [
+            "#_a(α) = #_b(α) and |α| ≥ 1 (every rule adds equal numbers of a and b and never erases)",
+            "Every derivation step strictly increases #_a(α) by 1 and #_b(α) by 1",
+            "α always starts with a and ends with b whenever S ⇒ⁿ α",
+            "#_a(α) + #_b(α) is always an odd positive integer for all n ≥ 1"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "产生式 S → SS 不增加任何终结符 a 或 b，所以 #_a 并非每步都严格加 1！",
+            "2": "S → ba 或 S → bSa 生成的串以 b 开头、a 结尾。",
+            "3": "#_a(α) = #_b(α) 决定了终结符总数为偶数而非奇数。"
+          },
+          "sol": "观察全部 5 条产生式，每条右部都满足 <code>#_a = #_b</code> 且非空（无 <code>ε</code>-产生式）。因此对步数 <code>n ≥ 1</code> 归纳易证：凡 <code>S ⇒ⁿ α</code> 必满足 <b><code>#_a(α) = #_b(α)</code> 且 <code>|α| ≥ 1</code></b>。取纯终结串即得 <code>L(G) ⊆ L</code>。"
+        },
+        {
+          "ask": "第 2 步：用强归纳法（Strong Induction）对 <code>|w| = 2k</code>（<code>k ≥ 1</code>）证明反向 <code>L ⊆ L(G)</code>，重点写清前缀差函数 <code>f(i)</code> 的两类分支。",
+          "askEn": "Step 2: Prove the converse <code>L ⊆ L(G)</code> by strong induction on <code>|w| = 2k</code> (<code>k ≥ 1</code>) using the prefix balance function <code>f(i) = #_a(w[1..i]) − #_b(w[1..i])</code>.",
+          "pts": 4,
+          "sol": "• <b>基例（<code>|w| = 2</code>）</b>：满足 <code>#_a = #_b</code> 的串仅 <code>ab, ba</code>，均一步由 <code>S → ab | ba</code> 生成。<br>• <b>归纳步（<code>|w| = 2k ≥ 4</code>）</b>：假设所有更短的 <code>L</code> 中串均可由 <code>S</code> 推导。定义前缀差 <code>f(i) = #_a(w[1..i]) − #_b(w[1..i])</code>，满足 <code>f(0) = f(2k) = 0</code> 且相邻步长 <code>|f(i) − f(i−1)| = 1</code>。<br>  – <b>情形 1</b>：存在 <code>1 ≤ i < 2k</code> 使 <code>f(i) = 0</code>。令 <code>w = w₁ w₂</code>（<code>|w₁| = i, |w₂| = 2k − i</code>），两段均非空平衡且严格短于 <code>2k</code>，由归纳假设 <code>S ⇒* w₁</code> 且 <code>S ⇒* w₂</code>，故 <code>S ⇒ SS ⇒* w₁w₂ = w</code>；<br>  – <b>情形 2</b>：对一切 <code>1 ≤ i < 2k</code> 均有 <code>f(i) ≠ 0</code>。由步长 ±1 的离散介值性，<code>f(1), …, f(2k−1)</code> 恒同号：若恒正，则首字符必为 <code>a</code>（<code>f(1)=+1</code>）、末字符必为 <code>b</code>（<code>f(2k−1)=+1</code>），即 <code>w = a u b</code> 且 <code>u ∈ L</code>，由归纳假设 <code>S ⇒ aSb ⇒* aub = w</code>；若恒负同理得 <code>w = b u a</code>，由 <code>S ⇒ bSa ⇒* w</code> 证毕。"
+        },
+        {
+          "ask": "第 3 步：写出识别 <code>L₂ = {x a y : x, y ∈ {a,b}*, |x| = |y|}</code> 的 2 状态 PDA 及栈不变量，说明为何双向成立。",
+          "askEn": "Step 3: State the 2-state PDA for <code>L₂ = {x a y : x, y ∈ {a,b}*, |x| = |y|}</code> and its stack invariant proving both <code>L(M) ⊆ L₂</code> and <code>L₂ ⊆ L(M)</code>.",
+          "pts": 3,
+          "sol": "<b>2 状态 PDA</b>（初态 <code>q₀</code>，终态 <code>F = {q₁}</code>，栈字母表 <code>{X}</code>）：<br>• <code>(q₀, a, e) → (q₀, X)</code>，<code>(q₀, b, e) → (q₀, X)</code>（读 <code>x</code>，每字符压一个 <code>X</code>）；<br>• <code>(q₀, a, e) → (q₁, e)</code>（非确定猜中点字符 <code>a</code>，栈不变）；<br>• <code>(q₁, a, X) → (q₁, e)</code>，<code>(q₁, b, X) → (q₁, e)</code>（读 <code>y</code>，每字符弹一个 <code>X</code>）。<br><b>核心栈不变量</b>：在 <code>q₀</code> 读完前缀 <code>u</code> 时栈必为 <code>X^|u|</code>；从 <code>q₁</code> 初始栈 <code>X^m</code> 读完后缀 <code>v</code> 且最后栈空，当且仅当 <code>|v| = m</code>。因此存在一条 <code>(q₀, w, e) ⊢* (q₁, e, e)</code> 的计算，当且仅当 <code>w = x a y</code> 且 <code>|x| = |y|</code>。"
+        }
+      ]
+    },
+    {
+      "k": "sg-turing",
+      "id": "sa-tm-pal",
+      "stem": "构造一台组合图灵机（Combined Turing Machine）判定偶长回文语言 <code>L = {w wᴿ : w ∈ {0, 1}*}</code>（初始配置 <code>▷⊔̲x⊔</code>，总复习课件 Slide 32），解释它为何能自动拒绝所有奇数长度输入（如 <code>010</code>），并追踪 <code>0110</code> 的运行过程。",
+      "stemEn": "Construct a Combined Turing Machine that decides the even-length palindrome language <code>L = {w wᴿ : w ∈ {0, 1}*}</code> starting from <code>▷⊔̲x⊔</code> (review-ex Slide 32). Explain why it automatically rejects odd-length strings such as <code>010</code>, and trace its execution on <code>0110</code>.",
+      "note": "两端同步擦除模板：R 读左端 d → 擦左端 M_⊔ → R_⊔ L 找右端 → 核对是否等于 d → 擦右端 M_⊔ L_⊔ 回左端；偶回文末轮见 ⊔ 接受，奇回文末轮擦完唯一字符后 R_⊔ L 读到 ⊔ ≠ d 自动拒绝！",
+      "steps": [
+        {
+          "ask": "第 1 步：在初始配置 <code>▷⊔̲x⊔</code> 下，每轮先执行 <code>R</code> 读最左未擦字符 <code>d ∈ {0, 1}</code>。若要擦掉该左端字符、定位到最右未擦字符并核对匹配，哪条组合子机链是正确的？",
+          "askEn": "Step 1: Starting from <code>▷⊔̲x⊔</code>, each round runs <code>R</code> to read the leftmost uncrossed symbol <code>d ∈ {0, 1}</code>. Which combined-machine chain erases it, locates the rightmost symbol, verifies <code>d</code>, erases it, and returns to the left blank?",
+          "pts": 3,
+          "opts": [
+            "M_⊔ R_⊔ L → (if d: M_⊔ L_⊔ back to R; if ≠ d: n)",
+            "R_⊔ L M_⊔ → (if d: L_⊔ back to R; if ≠ d: n)",
+            "M_⊔ R_⊔ → (if d: M_⊔ L_⊔ back to R; if ≠ d: n)",
+            "M_⊔ R_⊔ L → (if d or ⊔: M_⊔ L_⊔ back to R; else: n)"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "先 R_⊔ L 再 M_⊔ 擦掉的是右端字符，还没核对右端是否等于 d 就把右端擦掉了，左端反而没擦！",
+            "2": "R_⊔ 停在最右字符右侧的空格 ⊔ 上，少走了一步 L，读不到最右字符！",
+            "3": "若允许读到 ⊔ 也回循环/接受，则会把奇数长回文（如 0、010）误判为偶回文 wwᴿ！"
+          },
+          "sol": "正确序列为：<code>R</code> 遇 <code>⊔</code> 进 <code>y</code>；遇 <code>d ∈ {0, 1}</code> 进对应分支执行 <b><code>M_⊔ R_⊔ L</code></b>（擦左端并停在最右字符上），若当前格仍为 <code>d</code> 则执行 <b><code>M_⊔ L_⊔</code></b>（擦右端并退回刚擦出的左空格）回到 <code>R</code> 开启下一轮；若当前格 <code>≠ d</code>（含不同字符或 <code>⊔</code>）则立即进拒绝态 <code>n</code>。"
+        },
+        {
+          "ask": "第 2 步：对奇数长回文 <code>010</code>，第 1 轮擦掉两端的 <code>0</code> 后纸带变为 <code>▷⊔⊔̲1⊔⊔</code>。第 2 轮执行 <code>R</code> 后读到 <code>1</code> 并执行 <code>M_⊔ R_⊔ L</code>，此时读写头最终读到的符号是什么？（填写该符号，例如 <code>⊔</code> 或 <code>blank</code>）",
+          "askEn": "Step 2: On the odd-length palindrome <code>010</code>, round 1 leaves <code>▷⊔⊔̲1⊔⊔</code>. In round 2, after reading <code>1</code> and running <code>M_⊔ R_⊔ L</code>, what symbol is under the head causing rejection? (Enter <code>⊔</code> or <code>blank</code>.)",
+          "pts": 3,
+          "accept": [
+            "⊔",
+            "blank",
+            "空格"
+          ],
+          "sol": "第 2 轮 <code>R</code> 读到 <code>d = 1</code> 后，<code>M_⊔</code> 把唯一的 <code>1</code> 擦成空格得 <code>▷⊔⊔⊔̲⊔⊔</code>；接着 <code>R_⊔</code> 右移一格立即见空格停下，再 <code>L</code> 左移一格回到刚擦出的 <b><code>⊔</code></b> 上。由于 <code>⊔ ≠ 1</code>，机器走 <code>≠ d</code> 分支立刻进入拒绝态 <code>n</code>！"
+        },
+        {
+          "ask": "第 3 步：写出该组合图灵机在合法输入 <code>0110</code>（以及空串 <code>e</code>）上的逐轮配置变化。",
+          "askEn": "Step 3: Trace the round-by-round tape configurations on <code>0110</code> (and on the empty string <code>e</code>).",
+          "pts": 4,
+          "sol": "• <b>输入空串 <code>e</code></b>：初始 <code>▷⊔̲⊔</code>，首步 <code>R</code> 直接读到 <code>⊔</code> → 立刻进接受态 <code>y</code>。<br>• <b>输入 <code>0110</code></b>：<br>  – 初始：<code>▷⊔̲0110⊔</code>；<br>  – 第 1 轮：<code>R</code> 读 <code>0</code>（记 <code>d=0</code>）→ <code>M_⊔ R_⊔ L</code> 擦左 <code>0</code> 并停到右 <code>0</code>（<code>▷⊔⊔110̲⊔</code>）→ 匹配 <code>0</code> → <code>M_⊔ L_⊔</code> 擦右 <code>0</code> 并回到左空格得 <code>▷⊔⊔̲11⊔⊔</code>；<br>  – 第 2 轮：<code>R</code> 读 <code>1</code>（记 <code>d=1</code>）→ <code>M_⊔ R_⊔ L</code> 擦左 <code>1</code> 并停到右 <code>1</code>（<code>▷⊔⊔⊔1̲⊔⊔</code>）→ 匹配 <code>1</code> → <code>M_⊔ L_⊔</code> 得 <code>▷⊔⊔⊔̲⊔⊔⊔</code>；<br>  – 第 3 轮：<code>R</code> 读到 <code>⊔</code> → 进接受态 <code>y</code> 停机！"
+        }
+      ]
+    },
+    {
+      "k": "sg-turing",
+      "id": "sa-tm-sqgram",
+      "stem": "构造无限制文法（Unrestricted Grammar）生成平方长度语言 <code>L = {a^(n²) : n ≥ 1}</code>（总复习课件 Slide 34），并验证 <code>n = 1, 2, 3</code> 的推导。",
+      "stemEn": "Construct an unrestricted grammar generating <code>L = {a^(n²) : n ≥ 1}</code> (review-ex Slide 34), and verify its derivations for <code>n = 1, 2, 3</code>.",
+      "note": "恒等式 n² = Σ_{i=1}^n (2i−1)：每轮让信使 Z 扫描当前 2i−1 个非终结符 A，把每个 A 固化为 aA，并在右端 R 处追加 AA 得到下一轮的 2i+1 个 A！",
+      "steps": [
+        {
+          "ask": "第 1 步：已知状态 <code>L a^((k−1)²) A^(2k−1) Y R</code> 对应第 <code>k</code> 个平方数（<code>a</code> 与 <code>A</code> 总数为 <code>(k−1)² + (2k−1) = k²</code>）。当右扫信使 <code>Z</code> 从左端 <code>L</code> 扫到右端 <code>R</code> 时，哪三条规则恰好把状态推进到 <code>L a^(k²) A^(2k+1) Y R</code>？",
+          "askEn": "Step 1: Suppose <code>L a^((k−1)²) A^(2k−1) Y R</code> represents <code>k²</code> symbols in total. Which three rules for the right-sweeping messenger <code>Z</code> advance it to <code>L a^(k²) A^(2k+1) Y R</code>?",
+          "pts": 3,
+          "opts": [
+            "Za → aZ,  ZA → aAZ,  ZR → AAYR",
+            "Za → aaZ,  ZA → aZ,  ZR → AYR",
+            "Za → aZ,  ZA → AAZ,  ZR → aYR",
+            "Za → aZ,  ZA → aZ,  ZR → AAYR"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "Za → aaZ 会让已有的 a 翻倍（按 2ⁿ 指数增长而非 n² 平方增长）！",
+            "2": "ZA → AAZ 会让 A 的个数每轮翻倍（2ᵏ），导致指数增长而非奇数递增 2k+1。",
+            "3": "ZA → aZ 把原有的 2k−1 个 A 全消耗掉了，到 R 只补 2 个 A，下一轮永远只有 2 个 A。"
+          },
+          "sol": "<code>Z</code> 跳过已固化的 <code>a</code>（<code>Za → aZ</code>），把每个旧 <code>A</code> 固化一个 <code>a</code> 并保留原 <code>A</code>（<code>ZA → aAZ</code>），到达右边界 <code>R</code> 时追加两个新 <code>A</code> 并变回左扫信使 <code>Y</code>（<code>ZR → AAYR</code>）。核对计数：新增 <code>2k−1</code> 个 <code>a</code>（使 <code>a</code> 总数变为 <code>k²</code>），<code>A</code> 的个数变为 <code>(2k−1)+2 = 2k+1</code>，总计 <code>k² + (2k+1) = (k+1)²</code>！"
+        },
+        {
+          "ask": "第 2 步：写出完整的 11 条产生式（初始化、<code>Y</code> 左扫、<code>Z</code> 右扫、<code>X</code> 收尾清理）。",
+          "askEn": "Step 2: Write all 11 productions of the unrestricted grammar (initialization, left sweep <code>Y</code>, right sweep <code>Z</code>, and cleanup <code>X</code>).",
+          "pts": 4,
+          "sol": "• <b>① 初始化（<code>n=1</code>）</b>：<code>S → LAYR</code>（含 0 个 <code>a</code> 与 1 个 <code>A</code>，共 1 个）；<br>• <b>② 左扫回边界</b>：<code>AY → YA</code>，<code>aY → Ya</code>，<code>LY → LZ</code>；<br>• <b>③ 右扫固化并加 2</b>：<code>Za → aZ</code>，<code>ZA → aAZ</code>，<code>ZR → AAYR</code>；<br>• <b>④ 非确定终止收尾</b>：<code>YR → X</code>，<code>aX → Xa</code>，<code>AX → Xa</code>，<code>LX → e</code>。<br>（注：因为 <code>L, R, A, X, Y, Z</code> 均为非终结符，唯有通过 <code>YR → X</code> 触发收尾并把全部 <code>A</code> 化为 <code>a</code>、消去 <code>LX</code> 才能产出纯终结串，杜绝中间半成品泄露。）"
+        },
+        {
+          "ask": "第 3 步：写出 <code>n = 1, 2, 3</code> 从 <code>S</code> 到 <code>a, a⁴, a⁹</code> 的关键推导里程碑。",
+          "askEn": "Step 3: Verify the derivation milestones from <code>S</code> to <code>a</code>, <code>a⁴</code>, and <code>a⁹</code>.",
+          "pts": 3,
+          "sol": "• <b><code>n = 1</code></b>：<code>S ⇒ LAYR ⇒ LAX ⇒ LXa ⇒ a</code>（长 1 = 1²）；<br>• <b><code>n = 2</code></b>：<code>LAYR ⇒* LZAR ⇒ LaAZR ⇒ LaAAAYR</code>（1 个 <code>a</code> + 3 个 <code>A</code> = 4）<code>⇒ LaAAAX ⇒* LXaaaa ⇒ a⁴</code>（长 4 = 2²）；<br>• <b><code>n = 3</code></b>：<code>LaAAAYR ⇒* LZaAAAR ⇒* LaaaaAAAAAYR</code>（4 个 <code>a</code> + 5 个 <code>A</code> = 9）<code>⇒* a⁹</code>（长 9 = 3²）。"
+        }
+      ]
+    },
+    {
+      "k": "sg-turing",
+      "id": "sa-tm-pr-comp",
+      "stem": "原始递归函数（Primitive Recursive, PR）综合证明：<br>(1) 总复习课件 Slide 33：证明 <code>φ(x) = x mod 3</code>（若 <code>x</code> 是合数），否则 <code>x² + 1</code>，是原始递归函数；<br>(2) 24–25 期末第 4(b) 题：证明 <code>f(x, y) = 8x</code>（若 <code>x, y</code> 同奇偶），否则 <code>4x + 1</code>，是原始递归函数。",
+      "stemEn": "Primitive Recursive (PR) Function Proofs:<br>(1) Review-ex Slide 33: Prove that <code>φ(x) = x mod 3</code> if <code>x</code> is composite, and <code>x² + 1</code> otherwise, is primitive recursive;<br>(2) 24–25 Final 4(b): Prove that <code>f(x, y) = 8x</code> if <code>x, y</code> have the same parity, and <code>4x + 1</code> otherwise, is primitive recursive.",
+      "note": "分段 PR 函数的标准套路：把布尔条件写成 0/1 原始递归谓词 P(x)，再写成 P(x)·f₁(x) + (1 ~ P(x))·f₂(x)；务必检查 0 和 1 既非素数也非合数！",
+      "steps": [
+        {
+          "ask": "第 1 步：总复习课件原稿在 <code>φ(x)</code> 证明中曾直接用 <code>1 ~ prime(x)</code> 充当合数谓词，这在边界上为什么有误？正确的原始递归合数谓词 <code>composite(x)</code> 是什么？",
+          "askEn": "Step 1: Why is <code>1 ~ prime(x)</code> inaccurate as the composite predicate on small natural numbers, and what is the exact PR predicate <code>composite(x)</code>?",
+          "pts": 3,
+          "opts": [
+            "composite(x) = gt(x, 1) · (1 ~ prime(x)), since 0 and 1 are neither prime nor composite",
+            "composite(x) = 1 ~ prime(x), since every non-prime natural number is composite",
+            "composite(x) = gt(x, 2) · (1 ~ prime(x)), since 2 is the smallest composite number",
+            "composite(x) = prime(x) ~ 1, since truncated subtraction flips 0 and 1"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "0 和 1 既不是素数也不是合数！若用 1 ~ prime(x)，会把 x=0 和 x=1 误判为合数而返回 0 mod 3 = 0、1 mod 3 = 1（正确值应为 0²+1=1 和 1²+1=2）。",
+            "2": "2 是素数（prime(2)=1），gt(x,1) 与 gt(x,2) 在乘以 1~prime(x) 后结果虽巧合一致，但理由写“2 是最小合数”本身是数学错误（最小合数是 4）！",
+            "3": "对 prime(x) = 0 时，0 ~ 1 = 0（截断减法不会变成 1！），这恒等于 0。"
+          },
+          "sol": "自然数中 <code>0</code> 和 <code>1</code> 既不是素数也不是合数（最小合数是 <code>4</code>）。利用 <code>gt(x, 1) = sgn(x ~ 1)</code>，精确合数谓词为 <b><code>composite(x) = gt(x, 1) · (1 ~ prime(x))</code></b>。"
+        },
+        {
+          "ask": "第 2 步：写出 <code>φ(x)</code> 的完整原始递归表达式并代入 <code>x = 0, 1, 2, 4</code> 核对输出值。",
+          "askEn": "Step 2: Write the complete PR definition of <code>φ(x)</code> and verify its values at <code>x = 0, 1, 2, 4</code>.",
+          "pts": 4,
+          "sol": "由已知 PR 函数 <code>rem(x, 3)</code>、<code>x² + 1 = succ(mul(x, x))</code>、<code>prime(x)</code>、<code>gt(x, 1)</code> 及加法/乘法/截断减法 <code>~</code> 复合得：<br><b><code>φ(x) = composite(x) · rem(x, 3) + (1 ~ composite(x)) · (x² + 1)</code></b>。<br>逐项核对：<code>x=0</code>（非合数）→ <code>1</code>；<code>x=1</code>（非合数）→ <code>2</code>；<code>x=2</code>（素数，非合数）→ <code>5</code>；<code>x=4</code>（合数）→ <code>4 mod 3 = 1</code>。全由 PR 构件经复合得到，故 <code>φ</code> 为 PR。"
+        },
+        {
+          "ask": "第 3 步：写出 24–25 期末第 4(b) 题中 <code>f(x, y)</code> 的原始递归定义（需显式写出奇偶谓词的原始递归步骤）。",
+          "askEn": "Step 3: Write the PR definition of <code>f(x, y)</code> from 24–25 Final 4(b), explicitly showing the primitive recursion for the parity predicate.",
+          "pts": 3,
+          "sol": "先用原始递归定义奇偶位 <code>b(t)</code>（偶返 0、奇返 1）：<br><code>b(0) = 0</code>，<code>b(t + 1) = Z(b(t)) = 1 ~ b(t)</code>（其中 <code>Z(0)=1, Z(n+1)=0</code> 为判零 PR 函数）。<br>定义同奇偶谓词：<code>E(x, y) = b(x)·b(y) + Z(b(x))·Z(b(y))</code>（同偶或同奇返 1，异奇偶返 0；也可等价写为 <code>Z(b(x + y))</code>）。<br>合并分支：<b><code>f(x, y) = E(x, y)·mul(8, x) + Z(E(x, y))·succ(mul(4, x))</code></b>。<br>每步均只用基本函数、复合与原始递归，故 <code>f(x, y)</code> 是原始递归函数。"
+        }
+      ]
+    },
+    {
+      "k": "sg-turing",
+      "id": "sa-tm-backgram",
+      "stem": "23–24 期末大题（TM 反向构造等价无限制文法）：设标准确定图灵机 <code>M = (K, Σ, δ, s, {h})</code>（输入字母表 <code>Σ₀ ⊆ Σ − {▷, ⊔}</code>）满足凡停机必停在唯一配置 <code>(h, ▷⊔̲)</code>。构造无限制文法 <code>G = (V, Σ₀, R, S)</code> 使 <code>L(G) = L(M)</code>，并核对双向正确性。",
+      "stemEn": "23–24 Final Exam Problem 6 (TM to Unrestricted Grammar): Let deterministic TM <code>M = (K, Σ, δ, s, {h})</code> with input alphabet <code>Σ₀ ⊆ Σ − {▷, ⊔}</code> always halt in the unique configuration <code>(h, ▷⊔̲)</code> whenever it halts. Construct an unrestricted grammar <code>G = (V, Σ₀, R, S)</code> with <code>L(G) = L(M)</code> and verify correctness.",
+      "note": "配置编码 ▷ w₁ a q u₁ ◁（状态紧贴当前格右侧）；每条 TM 正向转移正好翻转成文法的一条反向产生式，最后仅在初始配置 ▷⊔s w ◁ 消去边界与初态！",
+      "steps": [
+        {
+          "ask": "第 1 步：为何教材构造选择从停机配置 <code>▷⊔h◁</code> <b>反向</b>推导回初始配置 <code>▷⊔sw◁</code>，而不是正向模拟 <code>M</code>？",
+          "askEn": "Step 1: Why does this construction derive configurations <b>backward</b> from the halting configuration <code>▷⊔h◁</code> to <code>▷⊔sw◁</code> rather than simulating <code>M</code> forward?",
+          "pts": 3,
+          "opts": [
+            "A grammar starts from one fixed symbol S and must finish at the terminal input w ∈ Σ₀*, matching halting-to-initial reversal",
+            "Unrestricted grammars cannot overwrite symbols from left to right, so forward simulation is impossible",
+            "Forward simulation only works for regular languages and fails on context-free languages",
+            "Reversing transitions turns a deterministic TM into a context-free grammar with single-symbol left-hand sides"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "无限制文法也能通过“先生成两份 w、对其中一份正向模拟”来构造，只是需要额外复制步骤，并非不能正向改写。",
+            "2": "两份副本正向模拟同样适用于所有 R.E. 语言。",
+            "3": "反向产生式左部有 bp、bpa、abp 等多符号串，依然是无限制文法而非 CFG。"
+          },
+          "sol": "文法的推导起点固定是单一符号 <code>S</code>、终点必须是纯终结串（输入串 <code>w ∈ Σ₀*</code>）。因为 <code>M</code> 停机配置唯一（<code>▷⊔h◁</code>），让 <code>S → ▷⊔h◁</code> 出发并把每条转移逆转，恰好当且仅当 <code>M</code> 在 <code>w</code> 上停机时能倒推回 <code>▷⊔sw◁</code> 并清理出纯终结串 <code>w</code>。"
+        },
+        {
+          "ask": "第 2 步：在配置编码 <code>▷ w₁ a q u₁ ◁</code>（状态 <code>q</code> 紧贴所扫字符 <code>a</code> 右侧）下，写出全部 5 组产生式（起步、改写、左移、右移、清理），注意右端尾空格的还原与消去。",
+          "askEn": "Step 2: Under the configuration encoding <code>▷ w₁ a q u₁ ◁</code> (state <code>q</code> immediately to the right of scanned symbol <code>a</code>), write all 5 groups of productions, including trailing-blank edge cases.",
+          "pts": 4,
+          "sol": "令 <code>V = {S, ◁} ∪ Σ ∪ K</code>，终结符集 <code>Σ₀</code>：<br>① <b>起步</b>：<code>S → ▷⊔h◁</code>；<br>② <b>改写 <code>δ(q, a) = (p, b)</code></b>：加 <code>bp → aq</code>；<br>③ <b>左移 <code>δ(q, a) = (p, ←)</code></b>：对一切 <code>b ∈ Σ</code> 加 <code>bpa → baq</code>；若 <code>a = ⊔</code>（正向左移曾收掉右端尾空格），另加 <code>bp◁ → b⊔q◁</code>；<br>④ <b>右移 <code>δ(q, a) = (p, →)</code></b>：对一切 <code>b ∈ Σ</code> 加 <code>abp → aqb</code>；若正向右移跨入右侧新空格，另加 <code>a⊔p◁ → aq◁</code>；<br>⑤ <b>清理收尾</b>：<code>▷⊔s → e</code>，<code>◁ → e</code>。"
+        },
+        {
+          "ask": "第 3 步：简述为何 <code>G</code> 绝不会生成 <code>M</code> 不停机的串 <code>w ∉ L(M)</code>（即证明 <code>L(G) ⊆ L(M)</code>）。",
+          "askEn": "Step 3: Explain why <code>G</code> can never derive a terminal string <code>w ∉ L(M)</code> (proving <code>L(G) ⊆ L(M)</code>).",
+          "pts": 3,
+          "sol": "所有边界符 <code>▷, ◁</code>、空格 <code>⊔</code> 与状态 <code>q ∈ K</code> 都是<b>非终结符</b>（不在 <code>Σ₀</code> 中）。要从 <code>S</code> 推导出纯终结串 <code>w ∈ Σ₀*</code>，唯一能消除状态与 <code>▷</code> 的规则是 <code>▷⊔s → e</code>，唯一能消除 <code>◁</code> 的规则是 <code>◁ → e</code>；而且中间每步 ②–④ 严格保持句型恰好含 1 个状态符且逆序恰好是 <code>M</code> 的一步合法转移。因此任何产出 <code>w ∈ Σ₀*</code> 的推导逆序读出必是 <code>M</code> 从 <code>(s, ▷⊔̲w)</code> 到 <code>(h, ▷⊔̲)</code> 的合法停机计算，故 <code>w ∈ L(M)</code>。"
+        }
+      ]
+    },
+    {
+      "k": "sg-undec",
+      "id": "sa-undec-fa-sub",
+      "stem": "总复习课件三大必背判定/不可判定证明（Slides 17, 19, 26）：<br>(1) 证明有限自动机包含问题 <code>L_⊆ = {⟨M₁, M₂⟩ : M₁, M₂ are FAs and L(M₁) ⊆ L(M₂)}</code> 是可判定的（REC）；<br>(2) 证明 <code>T = {⟨M₁, M₂⟩ : M₁, M₂ are TMs and both halt on ab}</code> 是 R.E. 但非 REC；<br>(3) 用 Rice 定理五步模板证明 <code>L₀ = {⟨M⟩ : ⟨M₀⟩ ∈ L(M)}</code>（<code>M₀</code> 为固定 TM）不可判定。",
+      "stemEn": "Three Canonical Decidability/Undecidability Proofs (review-ex Slides 17, 19, 26):<br>(1) Prove FA Containment <code>L_⊆ = {⟨M₁, M₂⟩ : M₁, M₂ are FAs and L(M₁) ⊆ L(M₂)}</code> is decidable (REC);<br>(2) Prove <code>T = {⟨M₁, M₂⟩ : M₁, M₂ are TMs and both halt on ab}</code> is R.E. but not REC;<br>(3) Apply the 5-step Rice's Theorem template to prove <code>L₀ = {⟨M⟩ : ⟨M₀⟩ ∈ L(M)}</code> (for fixed TM <code>M₀</code>) is undecidable.",
+      "note": "FA 包含/等价一律转化为 L₁ ∩ L̄₂ = ∅ 再用 BFS 判空；双机同时在固定串停机只需顺序模拟即可证 R.E.；Rice 定理必须完整验完语义性 + 非空 + 非全集！",
+      "steps": [
+        {
+          "ask": "第 1 步：证明 FA 包含问题 <code>L(M₁) ⊆ L(M₂)</code> 可判定时，最标准的等价集合转化与算法流程是什么？",
+          "askEn": "Step 1: What set identity and decision procedure prove that FA Containment <code>L(M₁) ⊆ L(M₂)</code> is decidable?",
+          "pts": 3,
+          "opts": [
+            "L(M₁) ⊆ L(M₂) ⇔ L(M₁) ∩ L(M₂)ᶜ = ∅; determinize M₂, complement, intersect with M₁, then test emptiness by BFS",
+            "Test all strings up to length |K₁| + |K₂| on both M₁ and M₂; if none violate membership, accept",
+            "Minimize M₁ and M₂ and check whether every state of M₁ is a subset of states of M₂",
+            "Complement M₁ and M₂ directly as NFAs by flipping final states, then test union emptiness"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "最短反例长度上界是乘积自动机的状态数 |K₁|·2^|K₂|（若 M₂ 为 NFA），不是 |K₁| + |K₂|！",
+            "2": "两个最小 DFA 的状态集名字毫无关系，且 L(M₁) ⊆ L(M₂) 不要求状态数是子集关系。",
+            "3": "NFA 不能直接翻转接受态取补，必须先子集构造转成完整 DFA；且要测的是 L₁ ∩ L̄₂ = ∅ 而非并集空。"
+          },
+          "sol": "利用恒等式 <b><code>L(M₁) ⊆ L(M₂) ⇔ L(M₁) ∩ L̄(M₂) = ∅</code></b>：<br>① 检查编码合法性；② 若 <code>M₁, M₂</code> 为 NFA 先子集构造转完整 DFA；③ 翻转 <code>M₂</code> 的接受态得补自动机 <code>M̄₂</code>；④ 做乘积自动机构造识别 <code>L(M₁) ∩ L̄(M₂)</code> 的 DFA <code>M*</code>；⑤ 从初态做 BFS/DFS 检查能否到达任何接受态：不可达（语言为空）则接受，可达则拒绝。每步必在有限步内停机，故可判定。"
+        },
+        {
+          "ask": "第 2 步：写出 <code>T = {⟨M₁, M₂⟩ : M₁, M₂ both halt on ab}</code> 是 R.E. 但非 REC 的完整证明（注意 R.E. 证明为何连交错模拟都不需要）。",
+          "askEn": "Step 2: Prove that <code>T = {⟨M₁, M₂⟩ : M₁, M₂ both halt on ab}</code> is R.E. but not REC.",
+          "pts": 4,
+          "sol": "• <b>证 <code>T ∈ R.E.</code></b>：构造半判定机 <code>M_T</code>：输入 <code>⟨M₁, M₂⟩</code> 后，先用 UTM 模拟 <code>M₁(ab)</code>；若 <code>M₁(ab)</code> 停机，再模拟 <code>M₂(ab)</code>；若两者都停机则停机接受（只需验证同一固定输入 <code>ab</code> 且要求<b>两者都停机</b>，故串行模拟不会漏解，无需交错模拟）。<br>• <b>证 <code>T ∉ REC</code>（构造 <code>H ≤_τ T</code>）</b>：定义总可计算函数 <code>τ(⟨M, w⟩) = ⟨M', M'⟩</code>，其中 <code>M'</code> 收到任意输入 <code>x</code> 后擦除 <code>x</code>、写入 <code>w</code> 并模拟 <code>M(w)</code>。显然 <code>τ</code> 仅生成代码文本必停机；且：<br>  – <code>⟨M, w⟩ ∈ H ⇒ M(w)↓ ⇒ M'(ab)↓ ⇒ ⟨M', M'⟩ ∈ T</code>；<br>  – <code>⟨M, w⟩ ∉ H ⇒ M(w)↑ ⇒ M'(ab)↑ ⇒ ⟨M', M'⟩ ∉ T</code>。<br>因 <code>H ∉ REC</code>，故 <code>T ∉ REC</code>。"
+        },
+        {
+          "ask": "第 3 步：严格按 5 步写出用 Rice 定理证明 <code>L₀ = {⟨M⟩ : ⟨M₀⟩ ∈ L(M)}</code> 不可判定的满分答题文本。",
+          "askEn": "Step 3: Write the complete 5-step Rice's Theorem proof showing <code>L₀ = {⟨M⟩ : ⟨M₀⟩ ∈ L(M)}</code> is undecidable.",
+          "pts": 3,
+          "sol": "① <b>定义语言性质</b>：令 <code>𝒞 = {L ∈ R.E. : ⟨M₀⟩ ∈ L}</code>，则 <code>L₀ = {⟨M⟩ : L(M) ∈ 𝒞}</code>；<br>② <b>语义不变性</b>：若 <code>L(M₁) = L(M₂)</code>，则 <code>⟨M₀⟩ ∈ L(M₁) ⇔ ⟨M₀⟩ ∈ L(M₂)</code>，故成员关系仅依赖语言而非编码；<br>③ <b>非空见证（<code>𝒞 ≠ ∅</code>）</b>：全集 <code>Σ* ∈ R.E.</code> 且 <code>⟨M₀⟩ ∈ Σ*</code>，故 <code>Σ* ∈ 𝒞</code>；<br>④ <b>非全集见证（<code>𝒞 ≠ R.E.</code>）</b>：空语言 <code>∅ ∈ R.E.</code> 且 <code>⟨M₀⟩ ∉ ∅</code>，故 <code>∅ ∉ 𝒞</code>（注意课件写 <code>∅ ≠ 𝒞</code> 是笔误，应写 <code>∅ ∉ 𝒞</code>！）；<br>⑤ <b>引用 Rice 定理</b>：<code>𝒞</code> 是 R.E. 语言的非平凡语义性质，故 <code>L₀</code> 不可判定（<code>L₀ ∉ REC</code>）。"
+        }
+      ]
+    },
+    {
+      "k": "sg-undec-ext",
+      "id": "sa-undec-eq-2024",
+      "stem": "禁止使用 Rice 定理，用映射归约（Mapping Reduction）判定下列四个语言是否属于 REC / R.E. / co-R.E.（总复习课件 Slides 21–25 & 不可判定性习题笔记）：<br>(1) <code>L₂₀₂₄ = {⟨M⟩ : |L(M)| = 2024}</code>；<br>(2) <code>INF_TM = {⟨M⟩ : L(M) is infinite}</code>；<br>(3) <code>EQ_TM = {⟨M₁, M₂⟩ : L(M₁) = L(M₂)}</code> 与 <code>NEQ_TM = {⟨M₁, M₂⟩ : L(M₁) ≠ L(M₂)}</code>。",
+      "stemEn": "Without using Rice's Theorem, use mapping reductions to determine whether each of the following four languages is in REC, R.E., or co-R.E. (review-ex Slides 21–25):<br>(1) <code>L₂₀₂₄ = {⟨M⟩ : |L(M)| = 2024}</code>;<br>(2) <code>INF_TM = {⟨M⟩ : L(M) is infinite}</code>;<br>(3) <code>EQ_TM = {⟨M₁, M₂⟩ : L(M₁) = L(M₂)}</code> and <code>NEQ_TM = {⟨M₁, M₂⟩ : L(M₁) ≠ L(M₂)}</code>.",
+      "note": "同证“既非 R.E. 也非 co-R.E.”的万能双归约：证非 R.E. 构造 H̄ ≤ L；证非 co-R.E. 构造 H ≤ L（等价于 H̄ ≤ L̄）！INF_TM 的非 R.E. 归约靠“按输入长度 |x| 步有界模拟 M(w)”！",
+      "steps": [
+        {
+          "ask": "第 1 步：这四个语言 <code>L₂₀₂₄, INF_TM, EQ_TM, NEQ_TM</code> 在 REC / R.E. / co-R.E. 中的精确归属是什么？",
+          "askEn": "Step 1: What is the exact computability classification of <code>L₂₀₂₄</code>, <code>INF_TM</code>, <code>EQ_TM</code>, and <code>NEQ_TM</code>?",
+          "pts": 3,
+          "opts": [
+            "All four are neither R.E. nor co-R.E.",
+            "NEQ_TM and INF_TM are R.E. (not REC), whereas EQ_TM and L₂₀₂₄ are co-R.E.",
+            "L₂₀₂₄ is R.E. (not REC), whereas INF_TM, EQ_TM, and NEQ_TM are neither R.E. nor co-R.E.",
+            "EQ_TM is co-R.E. (not REC), whereas NEQ_TM is R.E. (not REC)"
+          ],
+          "ans": 0,
+          "ow": {
+            "1": "哪怕只找一个串 x 使 M₁(x) ≠ M₂(x)，也可能 M₁(x) 接受而 M₂(x) 死循环，半判定器永远无法确认 M₂(x) 永不接受，所以 NEQ_TM 也不是 R.E.！",
+            "2": "L₂₀₂₄ 要求恰好 2024 个串（不能多出第 2025 个），单凭有限次接受无法确认“再也没有第 2025 个串会被接受”，故 L₂₀₂₄ 也不是 R.E.！",
+            "3": "EQ_TM 和 NEQ_TM 互为补（差合法编码校验），而两者都既非 R.E. 也非 co-R.E.。"
+          },
+          "sol": "<b>全部四个语言均既不是 R.E. 也不是 co-R.E.</b>（落在 R.E. ∪ co-R.E. 之外的区域！）。因为对每个语言 <code>L</code>，我们既能构造 <code>H̄ ≤ L</code>（证 <code>L ∉ R.E.</code>），又能构造 <code>H ≤ L</code>（等价于 <code>H̄ ≤ L̄</code>，证 <code>L ∉ co-R.E.</code>）。"
+        },
+        {
+          "ask": "第 2 步：写出证明 <code>L₂₀₂₄ ∉ R.E.</code> 与 <code>INF_TM ∉ R.E.</code> 的精确映射归约 <code>H̄ ≤ L</code>（重点展示 <code>INF_TM</code> 的 <code>|x|</code> 步模拟技巧）。",
+          "askEn": "Step 2: Write the mapping reductions <code>H̄ ≤ L₂₀₂₄</code> and <code>H̄ ≤ INF_TM</code> (using the <code>|x|</code>-step bounded simulation trick for <code>INF_TM</code>).",
+          "pts": 4,
+          "sol": "• <b><code>H̄ ≤ L₂₀₂₄</code></b>：任取 2024 个不同串 <code>S₂₀₂₄ = {s₁, …, s₂₀₂₄}</code>。令 <code>τ(⟨M, w⟩) = ⟨M'⟩</code>，其中 <code>M'(x)</code>：若 <code>x ∈ S₂₀₂₄</code> 直接接受；否则模拟 <code>M(w)</code>，若停机则接受。<br>  – <code>⟨M, w⟩ ∈ H̄</code>（<code>M(w)↑</code>）⇒ <code>L(M') = S₂₀₂₄</code>（大小恰为 2024）⇒ <code>⟨M'⟩ ∈ L₂₀₂₄</code>；<br>  – <code>⟨M, w⟩ ∉ H̄</code>（<code>M(w)↓</code>）⇒ <code>L(M') = Σ*</code>（无限 ≠ 2024）⇒ <code>⟨M'⟩ ∉ L₂₀₂₄</code>。<br>• <b><code>H̄ ≤ INF_TM</code>（<code>|x|</code> 步有界模拟神技）</b>：令 <code>τ(⟨M, w⟩) = ⟨M'⟩</code>，其中 <code>M'(x)</code> 模拟 <code>M(w)</code> 至多 <code>|x|</code> 步：若在 <code>|x|</code> 步内<b>未停机</b>则接受，否则拒绝。<br>  – <code>⟨M, w⟩ ∈ H̄</code>（<code>M(w)↑</code>）⇒ 对所有 <code>x</code> 都未在 <code>|x|</code> 步内停机 ⇒ <code>L(M') = Σ*</code>（无限）⇒ <code>⟨M'⟩ ∈ INF_TM</code>；<br>  – <code>⟨M, w⟩ ∉ H̄</code>（<code>M(w)</code> 在 <code>k</code> 步停机）⇒ <code>L(M') = {x : |x| < k}</code>（有限）⇒ <code>⟨M'⟩ ∉ INF_TM</code>。<br>（注：若证非 co-R.E.，只需构造 <code>H ≤ L</code>：对 <code>L₂₀₂₄</code> 先跑 <code>M(w)</code> 再判 <code>x ∈ S₂₀₂₄</code>；对 <code>INF_TM</code> 先跑 <code>M(w)</code> 停机就全接受！）"
+        },
+        {
+          "ask": "第 3 步：同时写出 <code>H̄ ≤ EQ_TM</code> 与 <code>H ≤ EQ_TM</code> 两个归约，说明为何 <code>EQ_TM</code> 与 <code>NEQ_TM</code> 均既非 R.E. 也非 co-R.E.。",
+          "askEn": "Step 3: Write both reductions <code>H̄ ≤ EQ_TM</code> and <code>H ≤ EQ_TM</code>, and conclude that neither <code>EQ_TM</code> nor <code>NEQ_TM</code> is R.E. or co-R.E.",
+          "pts": 3,
+          "sol": "对任意 <code>⟨M, w⟩</code>，构造经典机 <code>M'</code>（对任意输入 <code>x</code> 忽略 <code>x</code> 并模拟 <code>M(w)</code>，若停机则接受），从而 <code>M(w)↓ ⇒ L(M') = Σ*</code>，<code>M(w)↑ ⇒ L(M') = ∅</code>。另设固定空机 <code>M_∅</code>（<code>L(M_∅)=∅</code>）与固定全接受机 <code>M_Σ*</code>（<code>L(M_Σ*)=Σ*</code>）：<br>• <b><code>H̄ ≤ EQ_TM</code></b>：令 <code>τ₁(⟨M, w⟩) = ⟨M', M_∅⟩</code>。则 <code>M(w)↑ ⇔ L(M') = ∅ = L(M_∅) ⇔ ⟨M', M_∅⟩ ∈ EQ_TM</code>，故 <b><code>EQ_TM ∉ R.E.</code></b>；<br>• <b><code>H ≤ EQ_TM</code>（等价于 <code>H̄ ≤ NEQ_TM</code>）</b>：令 <code>τ₂(⟨M, w⟩) = ⟨M', M_Σ*⟩</code>。则 <code>M(w)↓ ⇔ L(M') = Σ* = L(M_Σ*) ⇔ ⟨M', M_Σ*⟩ ∈ EQ_TM</code>，同时 <code>M(w)↑ ⇔ L(M') = ∅ ≠ Σ* = L(M_Σ*) ⇔ ⟨M', M_Σ*⟩ ∈ NEQ_TM</code>，故 <b><code>NEQ_TM ∉ R.E.</code></b> 且 <b><code>EQ_TM ∉ co-R.E.</code></b>；<br>• 同理 <code>τ₁</code> 直接给出 <code>H ≤ NEQ_TM</code>，故 <b><code>NEQ_TM ∉ co-R.E.</code></b>。综上两者均既非 R.E. 也非 co-R.E.！"
+        }
+      ]
     }
   ]
 }

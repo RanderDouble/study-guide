@@ -2015,6 +2015,1414 @@
       ],
       "ans": 1,
       "why": "<b>【课堂结论（97:06）】</b>原卷选 <b>B</b>（<code>(I) Θ(n⁵), (II) Θ(n³)</code>）。单带模拟器总时间为初始化 <code>Θ(|x|)</code> 加每步扫描当前活动区长度之和：<br><b>【补充解释】</b>情形 (I) 输入长 <code>Θ(n³)</code>，运行 <code>Θ(n²)</code> 步，每步活动区长度 <code>Θ(n³ + s) = Θ(n³)</code>，故总时间 <code>Θ(n³ + n² · n³) = Θ(n⁵)</code>；情形 (II) 活动区恒限在前 <code>n</code> 格（一条带在 <code>n</code> 格内往返、另一条带计数即可跑满 <code>n²</code> 步），故总时间 <code>Θ(n + n² · n) = Θ(n³)</code>。注意 <code>k</code> 是机器 <code>M</code> 固定的状态数常数，不作为输入规模因子乘入 <code>Θ</code>。"
+    },
+    {
+      "g": "p-foundations",
+      "id": "pf-rev-1",
+      "type": "tf",
+      "src": "23–24 期末 1(a) · review-ex Ch1",
+      "stem": "The set of all regular languages over the alphabet <code>{a, b}</code> is countable.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "每个正则语言至少可由一个有限长度的正则表达式（或 DFA 编码）表示，而有限字母表上的全体有限串可按 shortlex 枚举，故所有正则语言的集合是可数无穷的。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "易将“全体语言 2^(Σ*) 不可数”误套到正则语言上；正则语言都有有限表示（regular expression / DFA），因此仅占可数部分。"
+        }
+      ],
+      "ans": 0,
+      "why": "Every regular language admits a finite description (regular expression or DFA encoding), and finite strings over a finite alphabet are countable; hence the set of all regular languages over <code>{a, b}</code> is countably infinite."
+    },
+    {
+      "g": "p-foundations",
+      "id": "pf-rev-2",
+      "type": "tf",
+      "src": "24–25 期末 1(d)",
+      "stem": "The set of all recursive (total Turing-computable) numerical functions <code>f : ℕ → ℕ</code> is countably infinite.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "每个递归函数都对应至少一台有限编码的图灵机（上界可数），且包含无穷多个常函数 cₙ(x) = n（下界无穷），故为 countably infinite。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "全体数值函数 ℕ → ℕ 不可数，但加上“recursive / Turing-computable”限定后只剩可被有限图灵机编码描述的可数子集。"
+        }
+      ],
+      "ans": 0,
+      "why": "Turing machines have finite encodings (at most countable), while constant functions <code>cₙ(x) = n</code> provide infinitely many distinct recursive functions, so the set is countably infinite."
+    },
+    {
+      "g": "p-foundations",
+      "id": "pf-rev-3",
+      "type": "tf",
+      "src": "review-ex Slide 15(2) & 16(1)",
+      "stem": "The set of all undecidable languages over <code>Σ = {0, 1}</code> is uncountable.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "全体语言 2^(Σ*) 不可数，而可判定（decidable）语言对应有限编码的图灵机，至多可数；不可数集减去可数集仍是 uncountable。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "若不可判定语言也只有可数多个，它与可数个可判定语言的并集就会可数，与 2^(Σ*) 不可数矛盾。"
+        }
+      ],
+      "ans": 0,
+      "why": "Since <code>2^(Σ*)</code> is uncountable and the set of decidable languages is countable (each has a TM encoding), the remaining undecidable languages must be uncountable."
+    },
+    {
+      "g": "p-foundations",
+      "id": "pf-rev-4",
+      "type": "single",
+      "src": "Ch1 关系闭包辨析",
+      "stem": "Let <code>A = {1, 2, 3}</code> and <code>R' = {(1, 2), (3, 2)}</code>. What is the smallest equivalence relation containing <code>R'</code>?",
+      "opts": [
+        {
+          "t": "<code>A × A</code> (all 9 ordered pairs, computed via <code>(R' ∪ R'⁻¹)*</code>)",
+          "why": "等价闭包须先对称化补反向边得到 1↔2↔3，再取自反传递闭包，连通后产生 (1,3) 与 (3,1)，覆盖全部 9 个有序对。"
+        },
+        {
+          "t": "<code>(R'*) ∪ (R'*)⁻¹</code> (7 pairs, omitting <code>(1,3)</code> and <code>(3,1)</code>)",
+          "why": "先求 R'* 时因没有可衔接两步路径只补了 3 个自环，再补反向边后有 (1,2) 和 (2,3) 却缺少 (1,3)，不满足传递性（transitivity）。"
+        },
+        {
+          "t": "<code>R' ∪ I_A</code> (5 pairs, reflexive closure only)",
+          "why": "仅补自环不满足对称性（symmetry）和传递性。"
+        },
+        {
+          "t": "<code>R' ∪ R'⁻¹ ∪ I_A</code> (7 pairs, symmetric reflexive closure)",
+          "why": "含 (1,2) 与 (2,3) 却缺少 (1,3)，未完成传递闭包。"
+        }
+      ],
+      "ans": 0,
+      "why": "Equivalence closure is <code>(R' ∪ R'⁻¹)*</code>: symmetrize first so <code>1 ↔ 2 ↔ 3</code> becomes connected, then take the reflexive transitive closure to obtain <code>A × A</code>."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-1",
+      "type": "tf",
+      "src": "review-ex Slide 42(1)",
+      "stem": "The language <code>{w : w is a regular expression for {aⁿbᵐ : n + m ≤ 2024}}</code> is finite.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "混淆了“目标语言有限”与“表示它的正则表达式字符串个数有限”。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "只要 r 是一条合法正则表达式，r、r ∪ r、r ∪ r ∪ r、… 都是互异的等价正则表达式字符串，因此该集合是无穷的（infinite）。"
+        }
+      ],
+      "ans": 1,
+      "why": "The set collects regular expression <i>strings</i>, not strings in the language itself: if <code>r</code> denotes the language, then <code>r</code>, <code>r ∪ r</code>, <code>r ∪ r ∪ r</code>, … are infinitely many distinct expressions."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-2",
+      "type": "tf",
+      "src": "review-ex Slide 42(2)",
+      "stem": "If <code>L</code> is a regular language, then <code>{xy : x ∈ L and y ∉ L}</code> must also be regular.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "该集合即 L ∘ L̄（concatenation of L and its complement）；正则语言对 complement 和 concatenation 均封闭，故必正则。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "把 y ∉ L 误当成不可判定的非封闭条件；对正则语言而言，补集 L̄ 仍是正则语言。"
+        }
+      ],
+      "ans": 0,
+      "why": "Rewrite the language as <code>L ∘ L̄</code>; since regular languages are closed under complementation and concatenation, it is regular."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-3",
+      "type": "tf",
+      "src": "review-ex Slide 42(3)",
+      "stem": "If <code>L</code> is a regular language, then <code>{w : w ∈ L and wᴿ ∈ L}</code> must also be regular.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "该语言等于 L ∩ Lᴿ；正则语言对 reversal 和 intersection 均封闭，因此必正则。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "误将其与回文语言 {w : w = wᴿ} 混淆；这里要求的是 w 与 wᴿ 都落在正则语言 L 中（不必 w = wᴿ）。"
+        }
+      ],
+      "ans": 0,
+      "why": "The language equals <code>L ∩ Lᴿ</code>, and regular languages are closed under both reversal and intersection."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-4",
+      "type": "tf",
+      "src": "review-ex Slide 42(4) & 44(2)",
+      "stem": "For any infinite ascending chain of regular languages <code>L₁ ⊆ L₂ ⊆ ⋯ ⊆ Lₙ ⊆ ⋯</code>, their union <code>⋃ᵢ₌₁^∞ Lᵢ</code> must be regular.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "把“有限并封闭”错误推广到了“可数无穷并”，即便加上嵌套递增条件也不成立。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "反例：令 Lₙ = {aⁱbⁱ : 1 ≤ i ≤ n}（每个 Lₙ 有限故正则且递增），其无穷并集为 {aⁿbⁿ : n ≥ 1}，非正则。"
+        }
+      ],
+      "ans": 1,
+      "why": "Counterexample: <code>Lₙ = {aⁱbⁱ : 1 ≤ i ≤ n}</code> is an ascending chain of finite (hence regular) languages whose infinite union <code>{aⁿbⁿ : n ≥ 1}</code> is non-regular."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-5",
+      "type": "tf",
+      "src": "review-ex Slide 43(1)",
+      "stem": "Let <code>A, B, C</code> be languages with <code>A ⊆ B ⊆ C</code>. If both <code>A</code> and <code>C</code> are regular, then <code>B</code> must be regular.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "误把集合包含当成类似夹逼定理的正则性保持性质。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "反例：取 A = ∅、C = Σ*（均正则），中间的 B 可以是任意非正则语言（如 {aⁿbⁿ}）。"
+        }
+      ],
+      "ans": 1,
+      "why": "Take <code>A = ∅</code> and <code>C = Σ*</code>: both are regular, yet every non-regular language <code>B</code> satisfies <code>∅ ⊆ B ⊆ Σ*</code>."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-6",
+      "type": "tf",
+      "src": "review-ex Slide 43(2)",
+      "stem": "If <code>A</code> is non-regular, and both <code>B</code> and <code>A ∩ B</code> are regular, then <code>A ∪ B</code> must be non-regular.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "反设 A ∪ B 正则，利用恒等式 A = (B̄ ∩ (A ∪ B)) ∪ (A ∩ B)，由正则对补、交、并封闭推出 A 正则，矛盾。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "误以为 B = Σ* 可令 A ∪ B = Σ* 正则；但若 B = Σ*，则 A ∩ B = A 非正则，违背“A ∩ B 正则”的前提。"
+        }
+      ],
+      "ans": 0,
+      "why": "Since <code>A = (B̄ ∩ (A ∪ B)) ∪ (A ∩ B)</code>, regularity of <code>B</code>, <code>A ∩ B</code>, and <code>A ∪ B</code> would force <code>A</code> to be regular, contradiction."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-7",
+      "type": "tf",
+      "src": "review-ex Slide 43(3)",
+      "stem": "If <code>A</code> and <code>B</code> are regular languages, then their symmetric difference <code>A ⊕ B = (A − B) ∪ (B − A)</code> is also regular.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "A ⊕ B = (A ∩ B̄) ∪ (B ∩ Ā)，正则语言对补、交、并均封闭，故必正则。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "与 CFL / R.E. 混淆了：CFL 和 R.E. 对 ⊕ 不封闭（因对补不封闭），但正则语言对 ⊕ 封闭。"
+        }
+      ],
+      "ans": 0,
+      "why": "<code>A ⊕ B = (A ∩ B̄) ∪ (B ∩ Ā)</code>; regular languages are closed under complement, intersection, and union."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-8",
+      "type": "tf",
+      "src": "review-ex Slide 43(4)",
+      "stem": "If the concatenation <code>L₁ ∘ L₂</code> is a regular language, then either <code>L₁</code> or <code>L₂</code> must be regular.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "误以为两个非正则语言连接后不可能拼出正则语言。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "反例：取非正则语言 L，令 L₁ = L ∪ {e}、L₂ = L̄ ∪ {e}（两者皆非正则），则 L₁ ∘ L₂ = Σ* 为正则语言。"
+        }
+      ],
+      "ans": 1,
+      "why": "Take non-regular <code>L</code> and set <code>L₁ = L ∪ {e}</code>, <code>L₂ = L̄ ∪ {e}</code>: neither is regular, yet <code>L₁ ∘ L₂ = Σ*</code> is regular."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-9",
+      "type": "tf",
+      "src": "review-ex Slide 44(1) & 44(3)",
+      "stem": "If <code>A</code> is regular and <code>A ∪ B</code> is regular (even when <code>A ∩ B</code> is non-regular), then <code>B</code> must be regular.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "忽略了 A 可能完全吞掉 B：当 A = Σ* 时，A ∪ B = Σ* 与 B 是否正则无关。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "反例：取 A = Σ*（正则）、B = {aⁿbⁿ}（非正则），则 A ∪ B = Σ* 正则、A ∩ B = B 非正则，但 B 仍非正则。"
+        }
+      ],
+      "ans": 1,
+      "why": "Counterexample: let <code>A = Σ*</code> and <code>B = {aⁿbⁿ}</code>; both <code>A</code> and <code>A ∪ B = Σ*</code> are regular while <code>B</code> (and <code>A ∩ B</code>) are non-regular."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-10",
+      "type": "tf",
+      "src": "review-ex Slide 44(4)",
+      "stem": "If <code>A</code> is regular and <code>B</code> is non-regular, then <code>A ∩ B</code> must be non-regular.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "忘记检查空集边界：正则语言 A 可以是 ∅。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "反例：取 A = ∅（正则），则对任意非正则语言 B 都有 A ∩ B = ∅（正则）。"
+        }
+      ],
+      "ans": 1,
+      "why": "Take <code>A = ∅</code>: then <code>A ∩ B = ∅</code> is regular for every non-regular <code>B</code>."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-11",
+      "type": "single",
+      "src": "review-ex Slide 46 & 47",
+      "stem": "Suppose <code>L₁</code> is accepted by a finite automaton (regular) and <code>L₂</code> is an <b>arbitrary</b> language. Which of the following languages may <b>NOT</b> be regular?",
+      "opts": [
+        {
+          "t": "<code>L₁ / L₂ = {w ∈ Σ* : ∃x ∈ L₂, wx ∈ L₁}</code> (right quotient)",
+          "why": "对 L₁ 的 DFA 仅重定义接受态 F' = {p : ∃x∈L₂, q∈F₁, (p,x) ⊢* (q,e)} 即可识别 L₁/L₂，故必正则。"
+        },
+        {
+          "t": "<code>L₁ ∩ L₂</code> (intersection)",
+          "why": "取 L₁ = Σ*、L₂ 为任意非正则语言，则 L₁ ∩ L₂ = L₂ 非正则！"
+        },
+        {
+          "t": "<code>Pref(L₁) = {w ∈ Σ* : ∃y ∈ Σ*, wy ∈ L₁}</code> (prefixes)",
+          "why": "Pref(L₁) = L₁ / Σ*，将能到达 F₁ 的全部状态设为接受态即可，必正则。"
+        },
+        {
+          "t": "<code>Suf(L₁) = {w ∈ Σ* : ∃y ∈ Σ*, yw ∈ L₁}</code> (suffixes)",
+          "why": "新建初态向原 DFA 所有可达状态连 ε-边即得 NFA，必正则。"
+        }
+      ],
+      "ans": 1,
+      "why": "Take <code>L₁ = Σ*</code> and non-regular <code>L₂</code> to make <code>L₁ ∩ L₂ = L₂</code> non-regular; by contrast, <code>L₁ / L₂</code>, <code>Pref(L₁)</code>, and <code>Suf(L₁)</code> all have finite automata constructed directly from <code>L₁</code>'s DFA."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-12",
+      "type": "single",
+      "src": "review-ex Slide 48(1)–(4)",
+      "stem": "Which of the following four languages over <code>{a, b}</code> is <b>regular</b>?",
+      "opts": [
+        {
+          "t": "<code>{aᵐbⁿ : m, n ≥ 0 and m ≢ n (mod 2024)}</code>",
+          "why": "余数模 2024 只有有限种状态组合，可拆为有限个正则语言之并，因此必为正则语言！"
+        },
+        {
+          "t": "<code>{aᵐbⁿ : m, n ≥ 0 and m ≠ n}</code>",
+          "why": "非正则（补集交 a*b* 得 {aⁿbⁿ}，或直接取 w = aᵖb^(p!+p) 用泵引理证非正则）。"
+        },
+        {
+          "t": "<code>{aⁿ : n is prime}</code>",
+          "why": "非正则（取素数 q ≥ p，对 w = a^q 泵 i = q + 1 得合数 q(k+1)）。"
+        },
+        {
+          "t": "<code>{a^(n²) : n ≥ 0}</code>",
+          "why": "非正则（取 w = a^(p²)，泵 i = 2 后长度落在 p² 与 (p+1)² 之间）。"
+        }
+      ],
+      "ans": 0,
+      "why": "Modular conditions modulo a fixed constant (2024) require only finitely many remainder classes, whereas unequal counts, prime lengths, and square lengths are all non-regular."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-13",
+      "type": "single",
+      "src": "review-ex Slide 48(6) & 49",
+      "stem": "Compare <code>L⁺ = {u uᴿ v : u, v ∈ {a, b}⁺}</code> and <code>L* = {u uᴿ v : u, v ∈ {a, b}*}</code>. Which classification is correct?",
+      "opts": [
+        {
+          "t": "Both <code>L⁺</code> and <code>L*</code> are regular",
+          "why": "L⁺ 要求 u, v 非空，不能令 u = e 退化；与 (ab)⁺(ba)⁺ 求交后得 {(ab)ⁿ(ba)ᵐ : m > n ≥ 1}，非正则。"
+        },
+        {
+          "t": "Both <code>L⁺</code> and <code>L*</code> are non-regular",
+          "why": "L* 允许取 u = e，任意串 v ∈ {a,b}* 都可写作 e·e·v，故 L* = {a,b}* 是正则语言。"
+        },
+        {
+          "t": "<code>L⁺</code> is non-regular, while <code>L*</code> is regular",
+          "why": "正确！L* 取 u = e 即退化为 {a,b}*（正则）；L⁺ 交 (ab)⁺(ba)⁺ 得 {(ab)ⁿ(ba)ᵐ : m > n ≥ 1}，由泵引理非正则。"
+        },
+        {
+          "t": "<code>L⁺</code> is regular, while <code>L*</code> is non-regular",
+          "why": "恰好说反了：放宽到 * 反而因 u = e 使语言退化为全集。"
+        }
+      ],
+      "ans": 2,
+      "why": "Allowing <code>u = e</code> collapses <code>L*</code> to <code>{a, b}*</code> (regular), whereas requiring non-empty <code>u, v</code> makes <code>L⁺ ∩ (ab)⁺(ba)⁺ = {(ab)ⁿ(ba)ᵐ : m > n ≥ 1}</code>, which is non-regular by the Pumping Lemma."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-14",
+      "type": "multi",
+      "src": "23–24 期末 2(a) & review-ex Slide 45",
+      "stem": "Choose all languages below that may <b>NOT</b> be regular (multi-select):",
+      "opts": [
+        {
+          "t": "The union of an infinite number of regular languages",
+          "why": "正确入选：无穷并 ⋃_{n≥0} {aⁿbⁿ} = {aⁿbⁿ} 非正则。"
+        },
+        {
+          "t": "<code>{w ∈ {a, b}* : w ≠ wᴿ}</code> (non-palindromes)",
+          "why": "正确入选：若它正则，则其补集回文语言 {w : w = wᴿ} 也正则，矛盾。"
+        },
+        {
+          "t": "<code>{aⁱbʲcᵏ : i + j ≢ k (mod 2023)}</code>",
+          "why": "这是正则语言（模 2023 有限余数并集），不应入选。"
+        },
+        {
+          "t": "<code>{w v wᴿ : w ∈ {a, b}⁺ and v ∈ {a, b}*}</code>",
+          "why": "取 |w| = 1 可知它等于 a(a ∪ b)*a ∪ b(a ∪ b)*b，是正则语言，不应入选。"
+        }
+      ],
+      "ans": [
+        0,
+        1
+      ],
+      "why": "Infinite unions of regular sets and non-palindromes are not regular; modular arithmetic modulo 2023 and <code>wvwᴿ</code> (<code>|w| ≥ 1</code>) are both regular."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-15",
+      "type": "single",
+      "src": "23–24 期末 3(a)(b) & 24–25 期末 2(b)",
+      "stem": "Compare <code>L₁ = {uv : u, v ∈ {0, 1}*, |u| = 3|v|}</code> and <code>L₂ = {1ᵏ y : y ∈ {0, 1}*, #₁(y) ≤ k, k ≥ 1}</code>. Which statement is true?",
+      "opts": [
+        {
+          "t": "<code>L₁</code> is regular, and <code>L₂</code> is non-regular",
+          "why": "正确！L₁ 等价于长度被 4 整除（4 状态 DFA）；L₂ 交 1⁺01* 得 {1ᵐ01ⁿ : m ≥ n ≥ 0, m ≥ 1}，由泵引理非正则。"
+        },
+        {
+          "t": "<code>L₁</code> is non-regular, and <code>L₂</code> is regular",
+          "why": "把两者的结论说反了：L₁ 没有要求 u, v 属于 a⁺b⁺，只需总长是 4 的倍数；而 L₂ 的 #₁(y) ≤ k 无法退化为 k=1。"
+        },
+        {
+          "t": "Both <code>L₁</code> and <code>L₂</code> are regular",
+          "why": "L₂ 限制后段 1 的个数不超过前导 1 的个数，需无界比较，非正则。"
+        },
+        {
+          "t": "Both <code>L₁</code> and <code>L₂</code> are non-regular",
+          "why": "L₁ 仅要求 |uv| = 4|v|，是 4 状态的正则语言。"
+        }
+      ],
+      "ans": 0,
+      "why": "<code>L₁</code> is just strings of length divisible by 4 (regular), while <code>L₂ ∩ 1⁺01* = {1ᵐ01ⁿ : m ≥ n ≥ 0, m ≥ 1}</code> is non-regular by the Pumping Lemma."
+    },
+    {
+      "g": "p-regular",
+      "id": "pr-rev-16",
+      "type": "single",
+      "src": "review-ex Slide 50(1)",
+      "stem": "Which regular expression <b>exactly</b> denotes <code>L = {w v wᴿ : w ∈ {a, b}⁺, v ∈ {a, b}*}</code>?",
+      "opts": [
+        {
+          "t": "<code>a(a ∪ b)⁺a ∪ b(a ∪ b)⁺b</code>",
+          "why": "漏掉了 v = e 时的 2 字符回文串 aa 与 bb（取 w = a, v = e 得 aa ∈ L）。"
+        },
+        {
+          "t": "<code>a(a ∪ b)*a ∪ b(a ∪ b)*b</code>",
+          "why": "正确！w ∈ {a,b}⁺ 保证长度 ≥ 2 且首尾相同，v 可为空串 e，故中间必须是 (a ∪ b)*。"
+        },
+        {
+          "t": "<code>a(a ∪ b)*a ∪ b(a ∪ b)*b ∪ a ∪ b ∪ e</code>",
+          "why": "多收了长度 ≤ 1 的串 e, a, b，它们无法拆出非空前缀 w 与其逆序 wᴿ。"
+        },
+        {
+          "t": "<code>(a ∪ b)⁺(a ∪ b)*</code>",
+          "why": "多收了首尾不同的串（如 ab）。"
+        }
+      ],
+      "ans": 1,
+      "why": "Since <code>w ∈ {a, b}⁺</code> and <code>v ∈ {a, b}*</code> (allowing <code>v = e</code>), strings in <code>L</code> are precisely those of length ≥ 2 whose first and last symbols match: <code>a(a ∪ b)*a ∪ b(a ∪ b)*b</code>."
+    },
+    {
+      "g": "p-cfl",
+      "id": "pc-rev-1",
+      "type": "single",
+      "src": "review-ex Slide 36 & 23–24 2(b)",
+      "stem": "If <code>L₁</code> and <code>L₂</code> are two context-free languages, which of the following languages <b>must</b> be context-free?",
+      "opts": [
+        {
+          "t": "<code>L₁ ∩ L₂</code>",
+          "why": "CFL 对交集不封闭（如 {aⁿbⁿcᵐ} ∩ {aᵐbⁿcⁿ} = {aⁿbⁿcⁿ} 非 CFL）。"
+        },
+        {
+          "t": "<code>L̄₁</code>",
+          "why": "CFL 对补集不封闭（{aⁿbⁿcⁿ} 的补集是 CFL，但再取补得非 CFL）。"
+        },
+        {
+          "t": "<code>L₁ ⊕ L₂</code>",
+          "why": "取 L₁ = Σ* 得 L₁ ⊕ L₂ = L̄₂，故对对称差不封闭。"
+        },
+        {
+          "t": "<code>L₁* L₂*</code>",
+          "why": "正确！CFL 对 Kleene star 与 concatenation 均封闭，故 L₁* L₂* 必为 CFL。"
+        }
+      ],
+      "ans": 3,
+      "why": "CFLs are closed under Kleene star and concatenation (making <code>L₁*L₂*</code> context-free), but not under intersection, complement, or symmetric difference."
+    },
+    {
+      "g": "p-cfl",
+      "id": "pc-rev-2",
+      "type": "tf",
+      "src": "review-ex Slide 37(2)",
+      "stem": "If <code>A</code> and <code>B</code> are context-free languages, then <code>A ⊕ B</code> must also be context-free.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "误把正则语言的对称差封闭性迁移到了 CFL 上。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "反例：取 A = Σ*（CFL），则 A ⊕ B = B̄；由于 CFL 对补不封闭，A ⊕ B 未必是 CFL。"
+        }
+      ],
+      "ans": 1,
+      "why": "Setting <code>A = Σ*</code> yields <code>A ⊕ B = B̄</code>, and CFLs are not closed under complement."
+    },
+    {
+      "g": "p-cfl",
+      "id": "pc-rev-3",
+      "type": "tf",
+      "src": "review-ex Slide 37(3)",
+      "stem": "The language <code>{x c y : x, y ∈ {a, b}*, |x| ≤ |y| ≤ 3|x|}</code> is context-free.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "可构造非确定 PDA：读 c 前对 x 的每个字符非确定压入 1、2 或 3 个标记，读 c 后对 y 的每个字符弹出 1 个标记，栈空接受。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "这里只比较 |x| 与 |y| 这一对长度的线性倍数关系，单栈非确定性完全可以胜任。"
+        }
+      ],
+      "ans": 0,
+      "why": "A nondeterministic PDA pushes 1, 2, or 3 markers per symbol of <code>x</code> before reading <code>c</code>, then pops one marker per symbol of <code>y</code>, accepting on empty stack."
+    },
+    {
+      "g": "p-cfl",
+      "id": "pc-rev-4",
+      "type": "single",
+      "src": "review-ex Slide 38 & 23–24 2(c)",
+      "stem": "Let <code>L</code> be a context-free language and <code>R</code> be a regular language. Which of the following languages may <b>NOT</b> be context-free?",
+      "opts": [
+        {
+          "t": "<code>{aᵐbⁿcᵖ : m = n or n = p or m = p}</code>",
+          "why": "可拆为三个 CFL（m=n、n=p、m=p）的有限并，必为 CFL。"
+        },
+        {
+          "t": "<code>{aᵐbⁿcᵖ : m ≠ n or n ≠ p or m ≠ p}</code>",
+          "why": "可拆为三个 CFL（m≠n、n≠p、m≠p）的有限并，必为 CFL。"
+        },
+        {
+          "t": "<code>L − R</code>",
+          "why": "L − R = L ∩ R̄，CFL 与正则语言之交必为 CFL。"
+        },
+        {
+          "t": "<code>R − L</code>",
+          "why": "正确！取 R = Σ* 得 R − L = L̄，而 CFL 对补不封闭，故 R − L 未必是 CFL。"
+        }
+      ],
+      "ans": 3,
+      "why": "<code>R − L</code> generalizes complement (set <code>R = Σ*</code>), which fails for CFLs; the first two are finite unions of CFLs and <code>L − R = L ∩ R̄</code> is always context-free."
+    },
+    {
+      "g": "p-cfl",
+      "id": "pc-rev-5",
+      "type": "tf",
+      "src": "review-ex Slide 39(1)",
+      "stem": "The language <code>L = {a bⁿ cⁿ dⁿ : n ≥ 0} ∪ {aⁱ w : w ∈ {b, c, d}*, i ≥ 0, i ≠ 1}</code> is context-free.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "容易被第二项庞大的并集迷惑，忽略可用交正则单独提取出第一项。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "反设 L 为 CFL，与正则语言 a b* c* d* 求交得 {a bⁿ cⁿ dⁿ : n ≥ 0}，但这不是 CFL，矛盾。"
+        }
+      ],
+      "ans": 1,
+      "why": "Intersecting with the regular language <code>a b* c* d*</code> isolates <code>{a bⁿ cⁿ dⁿ : n ≥ 0}</code>, which is not context-free."
+    },
+    {
+      "g": "p-cfl",
+      "id": "pc-rev-6",
+      "type": "tf",
+      "src": "review-ex Slide 39(2)",
+      "stem": "The language <code>{a, b}* − {aⁿbⁿ : n ≥ 0}</code> is context-free.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "可写为 {aᵐbⁿ : m ≠ n} ∪ ({a, b}* − a*b*)，两项均为 CFL（后项甚至正则），并集必为 CFL。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "虽然 CFL 对补集一般不封闭，但并不代表每个具体 CFL 的补集都非 CFL；{aⁿbⁿ} 的补集恰好仍是 CFL。"
+        }
+      ],
+      "ans": 0,
+      "why": "<code>{a, b}* − {aⁿbⁿ} = {aᵐbⁿ : m ≠ n} ∪ ({a, b}* − a*b*)</code>, a union of two CFLs, hence context-free."
+    },
+    {
+      "g": "p-cfl",
+      "id": "pc-rev-7",
+      "type": "tf",
+      "src": "review-ex Slide 39(4)",
+      "stem": "The language <code>{aⁱ bʲ cᵏ : i, j, k ≥ 0 and k = i + j}</code> is context-free.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "可由 CFG <code>S → aSc | T, T → bTc | e</code> 精确生成（外层配对 a 与 c，内层配对 b 与 c）。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "虽然有三个字母 a, b, c，但约束是线性加和 k = i + j（不是三段全相等 i = j = k），单栈完全可以处理。"
+        }
+      ],
+      "ans": 0,
+      "why": "Generated by the CFG <code>S → aSc | T</code>, <code>T → bTc | e</code>."
+    },
+    {
+      "g": "p-cfl",
+      "id": "pc-rev-8",
+      "type": "tf",
+      "src": "review-ex Slide 39(5)",
+      "stem": "The language <code>{w u w : w, u ∈ {a, b}*}</code> is context-free.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "因为允许 w = e，任何串 s ∈ {a,b}* 都可写作 e·s·e，故该语言就是 {a,b}*（正则语言，自然也是 CFL）。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "误把它当成非 CFL 的 {ww} 或要求 |w| ≥ 1；只要 w ∈ Σ* 允许空串，整个语言直接退化为 Σ*。"
+        }
+      ],
+      "ans": 0,
+      "why": "Choosing <code>w = e</code> yields every string <code>u ∈ {a, b}*</code>, so the language equals <code>{a, b}*</code> (regular, hence context-free)."
+    },
+    {
+      "g": "p-cfl",
+      "id": "pc-rev-9",
+      "type": "single",
+      "src": "朋辈 ch2-cfl.typ 例 1–3",
+      "stem": "Consider <code>L₁ = {w ∈ {a,b}* : Cₐ(w) ≠ C_b(w) and w has no substring abaa}</code>, <code>L₂ = {aⁱbʲcⁱdʲ : i,j ≥ 0}</code>, and <code>L₃ = {aᵐbⁿcᵏdˡ : m+n = k+l}</code>. Which ones are context-free?",
+      "opts": [
+        {
+          "t": "<code>L₁</code> and <code>L₃</code> only",
+          "why": "正确！L₁ 是 {Cₐ≠C_b} 交正则（不含 abaa），是 CFL；L₃ 用单栈在 a,b 压栈、c,d 弹栈（4 阶段防乱序），是 CFL；L₂ 交叉配对，强版泵引理证非 CFL。"
+        },
+        {
+          "t": "<code>L₂</code> and <code>L₃</code> only",
+          "why": "L₂ 是交叉依赖 (a↔c 与 b↔d)，单栈后进先出无法同时对齐，非 CFL。"
+        },
+        {
+          "t": "<code>L₁</code> and <code>L₂</code> only",
+          "why": "L₂ 非 CFL，而 L₃ 的和相等 m+n = k+l 可以用单栈直接计数配对。"
+        },
+        {
+          "t": "All three (<code>L₁, L₂, L₃</code>)",
+          "why": "L₂ 取 w = aᵖbᵖcᵖdᵖ 由强版 CFL 泵引理（|vxy| ≤ p）立得非 CFL。"
+        }
+      ],
+      "ans": 0,
+      "why": "<code>L₁</code> is a CFL intersected with a regular language, and <code>L₃</code> matches total count <code>m+n = k+l</code> with one stack; <code>L₂</code> requires crossing dependencies and fails the strong CFL Pumping Lemma on <code>aᵖbᵖcᵖdᵖ</code>."
+    },
+    {
+      "g": "p-cfl",
+      "id": "pc-rev-10",
+      "type": "tf",
+      "src": "review-ex Slide 37(1)",
+      "stem": "Every regular language can be generated by some context-free grammar (CFG).",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "将任意 DFA 的转移 δ(p, a) = q 写成 A_p → a A_q，并对每个接受态 f ∈ F 加入 A_f → e，即得等价 CFG（RL ⊂ CFL）。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "正则语言是上下文无关语言的真子集，任何 DFA 都可机械转换为右线性 CFG。"
+        }
+      ],
+      "ans": 0,
+      "why": "Convert any DFA into a right-linear CFG via <code>A_p → a A_q</code> for each transition <code>δ(p, a) = q</code> and <code>A_f → e</code> for each <code>f ∈ F</code>."
+    },
+    {
+      "g": "p-turing",
+      "id": "pt-rev-1",
+      "type": "tf",
+      "src": "23–24 期末 1(c)",
+      "stem": "If <code>L₁, L₂, L₃</code> are recursively enumerable (R.E.) languages, then <code>L₁L₂ ∩ L₃*</code> must also be recursively enumerable.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "R.E. 语言对 concatenation、Kleene star 和 intersection 均封闭，因此组合结果必为 R.E.。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "与 CFL 记混了：CFL 对交集不封闭，但 R.E. 对并、交、连接、星号全部封闭（仅对补、差、对称差不封闭）。"
+        }
+      ],
+      "ans": 0,
+      "why": "The class R.E. is closed under concatenation, Kleene star, and intersection, so <code>L₁L₂ ∩ L₃*</code> is R.E."
+    },
+    {
+      "g": "p-turing",
+      "id": "pt-rev-2",
+      "type": "tf",
+      "src": "23–24 期末 1(f)",
+      "stem": "Starting from <code>▷⊔w⊔</code> (head on left blank), the combined TM that runs <code>R</code> and loops on each non-blank <code>a</code> via <code>M_⊔ R_⊔ M_⊔ L_⊔ Mₐ</code> (halting on <code>⊔</code>) leaves <code>w</code> unchanged and halts with the head on the right blank.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "中间用的是 M_⊔（不是 Mₐ），往右端空格写空格不改变纸带，再 L_⊔ 回到暂擦格恢复 a，最终整串 w 不变、头停在右端空格。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "注意区别：把中间 M_⊔ 改成 Mₐ 才会无限复制不停机；原题写的是 M_⊔，只是把头逐格移到了右端空格。"
+        }
+      ],
+      "ans": 0,
+      "why": "Writing <code>⊔</code> at the right blank leaves the tape unaltered, and <code>L_⊔ Mₐ</code> restores each symbol; after <code>|w| + 1</code> steps of <code>R</code>, the machine halts on the right blank with <code>w</code> intact."
+    },
+    {
+      "g": "p-turing",
+      "id": "pt-rev-3",
+      "type": "tf",
+      "src": "review-ex Slide 29(1)",
+      "stem": "A <code>k</code>-tape Turing machine (<code>k ≥ 2</code>) can decide strictly more languages than a standard 1-tape Turing machine.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "混淆了“时间效率提升”与“可计算/可判定语言类扩大”。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "任何 k-带图灵机都可由单带图灵机用 2k 条轨道等价模拟（仅时间有 O(t(|x|+t)) 多项式开销），两者可判定的语言类完全相同。"
+        }
+      ],
+      "ans": 1,
+      "why": "A 1-tape TM with <code>2k</code> tracks simulates any <code>k</code>-tape TM, so both models decide the exact same class of languages (REC)."
+    },
+    {
+      "g": "p-turing",
+      "id": "pt-rev-4",
+      "type": "tf",
+      "src": "review-ex Slide 29(3)",
+      "stem": "There exist some languages in <code>NP</code> that are not recursive (undecidable).",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "误把 NP 理解成“非多项式”或包含不可判定问题。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "P ⊆ NP ⊆ REC：对任意 NP 问题，确定性图灵机可穷举全部多项式长度证书并用验证器在有限步内停机判定，因此 NP 中所有语言都可判定。"
+        }
+      ],
+      "ans": 1,
+      "why": "Every language in <code>NP</code> is decidable (<code>P ⊆ NP ⊆ REC</code>): a deterministic decider can exhaustively test all certificates up to length <code>p(|x|)</code>."
+    },
+    {
+      "g": "p-turing",
+      "id": "pt-rev-5",
+      "type": "tf",
+      "src": "review-ex Slide 30(1)",
+      "stem": "Let <code>L₁</code> and <code>L₂</code> be two R.E. languages. If both <code>L₁ ∪ L₂</code> and <code>L₁ ∩ L₂</code> are recursive (REC), then both <code>L₁</code> and <code>L₂</code> must be recursive.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "由集合恒等式 L̄₁ = (L₁ ∪ L₂)ᶜ ∪ (L₂ ∩ (L₁ ∩ L₂)ᶜ)，右侧每项均属 R.E.，故 L̄₁ ∈ R.E.，结合 L₁ ∈ R.E. 得 L₁ ∈ REC（同理 L₂ ∈ REC）。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "画维恩图可见 L̄₁ 恰好等于“两圆之外”并上“只在 L₂ 不在交集内的部分”，两者都在 R.E. 中。"
+        }
+      ],
+      "ans": 0,
+      "why": "<code>L̄₁ = complement(L₁ ∪ L₂) ∪ (L₂ ∩ complement(L₁ ∩ L₂))</code> is built from REC and R.E. sets via union and intersection, so <code>L̄₁ ∈ R.E.</code> and hence <code>L₁ ∈ REC</code> (symmetrically <code>L₂ ∈ REC</code>)."
+    },
+    {
+      "g": "p-turing",
+      "id": "pt-rev-6",
+      "type": "tf",
+      "src": "review-ex Slide 30(3)",
+      "stem": "If <code>A</code> is recursive (decidable) and <code>B ⊆ A</code>, then <code>B</code> must also be recursive.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "误以为递归语言对取任意子集封闭。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "反例：取 A = Σ*（递归语言），B = H（停机问题，非递归），满足 B ⊆ A 但 B ∉ REC。"
+        }
+      ],
+      "ans": 1,
+      "why": "Counterexample: <code>A = Σ*</code> is recursive, yet its subset <code>B = H</code> (Halting Problem) is undecidable."
+    },
+    {
+      "g": "p-turing",
+      "id": "pt-rev-7",
+      "type": "tf",
+      "src": "review-ex Slide 30(4)",
+      "stem": "If there exists a Turing machine <code>M</code> that halts on every string <code>x ∈ L</code>, then <code>L</code> must be decidable.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "忽略了题干并未限制 M 在 x ∉ L 时的行为（也未要求 M 区分接受与拒绝）。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "反例：一台对所有 x ∈ Σ* 都立刻停机的图灵机，对任意不可判定语言 L 都满足“在每个 x ∈ L 上停机”，但它根本没有判定 L。"
+        }
+      ],
+      "ans": 1,
+      "why": "A trivial TM that halts immediately on every <code>x ∈ Σ*</code> halts on every <code>x ∈ L</code> even when <code>L</code> is undecidable or non-R.E."
+    },
+    {
+      "g": "p-turing",
+      "id": "pt-rev-8",
+      "type": "tf",
+      "src": "review-ex Slide 31(3)",
+      "stem": "If <code>A</code> is recursively enumerable (R.E.) and <code>B</code> is regular (RL), then <code>A ∩ B</code> must be recursive (REC).",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "误以为与正则语言求交能把 R.E. 降级成可判定语言。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "反例：取 B = Σ*（正则）和 A = H（R.E. 非 REC），则 A ∩ B = H ∉ REC。"
+        }
+      ],
+      "ans": 1,
+      "why": "Take <code>B = Σ*</code> (regular) and <code>A = H</code> (R.E. not REC): then <code>A ∩ B = H</code> is still undecidable."
+    },
+    {
+      "g": "p-turing",
+      "id": "pt-rev-9",
+      "type": "multi",
+      "src": "23–24 期末 2(d) & review-ex Slide 28",
+      "stem": "Choose all <b>TRUE</b> statements about REC, R.E., and regular languages (multi-select):",
+      "opts": [
+        {
+          "t": "Every recursive (REC) language must be recursively enumerable (R.E.)",
+          "why": "正确入选：总停机判定器天然是半判定器（REC ⊂ R.E.）。"
+        },
+        {
+          "t": "The class of R.E. languages is closed under intersection",
+          "why": "正确入选：先跑 M₁(w)，接受后再跑 M₂(w)，两者都接受即接受。"
+        },
+        {
+          "t": "If a language satisfies the Regular Pumping Lemma, it must be regular",
+          "why": "错误：泵引理仅是必要条件，不充分。"
+        },
+        {
+          "t": "If a language <code>L</code> is R.E., then its complement <code>L̄</code> is also R.E.",
+          "why": "错误：停机问题 H ∈ R.E.，但 H̄ ∉ R.E.。"
+        }
+      ],
+      "ans": [
+        0,
+        1
+      ],
+      "why": "<code>REC ⊂ R.E.</code> and R.E. is closed under intersection; the Pumping Lemma is only necessary, and R.E. is not closed under complement."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-1",
+      "type": "multi",
+      "src": "review-ex Slide 14",
+      "stem": "Given a mapping reduction <code>A ≤_τ B</code>, select all statements that <b>ALWAYS</b> hold (multi-select):",
+      "opts": [
+        {
+          "t": "If <code>B</code> is recursive, then <code>A</code> is recursive",
+          "why": "正确入选：先算 τ(x) 再调用 B 的判定器即得 A 的判定器。"
+        },
+        {
+          "t": "If <code>A</code> is not R.E., then <code>B</code> is not R.E.",
+          "why": "正确入选：这是 B ∈ R.E. ⇒ A ∈ R.E. 的逆否命题（contrapositive）。"
+        },
+        {
+          "t": "<code>Ā ≤_τ B̄</code> holds via the same function <code>τ</code>",
+          "why": "正确入选：x ∈ A ⇔ τ(x) ∈ B 等价于 x ∉ A ⇔ τ(x) ∉ B。"
+        },
+        {
+          "t": "If <code>B ∈ R.E.</code> and <code>A = B̄</code>, then both <code>A</code> and <code>B</code> are recursive",
+          "why": "正确入选：B̄ = A ≤_τ B 且 B ∈ R.E. ⇒ B̄ ∈ R.E.，故 B 与 B̄ 同属 R.E. ⇒ 皆为 REC。"
+        }
+      ],
+      "ans": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "why": "All four properties hold directly from the definition <code>x ∈ A ⇔ τ(x) ∈ B</code> and the theorem <code>L ∈ REC ⇔ L, L̄ ∈ R.E.</code>"
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-2",
+      "type": "tf",
+      "src": "review-ex Slide 15(1)",
+      "stem": "Recursively enumerable (R.E.) languages are always infinite.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "误把“enumerable（可枚举）”理解成必须有无穷多个元素。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "任何有限语言（如 ∅ 或 {ab}）都正则、递归，当然属于 R.E.。"
+        }
+      ],
+      "ans": 1,
+      "why": "Counterexample: <code>L = {ab}</code> (or <code>∅</code>) is finite and belongs to RL ⊂ REC ⊂ R.E."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-3",
+      "type": "tf",
+      "src": "review-ex Slide 15(3)",
+      "stem": "The language <code>H_d = {⟨M⟩ : Turing machine M does not halt on ⟨M⟩}</code> is recursively enumerable (R.E.).",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "混淆了自停机 H₁（R.E. 非 REC）与它的补集 H_d = H̄₁（非 R.E.）。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "若 H_d ∈ R.E.，则结合 H₁ ∈ R.E. 推出 H₁ ∈ REC，与自停机问题不可判定矛盾（直接用半判定器 M* 输入 ⟨M*⟩ 也可导出对角矛盾）。"
+        }
+      ],
+      "ans": 1,
+      "why": "<code>H_d = H̄₁</code> is co-R.E. but not R.E. (otherwise both <code>H₁</code> and <code>H̄₁</code> would be R.E., making <code>H₁</code> decidable)."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-4",
+      "type": "tf",
+      "src": "review-ex Slide 16(2) & 18(1)",
+      "stem": "Let <code>L</code> be a recursively enumerable (R.E.) language and <code>L ≤_τ H̄</code>, where <code>H</code> is the Halting Problem. Then <code>L</code> must be recursive (REC).",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "由归约保补得 L̄ ≤_τ H；因 H ∈ R.E.，沿归约向左传递得 L̄ ∈ R.E.；又 L ∈ R.E.，故 L ∈ REC。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "容易把 L ≤_τ H̄ 误看成 H̄ ≤_τ L；这里 H̄ 在右边，取补后变成 L̄ ≤_τ H。"
+        }
+      ],
+      "ans": 0,
+      "why": "<code>L ≤_τ H̄ ⇔ L̄ ≤_τ H</code>; since <code>H ∈ R.E.</code>, we get <code>L̄ ∈ R.E.</code>, and combining with <code>L ∈ R.E.</code> gives <code>L ∈ REC</code>."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-5",
+      "type": "tf",
+      "src": "review-ex Slide 16(4) & 17",
+      "stem": "The language <code>{⟨M₁, M₂⟩ : M₁ and M₂ are finite automata and L(M₁) ⊆ L(M₂)}</code> is undecidable.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "与 CFG/TM 的包含性混淆了；CFG 和 TM 的包含性不可判定，但有限自动机（FA）的包含性可判定。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "L₁ ⊆ L₂ ⇔ L₁ ∩ (Σ* − L₂) = ∅，构造差集 DFA 后做 BFS/DFS 判空即可在有限步停机判定（REC）。"
+        }
+      ],
+      "ans": 1,
+      "why": "Decidable (REC): <code>L(M₁) ⊆ L(M₂) ⇔ L(M₁) ∩ (Σ* − L(M₂)) = ∅</code>, which reduces to the decidable FA Emptiness Problem."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-6",
+      "type": "tf",
+      "src": "review-ex Slide 18(2)",
+      "stem": "The language <code>{⟨M⟩ : Turing machine M halts on at least 2024 distinct inputs}</code> is recursively enumerable (R.E.) but not recursive.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "交错模拟所有输入、凑齐 2024 个停机串即接受（故 R.E.）；从 H 经忽略输入法归约即证非 REC。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "与“恰好 2024 个”混为一谈了：“至少（≥）”具有单调有限见证是 R.E. 非 REC，“恰好（=）”才不是 R.E.。"
+        }
+      ],
+      "ans": 0,
+      "why": "Dovetailing over all inputs halts and accepts once 2024 distinct halting inputs are observed (R.E.), and <code>H ≤_τ L</code> proves it is not REC."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-7",
+      "type": "tf",
+      "src": "review-ex Slide 18(3) & 23",
+      "stem": "The language <code>{⟨M⟩ : TM M accepts exactly 2018 strings}</code> is recursively enumerable (R.E.) but not recursive.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "即使找到了 2018 个被接受的串，也永远无法在有限步内确认 M 不会再接受第 2019 个串。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "不满足单调性（也不属于 R.E.）：固定 2018 元集合 A，让 M'(x) 对 x ∈ A 接受、对其余串跑 M(w) 后接受，得 H̄ ≤_τ L，证其非 R.E.。"
+        }
+      ],
+      "ans": 1,
+      "why": "Not R.E.: using a fixed 2018-string set <code>A</code>, <code>M'(x)</code> accepts if <code>x ∈ A</code> and otherwise runs <code>M(w)</code>, giving <code>H̄ ≤_τ L</code>."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-8",
+      "type": "tf",
+      "src": "review-ex Slide 18(4)",
+      "stem": "Let <code>Hₑ = {⟨M⟩ : TM M halts on empty string e}</code>. If <code>Hₑ ≤_τ L̄</code>, then <code>L</code> must be R.E. but not recursive.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "忽略了归约右边是补集 L̄，取补后左边变成非 R.E. 的 H̄ₑ。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "由归约保补得 H̄ₑ ≤_τ L；因为 H̄ₑ ∉ R.E.，沿归约向右推出 L ∉ R.E.。"
+        }
+      ],
+      "ans": 1,
+      "why": "<code>Hₑ ≤_τ L̄ ⇔ H̄ₑ ≤_τ L</code>; since <code>H̄ₑ ∉ R.E.</code>, <code>L</code> cannot be R.E."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-9",
+      "type": "tf",
+      "src": "review-ex Slide 31(1)",
+      "stem": "Given languages <code>A, B, C</code>, if <code>A ≤_τ C</code>, <code>B ≤_τ C</code>, and <code>C ∈ R.E.</code>, then <code>A ∩ B ∈ R.E.</code>",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "R.E. 沿映射归约向左传递，故 A ∈ R.E. 且 B ∈ R.E.；再由 R.E. 对交集封闭即得 A ∩ B ∈ R.E.。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "R.E. 对交封闭且对映射归约向下封闭，结论恒成立。"
+        }
+      ],
+      "ans": 0,
+      "why": "Both <code>A</code> and <code>B</code> inherit R.E. from <code>C</code> via mapping reduction, and R.E. is closed under intersection."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-10",
+      "type": "tf",
+      "src": "review-ex Slide 31(2)",
+      "stem": "If a language <code>A</code> is Turing-enumerable (R.E.), then either <code>A</code> is recursive (REC) or <code>Ā</code> is not R.E.",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "若 Ā 是 R.E.，结合 A 是 R.E. 立得 A 是 REC；故二者必居其一。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "若“A 非 REC”且“Ā 是 R.E.”同时成立，会直接与双半判定定理矛盾。"
+        }
+      ],
+      "ans": 0,
+      "why": "If <code>A ∈ R.E.</code> and <code>Ā ∈ R.E.</code>, then <code>A ∈ REC</code>; therefore either <code>A ∈ REC</code> or <code>Ā ∉ R.E.</code>"
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-11",
+      "type": "single",
+      "src": "review-ex Slide 20 & 不可判定性笔记 L₉–L₁₁",
+      "stem": "Compare <code>L₉ = {⟨M₁,M₂⟩ : e ∈ L(M₁) ∪ L(M₂)}</code>, <code>L₁₀ = {⟨M₁,M₂⟩ : e ∈ L(M₁) ∩ L(M₂)}</code>, and <code>L₁₁ = {⟨M₁,M₂⟩ : e ∈ L(M₁) − L(M₂)}</code>. Which classification is exact?",
+      "opts": [
+        {
+          "t": "<code>L₉</code> and <code>L₁₀</code> are R.E. (not REC); <code>L₁₁</code> is not R.E.",
+          "why": "正确！L₉ 与 L₁₀ 只需模拟 M₁(e), M₂(e)（R.E. 非 REC）；L₁₁ 要求确认 e ∉ L(M₂)，固定 M₁ 接受 e、M₂ 跑 M(w) 得 H̄ ≤_τ L₁₁，故非 R.E.。"
+        },
+        {
+          "t": "Only <code>L₉</code> is R.E. (not REC); both <code>L₁₀</code> and <code>L₁₁</code> are not R.E.",
+          "why": "L₁₀ 只需等待 M₁(e) 和 M₂(e) 都接受即可半判定，是 R.E. 非 REC。"
+        },
+        {
+          "t": "All three (<code>L₉, L₁₀, L₁₁</code>) are R.E. (not REC)",
+          "why": "L₁₁ 含否定条件 e ∉ L(M₂)，无法在有限步确认 M₂ 永不接受 e，不是 R.E.。"
+        },
+        {
+          "t": "<code>L₉, L₁₀</code> are REC; <code>L₁₁</code> is R.E. (not REC)",
+          "why": "由 H ≤_τ L₉、H ≤_τ L₁₀ 可知三者全部不可判定。"
+        }
+      ],
+      "ans": 0,
+      "why": "<code>L₉</code> and <code>L₁₀</code> are semidecidable by running <code>M₁(e)</code> and <code>M₂(e)</code> (undecidable via <code>H</code>), whereas <code>L₁₁</code> requires <code>e ∉ L(M₂)</code> and reduces from <code>H̄</code>, so <code>L₁₁ ∉ R.E.</code>"
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-12",
+      "type": "single",
+      "src": "review-ex Slides 21–22 & 不可判定性笔记 L₅–L₆",
+      "stem": "Among <code>E_TM = {⟨M⟩ : L(M) = ∅}</code>, <code>Ē_TM = {⟨M⟩ : L(M) ≠ ∅}</code>, <code>FIN_TM = {⟨M⟩ : L(M) is finite}</code>, and <code>INF_TM = {⟨M⟩ : L(M) is infinite}</code>, which one is <b>R.E.</b>?",
+      "opts": [
+        {
+          "t": "Only <code>Ē_TM</code> (non-emptiness)",
+          "why": "正确！Ē_TM 用交错模拟找到 1 个被接受串即接受（R.E. 非 REC）；E_TM、FIN_TM 不单调，INF_TM 无有限见证，三者全非 R.E.。"
+        },
+        {
+          "t": "<code>Ē_TM</code> and <code>INF_TM</code>",
+          "why": "INF_TM 没有任何有限子集是无穷的，不满足 Rice–Shapiro 有限见证条件（且 H̄ ≤_τ INF_TM），不是 R.E.。"
+        },
+        {
+          "t": "<code>E_TM</code> and <code>FIN_TM</code>",
+          "why": "两者均满足 H̄ ≤_τ L（空集满足而 Σ* 不满足），全非 R.E.。"
+        },
+        {
+          "t": "Only <code>FIN_TM</code>",
+          "why": "FIN_TM 既非 R.E. 也非 co-R.E.。"
+        }
+      ],
+      "ans": 0,
+      "why": "Only <code>Ē_TM</code> has a monotone finite witness (a single accepted string) and is semidecidable by dovetailing; <code>E_TM</code>, <code>FIN_TM</code>, and <code>INF_TM</code> all reduce from <code>H̄</code> and are not R.E."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-13",
+      "type": "single",
+      "src": "review-ex Slide 23 & 不可判定性笔记 L₂–L₃",
+      "stem": "Compare the three cardinality languages <code>A = {⟨M⟩ : |L(M)| &gt; 2024}</code>, <code>B = {⟨M⟩ : |L(M)| = 2024}</code>, and <code>C = {⟨M⟩ : |L(M)| &lt; 2024}</code>. Which statement is exact?",
+      "opts": [
+        {
+          "t": "<code>A</code> is R.E. (not REC), while both <code>B</code> and <code>C</code> are not R.E.",
+          "why": "正确！A 找到 2025 个互异接受串即停机接受（R.E. 非 REC）；B、C 不单调，均满足 H̄ ≤_τ L，故非 R.E.。"
+        },
+        {
+          "t": "<code>A</code> and <code>B</code> are R.E. (not REC), while <code>C</code> is not R.E.",
+          "why": "B 要求恰好 2024 个，多接受第 2025 个就失效（不单调），非 R.E.。"
+        },
+        {
+          "t": "<code>C</code> is R.E. (not REC), while <code>A</code> and <code>B</code> are not R.E.",
+          "why": "方向说反了：小于上界无法靠有限观测确认后续不再接受。"
+        },
+        {
+          "t": "All three are neither R.E. nor co-R.E.",
+          "why": "A 在 R.E. 中，C 的补集为 |L(M)| ≥ 2024 ∈ R.E. 故 C 属 co-R.E.。"
+        }
+      ],
+      "ans": 0,
+      "why": "<code>|L(M)| &gt; 2024</code> is monotone with 2025-string finite witnesses (R.E. not REC), whereas <code>= 2024</code> and <code>&lt; 2024</code> are non-monotone and not R.E."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-14",
+      "type": "single",
+      "src": "review-ex Slides 24–25",
+      "stem": "What is the exact classification of <code>EQ_TM = {⟨M₁, M₂⟩ : L(M₁) = L(M₂)}</code> and <code>NEQ_TM = {⟨M₁, M₂⟩ : L(M₁) ≠ L(M₂)}</code>?",
+      "opts": [
+        {
+          "t": "<code>EQ_TM</code> is co-R.E. (not R.E.), and <code>NEQ_TM</code> is R.E. (not REC)",
+          "why": "这是 CFG 等价性的结论，不要套到 TM 上！对 TM 而言，连找一个差异串也无法半判定（无法确认某串不在另一个语言里）。"
+        },
+        {
+          "t": "<code>EQ_TM</code> is R.E. (not REC), and <code>NEQ_TM</code> is co-R.E. (not R.E.)",
+          "why": "两者都不在 R.E. 中。"
+        },
+        {
+          "t": "Neither <code>EQ_TM</code> nor <code>NEQ_TM</code> is R.E. (both are neither R.E. nor co-R.E.)",
+          "why": "正确！固定 L(M₁)=∅ 证 H̄ ≤_τ EQ_TM，固定 L(M₁)=Σ* 证 H̄ ≤_τ NEQ_TM，故两者均非 R.E. 且均非 co-R.E.。"
+        },
+        {
+          "t": "Both <code>EQ_TM</code> and <code>NEQ_TM</code> are REC",
+          "why": "连单台 TM 是否空语言都不可判定，等价性更不可判定。"
+        }
+      ],
+      "ans": 2,
+      "why": "Fixing <code>L(M₁) = ∅</code> yields <code>H̄ ≤_τ EQ_TM</code>, and fixing <code>L(M₁) = Σ*</code> yields <code>H̄ ≤_τ NEQ_TM</code>; thus neither is R.E. (nor co-R.E.)."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-15",
+      "type": "single",
+      "src": "review-ex Slide 26 & 不可判定性笔记 L₁₂–L₁₃",
+      "stem": "Let <code>M₀</code> be a fixed Turing machine that halts and accepts <b>all</b> inputs (<code>L(M₀) = Σ*</code>). Compare <code>L₁₂ = {⟨M⟩ : ⟨M₀⟩ ∈ L(M)}</code> and <code>L₁₃ = {⟨M⟩ : ⟨M⟩ ∈ L(M₀)}</code>.",
+      "opts": [
+        {
+          "t": "<code>L₁₂</code> is R.E. (not REC), while <code>L₁₃</code> is REC",
+          "why": "正确！L₁₂ 模拟 M(⟨M₀⟩) 证 R.E.、Rice 定理证非 REC；L₁₃ 因 L(M₀) = Σ* 包含全部合法编码，是平凡性质，故为 REC！"
+        },
+        {
+          "t": "Both <code>L₁₂</code> and <code>L₁₃</code> are R.E. (not REC)",
+          "why": "没看清 L₁₃ 把 ⟨M⟩ 喂给了固定接受所有串的 M₀：任意合法 ⟨M⟩ 都恒满足 ⟨M⟩ ∈ L(M₀)。"
+        },
+        {
+          "t": "<code>L₁₂</code> is REC, while <code>L₁₃</code> is R.E. (not REC)",
+          "why": "恰好说反：L₁₂ 问的是任意未知机 M 接不接受 ⟨M₀⟩（不可判定），L₁₃ 问的是已知全接受机 M₀ 接不接受 ⟨M⟩（恒真）。"
+        },
+        {
+          "t": "Neither <code>L₁₂</code> nor <code>L₁₃</code> is R.E.",
+          "why": "两者都至少在 R.E. 内（L₁₃ 甚至在 REC 内）。"
+        }
+      ],
+      "ans": 0,
+      "why": "<code>L₁₂</code> tests whether arbitrary <code>M</code> accepts <code>⟨M₀⟩</code> (R.E. not REC by Rice's Theorem), whereas <code>L₁₃</code> is trivially all valid TM encodings since <code>L(M₀) = Σ*</code> (REC)."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-16",
+      "type": "single",
+      "src": "不可判定性笔记 L₁₅, L₁₆, L₂₇, L₃₉",
+      "stem": "Which of the following four languages with numeric bounds is <b>undecidable</b> (R.E. but not REC)?",
+      "opts": [
+        {
+          "t": "<code>{⟨M⟩ : ∃w, M halts on w in fewer than 1000 steps}</code>",
+          "why": "限制步数：1000 步最多读前 1000 字符，枚举有限前缀各模拟 1000 步即可判定（REC）。"
+        },
+        {
+          "t": "<code>{⟨M⟩ : ∃w with |w| ≤ 100 such that M halts on w}</code>",
+          "why": "正确！只限制输入长度不限制运行步数与空间，从 H 经忽略输入法归约即证不可判定（R.E. 非 REC）。"
+        },
+        {
+          "t": "<code>{⟨M, x, k⟩ : M does not halt on x within k steps}</code>",
+          "why": "给定具体 k，模拟 M(x) 至多 k 步必停机给出确切答案（REC）。"
+        },
+        {
+          "t": "<code>{⟨M, w⟩ : M accepts w using at most 2^|w| tape cells}</code>",
+          "why": "空间上限为有限数 2^|w|，不同配置总数有限，由鸽巢原理模拟至多配置总数步即可判定（REC）。"
+        }
+      ],
+      "ans": 1,
+      "why": "Bounding steps or tape cells yields a finite search/configuration space (REC), whereas bounding only the input length <code>|w| ≤ 100</code> leaves running time and space unbounded (R.E. not REC)."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-17",
+      "type": "single",
+      "src": "不可判定性笔记 L₁₄, L₂₄, L₂₅, L₃₅",
+      "stem": "Which of the following four languages is <b>NOT recursive</b> (undecidable)?",
+      "opts": [
+        {
+          "t": "<code>{⟨M, x⟩ : ∃ TM M' such that x ∉ L(M) ∩ L(M')}</code>",
+          "why": "取拒绝一切输入的 M' 恒满足条件（平凡全集），故 REC。"
+        },
+        {
+          "t": "<code>{⟨M⟩ : M halts on all w and L(M) is undecidable}</code>",
+          "why": "对所有输入停机的机器只能判定可判定语言，故该集合为 ∅（平凡空集），REC。"
+        },
+        {
+          "t": "<code>{⟨M, x⟩ : x is a prefix of the string ⟨M⟩}</code>",
+          "why": "纯字符串前缀比对（语法性质），直接逐字符核对即判定，REC。"
+        },
+        {
+          "t": "<code>{⟨M⟩ : M accepts at least two strings of different lengths}</code>",
+          "why": "正确！这是非平凡语义性质（且单调具有限见证），由 Rice 定理或 H 归约知为 R.E. 非 REC。"
+        }
+      ],
+      "ans": 3,
+      "why": "The first three are trivial/syntactic REC languages (all valid encodings, empty set, and string prefix check), while accepting two strings of distinct lengths is a nontrivial semantic property (R.E. not REC)."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-18",
+      "type": "single",
+      "src": "不可判定性笔记 L₁₈, L₂₀, L₂₁, L₂₃",
+      "stem": "Which of the following four languages is <b>NOT recursively enumerable</b> (not R.E.)?",
+      "opts": [
+        {
+          "t": "<code>{⟨k, w, M₁,…,M_k⟩ : at least k/2 of the Mᵢ halt on w}</code>",
+          "why": "交错模拟 k 台机器在 w 上的运行，凑齐 ⌈k/2⌉ 台停机即接受，故属于 R.E.。"
+        },
+        {
+          "t": "<code>{⟨M⟩ : ∃x with |x| ≡ 1 (mod 5) and x ∈ L(M)}</code>",
+          "why": "交错模拟所有长度模 5 余 1 的串，找到 1 个被接受串即接受，故属于 R.E.。"
+        },
+        {
+          "t": "<code>{⟨M⟩ : M halts on all palindromes}</code>",
+          "why": "正确！要求对无穷多个回文串全部停机，无有限见证；用 |w|-步截断法构造 H̄ ≤_τ L，证其非 R.E.。"
+        },
+        {
+          "t": "<code>{⟨M, k⟩ : |{w ∈ L(M) : w ∈ a*b*}| ≥ k}</code>",
+          "why": "交错模拟 a*b* 中的串，凑齐 k 个互异接受串即接受，故属于 R.E.。"
+        }
+      ],
+      "ans": 2,
+      "why": "Halting on <i>all</i> palindromes has no finite witness (reduces from <code>H̄</code> via <code>|w|</code>-step truncation), whereas the other three only require finitely many positive witnesses and are R.E."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-19",
+      "type": "single",
+      "src": "不可判定性笔记 L₂₆ & L₂₈",
+      "stem": "Consider <code>L₂₆ = {⟨M⟩ : both L(M) and L̄(M) are infinite}</code> and <code>L₂₈ = {⟨M⟩ : |L(M)| is prime}</code>. What is their exact R.E. classification?",
+      "opts": [
+        {
+          "t": "Both <code>L₂₆</code> and <code>L₂₈</code> are not R.E.",
+          "why": "正确！两者均不单调（加串到 Σ* 会使补集变空、基数变无穷非素数），按分输入域拼装法均可得 H̄ ≤_τ L，故全非 R.E.。"
+        },
+        {
+          "t": "<code>L₂₆</code> is not R.E., while <code>L₂₈</code> is R.E. (not REC)",
+          "why": "已有 2 个接受串（素数）时，再多接受 2 个串基数变为 4（合数），L₂₈ 不单调，不是 R.E.。"
+        },
+        {
+          "t": "<code>L₂₆</code> is R.E. (not REC), while <code>L₂₈</code> is not R.E.",
+          "why": "L₂₆ 既不单调也无有限见证，不是 R.E.。"
+        },
+        {
+          "t": "Both <code>L₂₆</code> and <code>L₂₈</code> are R.E. (not REC)",
+          "why": "有限步内既无法确认补集无穷，也无法确认总接受数不再增长为合数。"
+        }
+      ],
+      "ans": 0,
+      "why": "Both fail monotonicity (and reduce from <code>H̄</code> by domain splitting: odd-length vs. even-length for <code>L₂₆</code>, 2 fixed strings + 2 gated strings for <code>L₂₈</code>), so neither is R.E."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-20",
+      "type": "single",
+      "src": "不可判定性笔记 L₂₉ & L₃₃",
+      "stem": "Classify <code>L₂₉ = {⟨M⟩ : ∃x ∈ Σ* ∀y ∈ L(M), xy ∉ L(M)}</code> and <code>L₃₃ = {⟨M⟩ : M accepts no string with prefix 001}</code>.",
+      "opts": [
+        {
+          "t": "Both <code>L₂₉</code> and <code>L₃₃</code> are not R.E.",
+          "why": "正确！L(M) = ∅ 满足两者，而 L(M) = Σ* 都不满足；用忽略输入法直接得 H̄ ≤_τ L₂₉ 与 H̄ ≤_τ L₃₃，全非 R.E.。"
+        },
+        {
+          "t": "<code>L₂₉</code> is R.E. (not REC), while <code>L₃₃</code> is not R.E.",
+          "why": "L₂₉ 含全称量词 ∀y ∈ L(M)，且当 L(M)=∅ 空真成立、L(M)=Σ* 假，不单调，非 R.E.。"
+        },
+        {
+          "t": "<code>L₂₉</code> is not R.E., while <code>L₃₃</code> is R.E. (not REC)",
+          "why": "L₃₃ 要求“不接受任何以 001 开头的串”，其补集（存在 001 前缀被接受）才是 R.E.。"
+        },
+        {
+          "t": "Both are REC",
+          "why": "两者都是非平凡语义性质，由 Rice 定理直接非 REC。"
+        }
+      ],
+      "ans": 0,
+      "why": "Both properties hold for <code>∅</code> and fail for <code>Σ*</code>; ignoring input and running <code>M(w)</code> immediately gives <code>H̄ ≤_τ L₂₉</code> and <code>H̄ ≤_τ L₃₃</code>, so neither is R.E."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-21",
+      "type": "single",
+      "src": "不可判定性笔记 L₃₂",
+      "stem": "What is the classification of <code>L₃₂ = {⟨M₁, M₂⟩ : L(M₁) ≤_τ L(M₂)}</code> (the language of <code>M₁</code> mapping-reduces to the language of <code>M₂</code>)?",
+      "opts": [
+        {
+          "t": "REC (decidable)",
+          "why": "涉及任意两台图灵机的接受语言关系，显然不可判定。"
+        },
+        {
+          "t": "R.E. but not REC",
+          "why": "存在归约函数无法仅靠有限个被接受串核实，且下面归约直接证明它不在 R.E. 中。"
+        },
+        {
+          "t": "Not R.E.",
+          "why": "正确！固定 M₂ 对所有输入不停机（L(M₂) = ∅ ∈ REC）；M₁ 先跑 M(w)，停机后再按 H 模拟自身输入（若 M(w) 停机得 L(M₁) = H ≰_τ ∅，若不停机得 L(M₁) = ∅ ≤_τ ∅），得 H̄ ≤_τ L₃₂，故非 R.E.！"
+        },
+        {
+          "t": "Trivial empty set ∅",
+          "why": "取 M₁ = M₂ 时 L(M₁) ≤_τ L(M₁) 恒成立，非空。"
+        }
+      ],
+      "ans": 2,
+      "why": "Fix <code>L(M₂) = ∅ ∈ REC</code> and build <code>M₁</code> so <code>L(M₁) = H</code> if <code>M(w)</code> halts and <code>∅</code> otherwise: since <code>H ≰_τ ∅</code> while <code>∅ ≤_τ ∅</code>, we get <code>H̄ ≤_τ L₃₂</code>, proving <code>L₃₂ ∉ R.E.</code>"
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-22",
+      "type": "single",
+      "src": "不可判定性笔记 L₃₆ & L₃₈",
+      "stem": "Compare <code>L₃₆ = {⟨M₁, M₂, M₃⟩ : L(M₁) = L(M₂) ∪ L(M₃)}</code> and <code>L₃₈ = {⟨M₁⟩ : ∃ TMs M₂, M₃ such that L(M₁) ⊆ L(M₂) ∪ L(M₃)}</code>.",
+      "opts": [
+        {
+          "t": "<code>L₃₆</code> is not R.E., while <code>L₃₈</code> is REC",
+          "why": "正确！对 L₃₆ 固定 L(M₂)=L(M₃)=∅、M₁ 跑 M(w) 得 H̄ ≤_τ L₃₆（非 R.E.）；对 L₃₈ 总可取 M₂ = M₃ = M₁ 使包含恒成立（平凡性质），故 REC！"
+        },
+        {
+          "t": "Both <code>L₃₆</code> and <code>L₃₈</code> are not R.E.",
+          "why": "没看清 L₃₈ 里的存在量词 ∃M₂, M₃：直接取 M₂ = M₁ 对一切 M₁ 恒真！"
+        },
+        {
+          "t": "<code>L₃₆</code> is R.E. (not REC), while <code>L₃₈</code> is REC",
+          "why": "验证 L(M₁) = L(M₂) ∪ L(M₃) 需比较无穷语言，不在 R.E. 中。"
+        },
+        {
+          "t": "Both <code>L₃₆</code> and <code>L₃₈</code> are REC",
+          "why": "L₃₆ 是给定三台具体机器判语言相等，非平凡语义性质，绝非 REC。"
+        }
+      ],
+      "ans": 0,
+      "why": "Fixing <code>L(M₂) = L(M₃) = ∅</code> gives <code>H̄ ≤_τ L₃₆</code> (not R.E.), whereas <code>L₃₈</code> is trivially true for every TM <code>M₁</code> (choose <code>M₂ = M₁</code>), hence REC."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-23",
+      "type": "tf",
+      "src": "不可判定性笔记 L₃₉",
+      "stem": "The language <code>L₃₉ = {⟨M, w⟩ : TM M accepts w using at most 2^|w| tape cells}</code> is decidable (REC).",
+      "opts": [
+        {
+          "t": "正确 (True)",
+          "why": "给定 ⟨M, w⟩ 后空间上限 S = 2^|w| 为确定有限数，不同配置总数至多 |K|·(S+1)·|Σ|^S 有限，由鸽巢原理在有限步内必能判定接受、越界或循环。"
+        },
+        {
+          "t": "错误 (False)",
+          "why": "2^|w| 虽然是指数级大数，但对每个具体输入 w 仍是有限常数，配置总数有限，属于 REC（不要与多项式时间类 P 混淆）。"
+        }
+      ],
+      "ans": 0,
+      "why": "For each input <code>⟨M, w⟩</code>, <code>2^|w|</code> is a fixed finite bound, so the number of distinct configurations within that space is finite; simulating up to that bound decides <code>L₃₉</code> by the pigeonhole principle."
+    },
+    {
+      "g": "p-undec",
+      "id": "pu-rev-24",
+      "type": "single",
+      "src": "24–25 期末 6(a) 避坑",
+      "stem": "What is the exact classification of <code>L = {⟨D⟩ : D is a DFA and |L(D)| = 2025}</code>, and why?",
+      "opts": [
+        {
+          "t": "REC, because every DFA accepts all strings so <code>L = ∅</code>",
+          "why": "经典回忆卷误区！DFA 是对所有输入停机，不是接受所有输入。"
+        },
+        {
+          "t": "REC, because we prune useless states, reject if any cycle remains, and otherwise count accepting paths on the DAG",
+          "why": "正确！先删不可达和走不到终态的状态，若初态被删则计数 0，若有环则无穷拒绝，无环按逆拓扑序 DP 计数并核对 c(q₀) = 2025。"
+        },
+        {
+          "t": "Not R.E., by reduction from <code>H̄</code> just like <code>|L(M)| = 2024</code> for TMs",
+          "why": "那是图灵机（TM）的结论！DFA 的有限性、空性与精确计数全部可判定。"
+        },
+        {
+          "t": "R.E. but not REC, because we must enumerate infinitely many strings to check the count",
+          "why": "DFA 只需图搜索判环与 DAG 递推计数，无需枚举无穷多串。"
+        }
+      ],
+      "ans": 1,
+      "why": "For a DFA, prune states unreachable from <code>q₀</code> or unable to reach <code>F</code>; reject if a cycle remains (infinite language) or <code>q₀</code> was pruned; otherwise compute exact accepting-path counts on the resulting DAG in reverse topological order."
     }
   ]
 }
