@@ -257,7 +257,7 @@ $$H = \{\langle M, w\rangle : M \text{ is a TM and } M \text{ halts on } w\}.$$
 
 第 1 节用对角线法证明了停机问题 $H$ 不可判定（undecidable），$\overline{H}$ 不可半判定（not semidecidable）。如果每遇到新问题 $B$ 都重新做对角线构造，过程非常繁琐。**映射归约（mapping reduction）** 的目的是：把已知不可判定或不可半判定的旧问题 $A$ 转换成新问题 $B$，从而直接推出 $B$ 的不可判定性或不可半判定性。
 
-先看一个极小转换示例：设 $A_{\text{even}} = \{w \in \{0,1\}^* : |w| \text{ is even}\}$，$B = \{\texttt{a}\}$。定义转换函数 $f$：若 $|w|$ 为偶数则输出 `a`，若 $|w|$ 为奇数则输出 `b`。例如 $f(\texttt{01}) = \texttt{a} \in B$，$f(\texttt{0}) = \texttt{b} \notin B$。这样判断任意 $w$ 是否属于 $A_{\text{even}}$，只需先算出 $f(w)$，再检查 $f(w)$ 是否属于 $B$。下图展示这一拼接结构：
+先看一个极小转换示例：设 $A_{\text{even}} = \{w \in \{0,1\}^* : |w| \text{ is even}\}$，$B = \{\texttt{a}\}$。定义转换函数 $f$：若字符串长度 $|w|$ 为偶数则输出 `a`，若 $|w|$ 为奇数则输出 `b`。例如 `01` 含 2 个字符（长度 $|01| = 2$ 为偶数，不是看二进制数值），故 $f(\texttt{01}) = \texttt{a} \in B$；`0` 含 1 个字符（长度 $|0| = 1$ 为奇数），故 $f(\texttt{0}) = \texttt{b} \notin B$。这样判断任意 $w$ 是否属于 $A_{\text{even}}$，只需先算出 $f(w)$，再检查 $f(w)$ 是否属于 $B$。下图展示这一拼接结构：
 
 <div class="dia"><svg viewBox="0 0 620 140" xmlns="http://www.w3.org/2000/svg">
   <defs><marker id="arr-mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
@@ -282,9 +282,10 @@ $$H = \{\langle M, w\rangle : M \text{ is a TM and } M \text{ halts on } w\}.$$
   <text x="316" y="132" text-anchor="middle" font-size="10.5" class="atxt">因 x ∈ A ⇔ f(x) ∈ B，若右边 B 可判定，则左边 A 也可判定</text>
 </svg></div>
 
-**形式定义**：若存在一个**全可计算函数（total computable function）** $f : \Sigma^* \to \Sigma^*$——即存在一台图灵机 $T_f$，对每个输入 $x \in \Sigma^*$ 都在有限步内停机并在纸带上输出 $f(x)$——且对所有 $x \in \Sigma^*$ 满足
+**形式定义（Mapping Reduction）**：若存在一个**全可计算函数（total computable function / recursive function）** $f : \Sigma^* \to \Sigma^*$——即存在一台图灵机 $T_f$，对每个输入 $x \in \Sigma^*$ 都在有限步内停机并在纸带上输出 $f(x)$——且对所有 $x \in \Sigma^*$ 满足
 $$x \in A \iff f(x) \in B,$$
-则称 $A$ 可映射归约到 $B$，记作 **$A \le B$**（教材也将 $f$ 记作 $\tau$）。
+则称 $A$ 可映射归约到 $B$，记作 **$A \le B$**（教材与复习课件常将 $f$ 记作 $\tau$，归约写作 **$A \le_\tau B$**，机器编码对写作 `"M""w"`）。
+- **为何用“$\le$”而不是“$=$”**：$x \in A \iff f(x) \in B$ 保证的是**单个输入转换前后的真假一致**；而 $A \le B$ 比较的是**计算难度排序**（“$A$ 不比 $B$ 更难”）。转换函数 $f$ 只要求把 $A$ 单向映入 $B$，不要求可逆或满射（例如极简单的可判定语言 $\{\texttt{a}\}$ 可以归约到停机问题 $H$，但反之不成立）。
 
 **反证推演（由 $A \le B$ 传递不可判定性与不可半判定性）**：
 1. **不可判定性的传递（$B \in \text{REC} \implies A \in \text{REC}$，逆否命题 contrapositive 为 $A \notin \text{REC} \implies B \notin \text{REC}$）**：
@@ -314,13 +315,13 @@ $$x \in A \iff f(x) \in B,$$
 
 令 $A = H$、$B = L$。需要构造全可计算函数 $f$，将输入 $\langle M, w\rangle$ 转换为两台新图灵机的编码对 $\langle M_1, M_2\rangle$。
 
-**转换阶段具体做什么（以具体输入 $\langle M, \texttt{01}\rangle$ 为例）**：转换机器 $T_f$ 读入字符串 $\langle M\rangle$ 和 $\texttt{01}$，按固定模板依次生成新机器 $M_1$ 的四段有限转移规则并输出其编码：
+**转换阶段具体做什么（以具体输入 $\langle M, \texttt{01}\rangle$ 为例）**：务必分清**两台机器的两个阶段**——转换机器 $T_f$ 当前只负责**按模板拼接出新机器 $M_1$ 的源码文本 $\langle M_1\rangle$**（绝不执行 $M_1$，也绝不执行 $M(\texttt{01})$）；下面四段是写进 $M_1$ 代码里的规则（描述将来运行 $M_1(x)$ 时的动作）：
 1. 擦除 $M_1$ 纸带上的外部输入 $x$；
 2. 利用有限个专用状态，在空白纸带上逐格写入常量串 `01`；
 3. 把读写头移回初始位置，转入按 $\langle M\rangle$ 复制出来的转移规则，开始模拟 $M(\texttt{01})$；
 4. 把 $\langle M\rangle$ 中的所有停机态统一改连到 $M_1$ 的接受态 $y$。
 
-整个生成过程只做有限次字符串复制与改写，**转换机器 $T_f$ 在生成 $\langle M_1\rangle$ 时绝不实际模拟 $M(w)$**，因此 $f$ 对一切输入必然在有限步内停机。同时 $T_f$ 固定输出常量机 $M_2$（对所有输入直接接受，即 $L(M_2) = \Sigma^*$）。后文把上述构造简称为“把 $M$ 的编码和 $w$ 固定在辅助机的程序中”。
+就像把一段含死循环的代码写进文件保存只需要有限时间，整个生成过程只做有限次字符串复制与改写，**转换机器 $T_f$ 在生成 $\langle M_1\rangle$ 时绝不实际模拟 $M(w)$**，因此 $f$ 对一切输入必然在有限步内停机。同时 $T_f$ 固定输出常量机 $M_2$（对所有输入直接接受，即 $L(M_2) = \Sigma^*$）。后文把上述构造简称为“把 $M$ 的编码和 $w$ 固定在辅助机的程序中”。
 
 <div class="dia"><svg viewBox="0 0 628 144" xmlns="http://www.w3.org/2000/svg">
   <defs><marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
@@ -424,6 +425,47 @@ $$x \in A \iff f(x) \in B,$$
 - **双机差集 $B_1 = \{\langle M_1, M_2\rangle : e \in L(M_1) - L(M_2)\}$（$H \le B_1$）**：固定 $M_2$ 对一切输入拒绝（$L(M_2) = \emptyset$）；构造 $M_1(x)$ 忽略 $x$、运行固定的 $M(w)$，停机后接受。则 $M(w)$ 停机 $\iff L(M_1) = \Sigma^* \iff e \in L(M_1) - \emptyset$。
 - **三机并集 $B_2 = \{\langle M_1, M_2, M_3\rangle : L(M_1) = L(M_2) \cup L(M_3)\}$（$H \le B_2$）**：固定 $M_2$ 接受 $\emptyset$、固定 $M_3$ 接受 $\Sigma^*$（故 $L(M_2) \cup L(M_3) = \Sigma^*$）；构造 $M_1(x)$ 忽略 $x$、运行固定的 $M(w)$，停机后接受。则 $M(w)$ 停机 $\iff L(M_1) = \Sigma^* \iff \langle M_1, M_2, M_3\rangle \in B_2$（同理将 $M_1$ 改为模式 ② 的截断构造可得 $\overline{H} \le B_2$，证得 $B_2$ 既非 R.E. 也非 co-R.E.）。
 
+### 复习课件官方归约证明精选（Slides 14–25）
+
+#### 1. 归约性质与高频真假判断（Slides 14, 16, 18）
+
+> Determine whether each of the following statements is **True** or **False** (using mapping reduction $A \le_\tau B$):
+>
+> 1. If $A \le_\tau B$, $B \in \text{R.E.}$, and $A = \overline{B}$, then both $A$ and $B$ are recursive (REC).
+> 2. Let $L \in \text{R.E.}$ and $L \le_\tau \overline{H}$; then $L$ is recursive (REC).
+> 3. Let $H_e = \{\langle M\rangle : M \text{ halts on } e\}$. If $H_e \le_\tau \overline{L}$, then $L$ is R.E. but not REC.
+> 4. Compare $L_{\ge 2024} = \{\langle M\rangle : M \text{ halts on at least } 2024 \text{ inputs}\}$ vs. $L_{=2018} = \{\langle M\rangle : \lvert L(M)\rvert = 2018\}$.
+
+1. **True**：$A \le_\tau B$ 且 $B \in \text{R.E.} \implies A \in \text{R.E.}$；又 $A = \overline{B}$，故 $B$ 与 $\overline{B}$ 皆在 R.E. 中 $\implies B \in \text{REC}$ 且 $A = \overline{B} \in \text{REC}$。
+2. **True**：由归约保补，$L \le_\tau \overline{H} \iff \overline{L} \le_\tau H$；已知 $H \in \text{R.E.}$，故 $\overline{L} \in \text{R.E.}$；结合 $L \in \text{R.E.}$ 得 $L \in \text{REC}$。
+3. **False**：由归约保补，$H_e \le_\tau \overline{L} \iff \overline{H_e} \le_\tau L$；因 $\overline{H_e} \notin \text{R.E.}$，推得 $L \notin \text{R.E.}$。
+4. **$L_{\ge 2024} \in \text{R.E.} \setminus \text{REC}$，而 $L_{=2018} \notin \text{R.E.}$**：前者可用交错模拟凑齐 2024 个停机输入即接受（$H \le_\tau L_{\ge 2024}$ 证非 REC）；后者见下方 $L_{2024}$ 的 $\overline{H} \le_\tau L_{2024}$ 构造。
+
+#### 2. 五道标准归约证明模板（Slides 19–25）
+
+> Prove the exact classification of each language below by mapping reduction (without using Rice's Theorem):
+>
+> 1. $T = \{\langle M_1, M_2\rangle : M_1, M_2 \text{ are TMs and both halt on } \texttt{ab}\}$ — prove $T \in \text{R.E.} \setminus \text{REC}$.
+> 2. $L_{\cup} = \{\langle M_1, M_2\rangle : M_1, M_2 \text{ are TMs and } e \in L(M_1) \cup L(M_2)\}$ — prove $L_{\cup} \in \text{R.E.} \setminus \text{REC}$.
+> 3. $L_{2024} = \{\langle M\rangle : M \text{ is a TM and } \lvert L(M)\rvert = 2024\}$ — prove $L_{2024} \notin \text{R.E.}$ (and contrast with $\lvert L(M)\rvert > 2024$ and $\lvert L(M)\rvert < 2024$).
+> 4. $\text{EQ}_{\text{TM}} = \{\langle M_1, M_2\rangle : L(M_1) = L(M_2)\}$ and $\text{NEQ}_{\text{TM}} = \{\langle M_1, M_2\rangle : L(M_1) \neq L(M_2)\}$ — prove **both** are not R.E. (hence $\text{EQ}_{\text{TM}}$ is neither R.E. nor co-R.E.).
+
+1. **$T \in \text{R.E.} \setminus \text{REC}$（Slide 19）**：
+   - **R.E.**：交错（或顺序）模拟 $M_1(\texttt{ab})$ 与 $M_2(\texttt{ab})$，当两台机器均停机时接受。
+   - **Not REC（$H_e \le_\tau T$）**：给定 $\langle M\rangle$，令 $f(\langle M\rangle) = \langle M', M'\rangle$，其中 $M'(x)$ 的规则为：① 若 $x \neq \texttt{ab}$，直接拒绝；② 否则模拟固定的 $M(e)$，若停机则接受。核对：$\langle M\rangle \in H_e \iff M(e) \text{ halts} \iff M'(\texttt{ab}) \text{ halts} \iff \langle M', M'\rangle \in T$。因 $H_e \notin \text{REC}$，故 $T \notin \text{REC}$。
+2. **$L_{\cup} \in \text{R.E.} \setminus \text{REC}$（Slide 20）**：
+   - **R.E.**：交错模拟 $M_1(e)$ 与 $M_2(e)$，任一接受即停机接受。
+   - **Not REC（$H \le_\tau L_{\cup}$）**：令 $f(\langle M, w\rangle) = \langle M', M'\rangle$，其中 $M'(x)$ 擦除 $x$、模拟固定的 $M(w)$，停机则接受。若 $\langle M, w\rangle \in H$，则 $L(M') = \Sigma^*$，$e \in L(M') \cup L(M')$；若 $\langle M, w\rangle \notin H$，则 $L(M') = \emptyset$，$e \notin L(M') \cup L(M')$。（同理可证 $e \in L(M_1) \cap L(M_2)$；对 $e \in L(M_1) - L(M_2)$ 固定 $L(M_2) = \emptyset$ 即可。）
+3. **$L_{2024} \notin \text{R.E.}$（Slide 23，固定常数集拼装）**：
+   - **Not R.E.（$\overline{H} \le_\tau L_{2024}$）**：预先固定任意一个含恰 2024 个互异字符串的集合 $A$（$\lvert A\rvert = 2024$）。给定 $\langle M, w\rangle$，构造 $M'(x)$：① 若 $x \in A$，直接接受；② 否则擦除 $x$，模拟固定的 $M(w)$，若 $M(w)$ 停机则接受。
+   - 核对：若 $\langle M, w\rangle \in \overline{H}$（$M(w)$ 不停机），则 $L(M') = A$，$\lvert L(M')\rvert = 2024 \implies \langle M'\rangle \in L_{2024}$；若 $\langle M, w\rangle \notin \overline{H}$（$M(w)$ 停机），则 $L(M') = \Sigma^*$（无穷）$\implies \langle M'\rangle \notin L_{2024}$。因 $\overline{H} \notin \text{R.E.}$，故 $L_{2024} \notin \text{R.E.}$。
+   - **对比变式**：$\{\langle M\rangle : \lvert L(M)\rvert > 2024\}$ 是 **R.E. 非 REC**（交错模拟找到 2025 个接受串即接受，模式 ① 得 $H \le_\tau L$）；$\{\langle M\rangle : \lvert L(M)\rvert < 2024\}$ 是 **Not R.E.**（模式 ① 中 $\emptyset$ 满足而 $\Sigma^*$ 不满足，得 $\overline{H} \le_\tau L$）。
+4. **$\text{EQ}_{\text{TM}} \notin \text{R.E.}$ 且 $\text{NEQ}_{\text{TM}} \notin \text{R.E.}$（Slides 24–25，极简固定单机双证）**：
+   - 令 $M_2(x)$ 擦除 $x$、模拟固定的 $M(w)$，停机则接受（$M(w)$ 不停机得 $L(M_2) = \emptyset$，停机得 $L(M_2) = \Sigma^*$）。
+   - **证 $\text{EQ}_{\text{TM}} \notin \text{R.E.}$（$\overline{H} \le_\tau \text{EQ}_{\text{TM}}$）**：固定常量机 $M_1$ 拒绝所有输入（$L(M_1) = \emptyset$），令 $f(\langle M, w\rangle) = \langle M_1, M_2\rangle$。则 $\langle M, w\rangle \in \overline{H} \iff L(M_2) = \emptyset = L(M_1) \iff \langle M_1, M_2\rangle \in \text{EQ}_{\text{TM}}$。
+   - **证 $\text{NEQ}_{\text{TM}} \notin \text{R.E.}$（$\overline{H} \le_\tau \text{NEQ}_{\text{TM}}$）**：改把常量机 $M_1$ 固定为接受所有输入（$L(M_1) = \Sigma^*$），令 $g(\langle M, w\rangle) = \langle M_1, M_2\rangle$。则 $\langle M, w\rangle \in \overline{H} \iff L(M_2) = \emptyset \neq \Sigma^* = L(M_1) \iff \langle M_1, M_2\rangle \in \text{NEQ}_{\text{TM}}$。
+   - 因 $\text{EQ}_{\text{TM}}$ 与其补集（有效编码上即 $\text{NEQ}_{\text{TM}}$）均不属于 R.E.，故 $\text{EQ}_{\text{TM}}$ **既非 R.E. 也非 co-R.E.**。
+
 ::: details 延伸 · 三道历年概念判断题完整推导（含英文原题）
 1. **24–25 期末判断题**：
    > Determine whether $D_{\text{DFA}} = \{\langle D\rangle : D\text{ is a DFA and }\langle D\rangle \notin L(D)\}$ is decidable (REC) and whether it is regular. Justify both answers.
@@ -476,6 +518,18 @@ $$x \in A \iff f(x) \in B,$$
 - **对照题干第 1、2 句**：
   - **第 1 句为假（False）**：状态数 $\le 10$ 是语法性质，读取编码 $\langle M\rangle$ 直接统计状态个数即可在有限步内判定（$L_1 \in \text{REC}$），Rice 定理不适用。
   - **第 2 句为假（False）**：给任意图灵机添加不可达状态即可得到接受同一语言的另一台不同机器，不存在“唯一”的半判定器，故 $L_2 = \emptyset$（平凡空集，恒拒绝即可判定，$L_2 \in \text{REC}$）。
+
+#### 复习课件 Rice 定理标准作答模板（Slide 26）
+
+> Let $M_0$ be a fixed Turing machine that halts on all inputs, and let $L = \{\langle M\rangle : M \text{ is a TM and } \langle M_0\rangle \in L(M)\}$. Prove that $L$ is R.E. but not recursive (using Rice's Theorem).
+
+1. **Prove $L \in \text{R.E.}$**：Construct a semidecider that simulates $M$ on the fixed input string $\langle M_0\rangle$ via UTM; if $M$ accepts $\langle M_0\rangle$, halt and accept.
+2. **Prove $L \notin \text{REC}$ by Rice's Theorem（规范 5 步写法）**：
+   - Define the language class $\mathcal{C} = \{L' \in \text{R.E.} : \langle M_0\rangle \in L'\}$, so $L = \{\langle M\rangle : L(M) \in \mathcal{C}\}$ is a semantic property;
+   - By definition, $\mathcal{C} \subseteq \text{R.E.}$;
+   - Since $\Sigma^* \in \text{R.E.}$ and $\langle M_0\rangle \in \Sigma^*$, we have $\Sigma^* \in \mathcal{C}$, so $\mathcal{C} \neq \emptyset$;
+   - Since $\emptyset \in \text{R.E.}$ and $\langle M_0\rangle \notin \emptyset$, we have $\emptyset \notin \mathcal{C}$, so $\mathcal{C} \neq \text{R.E.}$;
+   - Therefore $\mathcal{C}$ is a nontrivial property of R.E. languages; by Rice's Theorem, $L \notin \text{REC}$.
 
 **2. Rice–Shapiro 定理（语义索引集属于 R.E. 的精确充要条件）**
 - **直观解释（仅帮助理解，并非严格证明）**：若只通过模拟输入机器 $M$ 来半判定语义性质，在任何有限步内至多只能看到 $M$ 接受了有限个串 $F \subseteq L(M)$，无法得知后续是否还会接受新串。因此凭 $F$ 停机接受，需要保证任何包含 $F$ 的超集仍满足性质，且能有效识别哪些有限集 $F$ 构成合法见证。（严格证明不能直接由“有限观察”推出，因为半判定器可以读取并分析编码 $\langle M\rangle$ 本身。）
@@ -558,6 +612,21 @@ $$A_{\text{TM}} = \{\langle M, w\rangle : M \text{ is a TM and } M \text{ accept
   - 若依赖图含环 $A \Rightarrow^+ u A v$，因每个二分产生式 $X \to YZ$ 在清理后的 CNF 中都会引入一个可推出非空终结串的兄弟非终结符，故 $|uv| \ge 1$；反复绕环可推出任意长的串，$L(G)$ 无穷；
   - 若依赖图无环，则任意推导树高度不超过剩余非终结符个数 $|V'|$，推出串长度有上界 $2^{|V'| - 1}$，故 $L(G)$ 有限。
 
+#### 3. 复习课件重点证明（Slide 17）· FA 包含性 $L(M_1) \subseteq L(M_2)$ 的可判定性
+
+> Is the language $L_{\subseteq\text{FA}} = \{\langle M_1, M_2\rangle : M_1 \text{ and } M_2 \text{ are finite automata and } L(M_1) \subseteq L(M_2)\}$ decidable? Prove your judgement.
+
+**Proof（转化为 FA Emptiness Problem，PPT 标准证明题）**：
+1. **Judgement**：**Yes, it is decidable (REC).**
+2. **Set equivalence**：For any two languages $L_1, L_2 \subseteq \Sigma^*$,
+   $$L_1 \subseteq L_2 \iff L_1 \cap (\Sigma^* - L_2) = \emptyset.$$
+3. **Construct the decider**：
+   - Given valid FA encodings $\langle M_1, M_2\rangle$, convert $M_1, M_2$ to complete DFAs if necessary; flip accepting/non-accepting states of $M_2$ to get a DFA for $\overline{L_2} = \Sigma^* - L_2$; take the product DFA $M_{\text{diff}}$ recognizing $L_1 \cap \overline{L_2}$.
+   - Reduce to the **FA Emptiness Problem** on $M_{\text{diff}}$:
+     1. Run BFS or DFS from the start state of $M_{\text{diff}}$ and delete all states (and incident transitions) unreachable from the start state;
+     2. Check whether any accepting state remains in $M_{\text{diff}}$: if **no** accepting state remains, then $L(M_{\text{diff}}) = \emptyset \implies L(M_1) \subseteq L(M_2)$ (accept); otherwise reject.
+- **复习课件总结**：Finite Automata 的三大基础判定问题 **Emptiness（空性）、Finiteness（有限性）、Equivalence（等价性）** 以及 **Containment（包含性 $L_1 \subseteq L_2$）** 全部可判定（REC）。
+
 ### 真题引入 · 不同机器模型的判定问题分类（24–25 / 25–26 期末）
 
 > Classify all five languages listed below precisely (REC / R.E. but not REC / co-R.E. but not R.E. / neither R.E. nor co-R.E.), and prove that $R_{\text{TM}}$ is neither R.E. nor co-R.E.:
@@ -618,7 +687,8 @@ $$A_{\text{TM}} = \{\langle M, w\rangle : M \text{ is a TM and } M \text{ accept
 | **空性** $L = \emptyset$ | $E_{\text{DFA}}$ → **REC**（初态出发 BFS/DFS 查能否到接受态） | $E_{\text{CFG}}, E_{\text{PDA}}$ → **REC**（自底向上标记可生成终结串的符号） | $\text{EMPTY}_{\text{TM}}$ → **co-R.E. 非 R.E.**（补集为 $\text{NONEMPTY}_{\text{TM}} = \{\langle M\rangle : L(M) \neq \emptyset\} \in \text{R.E.}$，Rice 定理或 $H \le \text{NONEMPTY}_{\text{TM}}$ 证非 REC） |
 | **有限性** $\lvert L\rvert < \infty$ | $\text{FIN}_{\text{DFA}}$ → **REC**（查初态至接受态路径上有无环） | $\text{FIN}_{\text{CFG}}$ → **REC**（转 CNF 去无用符后查依赖图有无环） | $\text{FIN}_{\text{TM}}, \text{INF}_{\text{TM}}$ → **双非**（模式 ① 证 $\overline{H} \le \text{FIN}_{\text{TM}}$ 与 $H \le \text{INF}_{\text{TM}}$，模式 ② 证 $H \le \text{FIN}_{\text{TM}}$ 与 $\overline{H} \le \text{INF}_{\text{TM}}$） |
 | **全集性 / 全停机** | $\text{ALL}_{\text{DFA}}$ → **REC**（DFA 终态非终态互换取补，再判空） | $\text{ALL}_{\text{CFG}}$（$L = \Sigma^*$）→ **co-R.E. 非 R.E.**（枚举漏串证 co-R.E.，$\overline{A_{\text{TM}}} \le \text{ALL}_{\text{CFG}}$ 证非 R.E.） | $\text{ALL}_{\text{TM}}$ 与 $\text{TOT}_{\text{TM}}$ 均 **双非**（上文双侧归约已证） |
-| **等价性（equivalence）** $L_1 = L_2$ | $\text{EQ}_{\text{DFA}}$ → **REC**（构造对称差 symmetric difference $(L_1 - L_2) \cup (L_2 - L_1)$ 的 DFA 再判空） | $\text{EQ}_{\text{CFG}}$ → **co-R.E. 非 R.E.**（枚举串用 $A_{\text{CFG}}$ 找差异串证 co-R.E.；配全集文法 $G_{\Sigma^*}$ 得 $\text{ALL}_{\text{CFG}} \le \text{EQ}_{\text{CFG}}$ 证非 R.E.） | $\text{EQ}_{\text{TM}}$ → **双非**（固定 $M_2$ 接受 $\Sigma^*$ 得 $\text{ALL}_{\text{TM}} \le \text{EQ}_{\text{TM}}$ 与 $\overline{\text{ALL}_{\text{TM}}} \le \overline{\text{EQ}_{\text{TM}}}$） |
+| **包含性（containment）** $L_1 \subseteq L_2$ | $L_{\subseteq\text{FA}}$ → **REC**（$L_1 \cap \overline{L_2} = \emptyset$ 转 FA 判空） | $L(G_1) \subseteq L(G_2)$ → **co-R.E. 非 R.E.**（令 $G_1 = G_{\Sigma^*}$ 得 $\text{ALL}_{\text{CFG}} \le L_{\subseteq\text{CFG}}$） | $L(M_1) \subseteq L(M_2)$ → **双非**（固定 $M_1$ 接受 $\Sigma^*$ 得 $\text{ALL}_{\text{TM}} \le L_{\subseteq\text{TM}}$） |
+| **等价性（equivalence）** $L_1 = L_2$ | $\text{EQ}_{\text{DFA}}$ → **REC**（构造对称差 symmetric difference $(L_1 - L_2) \cup (L_2 - L_1)$ 的 DFA 再判空） | $\text{EQ}_{\text{CFG}}$ → **co-R.E. 非 R.E.**（枚举串用 $A_{\text{CFG}}$ 找差异串证 co-R.E.；配全集文法 $G_{\Sigma^*}$ 得 $\text{ALL}_{\text{CFG}} \le \text{EQ}_{\text{CFG}}$ 证非 R.E.） | $\text{EQ}_{\text{TM}}$ → **双非**（上文已用固定 $\emptyset$ / $\Sigma^*$ 常量机直接证完 $\text{EQ}_{\text{TM}}, \text{NEQ}_{\text{TM}} \notin \text{R.E.}$） |
 | **交集空性** $L_1 \cap L_2 = \emptyset$ | $E_{\cap\text{DFA}}$ → **REC**（乘积构造交集 DFA 再判空） | $E_{\cap\text{CFG}}$ → **co-R.E. 非 R.E.**（枚举串用 $A_{\text{CFG}}$ 查共同成员证 co-R.E.；将合法计算历史拆成奇步正确 $G_1$ 与偶步正确 $G_2$ 的交集，得 $\overline{A_{\text{TM}}} \le E_{\cap\text{CFG}}$ 证非 R.E.） | $L(M_1) \cap L(M_2) = \emptyset$ → **co-R.E. 非 R.E.**（补集即第 2 节已证的 R.E. 非 REC 真题） |
 | **语言类归属** | 正则语言自身恒正则/CFL/REC | CFG 是否正则（$\{\langle G\rangle : L(G) \text{ regular}\}$）→ **不可判定**（与 $\text{ALL}_{\text{CFG}}$ 类似归约） | $R_{\text{TM}}, \text{CF}_{\text{TM}}, \text{REC}_{\text{TM}}$ → **双非**（将上文 $R_{\text{TM}}$ 双侧构造中的 $K$ 分别换成 $\{0^n 1^n 2^n : n \ge 0\}$ 或 $H$ 即证完 $\text{CF}_{\text{TM}}$ 与 $\text{REC}_{\text{TM}}$） |
 

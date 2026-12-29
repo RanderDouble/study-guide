@@ -1,36 +1,36 @@
-# 计算理论小测与期末冲刺
+# 计算理论期末与小测冲刺（Theory of Computation Review）
 
-按课本第 1–5 章顺序，从集合关系与可数性起步，依次学完正则语言、上下文无关语言、图灵机和判定问题。每章先看例题与图解，再用页底练习检查理解。
+按课本第 1–5 章顺序与期末总复习课件（`review-ex`）主线整理：围绕 **Problem $\to$ Sets of Symbols $\to$ Languages $\Longleftrightarrow$ Computational Models** 这条核心等价关系，依次梳理集合与证明方法（Ch 1）、Regular Languages & Finite Automata（Ch 2）、Context-Free Languages & PDA（Ch 3）、Turing Machines & Recursive / R.E. Languages（Ch 4）以及 Undecidability & Reduction（Ch 5）。
 
-| 项目 | 说明（依据 12 月 15 日、12 月 22 日智云课堂原话） |
+| 项目 | 说明（依据 12 月 15/22 日课堂说明与期末总复习课件） |
 | :--- | :--- |
-| **第三次小测时间** | 2026-12-29（周二）10:00 第 3–4 节（最后一次课第一节课；精确发卷分钟未另行规定） |
-| **考试形式** | **纸质闭卷**，模拟期末考环境（手机、电脑、书包放讲台前） |
-| **题型与时长** | **全客观题**（判断题 + 选择题），约 **20 题**、约 **20 分钟**；考完当堂讲评，第二节课串讲期末重点 |
-| **考察范围** | **课本第 1–5 章全部已讲内容**（朋辈辅学四讲 + 离散基础/复杂性补充；辅学材料不代表官方考纲，最终以老师通知为准） |
-| **权重提醒** | 老师明确强调：**图灵机与不可判定性（课本第 4、5 章，对应朋辈第 3、4 讲）往年占分一半以上** |
-| **期末闭卷时间** | 2027-01-12（周二）08:00–10:00，闭卷（含客观题与证明/构造大题） |
+| **期末闭卷时间** | **2027-01-12（周二）08:00–10:00**，全闭卷 |
+| **试卷结构与作答语言** | **英文命题，可用中文作答**；题型为 **客观题（判断 / 选择）+ 证明/构造大题（注意分值分配）** |
+| **大题作答铁律** | ① 题型参考往年真题与总复习题；② **先给明确判断结论（Yes / No, Regular / Non-regular, REC / R.E. / Not R.E.），再写证明**；③ **不要空着** |
+| **必考证明题提醒** | 总复习课件明确提示：**期末必有一道来自 PPT / 课本的标准证明题**（如 Right Quotient $L_1 / L_2$ 自动机构造、FA Containment $L_1 \subseteq L_2$ 可判定性、CFG $\to$ PDA、Halting Problem 对角线、Rice's Theorem、$\text{EQ}_{\text{TM}}$ / $E_{\text{TM}}$ / $\text{INF}_{\text{TM}}$ 归约） |
+| **章节权重** | **Ch 4 Turing Machines 与 Ch 5 Undecidability** 往年占分一半以上 |
+| **第三次小测** | 2026-12-29 第 3–4 节纸质闭卷全客观题（约 20 题 / 20 分钟），当堂讲评后串讲期末重点 |
 
-::: tip 第一次复习怎么读
-从[全书导图](./roadmap)看四讲之间的联系，再按目录往下读。图灵机一章先练读图和追踪纸带，再学判定与半判定。读归约时，先确认题目问的是「能否停机」还是「能否接受」。
+::: tip 复习顺序建议
+先看[全书导图与题型框架](./roadmap)掌握总复习课件的 **Language $\Longleftrightarrow$ Model** 主线和每章固定考法，再按第 1–5 章顺序精读并做页底练习；最后对照[速查表](./cheatsheet)与[陷阱清单](./traps)过一遍两套小测原卷。
 :::
 
-## 目录导航（按课本第 1–5 章顺序排列） {#章节导航}
+## 目录导航（按课本 Ch 1–Ch 5 顺序排列） {#章节导航}
 
-- [课程前瞻与全书导图](./roadmap) — 高清 SVG 思维导图、章间因果链、五层语言嵌套与章号对照
-- [小测与期末考情概览](./exam-overview) — 第三次小测规则、前两次小测 6 类高频套路与往届回忆卷避坑
-- [集合关系与可数性专题](./foundations) — 课本第 1 章前置基础：关系五性质、等价类、闭包、空字母表与可数性对角线
-- [语言、有限自动机与正则表达式](./regular) — 课本第 2 章（朋辈第 1 讲主线）+ 课堂存在性伪非正则陷阱
-- [上下文无关语言与下推自动机](./cfl) — 课本第 3 章（朋辈第 2 讲主线）+ `precedes`/`similarity` 与双栈 PDA 补充
-- [图灵机理论基础与可计算函数](./turing) — 课本第 4 章（朋辈第 3 讲主线）+ 多带时间代价、路径停机辨析与单向 TM 补充
-- [判定问题、归约与复杂性概览](./undecidability) — 课本第 5 章（朋辈第 4 讲主线）+ 前瞻复杂性、课堂维恩图、可枚举性与鸽巢可判定
-- [考前一张纸速查表](./cheatsheet) — 五大总表 + 五大高频解题与证明方法三段式速查
-- [高频客观题陷阱清单](./traps) — 22 条历年小测、朋辈讲义与回忆卷中最易踩坑的真假判断
+- [课程前瞻与全书导图（Overview & Roadmap）](./roadmap) — 总复习课件主线 `Languages ⇔ Models`、四大语言类封闭性总表、各章考题清单与思维导图
+- [小测与期末考情概览（Exam Overview）](./exam-overview) — 期末作答建议、PPT/书本必看证明题清单、客观题 6 类套路与往届回忆卷避坑
+- [Ch 1 · Foundations: Sets, Relations & Countability](./foundations) — Definitions, Finite vs. Countable/Uncountable, Three Proof Techniques & Diagonalization
+- [Ch 2 · Regular Languages & Finite Automata](./regular) — DFA/NFA/RE Equivalence, Minimization, Closure Properties (incl. Right Quotient $L_1/L_2$), Pumping Theorem
+- [Ch 3 · Context-Free Languages & Pushdown Automata](./cfl) — CFG, Parse Trees & Ambiguity, PDA, CFG $\Leftrightarrow$ PDA, Closure Properties & Pumping Theorem
+- [Ch 4 · Turing Machines & Computable Functions](./turing) — DTM, Combined TMs ($ww^R$, Copy, Shift), Unrestricted Grammars ($a^{n^2}$), REC/R.E., Primitive & $\mu$-Recursive Functions, Extensions
+- [Ch 5 · Undecidability, Reductions & Complexity](./undecidability) — Church–Turing Thesis, UTM, Halting Problem, Mapping Reduction ($A \le_\tau B$), Rice & Rice–Shapiro, Decidability of FA/CFG/TM, $P/NP$
+- [考前一张纸速查表（Cheatsheet）](./cheatsheet) — 五大总表 + 五大高频解题与证明模板
+- [高频客观题陷阱清单（Traps）](./traps) — 历年小测、总复习课件与回忆卷高频真假判断
 
 ## 整卷练习与讲评
 
-两套小测都按原题顺序排列。先独立作答，再按题号查阅 12 月 8 日的课堂讲评。
+两套小测按原题顺序排列，先独立作答，再按题号查阅课堂讲评。
 
-- [第一次小测原卷与讲评](./quiz1) — 20 题，重点练习可数性、自动机与正则表达式。
-- [第二次小测原卷与讲评](./quiz2) — 20 题，重点练习文法、下推自动机与图灵机。
-- [本专题刷题与错题](./practice) — 82 道随堂与小测练习、7 道证明分步大题、56 道独立模拟题、错题本与星标
+- [第一次小测原卷与讲评（Quiz 1）](./quiz1) — 20 题，覆盖 Ch 1–Ch 2（Countability, DFA/NFA, Regular Expressions）
+- [第二次小测原卷与讲评（Quiz 2）](./quiz2) — 20 题，覆盖 Ch 3–Ch 4（CFG, PDA, Turing Machines）
+- [本专题刷题与错题（Practice Center）](./practice) — 随堂与小测客观题、分步证明大题、独立模拟题、错题本与星标

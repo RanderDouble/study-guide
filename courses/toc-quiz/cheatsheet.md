@@ -19,7 +19,9 @@
 | **补 $\overline{L}$** | ✅ | **❌** | ✅ | **❌** |
 | **差 $L_1 - L_2$** | ✅ | **❌**（仅 $L - R$ 封闭） | ✅ | **❌** |
 | **对称差 $L_1 \oplus L_2$** | ✅ | **❌** | ✅ | **❌** |
-| 与正则语言求交 $L \cap R$ | ✅ | ✅ | ✅ | ✅ |
+| **Right Quotient $L_1 / L_2$**（$L_2$ 为任意语言） | ✅（改 $F'$ 构造 DFA） | — | — | — |
+| **前缀 $\text{Pref}(L)$ / 后缀 $\text{Suf}(L)$** | ✅ / ✅ | ✅ / ✅ | — | ✅ / ✅ |
+| 与正则语言求交 $L \cap R$ / 减正则 $L - R$ | ✅ | ✅（注意 $R - L$ ❌） | ✅ | ✅ |
 | 无穷并 $\bigcup_{i=1}^\infty L_i$ / 取任意子集 | **❌** | **❌** | **❌** | **❌** |
 
 ## 表 2：计算模型等价与不等价速查
@@ -48,21 +50,22 @@
 | 空性 $L=\emptyset$ | **REC** | **REC** | **co-R.E. 非 R.E.** |
 | 有限性 $\lvert L\rvert <\infty$ | **REC** | **REC** | **双非**（既非 R.E. 也非 co-R.E.） |
 | 全集性 $L=\Sigma^*$ / 全停机 | **REC**（$\text{ALL}_{\text{DFA}}$） | **co-R.E. 非 R.E.**（$\text{ALL}_{\text{CFG}}$） | **双非**（$\text{ALL}_{\text{TM}}$ 全接受 / $\text{TOT}_{\text{TM}}$ 全停机） |
-| 等价性 $L_1=L_2$ | **REC** | **co-R.E. 非 R.E.** | **双非** |
+| 包含性（Containment） $L_1\subseteq L_2$ | **REC**（$L_1 \cap (\Sigma^* - L_2) = \emptyset$ 转 FA 判空） | **co-R.E. 非 R.E.** | **双非** |
+| 等价性（Equivalence） $L_1=L_2$ | **REC** | **co-R.E. 非 R.E.** | **双非**（$\text{EQ}_{\text{TM}}$ 与 $\text{NEQ}_{\text{TM}}$ 均非 R.E.） |
 | 交集空性 $L_1\cap L_2=\emptyset$ | **REC** | **co-R.E. 非 R.E.** | **co-R.E. 非 R.E.** |
 
 ## 表 4：高频语言归属速查（看到直接秒判） {#表-3-高频语言归属速查-看到直接秒判}
 
 | 语言 | 准确分类 | 秒判理由 |
 | :--- | :---: | :--- |
-| $\{w \in \{0,1\}^* : \#_{01}(w) = \#_{10}(w)\}$、$\{wvw^R : w\in\{a,b\}^+\}$、$\{1^k y : \#_1(y)\ge k\}$ | **RL** | 空串/单字符/首末相同；$\lvert w\rvert =1$；$k=1$ 退化 |
-| $\{a^i b^j c^k : i+j \not\equiv k \pmod 3\}$、二进制模 3 余数 | **RL** | 有限余数并集 / 模 3 状态机 |
-| $\{a^n b^n\}$、$\{ww^R\}$、$\{x\#y : x\neq y\}$、$\overline{\{a^n b^n c^n\}}$、$\{a^m b^n c^k d^l : m+n=k+l\}$ | **CFL 非 RL** | 单栈可配对/拆并集/交正则 |
-| $\{a^n b^n c^n\}$、$\{ww\}$、$\{a^i b^j c^i d^j\}$、$\{a^i b^j c^k : j=\max(i,k)\}$、$\{a^p : p\text{ 素数}\}$ | **REC 非 CFL** | 强版 CFL 泵引理（$\lvert vxy\rvert \le p$） |
-| $\{\langle D\rangle : \langle D\rangle\notin L(D)\}$、$\{\langle M\rangle : \text{空输入访超 }100\text{ 格}\}$、$\{\langle M\rangle : \exists w\text{ 于 }1000\text{ 步停}\}$ | **REC** | TM 模拟 DFA / 鸽巢有限格局 / 有限步枚举 |
-| $H, H_1, H_e, \text{SOME}_{\text{TM}}, \{\langle M\rangle : \lvert L(M)\rvert \ge 3\}, \{\langle M_1,M_2\rangle : L_1\cap L_2\neq\emptyset\}$ | **R.E. 非 REC** | 单调有限见证且见证族可有效枚举；$H\le L$ |
-| $\overline{H}, \overline{H_1}, \text{EMPTY}_{\text{TM}}, \{\langle M\rangle : \lvert L(M)\rvert \le 3\}, \text{ALL}_{\text{CFG}}, \text{EQ}_{\text{CFG}}$ | **co-R.E. 非 R.E.** | 补集 R.E. 但自身非 REC |
-| $\text{TOT}_{\text{TM}}\ (A_3\text{ 全停机}), \text{ALL}_{\text{TM}}\ (L=\Sigma^*), \text{EQ}_{\text{TM}}, \text{FIN}_{\text{TM}}, \text{INF}_{\text{TM}}, R_{\text{TM}}, \text{CF}_{\text{TM}}, \text{REC}_{\text{TM}}$ | **双非** | $\overline{H}\le L$ 且 $\overline{H}\le\overline{L}$ |
+| $\{w \in \{0,1\}^* : \#_{01}(w) = \#_{10}(w)\}$、$\{wvw^R : w\in\{a,b\}^+\}$、$\{1^k y : \#_1(y)\ge k\}$、$\{u u^R v : u,v\in\{a,b\}^*\}$ | **RL** | 首末相同；$a(a\cup b)^*a \cup b(a\cup b)^*b$；$k=1$ 退化；$u=e$ 得 $\Sigma^*$ |
+| $\{a^m b^n : m \not\equiv n \pmod{2024}\}$、$\{a^m b^n c^p : m \not\equiv n+p \pmod 2\}$、二进制模 3 余数 | **RL** | 有限余数并集 / 有限状态机 |
+| $\{a^n b^n\}$、$\{ww^R\}$、$\{xcy : \lvert x\rvert\le\lvert y\rvert\le 3\lvert x\rvert\}$、$\{a b^m c^n a^{m+2n} c\}$、$\overline{\{a^n b^n c^n\}}$ | **CFL 非 RL** | 单栈配对（1 对 1~3 或 $m+2n$）/ 拆并集 |
+| $\{u u^R v : u,v\in\{a,b\}^+\}$、$\{a^n b^n c^n\}$、$\{ww\}$、$\{a^{n^2}\}$、$\{a^p : p\text{ prime}\}$ | **非 RL（后四者亦非 CFL）** | $u u^R v$ 交 $(ab)^+(ba)^+$；后四者由强版泵引理 |
+| $\{\langle D\rangle : \langle D\rangle\notin L(D)\}$、$\{\langle M_1,M_2\rangle : \text{FA},\ L(M_1)\subseteq L(M_2)\}$、空输入访超 100 格、$\exists w$ 于 1000 步停 | **REC** | TM 模拟 DFA / FA 判空 / 鸽巢有限格局 / 有限步枚举 |
+| $H, H_1, H_e, \text{SOME}_{\text{TM}}, \{\langle M\rangle : \lvert L(M)\rvert > 2024\}, \{\langle M_1,M_2\rangle : \text{both halt on } ab\}$ | **R.E. 非 REC** | 单调有限见证且可枚举；$H \le_\tau L$ |
+| $\overline{H}, \overline{H_1}, E_{\text{TM}}, \{\langle M\rangle : \lvert L(M)\rvert \le 2024\}, \text{ALL}_{\text{CFG}}, \text{EQ}_{\text{CFG}}$ | **co-R.E. 非 R.E.** | 补集 R.E. 但自身非 REC |
+| $\text{TOT}_{\text{TM}}, \text{ALL}_{\text{TM}}, \text{EQ}_{\text{TM}}, \text{NEQ}_{\text{TM}}, \text{FIN}_{\text{TM}}, \text{INF}_{\text{TM}}, L_{2024}\ (\lvert L(M)\rvert=2024), R_{\text{TM}}, \text{CF}_{\text{TM}}, \text{REC}_{\text{TM}}$ | **双非（Not R.E. & Not co-R.E.）** | $\overline{H} \le_\tau L$ 且 $\overline{H} \le_\tau \overline{L}$ |
 
 ## 表 5：可数性与复杂性速查 {#表-4-可数性一句话速查}
 
@@ -125,6 +128,7 @@ flowchart TD
 - **存在性定义可能发生简并**：看到“存在某切分使 $wvw^R$（$|w|\ge 1$）”或“$1^k y$ 且 $y$ 至少含 $k$ 个 1（$k\ge 1$）”时，先试取最小非空情形 $|w|=1$ 或 $k=1$，很多看似非正则的语言其实退化为正则语言（如 $\#_{01}(w)=\#_{10}(w)$ 等价于**空串、单字符串或首末字符相同**）。
 - **取交化简时误交出空集**：例如证 $\{uv : u,v\in a^+b^+,\ |u|=3|v|\}$ 非正则时，若与 $a^*b^*$ 取交会直接得 $\emptyset$；必须选保留原结构的简单正则掩码（如 $R = a^+ b a^+ b$）。
 - **量词顺序写错或误用泵引理证正则**：泵引理量词铁序为 $\exists p\ \forall w\ \exists xyz\ \forall i$（$p$ 不依赖 $w$，切分 $xyz$ 不依赖 $i$）；且它只是**必要条件**，绝不能用来证明语言正则。
+- **常用高级选串技巧（复习课件 Slide 48–49）**：$a^m b^n\ (m\neq n)$ 选 $w = a^p b^{p!+p}$（泵 $i = p!/k + 1$ 变相等）；素数长度选质数 $q\ge p$ 令 $w = a^q$（泵 $i = q + 1$ 得合数 $q(k+1)$）；平方长度选 $w = a^{p^2}$（泵 $i=2$ 落入 $(p^2, (p+1)^2)$）；$\{u u^R v : u, v \in \{a,b\}^+\}$ 先与 $(ab)^+(ba)^+$ 求交再选 $w = (ab)^p(ba)^{p+1}$。
 - **Thompson 构造 $L(M)^*$ 时直接复用原初态**：若原初态有入边，中途绕回会误接受非法串，必须新建初态 $s$ 加入接受态再连空边至原初态。
 
 ### 标准实现

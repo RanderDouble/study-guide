@@ -513,6 +513,42 @@ $$
 - **为何采用原地覆写时两台机器扫描方向相反**：右移若从最左端 `a` 开始写向右邻格，会直接覆盖尚未读取的 `b`；左移若从最右端 `b` 开始写向左邻格，会直接覆盖尚未读取的 `a`。空串 $w = \varepsilon$ 时两台机器均直接退出。
 - **组合示例**：对 $\sqcup ab\underline{\sqcup}$ 先运行 $C$ 得 $\sqcup ab\sqcup ab\underline{\sqcup}$，再仅对第二份 `ab` 运行 $S_\leftarrow$ 消掉分隔空格，即得 $\sqcup abab\underline{\sqcup}$。
 
+### 复习课件重点构造（Slide 32）· 判定偶回文 $L = \{w w^R : w \in \{0, 1\}^*\}$ 的组合图灵机
+
+> Construct a combined Turing machine to decide the language $L = \{w w^R : w \in \{0, 1\}^*\}$ starting from $\triangleright\underline{\sqcup}x\sqcup$.
+
+**Design Idea（两端同步擦除匹配）**：每轮先右移读最左未擦字符 $d \in \{0, 1\}$ 并记住它（分支到对应通路），擦掉左端后用 $R_\sqcup L$ 找到最右未擦字符；若右端也是 $d$ 则擦掉并用 $L_\sqcup$ 回到左端空格开启下一轮，否则立刻进入拒绝态 $n$。若一开始就遇空格 $\sqcup$（全串已成对擦完），进接受态 $y$。
+
+<div class="dia"><svg viewBox="0 0 600 182" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr-pal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="currentColor"/></marker></defs>
+  <rect x="8" y="8" width="584" height="166" rx="8" class="box"/>
+  <line x1="28" y1="68" x2="68" y2="68" class="arrow" marker-end="url(#arr-pal)"/>
+  <rect x="70" y="50" width="48" height="36" rx="7" class="node hl"/>
+  <text x="94" y="73" text-anchor="middle" font-size="13" font-weight="bold">R</text>
+  <line x1="94" y1="86" x2="94" y2="116" class="arrow" marker-end="url(#arr-pal)"/>
+  <text x="108" y="106" font-size="11" font-weight="bold">⊔</text>
+  <rect x="74" y="118" width="40" height="30" rx="7" class="node hl"/>
+  <text x="94" y="138" text-anchor="middle" font-size="13" font-weight="bold">y</text>
+  <line x1="118" y1="68" x2="224" y2="68" class="arrow" marker-end="url(#arr-pal)"/>
+  <text x="171" y="60" text-anchor="middle" font-size="11" font-weight="bold">d ∈ {0, 1}</text>
+  <rect x="226" y="50" width="96" height="36" rx="7" class="node"/>
+  <text x="274" y="73" text-anchor="middle" font-size="13" font-weight="bold">M<tspan dy="3" font-size="8.5">⊔</tspan><tspan dy="-3"> R</tspan><tspan dy="3" font-size="8.5">⊔</tspan><tspan dy="-3"> L</tspan></text>
+  <line x1="274" y1="86" x2="274" y2="116" class="arrow" marker-end="url(#arr-pal)"/>
+  <text x="292" y="106" font-size="11" font-weight="bold">≠ d</text>
+  <rect x="254" y="118" width="40" height="30" rx="7" class="node wn"/>
+  <text x="274" y="138" text-anchor="middle" font-size="13" font-weight="bold">n</text>
+  <line x1="322" y1="68" x2="424" y2="68" class="arrow" marker-end="url(#arr-pal)"/>
+  <text x="373" y="60" text-anchor="middle" font-size="11" font-weight="bold">d（匹配）</text>
+  <rect x="426" y="50" width="84" height="36" rx="7" class="node"/>
+  <text x="468" y="73" text-anchor="middle" font-size="13" font-weight="bold">M<tspan dy="3" font-size="8.5">⊔</tspan><tspan dy="-3"> L</tspan><tspan dy="3" font-size="8.5">⊔</tspan></text>
+  <path d="M 468 50 L 468 24 L 94 24 L 94 48" fill="none" class="arrow" marker-end="url(#arr-pal)"/>
+  <text x="281" y="19" text-anchor="middle" font-size="10" class="atxt">回到左端空格开启下一轮（注：d=0 与 d=1 各有一条相同分支）</text>
+  <text x="300" y="166" text-anchor="middle" font-size="9.5" class="atxt">奇数长串（如 010）末轮只剩 1 位：擦掉后 R<tspan dy="2" font-size="7.5">⊔</tspan><tspan dy="-2"> L 读到 ⊔ ≠ d → 拒收 n</tspan></text>
+</svg></div>
+
+- **Trace on valid `0110`**：$\triangleright\underline{\sqcup}0110\sqcup \to$ 读左 `0` 擦空并找到右 `0` 擦空回左端得 $\triangleright\sqcup\underline{\sqcup}11\sqcup\sqcup \to$ 读左 `1` 匹配右 `1` 得 $\triangleright\sqcup\sqcup\underline{\sqcup}\sqcup\sqcup\sqcup \to$ 下轮 `R` 见 $\sqcup \to y$（accept）。
+- **Trace on invalid odd-length `010`**：首轮擦掉两端 `0` 得 $\triangleright\sqcup\underline{\sqcup}1\sqcup\sqcup$；次轮 `R` 读到 `1`（$d=1$）后擦掉变 $\triangleright\sqcup\sqcup\underline{\sqcup}\sqcup\sqcup$，执行 $R_\sqcup L$ 停回到刚擦出的 $\sqcup$ 上，因 $\sqcup \neq 1$ 自动走 `≠ d` 分支进拒绝态 $n$（自动排除所有奇数长回文）。
+
 ### 23–24 期末回忆第 1(f) 题 · 辨析修改后的复制机 {#copy-exam}
 
 > Starting from $\underline{\sqcup}w\sqcup$, a combined machine runs $R$; if the scanned symbol is a nonblank $a$, it executes $M_\sqcup R_\sqcup M_\sqcup L_\sqcup M_a$ and loops back to $R$; if it reads $\sqcup$, it halts. Determine the final tape content and head position for $w = \texttt{ab}$ and for general $w$. Furthermore, what happens if the middle $M_\sqcup$ is replaced by $M_a$?
@@ -692,6 +728,26 @@ $$
   2. 下一章（[第 5 章第 1 节](./undecidability#church–turing-论题与通用图灵机-utm)）用对角线法证明停机问题（halting problem）$H = \{\langle M, w\rangle : M \text{ halts on } w\}$ 满足 $H \in \text{R.E.}$ 但 $H \notin \text{REC}$。
   3. 因此 $\overline{H} \notin \text{R.E.}$，证明 R.E. 对补集不封闭；令 $L_1 = \Sigma^*$，则差集 $L_1 - H = \overline{H}$ 与对称差（symmetric difference）$L_1 \oplus H = (L_1 - H) \cup (H - L_1) = \overline{H}$ 均不在 R.E. 中，故差集与对称差同样不封闭（$\overline{H}$ 属于补可半判定类 co-R.E.，详见[第 5 章](./undecidability#停机问题与-rec-r-e-co-r-e-维恩图)）。
 
+#### 复习课件高频真假辨析（Slides 28–31）
+
+> Determine whether each of the following statements is **True** or **False**, and give a short proof or counterexample:
+>
+> 1. Let $L_1, L_2 \in \text{R.E.}$ If both $L_1 \cup L_2$ and $L_1 \cap L_2$ are recursive (REC), then both $L_1$ and $L_2$ are recursive.
+> 2. Let $A, B \in \text{R.E.}$ with $A \cap B = \emptyset$. If $\overline{A \cup B}$ is also R.E., then both $A$ and $B$ are decidable (REC).
+> 3. If $A$ is recursive and $B \subseteq A$, then $B$ is recursive as well.
+> 4. If there exists a Turing machine $M$ that halts on every $x \in L$, then $L$ is decidable.
+> 5. Given languages $A, B, C$, if $A \le_\tau C$, $B \le_\tau C$, and $C \in \text{R.E.}$, then $A \cap B \in \text{R.E.}$
+> 6. If $A \in \text{R.E.}$ and $B$ is regular (RL), then $A \cap B$ is recursive.
+
+1. **True**：利用集合恒等式把 $\overline{L_1}$ 拆成两块 R.E. 的并：
+   $$\overline{L_1} = \overline{L_1 \cup L_2} \;\cup\; \bigl(L_2 \cap \overline{L_1 \cap L_2}\bigr).$$
+   因 $L_1 \cup L_2$ 与 $L_1 \cap L_2$ 均为 REC，它们的补集均属 REC $\subseteq$ R.E.；又已知 $L_2 \in \text{R.E.}$，而 R.E. 对交与并封闭，故 $\overline{L_1} \in \text{R.E.}$。由双半判定定理得 $L_1 \in \text{REC}$（同理 $L_2 \in \text{REC}$）。
+2. **True**：因 $A \cap B = \emptyset$，有 $\overline{A} = \overline{A \cup B} \cup B$。右侧两项均属 R.E.，故 $\overline{A} \in \text{R.E.}$，结合 $A \in \text{R.E.}$ 得 $A \in \text{REC}$（同理 $B \in \text{REC}$）。
+3. **False**：取 $A = \Sigma^*$（REC），$B = H$（停机问题，非 REC），满足 $B \subseteq A$ 但 $B \notin \text{REC}$。
+4. **False**：一台对**全部** $x \in \Sigma^*$ 都直接停机的图灵机，自然满足“对每个 $x \in L$ 都停机”，但它根本没有区分 $x \in L$ 与 $x \notin L$（对任意不可判定语言 $L$ 都成立）。
+5. **True**：由映射归约性质（见 Ch 5），$A \le_\tau C$ 且 $C \in \text{R.E.} \implies A \in \text{R.E.}$，同理 $B \in \text{R.E.}$；R.E. 对交封闭，故 $A \cap B \in \text{R.E.}$。
+6. **False**：取 $B = \Sigma^*$（正则）与 $A = H$（R.E. 非 REC），则 $A \cap B = H \notin \text{REC}$。
+
 ### 2.1 判定 $a^m b^m c^m$ 的图灵机设计与排错（例 4.2.1）
 
 > **Design Task**: Construct a **decider** (always-halting Turing machine) for $L = \{a^m b^m c^m : m \ge 0\}$ over input alphabet $\{a, b, c\}$, starting from configuration $\triangleright\underline{\sqcup}w\sqcup$. It must halt in accept state $y$ if $w \in L$, and in reject state $n$ if $w \notin L$.
@@ -751,6 +807,28 @@ S &\Rightarrow ABCS \Rightarrow ABCABCT_c \\
 \end{aligned}
 $$
 - **正确性说明**：第 1 组规则保证三种字母（大写或对应小写）总数始终相等；第 2 组只交换大写符号，不改变数量；第 3 组中游标按 $T_c \to T_b \to T_a \to e$ 单向演变并依次从右向左把 `C`、`B`、`A` 变为 `c`、`b`、`a`。任何最终只剩终结符的推导必然在 `T_a` 消去前把全部大写转为小写，因此得到的终结串必为 $a^n b^n c^n$（若不引入游标而直接允许 $A \to a, B \to b, C \to c$，则会在调序前提前变小写，错误生成 `abcabc`）。
+
+#### 复习课件重点构造（Slide 34）· 用无限制文法生成平方长度语言 $\{a^{n^2} : n \ge 1\}$
+
+> Find an unrestricted grammar $G$ that generates $L = \{a^{n^2} : n \ge 1\}$.
+
+**核心数学恒等式**：利用连续奇数之和等于完全平方数
+$$n^2 = \sum_{i=1}^{n} (2i - 1) = 1 + 3 + 5 + \cdots + (2n - 1).$$
+用非终结符 `A` 记录“上一轮刚刚新增的奇数个符号”，每开启新的一轮，把现有的每个 `A` 变成 `aA`（既把旧的 `2i-1` 个固化成终结符 `a`，又原样留下一份 `A`），再在右端额外追加 2 个 `A`（使 `A` 的数量变为下一轮奇数 `2i+1`）！
+
+**完整 11 条产生式（边界符 `L` 左、`R` 右；左扫信使 `Y`、右扫倍增信使 `Z`、收尾清理信使 `X`）**：
+
+| 阶段 | 产生式 | 作用（English / 中文） |
+| :--- | :--- | :--- |
+| ① 初始化（$n=1$） | $S \to LAYR$ | Generate the first odd block `A`（1 个 `A`，对应 $1^2 = 1$） |
+| ② `Y` 左扫触发新轮 | $AY \to YA,\quad aY \to Ya,\quad LY \to LZ$ | Sweep `Y` left to `L`, converting `Y` into right-moving `Z` |
+| ③ `Z` 右扫固化并加 2 | $Za \to aZ,\quad ZA \to aAZ,\quad ZR \to AAYR$ | Skip `a`; each `A` emits one `a` and keeps `A`; at `R` append `AA` and restore `Y` |
+| ④ 非确定终止收尾 | $YR \to X,\quad aX \to Xa,\quad AX \to Xa,\quad LX \to e$ | Non-deterministically stop at `R`: turn remaining `A` into `a` and erase `L, X` |
+
+**逐轮核对 $n = 1, 2, 3$**：
+- **$n = 1$**：$S \Rightarrow LAYR \Rightarrow LAX \Rightarrow LXa \Rightarrow a$（$1 = 1^2$ 个 `a`）。
+- **$n = 2$**：$LAYR \Rightarrow LYAR \Rightarrow LZAR \Rightarrow LaAZR \Rightarrow LaAAAYR$（含 1 个 `a` + 3 个 `A`，共 **4** 个）；此时选 $YR \to X$ 收尾得 $aaaa$（$2^2 = 4$）。
+- **$n = 3$**：从 $LaAAAYR$ 继续：`Y` 左扫变 `Z` 得 $LZaAAAR$，`Z` 跳过 1 个 `a`、将 3 个 `A` 变成 `aAaAaA` 并右移至 `R` 补 2 个 `A`，得 $LaaaaAAAAAYR$（4 个 `a` + 5 个 `A` = **9** 个 $= 3^2$），收尾即得 $a^9$。
 
 ### 23–24 期末大题 · 从图灵机 $M$ 反向构造等价无限制文法 $G$ {#tm-to-grammar}
 
@@ -852,6 +930,24 @@ $$
 定义奇偶位函数 $b(0) = 0,\ b(t+1) = Z(b(t))$（依次展开得 $b(0)=0, b(1)=1, b(2)=0, b(3)=1,\dots$）。用乘法表示“且”、加法合并互斥分支：
 $$E(x, y) = b(x)b(y) + Z(b(x))Z(b(y)),\qquad f(x, y) = E(x, y)\cdot 8x + Z(E(x, y))\cdot(4x + 1).$$
 同奇偶时 $E(x, y) = 1$、$Z(E(x, y)) = 0$，返回 $8x$；异奇偶时相反，返回 $4x + 1$。每一步都由基本函数、复合和原始递归构成，故 $f$ 是 PR。
+
+#### 复习课件重点证明（Slide 33）· 含合数判断的分段原始递归函数
+
+> Prove that the following function is primitive recursive:
+>
+> $$
+> \varphi(x) = \begin{cases}
+> x \bmod 3, & \text{if } x \text{ is a composite number;} \\
+> x^2 + 1, & \text{otherwise.}
+> \end{cases}
+> $$
+
+**Proof（注意边界：$0$ 和 $1$ 既不是素数也不是合数）**：
+1. **Define the primitive recursive predicate $\operatorname{composite}(x)$**：自然数 $x$ 是合数（composite）当且仅当 $x > 1$ 且 $x$ 不是素数（$x = 0, 1$ 走 `otherwise` 分支返回 $x^2 + 1$）。借助 PR 谓词 $\operatorname{gt}(x, 1) = \operatorname{sgn}(x \sim 1)$ 与 $\operatorname{prime}(x)$，定义
+   $$\operatorname{composite}(x) = \operatorname{gt}(x, 1) \cdot \bigl(1 \sim \operatorname{prime}(x)\bigr).$$
+2. **Combine the two mutually exclusive branches**：
+   $$\varphi(x) = \operatorname{rem}(x, 3) \cdot \operatorname{composite}(x) + (x^2 + 1) \cdot \bigl(1 \sim \operatorname{composite}(x)\bigr).$$
+3. **Verify closure**：$\operatorname{rem}(x, 3)$、$x^2 + 1 = \operatorname{succ}(\operatorname{mul}(x, x))$、$\operatorname{gt}(x, 1)$ 与 $\operatorname{prime}(x)$ 均为已知原始递归函数/谓词；加法、乘法与截断减法 $\sim$ 均为 PR。由复合封闭性即证 $\varphi(x)$ 是原始递归函数。
 
 ### 开方函数与原始递归的能力边界（25–26 回忆 & 24–25 判断题）
 

@@ -20,8 +20,10 @@
    - **错（False）**。必须先用子集构造转为**完整 DFA**（含死状态 $\emptyset$），再互换 $F$ 与 $K-F$。
 6. **陷阱 6：“Thompson 构造 $L(M)^*$ 时，只需把原初态标成接受态并从终态连空边回原初态即可。”**
    - **错（False）**。如果原初态有其他入边，中途绕回原初态会导致错误接受，**必须新建初态 $s$**！
-7. **陷阱 7：“$\{wvw^R : w\in\{a,b\}^+,\ v\in\{a,b\}^*\}$ 和 $\{w : \#_{01}(w)=\#_{10}(w)\}$ 都非正则。”**
-   - **错（False）**。前者取 $|w|=1$ 等价于首末相同，后者也等价于首末相同（含长 $\le 1$），**两者都是正则语言**！
+7. **陷阱 7：“$\{wvw^R : w\in\{a,b\}^+,\ v\in\{a,b\}^*\}$ 和 $\{u u^R v : u,v\in\{a,b\}^+\}$ 性质相同；或者 $L_1 \circ L_2$ 正则 $\implies L_1$ 或 $L_2$ 必正则。”**
+   - **全错（False）**。$\{wvw^R : w\in\{a,b\}^+,\ v\in\{a,b\}^*\} = a(a\cup b)^*a \cup b(a\cup b)^*b$ 是**正则语言**；但 $\{u u^R v : u,v\in\{a,b\}^+\}$ **非正则**（注意若改为 $\{a,b\}^*$ 则取 $u=e$ 退化为 $\{a,b\}^*$ 又变正则）。此外，取非正则 $L$ 令 $L_1 = L\cup\{e\},\ L_2 = \overline{L}\cup\{e\}$，两者均非正则但 $L_1 \circ L_2 = \Sigma^*$ 正则。
+8. **陷阱 8（总复习课件 Slide 42）：“$\{w : w \text{ is a regular expression for } \{a^n b^m : n+m \le 2024\}\}$ 是有限语言。”**
+   - **错（False）**。题目问的是**正则表达式字符串**的集合，而非语言本身的大小。若 $r$ 是一个合法正则表达式，则 $r,\ r\cup r,\ r\cup r\cup r, \dots$ 均等价且互异，集合是**无穷**的。
 
 ## 朋辈第 2 讲陷阱（CFG、PDA 与 CFL） {#第-3-章陷阱-cfg-与-pda}
 
@@ -62,3 +64,7 @@
     - **全错（False）**。Rice 定理**只能证非 REC，不能证非 R.E.**（Rice–Shapiro 判 R.E. 须同时满足单调有限见证 **且** 有限见证族可有效枚举，正式证非 R.E. 从 $\overline{H}$ 归约）；限制在 100 格内由**鸽巢原理**是 **REC**！
 22. **陷阱 22：“NP 表示非多项式（Non-polynomial）时间问题，包含停机问题等不可判定问题。”**
     - **错（False）**。NP 是 **Nondeterministic Polynomial（非确定性多项式）**，且 $P \subseteq NP \subseteq \text{REC}$，所有 NP 问题全部可判定！
+23. **陷阱 23（总复习课件 Slide 30）：“若存在图灵机 $M$ 对每个 $x \in L$ 都停机，则 $L$ 可判定（decidable）。”**
+    - **错（False）**。一台对**所有** $x \in \Sigma^*$ 都立刻停机的图灵机显然满足“对每个 $x \in L$ 都停机”，但它根本没有区分 $x \in L$ 与 $x \notin L$（对任何不可判定语言 $L$ 也成立）。
+24. **陷阱 24（总复习课件 Slide 18 & 23）：“$\{\langle M\rangle : \lvert L(M)\rvert = 2024\}$ 是 R.E. 非 REC；若 $H_e \le_\tau \overline{L}$，则 $L$ 是 R.E. 非 REC。”**
+    - **全错（False）**。$\lvert L(M)\rvert = 2024$ 满足 $\overline{H} \le_\tau L_{2024}$，**不是 R.E.**（只有 $\lvert L(M)\rvert > 2024$ 才是 R.E. 非 REC）；由 $H_e \le_\tau \overline{L}$ 得 $\overline{H_e} \le_\tau L$，因 $\overline{H_e} \notin \text{R.E.}$，故 $L$ **不是 R.E.**。

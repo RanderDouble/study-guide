@@ -215,7 +215,7 @@ $$(s, \texttt{ab}, e) \vdash (f, \texttt{ab}, S) \vdash (f, \texttt{ab}, aSb) \v
      - **压入 $1$ 个符号** $((q, a, B), (r, C))$：把 $B$ 换成 $C$ 后还需把 $C$ 弹出到达 $p$，对每个状态 $p$ 加 $\langle q, B, p\rangle \to a\langle r, C, p\rangle$；
      - **压入 $2$ 个符号** $((q, a, B), (r, C_1 C_2))$：必须先从 $r$ 把上方 $C_1$ 彻底弹出到达某个中间状态 $p'$，再从 $p'$ 把下方 $C_2$ 彻底弹出到达 $p$，对每对状态 $p, p'$ 加 $\langle q, B, p\rangle \to a\langle r, C_1, p'\rangle\langle p', C_2, p\rangle$。
 
-## 3. CFL 封闭性、CNF 与 CFL 泵引理 {#cfl-封闭性、非封闭性与经典判定技巧}
+## 3. CFL 封闭性、CNF 与 CFL 泵引理（Closure Properties, CNF & Pumping Lemma） {#cfl-封闭性、非封闭性与经典判定技巧}
 
 ### 真题引入 · 逻辑“或”与 `max` 约束（Quiz 2 第 11 题）
 
@@ -312,7 +312,7 @@ $$(s, \texttt{ab}, e) \vdash (f, \texttt{ab}, S) \vdash (f, \texttt{ab}, aSb) \v
   - **任意子集不保 CFL**：取 $C = \Sigma^*$（CFL）与 $R = \emptyset$（正则），$C - R = \Sigma^*$ 是 CFL，但它的子集 $\{a^n b^n c^n\}$ 非 CFL。
   - **无穷 CFL 未必含无穷正则子语言**：例如 $L_{\text{ab}} = \{a^n b^n : n \ge 0\}$ 是无穷 CFL。设 $B \subseteq L_{\text{ab}}$ 是任意无穷子集，令指数集 $I = \{n \ge 0 : a^n b^n \in B\}$（无穷集）。任取不同的 $i, j \in I$，接后缀 $b^i$ 得 $a^i b^i \in B$ 而 $a^j b^i \notin B$，故 $B$ 有无穷多个 Myhill–Nerode 等价类，任何无穷子集 $B$ 都非正则。
 
-## 4. CFL 构造与判定实战
+## 4. CFL 构造与判定实战（CFG / PDA Design & Review Exercises）
 
 ### 例 1 · 回文与多重不等式 CFG 构造（根据历年期末构造题改编）
 
@@ -406,6 +406,46 @@ $$(s, \texttt{ab}, e) \vdash (f, \texttt{ab}, S) \vdash (f, \texttt{ab}, aSb) \v
      - $f(w) = 1$ 且 $w = bw'$：此时 $f(w') = 2$。考察 $w'$ 的前缀差值：从空前缀的 $0$ 出发，每多读一个字符差值只加 $1$ 或减 $1$，最终到达 $2$，中途必经过 $1$；取首次到达 $1$ 的位置将 $w'$ 切为非空两段 $w' = u_1 u_2$（长度均严格小于 $|w|$），满足 $f(u_1) = 1$ 且 $f(u_2) = 2 - 1 = 1$。由归纳假设 $A \Rightarrow^* u_1$ 且 $A \Rightarrow^* u_2$，于是 $A \Rightarrow BAA \Rightarrow bAA \Rightarrow^* b u_1 u_2 = w$。
      - $f(w) = -1$：与 $f(w) = 1$ 完全对称（交换 `a, b` 与 $A, B$，分别用 $B \to bS$ 与 $B \to ABB$）。
 :::
+
+### 例 4（总复习课件 Slide 40）· 线性组合指数 $L = \{a b^m c^n a^{m+2n} c : m, n \ge 0\}$ 的 CFG 与 PDA
+
+> Let $L = \{a b^m c^n a^{m+2n} c : m, n \ge 0\}$ over $\Sigma = \{a, b, c\}$.
+>
+> 1. Construct a context-free grammar (CFG) $G = (V, \Sigma, R, S)$ generating $L$.
+> 2. Design a pushdown automaton (PDA) $M = (K, \Sigma, \Gamma, \Delta, s, F)$ accepting $L$ (by final state and empty stack).
+
+**1. CFG Construction（由外向内按 $b \leftrightarrow a$、$c \leftrightarrow aa$ 嵌套匹配）**：
+- $V = \{S, S_1, S_2, a, b, c\}$，$\Sigma = \{a, b, c\}$，起始符 $S$，产生式集：
+  $$R = \{S \to a S_1 c,\quad S_1 \to b S_1 a \mid S_2,\quad S_2 \to c S_2 aa \mid e\}.$$
+- **Derivation check on $m = 1, n = 1$（`abcaaac`）**：$S \Rightarrow a S_1 c \Rightarrow a b S_1 a c \Rightarrow a b S_2 a c \Rightarrow a b c S_2 aaa c \Rightarrow a b c aaa c$。
+
+**2. PDA Construction（5 状态顺序扫描 + 用栈累积 $m + 2n$ 个 `b`）**：
+- $K = \{s, p, q, r, t\}$，初态 $s$，唯一接受态 $F = \{t\}$，$\Sigma = \Gamma = \{a, b, c\}$，转移关系 $\Delta$ 共 7 条：
+  1. $((s, a, e), (p, e))$ — read the leading `a`（确认开头 `a`）；
+  2. $((p, b, e), (p, b))$ — push one `b` for each `b`（累计 $m$ 个 `b`）；
+  3. $((p, e, e), (q, e))$ — switch from `b`-phase to `c`-phase；
+  4. $((q, c, e), (q, bb))$ — push two `b`s for each `c`（每个 `c` 压入 2 个 `b`，共累计 $m + 2n$ 个 `b`）；
+  5. $((q, e, e), (r, e))$ — switch from `c`-phase to matching `a`-phase；
+  6. $((r, a, b), (r, e))$ — pop one `b` for each `a`（逐一抵消 $m + 2n$ 个 `a`）；
+  7. $((r, c, e), (t, e))$ — read the trailing `c` and enter final state $t$（只有当栈已完全清空且输入读尽时才被接受）。
+
+### 例 5（总复习课件 Slides 36–39）· 期末高频 CFL 真假判断与封闭性辨析
+
+> Determine whether each of the following statements or languages is **True (must be CFL)** or **False (need not be CFL)**. Justify every answer:
+>
+> 1. If $L_1, L_2$ are CFLs, which of $L_1 \cap L_2$, $\overline{L_1}$, $L_1 \oplus L_2$, and $L_1^* L_2^*$ **must** be context-free?
+> 2. If $L$ is context-free and $R$ is regular, compare $L - R$ vs. $R - L$.
+> 3. $L_a = \{x c y : x, y \in \{a, b\}^*,\ \lvert x\rvert \le \lvert y\rvert \le 3\lvert x\rvert\}$;
+> 4. $L_b = \{a b^n c^n d^n : n \ge 0\} \cup \{a^i w : w \in \{b, c, d\}^*,\ i \ge 0,\ i \neq 1\}$;
+> 5. $L_c = \{a^i b^j c^k : i, j, k \ge 0,\ k = i + j\}$;
+> 6. $L_d = \{w u w : w, u \in \Sigma^*\}$.
+
+1. **Only $L_1^* L_2^*$ must be CFL**：CFL 对 Kleene star 与 concatenation 封闭；对交集 $L_1 \cap L_2$、补集 $\overline{L_1}$ 与对称差 $L_1 \oplus L_2$ 均不封闭（取 $L_1 = \Sigma^*$ 得 $L_1 \oplus L_2 = \overline{L_2}$，不保 CFL）。
+2. **$L - R$ 必为 CFL，$R - L$ 未必为 CFL**：$L - R = L \cap \overline{R}$ 是 CFL 与正则语言的交集，必为 CFL；但取 $R = \Sigma^*$ 时 $R - L = \overline{L}$，未必为 CFL（如 $L = \overline{\{a^n b^n c^n\}}$）。
+3. **$L_a$ 是 CFL（True）**：构造非确定 PDA——读入 `c` 之前，每读入 $x$ 的 1 个字符（`a` 或 `b`），非确定地向栈中压入 **1 个、2 个或 3 个**标记 `X`；读入分隔符 `c` 后切换至弹栈状态，每读入 $y$ 的 1 个字符弹出 1 个 `X`；读完输入且栈空时接受。因压入的总标记数可取区间 $[\lvert x\rvert, 3\lvert x\rvert]$ 内的任意整数，故精确接受 $L_a$。
+4. **$L_b$ 不是 CFL（False）**：反设 $L_b \in \text{CFL}$。取正则语言 $R = a b^* c^* d^*$，因第二项要求开头 `a` 的个数 $i \neq 1$，故 $L_b \cap R = \{a b^n c^n d^n : n \ge 0\}$ 也必为 CFL。但这与 $\{b^n c^n d^n\}$ 非 CFL 矛盾（用同态删去首 `a` 或直接对 $a b^p c^p d^p$ 用强版泵引理即得矛盾）。
+5. **$L_c$ 是 CFL（True）**：写为 $a^i (b^j c^j) c^i$ 的嵌套结构，直接给 CFG：$S \to a S c \mid T,\ T \to b T c \mid e$。
+6. **$L_d$ 是 CFL（True）**：因为题干允许 $w \in \Sigma^*$ 取空串 $w = e$，任意串 $s \in \Sigma^*$ 均可写作 $e \cdot s \cdot e$，故 $L_d = \Sigma^*$（不仅是 CFL，而且是正则语言）。
 
 ### 三道独立判定与构造练习
 

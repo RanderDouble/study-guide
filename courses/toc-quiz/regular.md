@@ -413,7 +413,31 @@ flowchart LR
 - **无限次交**：由德摩根律 $\overline{L_{\text{eq}}} = \bigcap_{n \ge 0} \overline{\{a^n b^n\}}$，每个 $\overline{\{a^n b^n\}}$ 正则，但无限交结果 $\overline{L_{\text{eq}}}$ 非正则（否则再取补得 $L_{\text{eq}}$ 正则，矛盾）。
 - **取任意子集**：正则语言 $\{a, b\}^*$ 包含非正则子集 $L_{\text{eq}}$。
 
-## 4. 正则泵引理与正则性判定
+#### 复习课件重点证明 · Right Quotient（右商 $L_1 / L_2$）、Prefix 与 Suffix 封闭性（Slides 46–47）
+
+> 1. If $L_1$ is a regular language and $L_2$ is **any** language, which of the following languages may **not** be regular?
+>    - **(1)** $L_1 / L_2 = \{w \in \Sigma^* : \exists x \in L_2,\ wx \in L_1\}$ (the **right quotient** of $L_1$ by $L_2$)
+>    - **(2)** $L_1 \cap L_2$
+>    - **(3)** $\text{Pref}(L_1) = \{w \in \Sigma^* : \exists x \in L_1,\ \exists y \in \Sigma^*,\ x = wy\}$ (the set of all prefixes of $L_1$)
+>    - **(4)** $\text{Suf}(L_1) = \{w \in \Sigma^* : \exists x \in L_1,\ \exists y \in \Sigma^*,\ x = yw\}$ (the set of all suffixes of $L_1$)
+> 2. Prove by automaton construction that $L_1 / L_2$ is regular whenever $L_1$ is regular (in particular when both $L_1, L_2$ are regular).
+
+**Answer to (1)**: Only **(2) $L_1 \cap L_2$** may fail to be regular（取 $L_1 = \Sigma^*$、$L_2$ 为任意非正则语言，则 $L_1 \cap L_2 = L_2$ 非正则）。而 **(1) $L_1 / L_2$、(3) $\text{Pref}(L_1)$、(4) $\text{Suf}(L_1)$** 必然是正则语言！
+
+**Formal Construction Proof for Right Quotient $L_1 / L_2$（PPT 标准证明题模板）**：
+1. **Assume**: Since $L_1$ is regular, there exists a DFA $M_1 = (K_1, \Sigma, \delta_1, s_1, F_1)$ such that $L(M_1) = L_1$.
+2. **Construct $M' = (K', \Sigma, \delta', s', F')$**:
+   - Keep the states, alphabet, start state, and transition function identical: $K' = K_1,\ s' = s_1,\ \delta' = \delta_1$;
+   - Redefine the accepting states as the set of states from which some string in $L_2$ leads to an accepting state of $M_1$:
+     $$F' = \{p \in K_1 : \exists x \in L_2,\ \exists q \in F_1,\ (p, x) \vdash_{M_1}^* (q, e)\}.$$
+3. **Verify $L(M') = L_1 / L_2$**:
+   $$w \in L(M') \iff \exists p \in F',\ (s_1, w) \vdash_{M_1}^* (p, e) \iff \exists x \in L_2,\ \exists q \in F_1,\ (s_1, wx) \vdash_{M_1}^* (q, e) \iff \exists x \in L_2,\ wx \in L_1 \iff w \in L_1 / L_2.$$
+   - **关键理解**：只要 $K_1$ 有限，子集 $F' \subseteq K_1$ 就一定存在，因此即使 $L_2$ 是任意（甚至不可判定）语言，DFA $M'$ 在数学上依然**存在**，故 $L_1 / L_2$ 必为正则语言！若进一步要求**有效构造出** $M'$（当 $L_2$ 也是正则语言时），对每个状态 $p \in K_1$，记以 $p$ 为初态的 DFA 为 $M_{1,p}$，只需判定正则交集 $L(M_{1,p}) \cap L_2 \neq \emptyset$（可判定）即可算出 $F'$。
+- **$\text{Pref}(L_1)$ 与 $\text{Suf}(L_1)$ 的构造同理**：
+  - $\text{Pref}(L_1) = L_1 / \Sigma^*$，即把所有能到达 $F_1$ 的状态全部标为新接受态 $F'$；
+  - $\text{Suf}(L_1)$ 构造 NFA：保留 $M_1$，新建初态 $s'$ 向 $M_1$ 中所有从 $s_1$ 可达的状态各连一条 $\varepsilon$-边（相当于先跳过任意前缀 $y$，再从该状态起读完后缀 $w$ 到 $F_1$）。
+
+## 4. 正则泵引理与正则性判定（Pumping Lemma & Regularity Proofs）
 
 ### 4.1 正则泵引理（Regular Pumping Lemma）的来源、量词顺序与反证法
 
@@ -521,6 +545,56 @@ $$L = \{c a^n b^n : n \ge 0\} \cup a^* b^* \cup c c c^* a^* b^*.$$
 3. **$L_{\ge}$ 正则，而 $L_{\le}$ 非正则**：
    - **证 $L_{\ge}$ 正则**：若存在某个 $k \ge 1$ 满足 $w = 1^k y$ 且 $\#_1(y) \ge k$，则 $w$ 以 `1` 开头且去掉首位的剩余串至少含 $k + (k-1) \ge 1$ 个 `1`，于是直接取 $k = 1$ 也满足条件；反之以 `1` 开头且其余部分至少含 1 个 `1` 的串取 $k = 1$ 即落入 $L_{\ge}$。故 $L_{\ge} = L(1(0 \cup 1)^*1(0 \cup 1)^*)$，正则。
    - **证 $L_{\le}$ 非正则**：反设 $L_{\le}$ 正则，则 $L' = L_{\le} \cap 1^+ 0 1^*$ 也正则。对形如 $1^m 0 1^n$（$m \ge 1,\ n \ge 0$）的串，开头连续 `1` 的长度最多取 $k = m$（此时剩余 $y = 01^n$ 恰含 $n$ 个 `1`），因此存在合法 $k \ge 1$ 使 $\#_1(y) \le k$ 当且仅当 $m \ge n$（充分性直接取 $k = m$），即 $L' = \{1^m 0 1^n : m \ge n \ge 0,\ m \ge 1\}$。设泵长度为 $p$，选 $w = 1^p 0 1^p \in L'$，任取合法切分必有 $y = 1^k$（$1 \le k \le p$），取 $i = 0$ 得 $1^{p-k} 0 1^p \notin L'$，矛盾。
+
+#### 例 7（总复习课件 Slides 42–44 & 50）· 高频封闭性判断与复杂奇偶正则表达式
+
+> Determine whether each statement (1)–(4) is True or False, and write a regular expression for (5):
+>
+> 1. $\{w : w \text{ is a regular expression for } \{a^n b^m : n + m \le 2024\}\}$ is a finite language.
+> 2. If $A \subseteq B \subseteq C$ and both $A$ and $C$ are regular, then $B$ is regular.
+> 3. If $A$ is non-regular and both $B$ and $A \cap B$ are regular, then $A \cup B$ is non-regular.
+> 4. If $L_1 \circ L_2$ is regular, then either $L_1$ or $L_2$ is regular.
+> 5. Write a regular expression for $L_2 = \{a^m b^n c^p : m, n, p \ge 0,\ m \not\equiv (n + p) \pmod 2\}$.
+
+1. **False**：题干集合的元素是**正则表达式字符串** $w$，不是语言 $\{a^n b^m : n+m\le 2024\}$ 本身。只要 $r$ 是一条合法正则表达式，则 $r,\ r\cup r,\ r\cup r\cup r,\ \dots$ 都是表示同一语言的互异字符串，集合是**无穷**的。
+2. **False**：取 $A = \emptyset,\ C = \Sigma^*$，$B$ 可为任意非正则语言（如 $\{a^n b^n\}$）。
+3. **True**：反设 $A \cup B$ 正则。利用集合恒等式
+   $$A = \bigl(\overline{B} \cap (A \cup B)\bigr) \cup (A \cap B).$$
+   因为 $B,\ A\cup B,\ A\cap B$ 均正则，而正则语言对补、交、并封闭，推出 $A$ 正则，与已知矛盾。
+4. **False**：任取一个非正则语言 $L$，其补集 $\overline{L}$ 也非正则。令 $L_1 = L \cup \{e\}$、$L_2 = \overline{L} \cup \{e\}$（增加有限集 $\{e\}$ 不改变非正则性，否则减 $\{e\}$ 仍正则）。由于任意串 $w \in \Sigma^*$ 要么在 $L$ 中（写作 $w \cdot e \in L_1 L_2$），要么在 $\overline{L}$ 中（写作 $e \cdot w \in L_1 L_2$），故 $L_1 \circ L_2 = \Sigma^*$（正则），但 $L_1, L_2$ 均非正则。
+5. **Regular Expression for $L_2$**：$m \not\equiv n + p \pmod 2$ 等价于 $m$ 与 $n + p$ 奇偶相反，拆成 4 种奇偶组合取并：
+   $$(aa)^*\bigl((bb)^*b(cc)^* \cup (bb)^*(cc)^*c\bigr) \;\cup\; (aa)^*a\bigl((bb)^*b(cc)^*c \cup (bb)^*(cc)^*\bigr).$$
+   - 前半段对应 $m$ 偶、$n+p$ 奇（即 $(n\text{ 奇}, p\text{ 偶})$ 或 $(n\text{ 偶}, p\text{ 奇})$）；
+   - 后半段对应 $m$ 奇、$n+p$ 偶（即 $(n\text{ 奇}, p\text{ 奇})$ 或 $(n\text{ 偶}, p\text{ 偶})$）。
+
+#### 例 8（总复习课件 Slides 48–49）· 泵引理高级选串技巧（$p!$、素数 $q$、$p^2$ 与 $\{u u^R v\}$）
+
+> Prove that each of the following four languages is **not** regular:
+>
+> 1. $L_1 = \{a^m b^n : m, n \ge 0 \text{ and } m \neq n\}$ (direct Pumping Lemma proof without complement);
+> 2. $L_2 = \{a^n : n \text{ is prime}\}$;
+> 3. $L_3 = \{a^{n^2} : n \ge 0\}$;
+> 4. $L_4 = \{u u^R v : u, v \in \{a, b\}^+\}$ (contrast with $\{u u^R v : u, v \in \{a, b\}^*\}$).
+
+1. **$L_1 = \{a^m b^n : m \neq n\}$（阶乘选串 $p!$）**：反设正则，设泵长度为 $p \ge 1$。选 $w = a^p b^{p! + p} \in L_1$。任取合法切分 $w = xyz$（$|xy| \le p,\ |y| \ge 1$），则 $y = a^k$（$1 \le k \le p$）。因为 $1 \le k \le p$，必有 $k \mid p!$，故 $i = \frac{p!}{k} + 1$ 是正整数；泵后得
+   $$x y^i z = a^{p + (i-1)k} b^{p! + p} = a^{p! + p} b^{p! + p} \notin L_1,$$
+   矛盾。
+2. **$L_2 = \{a^n : n \text{ is prime}\}$**：反设正则，设泵长度为 $p \ge 1$。由素数无穷多，取一个素数 $q \ge p$，令 $w = a^q \in L_2$。任取合法切分，得 $y = a^k$（$1 \le k \le p$）。取 $i = q + 1$，得
+   $$x y^{q+1} z = a^{q + qk} = a^{q(k+1)}.$$
+   因为 $q \ge 2$ 且 $k + 1 \ge 2$，$q(k+1)$ 是合数（composite），故 $x y^{q+1} z \notin L_2$，矛盾。
+3. **$L_3 = \{a^{n^2} : n \ge 0\}$**：反设正则，设泵长度为 $p \ge 1$。选 $w = a^{p^2} \in L_3$。任取合法切分，得 $y = a^k$（$1 \le k \le p$）。取 $i = 2$，得 $x y^2 z = a^{p^2 + k}$。因
+   $$p^2 < p^2 + k \le p^2 + p < p^2 + 2p + 1 = (p + 1)^2,$$
+   $p^2 + k$ 严格夹在相邻两个完全平方数之间，不是平方数，故 $x y^2 z \notin L_3$，矛盾。
+4. **$L_4 = \{u u^R v : u, v \in \{a, b\}^+\}$（交集化简 + 分情况泵）**：
+   - **先对比边界**：若把 $\{a, b\}^+$ 改成 $\{a, b\}^*$，可令 $u = e$，于是 $\{u u^R v : u, v \in \{a, b\}^*\} = \{a, b\}^*$（正则）。但在 $L_4$ 中 $u, v$ 必须**非空**！
+   - **Step 1（Intersect with regular mask）**：反设 $L_4$ 正则，则 $L' = L_4 \cap (ab)^+(ba)^+$ 也正则。核对 $L'$ 的精确形式：对串 $s = (ab)^n (ba)^m$（$n, m \ge 1$），因为 $s$ 中不含子串 `aa` 且只含一处 `bb`（在 $(ab)^n$ 与 $(ba)^m$ 交界处），任何非空前缀 $u$ 若要使 $u u^R$ 成为 $s$ 的前缀，只能取 $u = (ab)^n$、$u^R = (ba)^n$，此时剩余的非空后缀 $v = (ba)^{m-n}$ 要求 $m - n \ge 1$，即
+     $$L' = \{(ab)^n (ba)^m : m > n \ge 1\}.$$
+   - **Step 2（Choose $w$）**：设 $L'$ 的泵长度为 $p \ge 1$，取 $w = (ab)^p (ba)^{p+1} \in L'$。
+   - **Step 3（Case analysis on $y$ within prefix $(ab)^p$）**：因 $|xy| \le p < 2p$ 且 $|y| \ge 1$，$y$ 全部落在前段 $(ab)^p$ 中，且只可能有以下 4 种形态（$k \ge 1$）：
+     - **Case (i) $y = (ab)^k$ 或 $y = b(ab)^{k-1}a$**（每重复一次增加 $k$ 组 `ab`）：取 $i = 3$，得 $xy^3 z = (ab)^{p + 2k} (ba)^{p+1}$。因 $p + 2k \ge p + 2 > p + 1$，破坏 $m > n$，故 $xy^3 z \notin L'$。
+     - **Case (ii) $y = b(ab)^{k-1}$**（以 `b` 开头且以 `b` 结尾，故 $x = (ab)^r a$，$r \ge 0$）：取 $i = 0$ 删去 $y$，拼接处 $x$ 末位的 `a` 与 $z$ 首位的 `a` 相撞产生子串 `aa`，故 $xz \notin (ab)^+(ba)^+$，从而 $xz \notin L'$。
+     - **Case (iii) $y = (ab)^{k-1}a$**（以 `a` 开头且以 `a` 结尾，故 $x = (ab)^r$，$r \ge 0$）：取 $i = 0$ 删去 $y$，拼接处要么以 `b` 开头（$r = 0$），要么 `b` 与 `b` 相撞产生 `bb`（且后面紧跟 `ab` 或第二个 `bb`），均不在 $(ab)^+(ba)^+$ 中，故 $xz \notin L'$。
+   - 所有合法切分均导出矛盾，因此 $L'$ 与 $L_4$ 均非正则。
 
 ::: tip 本章回听定位（2026-11-07 朋辈辅学 · 52:55）
 - `01:03` 正则语言和 DFA · `04:52` DFA 最小化 · `12:58` NFA 和子集构造 · `19:43` 正则表达式与自动机互转 · `32:33` **正则性与泵引理**（另见 `2026-10-24` 前瞻 `09:21` 有限自动机）。
