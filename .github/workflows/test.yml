@@ -3,7 +3,19 @@ name: Tests
 on:
   push:
     branches: [main]
+    paths:
+      - "courses/**"
+      - "web/**"
+      - "tests/**"
+      - "skills/**/scripts/**"
+      - ".github/workflows/test.yml"
   pull_request:
+    paths:
+      - "courses/**"
+      - "web/**"
+      - "tests/**"
+      - "skills/**/scripts/**"
+      - ".github/workflows/test.yml"
   workflow_dispatch:
 
 permissions:
