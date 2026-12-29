@@ -606,18 +606,20 @@ $$
 
 ### 判定（Decide）和半判定（Semidecide）各要求机器做到什么？
 
-给定语言 $L$，图灵机运行输入串 $w$ 时有三种可能：停机接受（accept）、停机拒绝（reject）、或永不停机（死循环 / loop）。
+对于图灵机 $M = (K, \Sigma, \delta, s, H)$ 与输入字母表 $\Sigma_0 = \Sigma - \{\triangleright, \sqcup\}$ 上的语言 $L \subseteq \Sigma_0^*$，输入串 $w \in \Sigma_0^*$ 从配置 $(s, \triangleright\underline{\sqcup}w)$ 启动后，教材对**判定**与**半判定**的正式定义如下：
 
-| 输入 | 判定 $L$（判定器 / Decider） | 半判定 $L$（半判定器 / Semidecider） |
-| :--- | :--- | :--- |
-| $w\in L$ | 必须有限步停机并接受 | 必须有限步停机并接受 |
-| $w\notin L$ | 必须有限步停机并拒绝 | 可以停机拒绝，也可以永不停机，但绝不能接受 |
+| 概念 | 停机态集合 $H$ | 对任意 $w \in \Sigma_0^*$ 的精确要求 | 对应语言类 |
+| :--- | :--- | :--- | :--- |
+| **判定（Decide）** | $H = \{y, n\}$ | $w \in L \implies (s, \triangleright\underline{\sqcup}w)\vdash_M^*(y, \dots)$；<br>$w \notin L \implies (s, \triangleright\underline{\sqcup}w)\vdash_M^*(n, \dots)$（对所有输入必停机） | **递归 / 可判定语言（REC / Decidable）** |
+| **半判定（Semidecide，教材标准停机式）** | 任意停机态集 $H$（不区分 $y/n$，只看是否停机） | **双向充要条件**：<br>$w \in L \iff \exists h \in H,\ (s, \triangleright\underline{\sqcup}w)\vdash_M^*(h, \dots)$<br>（即 $w \in L$ 必停机，$w \notin L$ **永不停机**） | **递归可枚举 / 可半判定语言（R.E. / Semidecidable）** |
 
-- **递归语言（recursive / decidable language, REC）**：存在一台总停机判定器的语言。
-- **递归可枚举语言（recursively enumerable / semidecidable language, R.E.）**：存在一台半判定器的语言。
-  - **两种等价半判定约定的互转**：① **停机式**（只设停机态 $h$：属于 $L$ 停机，不属于 $L$ 循环）；② **接受/拒绝式**（设 $y, n$：属于 $L$ 进 $y$，不属于 $L$ 进 $n$ 或循环）。把接受/拒绝式的拒绝态 $n$ 改为死循环就得到停机式半判定器；把停机式的停机态 $h$ 当作接受态 $y$ 就得到接受/拒绝式半判定器。因此两种约定识别的语言类完全相同。
+- **为什么半判定定义必须是双向充要条件（$\iff$）？** 如果只写单向“$\forall w \in L$，机器都在有限步内停机”，而漏掉“$w \notin L$ 时不得停机”，那么一台不管输入什么都一步直接停机的“废图灵机”就会满足条件并“半判定”所有语言（包括不可半判定语言），定义直接失效。
+- **两种等价半判定约定的互转（Lewis 停机式 $\Longleftrightarrow$ Sipser 接受/拒绝式）**：
+  - **本课 Lewis 教材约定（停机式）**：半判定只关心是否停机，不区分停机状态是 $y$ 还是 $n$，要求 $w \in L \iff M \text{ halts on } w$（即 $w \notin L$ 时**必须永不停机**）。
+  - **Sipser 等教材 / 部分复习题约定（$y/n$ 接受/拒绝式）**：在 $H = \{y, n\}$ 下允许半判定器对 $w \notin L$ 停机拒绝（进 $n$）或永不停机，只要**绝不进 $y$**（即 $w \in L \iff M \text{ accepts } w$）。
+  - **互相转换**：两者定义的语言类 $\text{R.E.}$ 严格等价——把 $y/n$ 约定的拒绝态 $n$ 改成死循环（移出停机态集），就得到 Lewis 停机式半判定器；把停机式的停机态 $h$ 视为接受态 $y$，就得到 Sipser $y/n$ 式半判定器。因此由一台总停机判定器 $D$ 改出 Lewis 停机式半判定器时，只需将 $D$ 的拒绝态 $n$ 改为死循环。
 
-例如语言 $\{1\}$：输入恰为 `1` 时停机接受、其余输入循环，是一台半判定器；检查输入后若不等于 `1` 就停机拒绝，就是一台判定器。
+例如语言 $\{1\}$：输入恰为 `1` 时停机、其余输入死循环，是停机式半判定器；检查输入后相等进 $y$、不等进 $n$，是判定器。
 
 ### 真题引入 · 已知长度计数函数能否把半判定升级为判定？（Quiz 2 第 16 题改编）
 
@@ -697,24 +699,23 @@ $$
 
 > Suppose a Turing machine loops forever on every input. Does it semidecide any language?
 
-写出该机器接受的所有串：$L(M) = \{w : M \text{ accepts } w\}$。对任何输入它都不接受，所以 $L(M) = \emptyset$。代回半判定定义逐项核对：
-- 成员条件：空语言没有成员，不存在本该被接受却未被接受的串；
-- 非成员条件：所有输入都是非成员，机器在它们上持续运行且从不接受，符合要求。
+按停机式半判定定义，写出该机器停机的输入集合：$L(M) = \{w \in \Sigma_0^* : M \text{ halts on } w\}$。对任何输入它都不停机，所以 $L(M) = \emptyset$。代回充要条件 $w \in L \iff M \text{ halts on } w$ 核对：
+- $w \in \emptyset$ 恒为假，$M \text{ halts on } w$ 也恒为假，双向充要条件对所有 $w \in \Sigma_0^*$ 均成立（在 $y/n$ 约定下同样满足“永不进 $y$”）。
 
-所以该机器**能半判定空语言 $\emptyset$**，但不能判定 $\emptyset$（无法停机拒绝）。换一台对所有输入立即拒绝的机器，就能判定空语言。
+所以该机器**能半判定空语言 $\emptyset$**，但不能判定 $\emptyset$（无法对每个输入停机进 $n$）。换一台对所有输入立即进入拒绝态 $n$ 的机器，就能判定空语言。
 
 ### REC 与 R.E. 的封闭性（Closure Properties）与双半判定定理
 
 #### 双半判定定理：$L \in \text{REC} \iff L \in \text{R.E.}$ 且 $\overline{L} \in \text{R.E.}$
 
-- **正向（$\implies$）**：若 $L$ 有总停机判定器 $D$，$D$ 本身就是 $L$ 的半判定器；把 $D$ 的接受态与拒绝态互换就得到 $\overline{L}$ 的判定器（也是半判定器）。
-- **反向（$\Longleftarrow$）**：把输入 $w$ 同时交给识别 $L$ 的半判定器 $M_1$ 和识别 $\overline{L}$ 的半判定器 $M_2$，轮流各走一步（交错模拟）。因为每个串恰好属于 $L$ 或 $\overline{L}$ 之一，必有一台在有限步内停机接受：$M_1$ 接受则输出接受，$M_2$ 接受则输出拒绝，从而构成 $L$ 的总停机判定器。
+- **正向（$\implies$）**：若 $L$ 有总停机判定器 $D$，把 $D$ 的拒绝态 $n$ 改为死循环即得 $L$ 的停机式半判定器（在 $y/n$ 约定下 $D$ 本身即可）；把 $D$ 的 $y, n$ 互换得到 $\overline{L}$ 的判定器，再将新拒绝态改为死循环即得 $\overline{L}$ 的半判定器。
+- **反向（$\Longleftarrow$）**：把输入 $w$ 同时交给半判定 $L$ 的机器 $M_1$ 和半判定 $\overline{L}$ 的机器 $M_2$，轮流各走一步（交错模拟）。因为每个串恰好属于 $L$ 或 $\overline{L}$ 之一，必有一台在有限步内停机（接受）：$M_1$ 停机则整机进 $y$，$M_2$ 停机则整机进 $n$，从而构成 $L$ 的总停机判定器。
 
 #### 封闭运算对比与构造（以 $L_1, L_2$ 及输入 `ab` 为例）
 
 | 维度 | 递归语言（REC / Decidable） | 递归可枚举语言（R.E. / Semidecidable） |
 | :--- | :--- | :--- |
-| 停机行为 | $w\in L \to y$，$w\notin L \to n$（总停机） | $w\in L \to y$，$w\notin L \to n$ 或死循环 |
+| 停机行为 | $w\in L \to y$，$w\notin L \to n$（总停机） | 教材停机式：$w\in L \iff$ 停机（$w\notin L \to$ 死循环）；等价 $y/n$ 式：$w\in L \to y$，$w\notin L \to n$ 或死循环 |
 | 封闭运算 | 并、交、连接、星号、补、差、对称差均封闭 | 并、交、连接、星号封闭；补、差、对称差不封闭 |
 | 合并方式 | 判定器可顺序组合；取补交换 $y, n$ | 并/连接/星号用交错模拟；交集可串行运行 |
 
@@ -744,7 +745,7 @@ $$
    因 $L_1 \cup L_2$ 与 $L_1 \cap L_2$ 均为 REC，它们的补集均属 REC $\subseteq$ R.E.；又已知 $L_2 \in \text{R.E.}$，而 R.E. 对交与并封闭，故 $\overline{L_1} \in \text{R.E.}$。由双半判定定理得 $L_1 \in \text{REC}$（同理 $L_2 \in \text{REC}$）。
 2. **True**：因 $A \cap B = \emptyset$，有 $\overline{A} = \overline{A \cup B} \cup B$。右侧两项均属 R.E.，故 $\overline{A} \in \text{R.E.}$，结合 $A \in \text{R.E.}$ 得 $A \in \text{REC}$（同理 $B \in \text{REC}$）。
 3. **False**：取 $A = \Sigma^*$（REC），$B = H$（停机问题，非 REC），满足 $B \subseteq A$ 但 $B \notin \text{REC}$。
-4. **False**：一台对**全部** $x \in \Sigma^*$ 都直接停机的图灵机，自然满足“对每个 $x \in L$ 都停机”，但它根本没有区分 $x \in L$ 与 $x \notin L$（对任意不可判定语言 $L$ 都成立）。
+4. **False**：一台对**全部** $x \in \Sigma^*$ 都一步直接停机的“废图灵机”，显然满足单向条件“对每个 $x \in L$ 都停机”，但它对 $x \notin L$ 也停机，既不满足判定定义，甚至连半判定的双向充要条件（$x \in L \iff M \text{ halts on } x$）也不满足（对任意不可半判定语言 $L$ 都成立）。
 5. **True**：由映射归约性质（见 Ch 5），$A \le_\tau C$ 且 $C \in \text{R.E.} \implies A \in \text{R.E.}$，同理 $B \in \text{R.E.}$；R.E. 对交封闭，故 $A \cap B \in \text{R.E.}$。
 6. **False**：取 $B = \Sigma^*$（正则）与 $A = H$（R.E. 非 REC），则 $A \cap B = H \notin \text{REC}$。
 

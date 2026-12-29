@@ -64,7 +64,7 @@
     - **全错（False）**。Rice 定理**只能证非 REC，不能证非 R.E.**（Rice–Shapiro 判 R.E. 须同时满足单调有限见证 **且** 有限见证族可有效枚举，正式证非 R.E. 从 $\overline{H}$ 归约）；限制在 100 格内由**鸽巢原理**是 **REC**！
 22. **陷阱 22：“NP 表示非多项式（Non-polynomial）时间问题，包含停机问题等不可判定问题。”**
     - **错（False）**。NP 是 **Nondeterministic Polynomial（非确定性多项式）**，且 $P \subseteq NP \subseteq \text{REC}$，所有 NP 问题全部可判定！
-23. **陷阱 23（总复习课件 Slide 30）：“若存在图灵机 $M$ 对每个 $x \in L$ 都停机，则 $L$ 可判定（decidable）。”**
-    - **错（False）**。一台对**所有** $x \in \Sigma^*$ 都立刻停机的图灵机显然满足“对每个 $x \in L$ 都停机”，但它根本没有区分 $x \in L$ 与 $x \notin L$（对任何不可判定语言 $L$ 也成立）。
+23. **陷阱 23（总复习课件 Slide 30）：“若存在图灵机 $M$ 对每个 $x \in L$ 都停机，则 $L$ 可判定（decidable）或至少可半判定（semidecidable）。”**
+    - **错（False）**。半判定必须是**双向充要条件**（Lewis 教材停机式：$x \in L \iff M \text{ halts on } x$，即 $x \notin L$ 时必不停机）。一台对**所有** $x \in \Sigma^*$ 都一步立刻停机的图灵机满足单向“对每个 $x \in L$ 都停机”，却不能区分任何 $x \in L$ 与 $x \notin L$（对不可半判定语言也成立）。
 24. **陷阱 24（总复习课件 Slide 18 & 23）：“$\{\langle M\rangle : \lvert L(M)\rvert = 2024\}$ 是 R.E. 非 REC；若 $H_e \le_\tau \overline{L}$，则 $L$ 是 R.E. 非 REC。”**
     - **全错（False）**。$\lvert L(M)\rvert = 2024$ 满足 $\overline{H} \le_\tau L_{2024}$，**不是 R.E.**（只有 $\lvert L(M)\rvert > 2024$ 才是 R.E. 非 REC）；由 $H_e \le_\tau \overline{L}$ 得 $\overline{H_e} \le_\tau L$，因 $\overline{H_e} \notin \text{R.E.}$，故 $L$ **不是 R.E.**。

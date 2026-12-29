@@ -16,7 +16,7 @@
 1. **图灵机编码（Turing machine encoding）$\langle M\rangle$**：按固定格式把一台图灵机 $M$ 的全部状态和转移规则（transition rule）写成一条有限字符串。编码本身是普通字符串，因此另一台图灵机可以把 $\langle M\rangle$ 当作输入读进纸带，按其中的规则逐步模拟（simulate）$M$ 的运行。
 2. **空输入（empty input）与初始配置**：按第 4 章约定，纸带从第 1 格的左端标记（left-end marker）$\triangleright$ 向右无限延伸；空输入下，初始配置（initial configuration）为 $(s, \triangleright\underline{\sqcup})$，读写头位于第 2 格的空格上，其右侧全为空格 $\sqcup$。
 3. **判定器（decider）与可判定语言（decidable language, REC）**：判定器是对**任意输入**都在有限步内停机（halt）并给出“接受（accept）”或“拒绝（reject）”结果的图灵机；存在判定器的语言称为可判定语言，记作 $\text{REC}$。
-4. **半判定器（semidecider）与可半判定语言（semidecidable / recursively enumerable language, R.E.）**：半判定器对属于该语言的输入必在有限步内停机接受；对不属于该语言的输入可以停机拒绝，也可以永不停机，但绝不能接受。存在半判定器的语言类记作 $\text{R.E.}$（有 $\text{REC} \subseteq \text{R.E.}$）。选项 C 中的“only semidecidable”特指 $\text{R.E.} \setminus \text{REC}$。
+4. **半判定器（semidecider）与可半判定语言（semidecidable / recursively enumerable language, R.E.）**：按本课 Lewis 教材标准（停机式），半判定只看是否停机且要求**双向充要条件** $w \in L \iff M \text{ halts on } w$（属于 $L$ 必停机，不属于 $L$ 必永不停机；若采用 Sipser 等教材或部分复习题的等价 $y/n$ 约定，则要求属于 $L$ 进 $y$，不属于 $L$ 进 $n$ 或永不停机、绝不进 $y$，将 $n$ 改为死循环即可互转）。存在半判定器的语言类记作 $\text{R.E.}$（有 $\text{REC} \subseteq \text{R.E.}$）。选项 C 中的“only semidecidable”特指 $\text{R.E.} \setminus \text{REC}$。
 
 #### 纸带格计数约定与判定器流程
 
@@ -149,7 +149,7 @@ UTM 证明一台固定硬件的图灵机只需读入不同的程序编码 $\text
 为避免后续补集与归约中重复讨论非法编码，本章统一采用以下论域约定：
 - 所有编码语言均为编码字母表上全部有限字符串 $\Sigma_{\text{enc}}^*$ 的子集；
 - 若输入串不符合图灵机（或机器对、DFA、CFG）编码的语法格式，则该串**不属于**对应编码语言 $L$，因此自动属于其补集 $\overline{L}$；
-- 编码语法合法性可在有限步内判定。因此任意判定器或半判定器收到非法编码时直接停机拒绝；任意映射归约函数 $f$ 收到非法编码时，输出一个固定且已知不属于目标语言 $B$ 的字符串（例如固定非法串）。后文均沿用此约定，不再逐题重述。
+- 编码语法合法性可在有限步内判定。因此任意判定器收到非法编码时直接停机拒绝（进 $n$）；半判定器收到非法编码时绝不接受（教材停机式约定下直接死循环，$y/n$ 约定下进拒绝态 $n$ 或死循环）；任意映射归约函数 $f$ 收到非法编码时，输出一个固定且已知不属于目标语言 $B$ 的字符串（例如固定非法串）。后文均沿用此约定，不再逐题重述。
 
 #### 定义与半判定性
 
