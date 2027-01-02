@@ -1,6 +1,6 @@
-# Deep chapter audit (understanding-heavy major courses)
+# Deep chapter audit (independent read-only review)
 
-Use this workflow for conceptual, proof-based, or mechanism-heavy major courses (e.g., Theory of Computation, OS, Computer Networks, Algorithms, Compilers, Architecture) after drafting a chapter set or whenever logical jumps, technical inaccuracies, or readability gaps surface. Skip it for pure rote-memorization courses or localized typo fixes.
+Use the full 5-axis workflow below (including SVG/DOM inspection) for conceptual, proof-based, or mechanism-heavy major courses (e.g., Theory of Computation, OS, Computer Networks, Algorithms, Compilers, Architecture) after drafting a chapter set or whenever logical jumps, technical inaccuracies, or readability gaps surface. For memorization/essay courses or targeted writing-rule fixes (such as self-containment, list structure, or phrasing standards), skip the proof/SVG-specific axes but still run a focused independent read-only audit (Step 1 + Step 2 scoped to the target rules and sibling chapters) via `agent-cast` rather than closing on author self-review alone. Only skip independent audit for trivial single-typo edits.
 
 ## Step 1. Dispatch parallel read-only audit workers
 
